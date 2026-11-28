@@ -68,6 +68,7 @@
     "MY_LESSONS": "Manage Lessons",
     "EDIT_LESSON": "Edit Lesson",
     "ADD_LESSON": "Add New Lesson",
+    "LESSON_STATUS": "Lesson Status",
     "UPLOAD_MATERIALS": "Upload Materials",
     "MY_EXAMS": "Exams & Evaluations",
     "MY_FINANCES": "Financial Overview",
@@ -572,7 +573,8 @@
       "LOAD_CONVERSATIONS": "Could not load your conversations.",
       "LOAD_MESSAGES": "Could not load the messages.",
       "SEND": "The message could not be sent.",
-      "CREATE": "The conversation could not be created."
+      "CREATE": "The conversation could not be created.",
+      "OFFLINE": "The chat connection is offline. Check your network and try again."
     },
     "DELIVERY": {
       "SENDING": "Sending",
