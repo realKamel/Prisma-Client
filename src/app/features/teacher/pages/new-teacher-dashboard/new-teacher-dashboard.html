@@ -51,10 +51,7 @@
         </p>
       </div>
 
-      <div
-        role="tablist"
-        class="flex gap-2.5"
-      >
+      <div role="tablist" class="flex gap-2.5" appTourStep="teacher-welcome-range">
         @for (r of ranges; track r) {
           <button
             type="button"
@@ -81,7 +78,7 @@
       @let t = totals();
 
       <!-- Hero -->
-      <section
+      <section appTourStep="teacher-welcome-hero" 
         class="bg-surface border-border rounded-card flex flex-wrap items-center gap-8 border p-6 sm:p-8 lg:gap-10"
       >
         <div class="min-w-72 flex-[1_1_300px]">
@@ -180,15 +177,15 @@
       <div class="bg-surface border-border rounded-card h-44 animate-pulse border"></div>
       <div class="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-6">
         <div
-          class="bg-surface border-border rounded-card h-80 animate-pulse border lg:col-span-7"
-        ></div>
+          class="bg-surface border-border rounded-card h-80 animate-pulse border lg:col-span-7">
+        </div>
         <div
           class="bg-surface border-border rounded-card h-80 animate-pulse border lg:col-span-5"
         ></div>
       </div>
     } @else {
       <!-- Tasks -->
-      <section aria-labelledby="tasks-title">
+      <section aria-labelledby="tasks-title" appTourStep="teacher-welcome-tasks">
         <h2
           id="tasks-title"
           class="text-ink mb-3.5 text-base font-black"
@@ -252,7 +249,7 @@
       </section>
 
       <!-- Lessons performance + activity -->
-      <div class="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-6">
+      <div class="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-6" appTourStep="teacher-welcome-insights">
         <section class="bg-surface border-border rounded-card border p-5 sm:p-6 lg:col-span-7">
           <h2 class="text-ink text-base font-bold">
             {{ 'TEACHER_DASHBOARD_PAGE.LESSONS_PERFORMANCE_TITLE' | translate }}

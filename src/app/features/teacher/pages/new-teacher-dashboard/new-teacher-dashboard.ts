@@ -24,6 +24,12 @@ import { AuthStore } from '../../../../core/stores/auth.store';
 import { CountUpDirective } from '../../../../shared/directives/count-up/count-up.directive';
 import { Action, EarningEntry } from './models/dashboard.model';
 import { TeacherStore } from './stores/teacher-store';
+import {
+  lucideCompass, lucideListChecks, lucideMenu, lucideTrendingUp, lucideTrophy, lucideUser,
+} from '@ng-icons/lucide';
+import { TourStepDirective } from '../../../../shared/directives/tour-step/tour-step.directive';
+import { TOUR_KEYS, TourStep } from '../../../../core/models/tour.model';
+import { autoStartTour } from '../../../../core/services/tours/auto-start-tour';
 
 type Range = 7 | 30;
 type ActivityTab = 'sales' | 'mine';
@@ -47,6 +53,7 @@ const T = 'TEACHER_DASHBOARD_PAGE';
     NgmMotionDirective,
     CountUpDirective,
     ChartComponent,
+    TourStepDirective
   ],
   templateUrl: './new-teacher-dashboard.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -60,7 +67,43 @@ export class NewTeacherDashboardComponent implements OnInit {
   protected readonly firstName = computed(() => this.authStore.user()?.firstName);
   protected readonly secondName = computed(() => this.authStore.user()?.secondName);
 
-  // TODO: point these at your real routes (one place to change).
+ private tourSteps(): TourStep[] {
+  const P = 'TOUR.TEACHER.WELCOME';
+  const s = (id: string, key: string, extra: Partial<TourStep>): TourStep => ({
+    element: `[data-tour-step="teacher-welcome-${id}"]`,
+    titleKey: `${P}.${key}.TITLE`,
+    descriptionKey: `${P}.${key}.DESCRIPTION`,
+    ...extra,
+  });
+
+  const rtl = getComputedStyle(document.body).direction === 'rtl';
+  const side = rtl ? 'left' : 'right';
+  const isMobile = window.matchMedia('(max-width: 47.99rem)').matches;
+
+  return [
+    s('hero', 'HERO', { side: 'bottom', icon: lucideTrendingUp }),
+    s('tasks', 'TASKS', { side: 'top', icon: lucideListChecks, motion: 'pulse' }),
+    s('insights', 'INSIGHTS', { side: 'top', icon: lucideTrophy }),
+    // Below md the sidebar is an off-screen drawer, so one step on its toggle covers it.
+    ...(isMobile
+      ? [s('menu', 'MENU', { side: 'bottom', icon: lucideMenu })]
+      : [
+          s('profile', 'PROFILE', { side, icon: lucideUser }),
+          s('sidebar', 'SIDEBAR', { side, icon: lucideCompass }),
+        ]),
+  ];
+}
+  constructor() {
+    autoStartTour({
+      key: TOUR_KEYS.teacher.welcome,
+      steps: () => this.tourSteps(),
+      ready: () =>
+        !this.teacherStore.loading() &&
+        !this.teacherStore.graphLoading() &&
+        !this.teacherStore.error() &&
+        !!this.teacherStore.earnings(),
+    });
+  }
   private readonly routes = {
     assignments: '/dashboard/grading/assignments',
     quizzes: '/dashboard/grading',
@@ -153,14 +196,14 @@ export class NewTeacherDashboardComponent implements OnInit {
       discrete:
         last >= 0
           ? [
-              {
-                seriesIndex: 0,
-                dataPointIndex: last,
-                size: 6,
-                fillColor: 'var(--color-star)',
-                strokeColor: 'var(--color-surface)',
-              },
-            ]
+            {
+              seriesIndex: 0,
+              dataPointIndex: last,
+              size: 6,
+              fillColor: 'var(--color-star)',
+              strokeColor: 'var(--color-surface)',
+            },
+          ]
           : [],
     };
   });

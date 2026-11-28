@@ -12,13 +12,14 @@ import { map } from 'rxjs';
 import { LanguageService } from '../../core/services/language/language';
 import { StaffSideBarComponent } from '../../features/common/components/staff-side-bar/staff-side-bar';
 import { fadeTransition } from '../../shared/animations/navigation.animations';
+import { TourStepDirective } from '../../shared/directives/tour-step/tour-step.directive';
 
 /** Tailwind's `md` breakpoint, the width where the rail becomes permanent. */
 const MOBILE_BREAKPOINT = '(max-width: 47.99rem)';
 
 @Component({
   selector: 'app-dashboard-layout',
-  imports: [RouterOutlet, StaffSideBarComponent, NgIcon, MatSidenavModule, NgmMotionDirective, Dir],
+  imports: [RouterOutlet, StaffSideBarComponent, NgIcon, MatSidenavModule, NgmMotionDirective, Dir, TourStepDirective],
   templateUrl: './dashboard-layout.html',
   styleUrl: './dashboard-layout.css',
   host: {

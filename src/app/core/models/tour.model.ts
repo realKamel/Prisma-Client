@@ -8,7 +8,6 @@ export const TOUR_KEYS = {
     purchase: 'student-purchase',
     player: 'student-player',
     quiz: 'student-quiz',
-    practice: 'student-practice',
     history: 'student-history',
   },
   teacher: {

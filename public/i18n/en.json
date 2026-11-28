@@ -1088,6 +1088,34 @@
           "DESCRIPTION": "Status, progress and quiz score are all here. The button continues or reviews the lesson, or renews it once it expires."
         }
       }
+    },
+    "TEACHER": {
+      "WELCOME": {
+        "HERO": {
+          "TITLE": "Your earnings",
+          "DESCRIPTION": "Earnings, new enrollments and active students. Use the 7/30-day switch above, and the dashed line is the previous period."
+        },
+        "TASKS": {
+          "TITLE": "What needs you",
+          "DESCRIPTION": "Grading, unread messages and draft lessons, most urgent first."
+        },
+        "INSIGHTS": {
+          "TITLE": "Lessons and activity",
+          "DESCRIPTION": "Your top-selling lessons, plus your latest sales and a log of your own changes."
+        },
+        "PROFILE": {
+          "TITLE": "Your profile",
+          "DESCRIPTION": "Click here to edit the profile students see: your photo, bio and details."
+        },
+        "SIDEBAR": {
+          "TITLE": "Your menu",
+          "DESCRIPTION": "Lessons, students, codes, exams, finances, messages and account settings. Groups with an arrow open into more pages. At the bottom: collapse the menu, dark mode and logout."
+        },
+        "MENU": {
+          "TITLE": "Your menu",
+          "DESCRIPTION": "Tap here to open the menu: your profile, lessons, students, codes, exams, finances and messages."
+        }
+      }
     }
   }
 }
