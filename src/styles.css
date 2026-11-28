@@ -1337,3 +1337,44 @@ button:hover:not(:disabled) {
   from { transform: scaleX(0); }
   to   { transform: scaleX(1); }
 }
+
+/* Global styles for ImagePlaceholderDirective (appImagePlaceholder).*/
+.app-img-ph {
+  --ph-logo: url('/assets/logo/wasla-ph-black.svg'); /* light theme */
+  --ph-grain: none;
+  --ph-gradient: none;
+  background-image: var(--ph-logo), var(--ph-grain), var(--ph-gradient);
+  background-repeat: no-repeat, repeat, no-repeat;
+  background-position: center;
+  background-size: min(46%, 110px) auto, 160px 160px, cover;
+}
+
+:root:not([data-theme='light']) .app-img-ph {
+  --ph-logo: url('/assets/logo/wasla-ph-white.svg');
+}
+
+/* frosted gradient, only for empty / error */
+.app-img-ph-fallback {
+  --ph-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --ph-gradient: linear-gradient(135deg, #e0e7ff, #c7d2fe 55%, #a5b4fc); /* light theme */
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18);
+}
+:root:not([data-theme='light']) .app-img-ph-fallback {
+  --ph-gradient: linear-gradient(135deg, #0f172a, #1e3a8a 55%, #4338ca);
+}
+.logo-for-light,
+.logo-for-dark {
+  height: 2.5rem;
+  width: auto;
+  flex-shrink: 0;
+  transition: transform 220ms var(--ease-spring);
+}
+
+.nav-logo:hover .logo-for-light,
+.nav-logo:hover .logo-for-dark {
+  transform: rotate(-8deg) scale(1.08);
+}
+
+.logo-for-light { display: none; }
+:root[data-theme='light'] .logo-for-light { display: block; }
+:root[data-theme='light'] .logo-for-dark { display: none; }
