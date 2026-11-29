@@ -5,13 +5,7 @@ import { LanguageService } from '../../../../core/services/language/language';
 import { ChatThreadComponent } from '../../components/chat-thread/chat-thread';
 import { ConversationListComponent } from '../../components/conversation-list/conversation-list';
 import { NewChatDialogComponent } from '../../components/new-chat-dialog/new-chat-dialog';
-import {
-  ChatContact,
-  ChatMessage,
-  MessageDelivery,
-  MessageReadReceipt,
-  ThreadItem,
-} from '../../models/chat.models';
+import { ChatContact, ChatMessage, MessageDelivery, ThreadItem } from '../../models/chat.models';
 import { dayKey, isToday, isYesterday } from '../../services/chat-day';
 import { ChatDirectoryService } from '../../services/chat-directory.service';
 import { ChatStoreService } from '../../services/chat-store.service';
@@ -20,7 +14,7 @@ import { ChatStoreService } from '../../services/chat-store.service';
   selector: 'app-messages-page',
   imports: [ConversationListComponent, ChatThreadComponent, NewChatDialogComponent, TranslatePipe],
   templateUrl: './messages-page.html',
-  styleUrl: './messages-page.css',
+  host: { class: 'block' },
 })
 export class MessagesPageComponent implements OnInit {
   private readonly store = inject(ChatStoreService);
@@ -58,7 +52,7 @@ export class MessagesPageComponent implements OnInit {
     void this.directory.ensureLoaded();
 
     if (this.store.connectionState() !== 'connected') {
-      void this.store.retryConnection();
+      void this.store.ensureConnected();
     }
   }
 
@@ -99,7 +93,7 @@ export class MessagesPageComponent implements OnInit {
   }
 
   protected reconnect(): void {
-    void this.store.retryConnection();
+    void this.store.ensureConnected();
   }
 
   protected openNewChat(): void {
@@ -118,8 +112,8 @@ export class MessagesPageComponent implements OnInit {
   private buildThreadItems(): ThreadItem[] {
     const me = this.store.currentUserId();
     const conversation = this.activeConversation();
-    const pending = conversation ? (this.store.pending().get(conversation.id) ?? []) : [];
-    const receipts = this.store.activeReceipts();
+    const pending = this.store.activePending();
+    const readAt = this.store.activeReadAt();
     const contacts = this.directory.contacts();
 
     // Delivered messages first, then the outbox — pending rows are always the
@@ -172,7 +166,7 @@ export class MessagesPageComponent implements OnInit {
         this.toMessageItem(message, {
           me,
           contacts,
-          receipts,
+          readAt,
           unknownContact,
           isGroup: !!conversation?.isGroup,
           previousSender,
@@ -191,7 +185,7 @@ export class MessagesPageComponent implements OnInit {
     context: {
       me: string | null;
       contacts: ReadonlyMap<string, ChatContact>;
-      receipts: ReadonlyMap<string, MessageReadReceipt>;
+      readAt: number;
       unknownContact: string;
       isGroup: boolean;
       previousSender: string;
@@ -202,12 +196,7 @@ export class MessagesPageComponent implements OnInit {
     const authorName = context.contacts.get(message.senderId)?.name ?? context.unknownContact;
     const sentAt = new Date(message.sentAt).getTime();
 
-    const isRead =
-      context.delivery === 'sent' &&
-      isMine &&
-      [...context.receipts.values()].some(
-        (receipt) => receipt.userId !== context.me && new Date(receipt.readAt).getTime() >= sentAt,
-      );
+    const isRead = context.delivery === 'sent' && isMine && sentAt <= context.readAt;
 
     return {
       kind: 'message',

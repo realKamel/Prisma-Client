@@ -50,9 +50,20 @@ export class ChatApiService {
     return this.http.post<string>(`${this.baseUrl}/group`, { title, memberIds });
   }
 
-  /** `POST /chats/{id}/messages` — REST fallback for sending while offline. */
-  public sendMessage(conversationId: string, content: string): Observable<string> {
-    return this.http.post<string>(`${this.baseUrl}/${conversationId}/messages`, { content });
+  /**
+   * `POST /chats/{id}/messages` — REST fallback for sending while offline.
+   * `clientMessageId` is the server-side idempotency key, so a retry after a
+   * timeout returns the stored message instead of creating a second one.
+   */
+  public sendMessage(
+    conversationId: string,
+    content: string,
+    clientMessageId: string,
+  ): Observable<ChatMessage> {
+    return this.http.post<ChatMessage>(`${this.baseUrl}/${conversationId}/messages`, {
+      content,
+      clientMessageId,
+    });
   }
 
   /** `POST /chats/{id}/read` — REST fallback for read receipts. */

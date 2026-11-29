@@ -16,7 +16,7 @@ import {
 } from '../models/chat.models';
 import { ChatApiService } from './chat-api.service';
 import { ChatDirectoryService } from './chat-directory.service';
-import { ChatHubService } from './chat-hub.service';
+import { ChatHubOfflineError, ChatHubService } from './chat-hub.service';
 
 const PAGE_SIZE = 40;
 /**
@@ -25,8 +25,6 @@ const PAGE_SIZE = 40;
  * on mid-range mobile.
  */
 const MAX_LOADED_MESSAGES = 500;
-/** How long a hub-sent message may stay unacknowledged before it is marked failed. */
-const ECHO_TIMEOUT_MS = 12_000;
 /** How long a typing indicator survives without a follow-up event. */
 const TYPING_TTL_MS = 5_000;
 /** Minimum gap between two `SendTypingIndicator(true)` calls for one conversation. */
@@ -35,6 +33,12 @@ const TYPING_THROTTLE_MS = 2_000;
 interface PageState {
   hasMore: boolean;
   nextCursor: string | null;
+}
+
+/** What a thread needs about read state: my own last read, and how far everybody else got. */
+interface ReadReceipts {
+  mine: string | null;
+  othersReadAt: number;
 }
 
 /**
@@ -59,13 +63,11 @@ export class ChatStoreService {
   private readonly conversationState = signal<ConversationSummary[]>([]);
   private readonly messagesState = signal<ReadonlyMap<string, ChatMessage[]>>(new Map());
   private readonly pageState = signal<ReadonlyMap<string, PageState>>(new Map());
-  private readonly receiptsState = signal<
-    ReadonlyMap<string, ReadonlyMap<string, MessageReadReceipt>>
-  >(new Map());
+  private readonly receiptsState = signal<ReadonlyMap<string, ReadReceipts>>(new Map());
   private readonly typingState = signal<ReadonlyMap<string, TypingIndicator[]>>(new Map());
   private readonly onlineState = signal<ReadonlyMap<string, boolean>>(new Map());
   /** Messages written locally and not acknowledged by the server yet. */
-  private readonly pendingState = signal<ReadonlyMap<string, PendingMessage[]>>(new Map());
+  private readonly pendingState = signal<PendingMessage[]>([]);
   private readonly activeIdState = signal<string | null>(null);
 
   public readonly connectionState = this.hub.state;
@@ -77,9 +79,6 @@ export class ChatStoreService {
   public readonly currentUserId = computed(() => this.auth.user()?.id ?? null);
   public readonly activeConversationId = this.activeIdState.asReadonly();
 
-  /** Outbox for the open thread: rows awaiting an ack, or failed to send. */
-  public readonly pending = this.pendingState.asReadonly();
-
   // Derived state
   public readonly conversations = computed<ConversationView[]>(() => {
     const me = this.currentUserId();
@@ -90,6 +89,7 @@ export class ChatStoreService {
     const unknownContact = this.translate.instant('CHAT.UNKNOWN_CONTACT');
     const youPrefix = this.translate.instant('CHAT.YOU_PREFIX');
     const onlineLabel = this.translate.instant('CHAT.PRESENCE.ONLINE');
+    const memberSeparator = this.language.lang() === 'ar' ? '، ' : ', ';
 
     return [...this.conversationState()]
       .sort((a, b) => this.sortKey(b).localeCompare(this.sortKey(a)))
@@ -103,7 +103,7 @@ export class ChatStoreService {
             otherContacts
               .map((contact) => contact?.name)
               .filter((name): name is string => !!name)
-              .join('، ') ||
+              .join(memberSeparator) ||
             unknownContact
           : otherContacts[0]?.name || unknownContact;
 
@@ -157,10 +157,16 @@ export class ChatStoreService {
     return (this.typingState().get(id) ?? []).filter((indicator) => indicator.userId !== me);
   });
 
-  /** Read receipts of the open thread, keyed by reader id. */
-  public readonly activeReceipts = computed<ReadonlyMap<string, MessageReadReceipt>>(() => {
+  /** Outbox for the open thread: rows awaiting an ack, or failed to send. */
+  public readonly activePending = computed<PendingMessage[]>(() => {
     const id = this.activeIdState();
-    return id ? (this.receiptsState().get(id) ?? new Map()) : new Map();
+    return id ? this.pendingState().filter((entry) => entry.conversationId === id) : [];
+  });
+
+  /** How far everybody else has read the open thread; compare against a message timestamp. */
+  public readonly activeReadAt = computed<number>(() => {
+    const id = this.activeIdState();
+    return id ? (this.receiptsState().get(id)?.othersReadAt ?? 0) : 0;
   });
 
   public readonly hasOlderMessages = computed<boolean>(() => {
@@ -173,13 +179,12 @@ export class ChatStoreService {
   );
 
   // ── Internal bookkeeping ───────────────────────────────────────────────
-  private connectedForUser: string | null = null;
   private connectionAttempt: Promise<void> | null = null;
+  /** Bumped by `disconnect()`; responses that land after logout are dropped. */
+  private sessionGeneration = 0;
   private readonly markReadInFlight = new Set<string>();
   private readonly typingSentAt = new Map<string, number>();
   private readonly typingTimers = new Map<string, ReturnType<typeof setTimeout>>();
-  /** Watchdogs for hub-sent messages that have not been echoed back yet. */
-  private readonly echoTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
   constructor() {
     // Follow the session: connect after login/refresh, tear down on logout.
@@ -189,7 +194,7 @@ export class ChatStoreService {
 
       if (ready && userId) {
         void this.ensureConnected();
-      } else if (!ready && this.connectedForUser) {
+      } else if (!ready) {
         void this.disconnect();
       }
     });
@@ -234,22 +239,18 @@ export class ChatStoreService {
 
   /** Opens the hub (idempotent) and hydrates the conversation list. */
   public async ensureConnected(): Promise<void> {
-    const userId = this.currentUserId();
-    if (!userId || this.connectedForUser === userId) return;
+    if (!this.currentUserId()) return;
     if (this.connectionAttempt) return this.connectionAttempt;
 
     this.connectionAttempt = (async () => {
       try {
         await this.hub.connect();
-        this.connectedForUser = userId;
       } catch {
         // Realtime is optional: the REST endpoints still fill the screens, and
         // the page retries the socket whenever it is opened again.
-        this.connectedForUser = null;
       }
 
       try {
-        await this.directory.ensureLoaded();
         await this.refreshConversations();
       } finally {
         this.connectionAttempt = null;
@@ -259,15 +260,10 @@ export class ChatStoreService {
     return this.connectionAttempt;
   }
 
-  /** Manual retry used by the messages page when the socket is down. */
-  public async retryConnection(): Promise<void> {
-    this.connectedForUser = null;
-    await this.ensureConnected();
-  }
-
   /** Closes the socket and forgets everything tied to the previous session. */
   public async disconnect(): Promise<void> {
-    this.connectedForUser = null;
+    this.sessionGeneration += 1;
+    this.directory.reset();
     await this.hub.disconnect();
 
     this.conversationState.set([]);
@@ -276,21 +272,21 @@ export class ChatStoreService {
     this.receiptsState.set(new Map());
     this.typingState.set(new Map());
     this.onlineState.set(new Map());
-    this.pendingState.set(new Map());
+    this.pendingState.set([]);
     this.activeIdState.set(null);
     this.hasLoadedConversations.set(false);
-
-    this.echoTimers.forEach((timer) => clearTimeout(timer));
-    this.echoTimers.clear();
   }
 
   // ── Conversation loading ───────────────────────────────────────────────
 
   public async refreshConversations(): Promise<void> {
+    const generation = this.sessionGeneration;
     this.isLoadingConversations.set(true);
 
     try {
       const conversations = await firstValueFrom(this.api.getConversations());
+      if (generation !== this.sessionGeneration) return;
+
       this.conversationState.set(conversations ?? []);
       this.hasLoadedConversations.set(true);
 
@@ -300,9 +296,12 @@ export class ChatStoreService {
             this.hub.joinConversation(conversation.id).catch(() => undefined),
           ),
         );
+        if (generation !== this.sessionGeneration) return;
       }
 
       await this.directory.ensureLoaded();
+      if (generation !== this.sessionGeneration) return;
+
       const me = this.currentUserId();
       const memberIds = (conversations ?? [])
         .flatMap((conversation) => conversation.memberUserIds)
@@ -323,7 +322,7 @@ export class ChatStoreService {
     // while the socket was down was never joined — without this the server has
     // nowhere to echo the sender's own messages.
     if (this.hub.isConnected) {
-      void this.hub.joinConversation(conversationId).catch(() => undefined);
+      await this.hub.joinConversation(conversationId).catch(() => undefined);
     }
 
     if (!this.messagesState().has(conversationId)) {
@@ -402,32 +401,19 @@ export class ChatStoreService {
   }
 
   private async deliver(pending: PendingMessage): Promise<void> {
-    const { conversationId, content, id, senderId, sentAt } = pending;
-
-    if (this.hub.isConnected) {
-      try {
-        await this.hub.sendMessage(conversationId, content);
-        // The server broadcasts the stored message back to the group. If that
-        // echo never lands (connection not in the group yet, outbox delay), we
-        // ask the API whether the message was actually stored rather than
-        // assuming the send failed.
-        this.armEchoWatchdog(pending);
-        return;
-      } catch (error) {
-        console.warn('[Chat] hub send failed, falling back to REST', error);
-      }
-    }
+    const { conversationId, content, id, clientMessageId } = pending;
 
     try {
-      const messageId = await firstValueFrom(this.api.sendMessage(conversationId, content));
+      // The same clientMessageId on every attempt makes the retry idempotent.
+      const message = this.hub.isConnected
+        ? await this.hub.sendMessage(conversationId, content, clientMessageId)
+        : await firstValueFrom(this.api.sendMessage(conversationId, content, clientMessageId));
+
       this.removePending(id);
-      this.handleIncomingMessage(
-        { id: messageId, conversationId, senderId, content, sentAt },
-        false,
-      );
+      this.handleIncomingMessage(message);
     } catch (error) {
-      console.warn('[Chat] REST send failed, verifying delivery', error);
-      await this.verifyDelivery(pending, error);
+      this.patchPending(id, { delivery: 'failed' });
+      this.reportError(error, 'CHAT.ERRORS.SEND');
     }
   }
 
@@ -439,136 +425,26 @@ export class ChatStoreService {
       content,
       sentAt: new Date().toISOString(),
       delivery: 'sending',
+      clientMessageId: crypto.randomUUID(),
     };
 
-    this.pendingState.update((current) => {
-      const next = new Map(current);
-      next.set(conversationId, [...(next.get(conversationId) ?? []), pending]);
-      return next;
-    });
+    this.pendingState.update((current) => [...current, pending]);
 
     return pending;
   }
 
   private patchPending(localId: string, patch: Partial<PendingMessage>): void {
-    this.pendingState.update((current) => {
-      let changed = false;
-
-      const next = new Map(current);
-      for (const [conversationId, list] of next) {
-        if (!list.some((entry) => entry.id === localId)) continue;
-
-        next.set(
-          conversationId,
-          list.map((entry) => (entry.id === localId ? { ...entry, ...patch } : entry)),
-        );
-        changed = true;
-      }
-
-      return changed ? next : current;
-    });
-  }
-
-  private removePending(localId: string): void {
-    this.clearEchoTimer(localId);
-
-    this.pendingState.update((current) => {
-      let changed = false;
-      const next = new Map(current);
-
-      for (const [conversationId, list] of next) {
-        const filtered = list.filter((entry) => entry.id !== localId);
-        if (filtered.length === list.length) continue;
-
-        next.set(conversationId, filtered);
-        changed = true;
-      }
-
-      return changed ? next : current;
-    });
-  }
-
-  private findPending(localId: string): PendingMessage | undefined {
-    for (const list of this.pendingState().values()) {
-      const match = list.find((entry) => entry.id === localId);
-      if (match) return match;
-    }
-
-    return undefined;
-  }
-
-  /** Drops the optimistic row that a server message supersedes. */
-  private resolveEcho(conversationId: string, message: ChatMessage): void {
-    if (message.senderId !== this.currentUserId()) return;
-
-    const pending = this.pendingState().get(conversationId) ?? [];
-    if (pending.length === 0) return;
-
-    const normalize = (value: string) => value.replace(/\s+/g, ' ').trim();
-
-    // The server may trim/collapse the text it stores, so fall back to the oldest
-    // unanswered row — echoes come back in send order.
-    const match =
-      pending.find((entry) => normalize(entry.content) === normalize(message.content)) ??
-      pending[0];
-
-    this.removePending(match.id);
-  }
-
-  /**
-   * The echo is not guaranteed — the connection may not have joined the group
-   * yet, the outbox may be slow, or the server may normalise the text. Ask the
-   * API before declaring the send failed, so a stored message never shows a
-   * retry button.
-   */
-  private async verifyDelivery(pending: PendingMessage, cause?: unknown): Promise<void> {
-    if (!this.findPending(pending.id)) return; // the echo already resolved it
-
-    const normalize = (value: string) => value.replace(/\s+/g, ' ').trim();
-
-    try {
-      const page = await firstValueFrom(
-        this.api.getMessages(pending.conversationId, null, PAGE_SIZE),
-      );
-
-      const stored = (page.items ?? []).find(
-        (message) =>
-          message.senderId === pending.senderId &&
-          normalize(message.content) === normalize(pending.content),
-      );
-
-      if (stored) {
-        this.removePending(pending.id);
-        this.handleIncomingMessage(stored, false);
-        return;
-      }
-    } catch (error) {
-      console.warn('[Chat] delivery verification failed', error);
-    }
-
-    this.patchPending(pending.id, { delivery: 'failed' });
-
-    if (cause) this.reportError(cause, 'CHAT.ERRORS.SEND');
-  }
-
-  private armEchoWatchdog(pending: PendingMessage): void {
-    this.clearEchoTimer(pending.id);
-
-    this.echoTimers.set(
-      pending.id,
-      setTimeout(() => {
-        this.echoTimers.delete(pending.id);
-        void this.verifyDelivery(pending);
-      }, ECHO_TIMEOUT_MS),
+    this.pendingState.update((current) =>
+      current.map((entry) => (entry.id === localId ? { ...entry, ...patch } : entry)),
     );
   }
 
-  private clearEchoTimer(localId: string): void {
-    const timer = this.echoTimers.get(localId);
-    if (!timer) return;
+  private removePending(localId: string): void {
+    this.pendingState.update((current) => current.filter((entry) => entry.id !== localId));
+  }
 
-    clearTimeout(timer);
-    this.echoTimers.delete(localId);
+  private findPending(localId: string): PendingMessage | undefined {
+    return this.pendingState().find((entry) => entry.id === localId);
   }
 
   /** Throttled typing heartbeat for the open conversation. */
@@ -607,10 +483,8 @@ export class ChatStoreService {
 
   // ── Realtime handlers ──────────────────────────────────────────────────
 
-  private handleIncomingMessage(message: ChatMessage, resolvePendingEcho = true): void {
+  private handleIncomingMessage(message: ChatMessage): void {
     const me = this.currentUserId();
-
-    if (resolvePendingEcho) this.resolveEcho(message.conversationId, message);
 
     this.mergeMessages(message.conversationId, [message]);
     this.clearTyping(message.conversationId, message.senderId);
@@ -632,7 +506,6 @@ export class ChatStoreService {
       lastMessageAt: message.sentAt,
       lastMessageContent: message.content,
       lastMessageSenderId: message.senderId,
-      unreadCount: message.senderId === me || isActive ? 0 : conversation.unreadCount + 1,
     }));
 
     if (isActive && message.senderId !== me) {
@@ -684,78 +557,102 @@ export class ChatStoreService {
   }
 
   private storeReceipt(receipt: MessageReadReceipt): void {
+    const me = this.currentUserId();
+    const isMine = receipt.userId === me;
+
     this.receiptsState.update((current) => {
       const next = new Map(current);
-      const conversationReceipts = new Map(next.get(receipt.conversationId) ?? []);
-      conversationReceipts.set(receipt.userId, receipt);
-      next.set(receipt.conversationId, conversationReceipts);
+      const existing = next.get(receipt.conversationId) ?? { mine: null, othersReadAt: 0 };
+
+      next.set(receipt.conversationId, {
+        mine: isMine ? receipt.lastReadMessageId : existing.mine,
+        othersReadAt: isMine
+          ? existing.othersReadAt
+          : Math.max(existing.othersReadAt, this.timeOf(receipt.readAt)),
+      });
       return next;
     });
 
-    if (receipt.userId === this.currentUserId()) {
+    if (isMine) {
       this.patchConversation(receipt.conversationId, () => ({ unreadCount: 0 }));
     }
   }
-
   private async resyncAfterReconnect(): Promise<void> {
-    this.connectedForUser = this.currentUserId();
     await this.refreshConversations();
 
     const activeId = this.activeIdState();
-    if (activeId) {
-      await this.loadNewestMessages(activeId, true);
-      this.markConversationRead(activeId);
+    if (!activeId) return;
+
+    const loaded = await this.loadNewestMessages(activeId, true);
+
+    if (loaded && this.activeIdState() === activeId) {
+      await this.markConversationRead(activeId);
     }
   }
 
   // ── Helpers ────────────────────────────────────────────────────────────
 
-  private async loadNewestMessages(conversationId: string, force = false): Promise<void> {
-    if (!force && this.messagesState().has(conversationId)) return;
+  private async loadNewestMessages(conversationId: string, force = false): Promise<boolean> {
+    if (!force && this.messagesState().has(conversationId)) return true;
 
     this.isLoadingMessages.set(true);
 
     try {
       const page = await firstValueFrom(this.api.getMessages(conversationId, null, PAGE_SIZE));
+
       this.mergeMessages(conversationId, page.items ?? []);
       this.setPageState(conversationId, !!page.hasMore, page.nextCursor ?? null);
+
+      return true;
     } catch (error) {
       this.reportError(error, 'CHAT.ERRORS.LOAD_MESSAGES');
+      return false;
     } finally {
       this.isLoadingMessages.set(false);
     }
   }
 
-  private markConversationRead(conversationId: string): void {
+  private async markConversationRead(conversationId: string): Promise<void> {
     const me = this.currentUserId();
-    const messages = this.messagesState().get(conversationId);
-    const lastMessage = messages?.[messages.length - 1];
+    const lastMessage = this.lastMessageOf(conversationId);
 
     if (!me || !lastMessage || this.markReadInFlight.has(conversationId)) return;
-    if (this.receiptsState().get(conversationId)?.get(me)?.lastReadMessageId === lastMessage.id) {
-      return;
-    }
+    if (this.receiptsState().get(conversationId)?.mine === lastMessage.id) return;
 
     this.markReadInFlight.add(conversationId);
+    let marked = false;
 
-    const applyLocally = () => {
+    try {
+      if (this.hub.isConnected) {
+        await this.hub.markAsRead(conversationId, lastMessage.id);
+      } else {
+        await firstValueFrom(this.api.markAsRead(conversationId, lastMessage.id));
+      }
+
       this.storeReceipt({
         conversationId,
         userId: me,
         lastReadMessageId: lastMessage.id,
         readAt: new Date().toISOString(),
       });
+
       this.patchConversation(conversationId, () => ({ unreadCount: 0 }));
-    };
+      marked = true;
+    } catch {
+      // Keep the local read state unchanged if the server request fails.
+    } finally {
+      this.markReadInFlight.delete(conversationId);
+    }
 
-    const request = this.hub.isConnected
-      ? this.hub.markAsRead(conversationId, lastMessage.id)
-      : firstValueFrom(this.api.markAsRead(conversationId, lastMessage.id)).then(() => undefined);
+    // A message that arrived while the request was in flight still needs a receipt.
+    if (marked && this.lastMessageOf(conversationId)?.id !== lastMessage.id) {
+      void this.markConversationRead(conversationId);
+    }
+  }
 
-    request
-      .then(applyLocally)
-      .catch(() => undefined)
-      .finally(() => this.markReadInFlight.delete(conversationId));
+  private lastMessageOf(conversationId: string): ChatMessage | undefined {
+    const messages = this.messagesState().get(conversationId);
+    return messages?.[messages.length - 1];
   }
 
   private mergeMessages(conversationId: string, incoming: ChatMessage[]): void {
@@ -811,7 +708,11 @@ export class ChatStoreService {
 
   private reportError(error: unknown, fallbackKey: string): void {
     const message =
-      error instanceof Error && error.message ? error.message : this.translate.instant(fallbackKey);
+      error instanceof ChatHubOfflineError
+        ? this.translate.instant('CHAT.ERRORS.OFFLINE')
+        : error instanceof Error && error.message
+          ? error.message
+          : this.translate.instant(fallbackKey);
 
     toast.error(message);
   }

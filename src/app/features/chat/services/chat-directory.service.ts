@@ -51,11 +51,13 @@ export class ChatDirectoryService {
 
   private readonly contactsSignal = signal<ReadonlyMap<string, ChatContact>>(new Map());
   public readonly contacts = this.contactsSignal.asReadonly();
-  public readonly isLoading = signal(false);
+  private readonly isLoading = signal(false);
 
   private loadedForRole: string | null = null;
   private loadPromise: Promise<void> | null = null;
   private readonly resolving = new Set<string>();
+  /** Bumped by `reset()` so a load started for the previous session is discarded. */
+  private generation = 0;
 
   /** The role's address book, already filtered by the contactability policy. */
   public allContacts(): ChatContact[] {
@@ -66,6 +68,16 @@ export class ChatDirectoryService {
     return this.contactsSignal().get(userId);
   }
 
+  /** Drops the address book on logout/account switch; in-flight loads are discarded. */
+  public reset(): void {
+    this.generation += 1;
+    this.contactsSignal.set(new Map());
+    this.loadedForRole = null;
+    this.loadPromise = null;
+    this.isLoading.set(false);
+    this.resolving.clear();
+  }
+
   /** Loads the role directory once per session (and again after switching accounts). */
   public ensureLoaded(): Promise<void> {
     const role = (this.auth.role() ?? '').toLowerCase();
@@ -74,10 +86,12 @@ export class ChatDirectoryService {
     if (this.loadedForRole === role && !this.isLoading()) return Promise.resolve();
     if (this.loadPromise) return this.loadPromise;
 
+    const generation = this.generation;
     this.isLoading.set(true);
 
     this.loadPromise = this.fetchDirectory(role)
       .then((contacts) => {
+        if (generation !== this.generation) return;
         this.merge(contacts);
         this.loadedForRole = role;
       })
@@ -85,6 +99,7 @@ export class ChatDirectoryService {
         // A failed directory only costs display names; the chat itself keeps working.
       })
       .finally(() => {
+        if (generation !== this.generation) return;
         this.isLoading.set(false);
         this.loadPromise = null;
       });
@@ -98,6 +113,7 @@ export class ChatDirectoryService {
    */
   public async resolve(ids: readonly string[]): Promise<void> {
     const pending = new Set(ids.filter((id) => !!id && !this.contactsSignal().has(id)));
+    const generation = this.generation;
     let rounds = 0;
 
     // Teacher profiles are fetched in small parallel batches to stay gentle on the API.
@@ -112,6 +128,7 @@ export class ChatDirectoryService {
       });
 
       const resolved = await Promise.all(batch.map((id) => this.fetchTeacherProfile(id)));
+      if (generation !== this.generation) return;
       this.merge(resolved.filter((contact): contact is ChatContact => !!contact));
       batch.forEach((id) => this.resolving.delete(id));
       rounds += 1;

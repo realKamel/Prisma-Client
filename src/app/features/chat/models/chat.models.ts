@@ -124,15 +124,14 @@ export type MessageDelivery = 'sent' | 'sending' | 'failed';
 
 /** A locally written message the server has not acknowledged yet. */
 export interface PendingMessage {
-  /** Local id, never sent to the server. */
   id: string;
+  clientMessageId: string;
   conversationId: string;
   senderId: string;
   content: string;
   sentAt: string;
   delivery: 'sending' | 'failed';
 }
-
 /** One row of the virtualised thread: either a day divider or a message bubble. */
 export type ThreadItem =
   | {
