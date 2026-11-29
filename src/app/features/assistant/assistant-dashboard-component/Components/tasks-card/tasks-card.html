@@ -1,0 +1,64 @@
+<section
+  class="bg-surface border-border rounded-20 border p-6"
+  ngmMotion
+  [initial]="{ opacity: 0, y: 20 }"
+  [animate]="{ opacity: 1, y: 0 }"
+  [transition]="{ type: 'spring', stiffness: 280, damping: 26, delay: 0.25 }"
+>
+  <div class="mb-4">
+    <h2 class="text-ink m-0 text-base font-black">
+      {{ 'ASSISTANT.DASHBOARD.TASKS.TITLE' | translate }}
+    </h2>
+    <p class="text-muted mt-0.5 mb-0 text-xs">
+      {{ 'ASSISTANT.DASHBOARD.TASKS.SUBTITLE' | translate }}
+    </p>
+  </div>
+
+  @if (pending().length) {
+    <ul class="m-0 flex list-none flex-col gap-1 p-0">
+      @for (task of pending(); track task.id; let i = $index) {
+        @let s = styleOf(task.id);
+        <li
+          ngmMotion
+          [initial]="{ opacity: 0, x: -12 }"
+          [animate]="{ opacity: 1, x: 0 }"
+          [transition]="{ type: 'spring', stiffness: 300, damping: 28, delay: 0.35 + i * 0.06 }"
+        >
+          <a
+            [routerLink]="s.route"
+            class="group hover:bg-primary/10 flex items-center gap-3 rounded-xl px-3 py-3 no-underline transition-colors duration-150"
+          >
+            <div
+              class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-6"
+              [class]="s.tone"
+            >
+              <ng-icon [name]="s.icon" class="text-base" />
+            </div>
+            <span class="text-ink min-w-0 flex-1 text-sm font-bold">
+              {{ 'ASSISTANT.DASHBOARD.TASKS.' + task.id.toUpperCase() | translate }}
+            </span>
+            <span class="rounded-full px-2.5 py-0.5 text-xs font-black" [class]="s.tone">
+              {{ fmt(task.count) }}
+            </span>
+            <ng-icon
+              name="lucideChevronRight"
+              class="text-muted text-base transition-transform duration-150 group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
+            />
+          </a>
+        </li>
+      }
+    </ul>
+  } @else {
+    <div class="flex flex-col items-center gap-2 py-6 text-center">
+      <div class="bg-mint/15 text-mint flex h-10 w-10 items-center justify-center rounded-full">
+        <ng-icon name="lucideCheck" class="text-lg" />
+      </div>
+      <p class="text-ink m-0 text-sm font-bold">
+        {{ 'ASSISTANT.DASHBOARD.TASKS.EMPTY_TITLE' | translate }}
+      </p>
+      <p class="text-muted m-0 text-xs">
+        {{ 'ASSISTANT.DASHBOARD.TASKS.EMPTY_DESCRIPTION' | translate }}
+      </p>
+    </div>
+  }
+</section>

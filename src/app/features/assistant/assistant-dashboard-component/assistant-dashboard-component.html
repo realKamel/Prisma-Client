@@ -1,86 +1,79 @@
-<!-- Loading state -->
-@if (loading()) {
-  <div class="flex min-h-dvh items-center justify-center">
-    <div class="flex flex-col items-center gap-3">
-      <div
-        class="border-primary-light h-10 w-10 animate-spin rounded-full border-2 border-t-transparent"
-      ></div>
-      <p class="text-muted text-sm">جاري التحميل…</p>
-    </div>
-  </div>
-}
-
-<!-- Error state -->
-@else if (error()) {
-  <div class="flex min-h-dvh items-center justify-center">
-    <div class="text-center">
-      <ng-icon
-        name="bootstrapWifiOff"
-        class="text-coral mb-3 block text-[40px]"
-      ></ng-icon>
-      <p class="text-ink text-base font-bold">تعذّر تحميل البيانات</p>
-      <p class="text-muted text-sm">تحقق من الاتصال أو حاول مرة أخرى</p>
-    </div>
-  </div>
-}
-
-<!-- Dashboard content -->
-@else if (data(); as dashboardData) {
+@if (dashboard.isLoading()) {
   <div
-    class="mx-auto max-w-7xl p-4 pt-20 md:p-6 lg:p-8"
-    ngmMotion
-    [initial]="{ opacity: 0, y: 16 }"
-    [animate]="{ opacity: 1, y: 0 }"
-    [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
+    class="mx-auto flex max-w-7xl flex-col gap-8 p-4 pt-20 md:p-6 lg:p-8"
+    role="status"
+    aria-busy="true"
   >
-    <!-- Page header -->
-    <div
-      ngmMotion
-      [initial]="{ opacity: 0, y: -10 }"
-      [animate]="{ opacity: 1, y: 0 }"
-      [transition]="{ type: 'spring', stiffness: 280, damping: 26, delay: 0.05 }"
-    >
-      <app-dashboard-header
-        [teacherName]="dashboardData.teacher?.name"
-        [supervisorName]="dashboardData.teacher?.supervisorName"
-      />
+    <span class="sr-only">{{ 'ASSISTANT.DASHBOARD.STATE.LOADING' | translate }}</span>
+
+    <div class="flex flex-col gap-3">
+      <div class="bg-surface-subtle h-9 w-64 max-w-full animate-pulse rounded-xl motion-reduce:animate-none"></div>
+      <div class="bg-surface-subtle h-4 w-80 max-w-full animate-pulse rounded-lg motion-reduce:animate-none"></div>
     </div>
-    <!-- KPI strip -->
-    <div
-      ngmMotion
-      [initial]="{ opacity: 0, y: 16 }"
-      [animate]="{ opacity: 1, y: 0 }"
-      [transition]="{ type: 'spring', stiffness: 280, damping: 26, delay: 0.1 }"
-    >
-      <app-kpi-strip [kpis]="dashboardData.kpis ?? []" />
+
+    <div class="grid grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] gap-4">
+      @for (_ of skeletonCards; track $index) {
+        <div class="bg-surface border-border rounded-card h-36 animate-pulse border motion-reduce:animate-none"></div>
+      }
     </div>
-    <!-- 2-column grid: activity | permissions + quick access -->
-    <div
-      class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_320px]"
-      ngmMotion
-      [initial]="{ opacity: 0, y: 20 }"
-      [animate]="{ opacity: 1, y: 0 }"
-      [transition]="{ type: 'spring', stiffness: 280, damping: 26, delay: 0.16 }"
-    >
-      <!-- LEFT: Activity feed -->
-      <app-activity-feed
-        [activities]="dashboardData.activities ?? []"
-        ngmMotion
-        [initial]="{ opacity: 0, x: -12 }"
-        [animate]="{ opacity: 1, x: 0 }"
-        [transition]="{ type: 'spring', stiffness: 300, damping: 28, delay: 0.22 }"
-      />
-      <!-- RIGHT: stacked cards -->
-      <div
-        class="flex flex-col gap-6"
-        ngmMotion
-        [initial]="{ opacity: 0, x: 12 }"
-        [animate]="{ opacity: 1, x: 0 }"
-        [transition]="{ type: 'spring', stiffness: 300, damping: 28, delay: 0.28 }"
+
+    <div class="bg-surface border-border rounded-20 h-72 animate-pulse border motion-reduce:animate-none"></div>
+  </div>
+} @else if (dashboard.error()) {
+  <div class="flex min-h-dvh items-center justify-center p-4">
+    <div class="flex flex-col items-center gap-1 text-center">
+      <ng-icon name="lucideWifiOff" class="text-coral mb-3 block text-[40px]" />
+      <p class="text-ink text-base font-bold">
+        {{ 'ASSISTANT.DASHBOARD.STATE.ERROR_TITLE' | translate }}
+      </p>
+      <p class="text-muted mb-4 text-sm">
+        {{ 'ASSISTANT.DASHBOARD.STATE.ERROR_DESCRIPTION' | translate }}
+      </p>
+      <button
+        type="button"
+        (click)="dashboard.reload()"
+        class="text-primary-light bg-primary/15 hover:bg-primary/25 flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold transition-colors duration-150"
       >
-        <app-permissions-card [permissions]="dashboardData.permissions ?? []" />
-        <!-- <app-quick-access    [items]="data.quickAccess" /> -->
+        <ng-icon name="lucideRotateCw" class="text-sm" />
+        {{ 'ASSISTANT.DASHBOARD.STATE.RETRY' | translate }}
+      </button>
+    </div>
+  </div>
+} @else if (dashboard.value(); as data) {
+  <div class="mx-auto flex max-w-7xl flex-col gap-8 p-4 pt-20 md:p-6 lg:p-8">
+    <div appTourStep="assistant-welcome-hero">
+      <app-dashboard-header
+        [name]="data.teacher.name"
+        [supervisorName]="data.teacher.supervisorName"
+      />
+    </div>
+
+    @if (data.kpis.length) {
+      <div appTourStep="assistant-welcome-kpis">
+        <app-kpi-strip [kpis]="data.kpis" />
       </div>
+    } @else {
+      <div class="bg-surface border-border rounded-20 flex items-center gap-4 border p-6">
+        <div
+          class="bg-primary/15 text-primary-light flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
+        >
+          <ng-icon name="lucideInfo" class="text-lg" />
+        </div>
+        <div>
+          <p class="text-ink m-0 text-sm font-bold">
+            {{ 'ASSISTANT.DASHBOARD.EMPTY.TITLE' | translate }}
+          </p>
+          <p class="text-muted mt-0.5 mb-0 text-xs">
+            {{ 'ASSISTANT.DASHBOARD.EMPTY.DESCRIPTION' | translate }}
+          </p>
+        </div>
+      </div>
+    }
+    <div appTourStep="assistant-welcome-tasks">
+      <app-tasks-card [tasks]="data.tasks" />
+    </div>
+    <div appTourStep="assistant-welcome-activity">
+      <app-activity-feed [activities]="data.activities" />
     </div>
   </div>
 }

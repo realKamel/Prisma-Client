@@ -69,10 +69,11 @@ import {
 import { NavItem } from '../../../../shared/models/navigation.model';
 import { ChatStoreService } from '../../../chat/services/chat-store.service';
 import { PolicyEnum } from '../../../teacher/pages/my-assistants/assistants.model';
+import { TourStepDirective } from '../../../../shared/directives/tour-step/tour-step.directive';
 
 @Component({
   selector: 'app-staff-side-bar',
-  imports: [RouterLink, RouterLinkActive, NgIcon, TranslatePipe, NgmMotionDirective],
+  imports: [RouterLink, RouterLinkActive, NgIcon, TranslatePipe, NgmMotionDirective, TourStepDirective],
   templateUrl: './staff-side-bar.html',
   viewProviders: [
     provideIcons({

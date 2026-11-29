@@ -61,18 +61,6 @@ export class LessonsTableComponent {
   public readonly deleteLesson = output<TeacherLesson>();
   public readonly retry = output<void>();
 
-  // Thumbnail URLs that failed to load. Keyed by URL (not lesson id), so a fresh link is tried again.
-  private readonly brokenImages = signal<ReadonlySet<string>>(new Set());
-
-  protected showThumb(lesson: TeacherLesson): boolean {
-    return !!lesson.thumbnailUrl && !this.brokenImages().has(lesson.thumbnailUrl);
-  }
-
-  protected onImageError(url: string | null): void {
-    if (!url) return;
-    this.brokenImages.update((set) => new Set(set).add(url));
-  }
-
   protected readonly statusLabelKeys: Record<string, string> = {
     active: 'TEACHER_LESSONS_PAGE.LESSONS_TABLE.STATUS.ACTIVE',
     hidden: 'TEACHER_LESSONS_PAGE.LESSONS_TABLE.STATUS.HIDDEN',

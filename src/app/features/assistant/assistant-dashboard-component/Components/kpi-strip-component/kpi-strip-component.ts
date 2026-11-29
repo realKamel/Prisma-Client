@@ -1,93 +1,82 @@
-import { DecimalPipe, isPlatformBrowser } from '@angular/common';
-import {
-  AfterViewInit,
-  Component,
-  ElementRef,
-  PLATFORM_ID,
-  inject,
-  input,
-  viewChildren,
-} from '@angular/core';
-import { bootstrapArrowDownLeft, bootstrapArrowUpRight } from '@ng-icons/bootstrap-icons';
+import { Component, DestroyRef, LOCALE_ID, afterNextRender, inject, input, signal } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
+import {
+  lucideBookOpen,
+  lucideClipboardCheck,
+  lucideTrendingDown,
+  lucideTrendingUp,
+  lucideUsers,
+} from '@ng-icons/lucide';
+import { TranslatePipe } from '@ngx-translate/core';
+import { NgmMotionDirective } from '@scripttype/ng-motion';
 import { KpiTile } from '../../../models/assistant-dashboard.model';
+
+interface KpiStyle {
+  icon: string;
+  tone: string;
+}
+
+const KPI_STYLES: Record<string, KpiStyle> = {
+  students: { icon: 'lucideUsers', tone: 'bg-primary/15 text-primary-light' },
+  quizzes: { icon: 'lucideClipboardCheck', tone: 'bg-mint/15 text-mint' },
+  lessons: { icon: 'lucideBookOpen', tone: 'bg-coral/15 text-coral' },
+};
 
 @Component({
   selector: 'app-kpi-strip',
-  providers: [DecimalPipe],
-  imports: [NgIcon],
+  imports: [NgIcon, NgmMotionDirective, TranslatePipe],
   templateUrl: './kpi-strip-component.html',
   viewProviders: [
     provideIcons({
-      bootstrapArrowUpRight,
-      bootstrapArrowDownLeft,
+      lucideUsers,
+      lucideClipboardCheck,
+      lucideBookOpen,
+      lucideTrendingUp,
+      lucideTrendingDown,
     }),
   ],
 })
-export class KpiStripComponent implements AfterViewInit {
+export class KpiStripComponent {
   readonly kpis = input<KpiTile[]>([]);
-  private readonly numberPipe = inject(DecimalPipe);
-  readonly counterEls = viewChildren<ElementRef<HTMLSpanElement>>('counter');
 
-  private platformId = inject(PLATFORM_ID);
+  /** 0 → 1, eased; the template multiplies each KPI value by it. */
+  protected readonly progress = signal(0);
 
-  ngAfterViewInit(): void {
-    if (!isPlatformBrowser(this.platformId)) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          this.counterEls().forEach((el, i) =>
-            this.animate(el.nativeElement, this.kpis()[i]?.value ?? 0),
-          );
-          observer.disconnect();
-        });
-      },
-      { threshold: 0.3 },
-    );
-    const counterEls = this.counterEls();
-    if (counterEls.at(0)!) observer.observe(counterEls.at(0)!.nativeElement.closest('.kpi-strip')!);
+  private readonly nf = new Intl.NumberFormat(inject(LOCALE_ID), { maximumFractionDigits: 0 });
+
+  constructor() {
+    const destroyRef = inject(DestroyRef);
+
+    afterNextRender(() => {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        this.progress.set(1);
+        return;
+      }
+
+      const duration = 1200;
+      const start = performance.now() + 300;
+      let frame = 0;
+
+      const tick = (now: number) => {
+        const t = Math.min(Math.max((now - start) / duration, 0), 1);
+        this.progress.set(1 - Math.pow(1 - t, 3));
+        if (t < 1) frame = requestAnimationFrame(tick);
+      };
+
+      frame = requestAnimationFrame(tick);
+      destroyRef.onDestroy(() => cancelAnimationFrame(frame));
+    });
   }
 
-  private animate(el: HTMLSpanElement, target: number): void {
-    const dur = 1200;
-    const start = performance.now();
-    const tick = (now: number) => {
-      const p = Math.min((now - start) / dur, 1);
-      const ease = 1 - Math.pow(1 - p, 3);
-      el.textContent = this.numberPipe.transform(Math.round(ease * target));
-      if (p < 1) requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
+  protected styleOf(id: string): KpiStyle {
+    return KPI_STYLES[id] ?? KPI_STYLES['students'];
   }
 
-  variantClasses(variant: string): {
-    bar: string;
-    valueStyle: string;
-    deltaStyle: string;
-  } {
-    const map: Record<string, { bar: string; valueStyle: string; deltaStyle: string }> = {
-      purple: {
-        bar: 'background:  var(--color-primary);',
-        valueStyle: 'color: var(--color-ink);',
-        deltaStyle: 'color: var(--color-primary-light);',
-      },
-      mint: {
-        bar: 'background: var(--color-mint);',
-        valueStyle: 'color: var(--color-ink);',
-        deltaStyle: 'color: var(--color-mint);',
-      },
-      star: {
-        bar: 'background: var(--color-star);',
-        valueStyle: 'color: var(--color-ink);',
-        deltaStyle: 'color: var(--color-coral);', // matches screenshot: delta is coral/red on star card
-      },
-      coral: {
-        bar: 'background: var(--color-coral);',
-        valueStyle: 'color: var(--color-ink);',
-        deltaStyle: 'color: var(--color-mint);', // matches screenshot: delta is mint/green on coral card
-      },
-    };
-    return map[variant] ?? map['purple'];
+  protected key(id: string, part: 'LABEL' | 'UNIT' | 'UP' | 'DOWN'): string {
+    return `ASSISTANT.DASHBOARD.KPI.${id.toUpperCase()}.${part}`;
+  }
+
+  protected fmt(n: number): string {
+    return this.nf.format(Math.abs(n));
   }
 }

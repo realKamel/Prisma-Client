@@ -21,7 +21,6 @@ export class LessonCardComponent {
   private router = inject(Router);
   private readonly numberPipe = inject(DecimalPipe);
   public readonly lesson = input.required<Lesson>();
-  protected readonly imageError = signal(false);
 
   public readonly animationDelay = input(0);
 

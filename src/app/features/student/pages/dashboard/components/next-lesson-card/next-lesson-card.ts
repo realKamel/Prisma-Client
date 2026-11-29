@@ -19,7 +19,6 @@ import { ImagePlaceholderDirective } from '../../../../../../shared/directives/I
 })
 export class NextLessonCardComponent {
   public readonly lesson = input<NextLessonDto>();
-  imageError = signal(false);
   isLoading = signal(false);
   protected readonly progressPercent = computed(() => {
     const l = this.lesson();

@@ -1,5 +1,5 @@
 <div
-  ngmMotion
+  ngmMotion [appTourStep]="isTeacher() ? 'teacher-welcome-sidebar' : 'assistant-welcome-sidebar'"
   [initial]="{ opacity: 0 }"
   [animate]="{ opacity: 1 }"
   [transition]="fadeTransition"
@@ -7,7 +7,7 @@
 >
   <!-- Profile header: links to the profile editing page for teachers only;
        admins and assistants get the same block as plain, non-clickable text. -->
-  <a
+  <a appTourStep="teacher-welcome-profile"
     [routerLink]="profileRoute()"
     (click)="profileRoute() && closeMobileMenu.emit()"
     [attr.title]="profileRoute() ? ('SIDEBAR.PROFILE.EDIT' | translate) : null"
@@ -44,7 +44,7 @@
     </div>
   </a>
 
-  <nav
+  <nav appTourStep="teacher-welcome-sidebar"
     class="flex flex-1 scrollbar-none flex-col items-start gap-1 overflow-x-hidden overflow-y-auto p-3 [&::-webkit-scrollbar]:hidden"
   >
     @for (item of navItems(); track item.id; let i = $index) {

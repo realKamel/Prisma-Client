@@ -10,6 +10,7 @@ import {
 } from '@ng-icons/bootstrap-icons';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { ProfileLesson } from '../../../../../student/models/teacher-profile.model';
+import { ImagePlaceholderDirective } from '../../../../../../shared/directives/Image-placeholder/image-placeholder.directive';
 
 /**
  * Lesson card for the public teacher profile. The page is public and cached for every visitor,
@@ -17,7 +18,7 @@ import { ProfileLesson } from '../../../../../student/models/teacher-profile.mod
  */
 @Component({
   selector: 'app-profile-lesson-card',
-  imports: [RouterModule, NgIcon, CurrencyPipe],
+  imports: [RouterModule, NgIcon, CurrencyPipe, ImagePlaceholderDirective],
   templateUrl: './profile-lesson-card.html',
   viewProviders: [
     provideIcons({

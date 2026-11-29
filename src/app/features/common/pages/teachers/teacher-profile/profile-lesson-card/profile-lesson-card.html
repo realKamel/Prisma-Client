@@ -4,30 +4,12 @@
 >
   <!-- Cover, 16:9 -->
   <div class="relative aspect-video w-full shrink-0 overflow-hidden">
-    @if (lesson().imageThumbnailUrl && !imageError()) {
-      <img
+      <img appImagePlaceholder
         [src]="lesson().imageThumbnailUrl"
         [alt]="lesson().title"
-        (error)="imageError.set(true)"
         loading="lazy"
         class="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
       />
-    } @else {
-      <div
-        class="absolute inset-0 flex items-center justify-center text-white/85"
-        [style.background]="gradient()"
-      >
-        <div
-          class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(255,255,255,0.2),transparent_60%)]"
-          aria-hidden="true"
-        ></div>
-        <ng-icon
-          name="bootstrapBookFill"
-          class="relative h-10 w-10 transition-transform duration-500 group-hover:scale-110"
-          aria-hidden="true"
-        ></ng-icon>
-      </div>
-    }
   </div>
 
   <div class="flex min-w-0 flex-1 flex-col gap-3 p-4 sm:p-5">

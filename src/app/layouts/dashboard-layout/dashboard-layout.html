@@ -48,7 +48,7 @@
       ></div>
     }
 
-    <button
+    <button [appTourStep]="isTeacher() ? 'teacher-welcome-menu' : 'assistant-welcome-menu'"
       (click)="toggleMobileMenu()"
       [class]="mobileToggleClass()"
       [attr.aria-expanded]="mobileMenuOpen()"
