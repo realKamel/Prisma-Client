@@ -53,6 +53,8 @@ interface CropSource {
 })
 export class ImageUploadComponent {
   public readonly initialPreview = input<string | null>(null);
+  /** Hosts that upload the selected file themselves hide the built-in save action. */
+  public readonly showSaveButton = input(true);
   public readonly fileSelected = output<File | null>();
 
   protected readonly preview = signal<string | null>(null);
