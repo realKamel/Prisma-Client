@@ -4,32 +4,19 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { NgmMotionDirective } from '@scripttype/ng-motion';
-import {
-  ApexAxisChartSeries,
-  ApexChart,
-  ApexDataLabels,
-  ApexFill,
-  ApexGrid,
-  ApexLegend,
-  ApexMarkers,
-  ApexStates,
-  ApexStroke,
-  ApexTooltip,
-  ApexXAxis,
-  ApexYAxis,
-  ChartComponent,
-} from 'ng-apexcharts';
+import { ApexAxisChartSeries, ApexChart, ApexDataLabels, ApexFill, ApexGrid, ApexLegend, ApexMarkers, ApexStates, ApexStroke, ApexTooltip, ApexXAxis, ApexYAxis, ChartComponent } from 'ng-apexcharts';
 import { map } from 'rxjs';
 import { AuthStore } from '../../../../core/stores/auth.store';
 import { CountUpDirective } from '../../../../shared/directives/count-up/count-up.directive';
 import { Action, EarningEntry } from './models/dashboard.model';
 import { TeacherStore } from './stores/teacher-store';
 import {
-  lucideCompass, lucideListChecks, lucideMenu, lucideTrendingUp, lucideTrophy, lucideUser,
+  lucideCompass, lucideListChecks, lucideMenu, lucideTrendingUp, lucideTrophy, lucideUser, lucideCheck, lucideChevronRight
 } from '@ng-icons/lucide';
 import { TourStepDirective } from '../../../../shared/directives/tour-step/tour-step.directive';
 import { TOUR_KEYS, TourStep } from '../../../../core/models/tour.model';
 import { autoStartTour } from '../../../../core/services/tours/auto-start-tour';
+import { NgIcon, provideIcons } from '@ng-icons/core';
 
 type Range = 7 | 30;
 type ActivityTab = 'sales' | 'mine';
@@ -53,9 +40,20 @@ const T = 'TEACHER_DASHBOARD_PAGE';
     NgmMotionDirective,
     CountUpDirective,
     ChartComponent,
-    TourStepDirective
+    TourStepDirective,
+    NgIcon
   ],
   templateUrl: './new-teacher-dashboard.html',
+  viewProviders: provideIcons({
+    lucideCompass,
+    lucideListChecks,
+    lucideMenu,
+    lucideTrendingUp,
+    lucideTrophy,
+    lucideUser,
+    lucideCheck,
+    lucideChevronRight
+  }),
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NewTeacherDashboardComponent implements OnInit {
@@ -66,33 +64,44 @@ export class NewTeacherDashboardComponent implements OnInit {
 
   protected readonly firstName = computed(() => this.authStore.user()?.firstName);
   protected readonly secondName = computed(() => this.authStore.user()?.secondName);
-
- private tourSteps(): TourStep[] {
-  const P = 'TOUR.TEACHER.WELCOME';
-  const s = (id: string, key: string, extra: Partial<TourStep>): TourStep => ({
-    element: `[data-tour-step="teacher-welcome-${id}"]`,
-    titleKey: `${P}.${key}.TITLE`,
-    descriptionKey: `${P}.${key}.DESCRIPTION`,
-    ...extra,
+  protected readonly allTasks = computed(() => {
+    const main = this.featuredTask();
+    return main ? [main, ...this.otherTasks()] : [];
   });
+  protected readonly totalTasks = computed(() =>
+    this.allTasks().reduce((sum, t) => sum + t.count, 0),
+  );
+  private readonly maxTaskCount = computed(() => Math.max(1, ...this.allTasks().map((t) => t.count)));
 
-  const rtl = getComputedStyle(document.body).direction === 'rtl';
-  const side = rtl ? 'left' : 'right';
-  const isMobile = window.matchMedia('(max-width: 47.99rem)').matches;
+  protected barWidth(count: number): number {
+    return Math.max(8, Math.round((count / this.maxTaskCount()) * 100));
+  }
+  private tourSteps(): TourStep[] {
+    const P = 'TOUR.TEACHER.WELCOME';
+    const s = (id: string, key: string, extra: Partial<TourStep>): TourStep => ({
+      element: `[data-tour-step="teacher-welcome-${id}"]`,
+      titleKey: `${P}.${key}.TITLE`,
+      descriptionKey: `${P}.${key}.DESCRIPTION`,
+      ...extra,
+    });
 
-  return [
-    s('hero', 'HERO', { side: 'bottom', icon: lucideTrendingUp }),
-    s('tasks', 'TASKS', { side: 'top', icon: lucideListChecks, motion: 'pulse' }),
-    s('insights', 'INSIGHTS', { side: 'top', icon: lucideTrophy }),
-    // Below md the sidebar is an off-screen drawer, so one step on its toggle covers it.
-    ...(isMobile
-      ? [s('menu', 'MENU', { side: 'bottom', icon: lucideMenu })]
-      : [
+    const rtl = getComputedStyle(document.body).direction === 'rtl';
+    const side = rtl ? 'left' : 'right';
+    const isMobile = window.matchMedia('(max-width: 47.99rem)').matches;
+
+    return [
+      s('hero', 'HERO', { side: 'bottom', icon: lucideTrendingUp }),
+      s('tasks', 'TASKS', { side: 'top', icon: lucideListChecks, motion: 'pulse' }),
+      s('insights', 'INSIGHTS', { side: 'top', icon: lucideTrophy }),
+      // Below md the sidebar is an off-screen drawer, so one step on its toggle covers it.
+      ...(isMobile
+        ? [s('menu', 'MENU', { side: 'bottom', icon: lucideMenu })]
+        : [
           s('profile', 'PROFILE', { side, icon: lucideUser }),
           s('sidebar', 'SIDEBAR', { side, icon: lucideCompass }),
         ]),
-  ];
-}
+    ];
+  }
   constructor() {
     autoStartTour({
       key: TOUR_KEYS.teacher.welcome,

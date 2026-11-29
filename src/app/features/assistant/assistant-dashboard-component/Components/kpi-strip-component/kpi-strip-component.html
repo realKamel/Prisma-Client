@@ -1,38 +1,44 @@
-<div class="kpi-strip mb-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
-  @for (kpi of kpis(); track kpi) {
+<div class="grid grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] gap-4">
+  @for (kpi of kpis(); track kpi.id; let i = $index) {
+    @let s = styleOf(kpi.id);
     <div
-      class="rounded-card bg-surface border-border relative flex flex-col gap-3 overflow-hidden border p-5 transition-transform duration-200 hover:-translate-y-0.5"
+      ngmMotion
+      [initial]="{ opacity: 0, y: 16, scale: 0.96 }"
+      [animate]="{ opacity: 1, y: 0, scale: 1 }"
+      [transition]="{ type: 'spring', stiffness: 300, damping: 24, delay: 0.1 + i * 0.07 }"
     >
-      <!-- Colored top border bar -->
       <div
-        class="rounded-t-20 absolute inset-x-0 top-0 h-0.75"
-        /* [style]="variantClasses(kpi.variant).bar" */
-      ></div>
-      <!-- Label -->
-      <div class="text-muted pt-1 text-xs font-semibold">
-        {{ kpi.label }}
-      </div>
-      <!-- Value row: big number + unit -->
-      <div class="flex items-baseline gap-2">
-        <span
-          #counter
-          class="text-[40px] leading-none font-black"
-          /* [style]="variantClasses(kpi.variant).valueStyle" */
-          >٠</span
-        >
-        <span class="text-muted text-sm font-bold">{{ kpi.unit }}</span>
-      </div>
-      <!-- Delta -->
-      <div
-        class="flex items-center gap-1 text-xs font-bold"
-        /* [style]="variantClasses(kpi.variant).deltaStyle" */
+        class="group rounded-card bg-surface border-border hover:border-primary-light/40 flex h-full flex-col gap-4 border p-5 transition duration-200 hover:-translate-y-0.5"
       >
-        <ng-icon
-          [name]="kpi.trend === 'up' ? 'bootstrapArrowUpRight' : 'bootstrapArrowDownLeft'"
-          class="text-xs"
-        >
-        </ng-icon>
-        {{ kpi.delta }}
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-muted text-sm font-semibold">{{ key(kpi.id, 'LABEL') | translate }}</span>
+          <div
+            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-6"
+            [class]="s.tone"
+          >
+            <ng-icon [name]="s.icon" class="text-lg" />
+          </div>
+        </div>
+
+        <div class="flex items-baseline gap-2">
+          <span class="text-ink text-4xl leading-none font-black">
+            {{ fmt(kpi.value * progress()) }}
+          </span>
+          <span class="text-muted text-sm font-bold">{{ key(kpi.id, 'UNIT') | translate }}</span>
+        </div>
+
+        @if (kpi.trend !== 'flat') {
+          <div
+            class="flex items-center gap-1 text-xs font-bold"
+            [class]="kpi.trend === 'up' ? 'text-mint' : 'text-coral'"
+          >
+            <ng-icon
+              [name]="kpi.trend === 'up' ? 'lucideTrendingUp' : 'lucideTrendingDown'"
+              class="text-sm"
+            />
+            {{ key(kpi.id, kpi.trend === 'up' ? 'UP' : 'DOWN') | translate: { N: fmt(kpi.delta) } }}
+          </div>
+        }
       </div>
     </div>
   }

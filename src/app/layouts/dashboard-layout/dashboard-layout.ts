@@ -13,6 +13,8 @@ import { LanguageService } from '../../core/services/language/language';
 import { StaffSideBarComponent } from '../../features/common/components/staff-side-bar/staff-side-bar';
 import { fadeTransition } from '../../shared/animations/navigation.animations';
 import { TourStepDirective } from '../../shared/directives/tour-step/tour-step.directive';
+import { AppRole } from '../../core/enums/role-enum';
+import { AuthStore } from '../../core/stores/auth.store';
 
 /** Tailwind's `md` breakpoint, the width where the rail becomes permanent. */
 const MOBILE_BREAKPOINT = '(max-width: 47.99rem)';
@@ -36,7 +38,15 @@ const MOBILE_BREAKPOINT = '(max-width: 47.99rem)';
 export class DashboardLayout {
   private readonly breakpointObserver = inject(BreakpointObserver);
   private readonly langService = inject(LanguageService);
+  public readonly authStore = inject(AuthStore);
 
+  private readonly normalizedRole = computed(
+    () => this.authStore.user()?.role.toString().toLowerCase() as AppRole | undefined,
+  );
+  private readonly isTeacher = computed(() => {
+    const role = this.normalizedRole();
+    return role !== AppRole.ADMIN && role !== AppRole.ASSISTANT;
+  });
   /**
    * The drawer is position-aware, but `Directionality` only samples the document
    * once. Providing the direction through the `Dir` directive keeps the drawer on

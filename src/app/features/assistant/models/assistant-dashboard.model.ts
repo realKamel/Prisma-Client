@@ -5,23 +5,33 @@ export interface DashboardTeacher {
 
 export interface KpiTile {
   id: string;
-  label: string;
   value: number;
-  unit: string;
-  delta: string;
-  trend: 'up' | 'down';
-  variant: 'purple' | 'mint' | 'star' | 'coral';
+  delta: number;
+  trend: 'up' | 'down' | 'flat';
 }
+
+export type ActivityAction = 'INSERT' | 'UPDATE' | 'DELETE' | 'SELECT' | 'OTHER';
 
 export interface ActivityItem {
   id: number;
-  type: 'grant' | 'attend' | 'grade' | 'view' | 'report' | 'revoke' | 'search';
-  icon: string;
-  message: string;
-  sub: string;
-  time: string;
+  action: ActivityAction;
+  /** Upper-case translate key under ASSISTANT.DASHBOARD.ACTIVITY.TABLES */
+  table: string;
+  createdAt: Date;
 }
 
+export interface DashboardTask {
+  id: string;
+  count: number;
+}
+
+export interface AssistantDashboardData {
+  teacher: DashboardTeacher;
+  kpis: KpiTile[];
+  tasks: DashboardTask[];
+  activities: ActivityItem[];
+}
+// Only used by the unused permissions-card / quick-access components.
 export interface Permission {
   id: string;
   label: string;
@@ -36,12 +46,4 @@ export interface QuickAccessItem {
   route: string;
   colorVar: string;
   iconColorVar: string;
-}
-
-export interface AssistantDashboardData {
-  teacher: DashboardTeacher;
-  kpis: KpiTile[];
-  activities: ActivityItem[];
-  permissions: Permission[];
-  quickAccess: QuickAccessItem[];
 }

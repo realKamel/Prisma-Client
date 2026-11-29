@@ -185,65 +185,75 @@
       </div>
     } @else {
       <!-- Tasks -->
-      <section aria-labelledby="tasks-title" appTourStep="teacher-welcome-tasks">
-        <h2
-          id="tasks-title"
-          class="text-ink mb-3.5 text-base font-black"
-        >
-          {{ 'TEACHER_DASHBOARD_PAGE.TASKS_TITLE' | translate }}
-        </h2>
-
-        @if (featuredTask(); as main) {
-          <div
-            class="grid gap-4"
-            [class]="otherTasks().length > 0 ? 'lg:grid-cols-[1.5fr_1fr]' : ''"
-          >
-            <div
-              class="bg-star/10 border-star/35 rounded-card flex flex-col justify-center gap-1.5 border p-7"
-            >
-              <div class="flex items-baseline gap-3.5">
-                <span class="text-star text-[4rem] leading-none font-black">
-                  {{ main.count | number }}
-                </span>
-                <span class="text-ink text-lg font-black">{{ main.label | translate }}</span>
-              </div>
-              <a
-                [routerLink]="main.route"
-                class="bg-primary mt-3.5 inline-flex min-h-11 items-center self-start rounded-full px-6 text-sm font-bold text-white"
-              >
-                {{ main.cta | translate }}
-              </a>
-            </div>
-
-            @if (otherTasks().length > 0) {
-              <ul class="bg-surface border-border rounded-card divide-border divide-y border">
-                @for (task of otherTasks(); track task.id) {
-                  <li class="flex min-h-14 items-center gap-4 px-5">
-                    <span class="text-ink w-11 shrink-0 text-[28px] leading-none font-black">
-                      {{ task.count | number }}
-                    </span>
-                    <span class="text-ink min-w-0 flex-1 text-sm font-bold">
-                      {{ task.label | translate }}
-                    </span>
-                    <a
-                      [routerLink]="task.route"
-                      class="text-primary-light inline-flex min-h-11 shrink-0 items-center text-[13px] font-bold"
-                    >
-                      {{ task.cta | translate }} ‹
-                    </a>
-                  </li>
-                }
-              </ul>
-            }
-          </div>
-        } @else {
-          <div class="bg-surface border-border rounded-card flex items-center gap-4 border p-6">
-            <span
-              class="bg-mint/10 text-mint grid size-11 shrink-0 place-items-center rounded-full text-xl font-black"
-            >
-              ✓
+      <section
+        aria-labelledby="tasks-title"
+        appTourStep="teacher-welcome-tasks"
+        class="bg-surface border-border rounded-card border"
+      >
+        <header class="flex items-center justify-between gap-3 px-5 pt-5 pb-3">
+          <h2 id="tasks-title" class="text-ink m-0 text-base font-black">
+            {{ 'TEACHER_DASHBOARD_PAGE.TASKS_TITLE' | translate }}
+          </h2>
+          @if (allTasks().length) {
+            <span class="bg-star/15 text-star rounded-full px-3 py-1 text-xs font-bold">
+              {{ 'TEACHER_DASHBOARD_PAGE.TASKS_TOTAL' | translate: { COUNT: (totalTasks() | number) } }}
             </span>
-            <p class="text-muted text-sm">{{ 'TEACHER_DASHBOARD_PAGE.TASKS_EMPTY' | translate }}</p>
+          }
+        </header>
+
+        @if (allTasks().length) {
+          <ul class="m-0 flex list-none flex-col gap-1 p-2 pt-0">
+            @for (task of allTasks(); track task.id; let i = $index) {
+              <li
+                ngmMotion
+                [initial]="{ opacity: 0, x: -12 }"
+                [animate]="{ opacity: 1, x: 0 }"
+                [transition]="{ type: 'spring', stiffness: 300, damping: 28, delay: 0.1 + i * 0.06 }"
+              >
+                <a
+                  [routerLink]="task.route"
+                  class="group hover:bg-primary/10 focus-visible:ring-primary-light flex min-h-14 items-center gap-4 rounded-xl px-3 py-2.5 no-underline outline-none transition-colors duration-150 focus-visible:ring-2"
+                >
+                  <span
+                    class="bg-star/15 text-star grid min-h-12 min-w-12 shrink-0 place-items-center rounded-xl px-2 text-xl font-black tabular-nums"
+                  >
+                    {{ task.count | number }}
+                  </span>
+
+                  <span class="min-w-0 flex-1">
+                    <span class="text-ink block text-sm font-bold">{{ task.label | translate }}</span>
+                    <span
+                      class="bg-surface-subtle mt-2 block h-1 overflow-hidden rounded-full"
+                      aria-hidden="true"
+                    >
+                      <span
+                        ngmMotion
+                        class="bg-star block h-full origin-left rounded-full rtl:origin-right"
+                        [style.width.%]="barWidth(task.count)"
+                        [initial]="{ scaleX: 0 }"
+                        [animate]="{ scaleX: 1 }"
+                        [transition]="{ duration: 0.6, ease: 'easeOut', delay: 0.3 + i * 0.06 }"
+                      ></span>
+                    </span>
+                  </span>
+
+                  <span class="text-primary-light flex shrink-0 items-center gap-1 text-[13px] font-bold">
+                    <span class="sr-only sm:not-sr-only">{{ task.cta | translate }}</span>
+                    <ng-icon
+                      name="lucideChevronRight"
+                      class="text-base transition-transform duration-150 group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
+                    />
+                  </span>
+                </a>
+              </li>
+            }
+          </ul>
+        } @else {
+          <div class="flex items-center gap-4 px-5 pt-1 pb-5">
+            <span class="bg-mint/15 text-mint grid size-11 shrink-0 place-items-center rounded-full">
+              <ng-icon name="lucideCheck" class="text-xl" />
+            </span>
+            <p class="text-muted m-0 text-sm">{{ 'TEACHER_DASHBOARD_PAGE.TASKS_EMPTY' | translate }}</p>
           </div>
         }
       </section>

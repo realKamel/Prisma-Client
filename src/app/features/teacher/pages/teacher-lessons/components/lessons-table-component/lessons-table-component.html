@@ -264,24 +264,12 @@
   #thumb
   let-lesson
 >
-  @if (showThumb(lesson)) {
-    <img appImagePlaceholder 
-      [src]="lesson.thumbnailUrl"
-      alt=""
-      loading="lazy"
-      (error)="onImageError(lesson.thumbnailUrl)"
-      class="border-border aspect-video w-20 shrink-0 rounded-lg border object-cover"
-    />
-  } @else {
-    <div
-      class="bg-surface-subtle border-border text-muted flex aspect-video w-20 shrink-0 items-center justify-center rounded-lg border"
-    >
-      <ng-icon
-        name="bootstrapImage"
-        class="flex items-center text-lg"
-      ></ng-icon>
-    </div>
-  }
+  <img appImagePlaceholder 
+    [src]="lesson.thumbnailUrl"
+    alt=""
+    loading="lazy"
+    class="border-border aspect-video w-20 shrink-0 rounded-lg border object-cover"
+  />
 </ng-template>
 
 <ng-template

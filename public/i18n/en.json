@@ -424,6 +424,7 @@
     "TASK_MESSAGES_CTA": "Open messages",
     "TASK_LESSONS_CTA": "Review lessons",
     "TASK_PUBLISH_CTA": "Finish publishing",
+    "TASKS_TOTAL": "{{COUNT}} waiting",
     "FAILED_TITLE": "We couldn't load your dashboard",
     "FAILED_MESSAGE": "Something went wrong while loading your dashboard. Check your connection and try again.",
     "RETRY": "Try again",
@@ -1115,6 +1116,118 @@
           "TITLE": "Your menu",
           "DESCRIPTION": "Tap here to open the menu: your profile, lessons, students, codes, exams, finances and messages."
         }
+      }
+    },
+    "ASSISTANT": {
+      "WELCOME": {
+        "HERO": {
+          "TITLE": "Welcome to your dashboard",
+          "DESCRIPTION": "Follow your work as an assistant here. What you see depends on the permissions your teacher turned on."
+        },
+        "KPIS": {
+          "TITLE": "Your numbers",
+          "DESCRIPTION": "This week at a glance. You only see the ones your permissions cover."
+        },
+        "ACTIVITY": {
+          "TITLE": "Your recent activity",
+          "DESCRIPTION": "The latest things you did on the platform. Tap “View all” for the full log."
+        },
+        "MENU": {
+          "TITLE": "Menu",
+          "DESCRIPTION": "Open the menu to reach your pages."
+        },
+        "SIDEBAR": {
+          "TITLE": "Your pages",
+          "DESCRIPTION": "Everything you can open lives here. The list changes with your permissions."
+        },
+        "TASKS": {
+          "TITLE": "Your tasks",
+          "DESCRIPTION": "What's waiting for you: work to grade and unread messages. Tap one to jump straight to it."
+        }
+      }
+    }
+  },
+  "ASSISTANT": {
+    "DASHBOARD": {
+      "STATE": {
+        "LOADING": "Loading your dashboard…",
+        "ERROR_TITLE": "Couldn't load your dashboard",
+        "ERROR_DESCRIPTION": "Check your connection and try again",
+        "RETRY": "Try again"
+      },
+      "HEADER": {
+        "GREETING": "Hi, {{NAME}}",
+        "SUBTITLE_WITH_TEACHER": "Your tasks and activity as {{TEACHER}}'s assistant",
+        "SUBTITLE": "Your tasks and activity as an assistant"
+      },
+      "EMPTY": {
+        "TITLE": "No stats yet",
+        "DESCRIPTION": "Stats show up based on the permissions your teacher turned on for you"
+      },
+      "KPI": {
+        "STUDENTS": {
+          "LABEL": "Active students",
+          "UNIT": "students",
+          "UP": "+{{N}} vs last week",
+          "DOWN": "-{{N}} vs last week"
+        },
+        "QUIZZES": {
+          "LABEL": "Quizzes this week",
+          "UNIT": "quizzes",
+          "UP": "Pass rate up {{N}}%",
+          "DOWN": "Pass rate down {{N}}%"
+        },
+        "LESSONS": {
+          "LABEL": "Total lessons",
+          "UNIT": "lessons",
+          "UP": "+{{N}} this week"
+        }
+      },
+      "ACTIVITY": {
+        "TITLE": "Recent activity",
+        "SUBTITLE": "Your latest actions on the platform",
+        "VIEW_ALL": "View all",
+        "EMPTY_TITLE": "No activity yet",
+        "EMPTY_DESCRIPTION": "Anything you do on the platform will show up here",
+        "ACTIONS": {
+          "INSERT": "Added to {{TABLE}}",
+          "UPDATE": "Updated {{TABLE}}",
+          "DELETE": "Deleted from {{TABLE}}",
+          "SELECT": "Viewed {{TABLE}}",
+          "OTHER": "Activity on {{TABLE}}"
+        },
+        "TABLES": {
+          "ACADEMICYEAR": "academic year",
+          "ACADEMICYEARLESSON": "academic year lessons",
+          "ACADEMICYEARTEACHER": "academic year teachers",
+          "ASSIGNMENT": "assignments",
+          "ASSIGNMENTSUBMISSION": "assignment submissions",
+          "ATTEMPTANSWER": "quiz answers",
+          "CHOICE": "choices",
+          "ENROLLMENT": "enrollments",
+          "LESSON": "lessons",
+          "LESSONMATERIAL": "lesson materials",
+          "PAYMENT": "payments",
+          "QUESTION": "questions",
+          "QUESTIONLESSONQUIZ": "quiz questions",
+          "QUIZ": "quizzes",
+          "QUIZATTEMPT": "quiz attempts",
+          "REDEEMCODE": "redeem codes",
+          "REPORT": "reports",
+          "SECTION": "sections",
+          "SECTIONPROGRESS": "section progress",
+          "USER": "users",
+          "OTHER": "the platform"
+        }
+      },
+      "TASKS": {
+        "TITLE": "My tasks",
+        "SUBTITLE": "What's waiting for you",
+        "ASSIGNMENTS": "Assignments to grade",
+        "QUIZZES": "Quiz attempts to grade",
+        "MESSAGES": "Unread messages",
+        "EMPTY_TITLE": "You're all caught up",
+        "EMPTY_DESCRIPTION": "Nothing is waiting for you right now"
       }
     }
   }

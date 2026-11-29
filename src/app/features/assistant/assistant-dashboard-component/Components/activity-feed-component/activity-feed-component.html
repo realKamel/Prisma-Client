@@ -1,42 +1,63 @@
-<div class="bg-surface border-border rounded-20 border p-6">
-  <!-- Header -->
-  <div class="mb-5 flex items-start justify-between">
+<section
+  class="bg-surface border-border rounded-20 border p-6"
+  ngmMotion
+  [initial]="{ opacity: 0, y: 20 }"
+  [animate]="{ opacity: 1, y: 0 }"
+  [transition]="{ type: 'spring', stiffness: 280, damping: 26, delay: 0.3 }"
+>
+  <div class="mb-5 flex items-start justify-between gap-3">
     <div>
-      <h2 class="text-ink m-0 text-base font-black">آخر الأنشطة</h2>
-      <p class="text-muted mt-0.5 mb-0 text-xs">إجراءاتك الأخيرة على المنصة</p>
+      <h2 class="text-ink m-0 text-base font-black">
+        {{ 'ASSISTANT.DASHBOARD.ACTIVITY.TITLE' | translate }}
+      </h2>
+      <p class="text-muted mt-0.5 mb-0 text-xs">
+        {{ 'ASSISTANT.DASHBOARD.ACTIVITY.SUBTITLE' | translate }}
+      </p>
     </div>
     <a
       routerLink="/dashboard/myactivity-log"
-      class="text-primary-light rounded-full px-3 py-1.5 text-xs font-bold no-underline transition-colors duration-150 hover:bg-[rgba(var(--color-primary-rgb),.12)]"
-      >عرض الكل</a
+      class="text-primary-light hover:bg-primary/15 rounded-full px-3 py-1.5 text-xs font-bold no-underline transition-colors duration-150"
+      >{{ 'ASSISTANT.DASHBOARD.ACTIVITY.VIEW_ALL' | translate }}</a
     >
   </div>
 
-  <!-- Activity list -->
-  <div class="divide-border flex flex-col divide-y">
-    @for (item of activities(); track item) {
-      <div class="flex items-start gap-3 py-3.5 first:pt-0 last:pb-0">
-        <!-- Icon -->
-        <div
-          class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
-          [class]="iconBg(item.type)"
+  @if (activities().length) {
+    <ul class="divide-border m-0 flex list-none flex-col divide-y p-0">
+      @for (item of activities(); track item.id; let i = $index) {
+        @let s = styleOf(item.action);
+        <li
+          class="flex items-center gap-3 py-3.5 first:pt-0 last:pb-0"
+          ngmMotion
+          [initial]="{ opacity: 0, x: -12 }"
+          [animate]="{ opacity: 1, x: 0 }"
+          [transition]="{ type: 'spring', stiffness: 300, damping: 28, delay: 0.4 + i * 0.05 }"
         >
-          <ng-icon
-            class="text-base"
-            [name]="item.icon"
-            [class]="[iconColor(item.type)]"
-          ></ng-icon>
-        </div>
-        <!-- Body -->
-        <div class="min-w-0 flex-1">
-          <p class="text-ink m-0 text-sm leading-snug font-semibold">
-            {{ item.message }}
+          <div
+            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
+            [class]="s.tone"
+          >
+            <ng-icon [name]="s.icon" class="text-base" />
+          </div>
+          <p class="text-ink m-0 min-w-0 flex-1 text-sm leading-snug font-semibold">
+            {{
+              'ASSISTANT.DASHBOARD.ACTIVITY.ACTIONS.' + item.action
+                | translate
+                  : { TABLE: ('ASSISTANT.DASHBOARD.ACTIVITY.TABLES.' + item.table | translate) }
+            }}
           </p>
-          <p class="text-muted mt-0.5 mb-0 text-xs">{{ item.sub }}</p>
-        </div>
-        <!-- Time -->
-        <span class="text-muted mt-0.5 shrink-0 text-xs">{{ item.time }}</span>
-      </div>
-    }
-  </div>
-</div>
+          <span class="text-muted shrink-0 text-xs">{{ timeAgo(item.createdAt) }}</span>
+        </li>
+      }
+    </ul>
+  } @else {
+    <div class="flex flex-col items-center gap-2 py-8 text-center">
+      <ng-icon name="lucideInbox" class="text-muted text-3xl" />
+      <p class="text-ink m-0 text-sm font-bold">
+        {{ 'ASSISTANT.DASHBOARD.ACTIVITY.EMPTY_TITLE' | translate }}
+      </p>
+      <p class="text-muted m-0 text-xs">
+        {{ 'ASSISTANT.DASHBOARD.ACTIVITY.EMPTY_DESCRIPTION' | translate }}
+      </p>
+    </div>
+  }
+</section>

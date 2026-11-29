@@ -1,5 +1,5 @@
 <div
-  ngmMotion appTourStep="teacher-welcome-sidebar"
+  ngmMotion [appTourStep]="isTeacher() ? 'teacher-welcome-sidebar' : 'assistant-welcome-sidebar'"
   [initial]="{ opacity: 0 }"
   [animate]="{ opacity: 1 }"
   [transition]="fadeTransition"
