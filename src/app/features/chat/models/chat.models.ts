@@ -16,8 +16,8 @@ export enum ConversationRole {
   Admin = 1,
 }
 
-/** Lifecycle of the SignalR connection, surfaced by the UI. */
-export type ChatConnectionState = 'disconnected' | 'connecting' | 'connected' | 'reconnecting';
+/** Lifecycle of the SignalR connection, surfaced by the UI (shared with every hub). */
+export type { HubStatus as ChatConnectionState } from '../../../core/services/realtime/signalr-hub';
 
 /** `ChatMessageDto` — pushed through `ReceiveMessage`. */
 export interface ChatMessage {
@@ -60,11 +60,7 @@ export interface Conversation {
 }
 
 /** `CursorPagedResult<T>` — timestamp cursor over the message history. */
-export interface CursorPage<T> {
-  items: T[];
-  nextCursor: string | null;
-  hasMore: boolean;
-}
+export type { CursorPage } from '../../../shared/models/cursor-page.model';
 
 /** `MessageReadReceiptDto` — pushed through `MessageRead`. */
 export interface MessageReadReceipt {

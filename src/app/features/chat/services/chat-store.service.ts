@@ -5,6 +5,7 @@ import { toast } from 'ngx-sonner';
 import { firstValueFrom } from 'rxjs';
 import { AuthStoreService } from '../../../core/services/auth/auth-store.service';
 import { LanguageService } from '../../../core/services/language/language';
+import { HubOfflineError } from '../../../core/services/realtime/signalr-hub';
 import {
   ChatMessage,
   ConversationSummary,
@@ -16,7 +17,7 @@ import {
 } from '../models/chat.models';
 import { ChatApiService } from './chat-api.service';
 import { ChatDirectoryService } from './chat-directory.service';
-import { ChatHubOfflineError, ChatHubService } from './chat-hub.service';
+import { ChatHubService } from './chat-hub.service';
 
 const PAGE_SIZE = 40;
 /**
@@ -708,7 +709,7 @@ export class ChatStoreService {
 
   private reportError(error: unknown, fallbackKey: string): void {
     const message =
-      error instanceof ChatHubOfflineError
+      error instanceof HubOfflineError
         ? this.translate.instant('CHAT.ERRORS.OFFLINE')
         : error instanceof Error && error.message
           ? error.message
