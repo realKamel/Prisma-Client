@@ -15,6 +15,7 @@ import { fadeTransition } from '../../shared/animations/navigation.animations';
 import { TourStepDirective } from '../../shared/directives/tour-step/tour-step.directive';
 import { AppRole } from '../../core/enums/role-enum';
 import { AuthStore } from '../../core/stores/auth.store';
+import { NotificationStore } from '../../features/notification/notification-store/notification.store';
 
 /** Tailwind's `md` breakpoint, the width where the rail becomes permanent. */
 const MOBILE_BREAKPOINT = '(max-width: 47.99rem)';
@@ -94,6 +95,12 @@ export class DashboardLayout {
   );
 
   protected readonly fadeTransition = fadeTransition;
+
+  constructor() {
+    // Mirror the main layout: the staff shell bootstraps the notification store so
+    // hub deliveries and toasts work on dashboard pages too.
+    inject(NotificationStore);
+  }
 
   /** Keeps our mobile state in sync with drawer events (Escape, close requests). */
   protected onDrawerOpenedChange(opened: boolean): void {

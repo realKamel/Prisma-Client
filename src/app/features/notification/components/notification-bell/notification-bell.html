@@ -1,0 +1,139 @@
+<div class="relative">
+  <button
+    #trigger
+    type="button"
+    (click)="toggle()"
+    [attr.aria-label]="
+      hasUnread()
+        ? ('NOTIFICATIONS.OPEN_UNREAD' | translate: { count: unreadCount() })
+        : ('NOTIFICATIONS.OPEN' | translate)
+    "
+    [attr.aria-expanded]="isOpen()"
+    aria-haspopup="true"
+    aria-controls="notification-panel"
+    class="border-border text-ink-subtle hover:border-border-focus hover:bg-primary relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border bg-transparent transition-colors duration-200 hover:text-white"
+  >
+    <ng-icon
+      name="bootstrapBell"
+      aria-hidden="true"
+      class="text-[1.15rem]"
+    />
+
+    @if (hasUnread()) {
+      <span
+        class="bg-coral absolute -inset-e-1 -top-1 flex h-4.5 min-w-4.5 items-center justify-center rounded-full px-1 text-[0.6rem] font-bold text-white"
+        aria-hidden="true"
+      >
+        {{ badgeLabel() }}
+      </span>
+    }
+  </button>
+
+  <ng-template
+    cdkConnectedOverlay
+    [cdkConnectedOverlayOrigin]="trigger"
+    [cdkConnectedOverlayOpen]="isOpen()"
+    [cdkConnectedOverlayPositions]="overlayPositions"
+    [cdkConnectedOverlayPush]="true"
+    (overlayOutsideClick)="onOutsideClick($event)"
+  >
+    <section
+      id="notification-panel"
+      class="border-border bg-surface animate-fade-slide-up w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border shadow-[0_16px_48px_rgba(0,0,0,0.24)]"
+      [attr.aria-label]="'NOTIFICATIONS.TITLE' | translate"
+    >
+      <header class="border-border flex items-center justify-between gap-3 border-b px-4 py-3">
+        <h2 class="text-ink text-sm font-bold">
+          {{ 'NOTIFICATIONS.TITLE' | translate }}
+        </h2>
+
+        @if (hasUnread()) {
+          <button
+            type="button"
+            (click)="markAll()"
+            class="text-primary hover:text-primary-light flex cursor-pointer items-center gap-1.5 border-0 bg-transparent p-0 text-xs font-semibold transition-colors duration-200"
+          >
+            <ng-icon
+              name="bootstrapCheck2All"
+              aria-hidden="true"
+            />
+            {{ 'NOTIFICATIONS.MARK_ALL_READ' | translate }}
+          </button>
+        }
+      </header>
+
+      @if (isLoading() && items().length === 0) {
+        <p class="text-muted px-4 py-8 text-center text-sm">
+          {{ 'NOTIFICATIONS.LOADING' | translate }}
+        </p>
+      } @else if (items().length === 0) {
+        <div class="px-4 py-8 text-center">
+          <ng-icon
+            name="bootstrapInbox"
+            aria-hidden="true"
+            class="text-muted mx-auto mb-2 block text-2xl"
+          />
+          <p class="text-ink text-sm font-semibold">
+            {{ 'NOTIFICATIONS.EMPTY' | translate }}
+          </p>
+          <p class="text-muted mt-1 text-xs">
+            {{ 'NOTIFICATIONS.EMPTY_HINT' | translate }}
+          </p>
+        </div>
+      } @else {
+        <ul class="max-h-90 overflow-y-auto">
+          @for (item of items(); track item.id) {
+            <li>
+              <button
+                type="button"
+                (click)="select(item)"
+                class="notification-item flex w-full cursor-pointer items-start gap-3 px-4 py-3 text-start"
+                [class.unread]="!item.readAt"
+              >
+                <span
+                  class="notification-icon flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
+                  aria-hidden="true"
+                >
+                  <ng-icon [name]="iconFor(item.type)" />
+                </span>
+
+                <span class="min-w-0 flex-1">
+                  <span class="text-ink block truncate text-sm font-semibold">
+                    {{ item.title }}
+                  </span>
+                  <span class="text-ink-subtle line-clamp-2 block text-xs">
+                    {{ item.message }}
+                  </span>
+                  <span class="text-muted mt-1 block text-[0.65rem]">
+                    {{ item.createdAt | relativeTime }}
+                  </span>
+                </span>
+
+                @if (!item.readAt) {
+                  <span
+                    class="bg-coral mt-1 h-2 w-2 shrink-0 rounded-full"
+                    aria-hidden="true"
+                  ></span>
+                  <span class="sr-only">{{ 'NOTIFICATIONS.UNREAD' | translate }}</span>
+                }
+              </button>
+            </li>
+          }
+        </ul>
+
+        @if (hasMore()) {
+          <button
+            type="button"
+            (click)="loadMore()"
+            [disabled]="isLoadingMore()"
+            class="border-border text-ink-subtle hover:bg-surface-subtle hover:text-ink w-full cursor-pointer border-0 border-t bg-transparent px-4 py-2.5 text-xs font-semibold transition-colors duration-200 disabled:cursor-progress"
+          >
+            {{
+              (isLoadingMore() ? 'NOTIFICATIONS.LOADING' : 'NOTIFICATIONS.LOAD_MORE') | translate
+            }}
+          </button>
+        }
+      }
+    </section>
+  </ng-template>
+</div>

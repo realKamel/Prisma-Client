@@ -1232,5 +1232,16 @@
         "EMPTY_DESCRIPTION": "Nothing is waiting for you right now"
       }
     }
+  },
+  "NOTIFICATIONS": {
+    "TITLE": "Notifications",
+    "OPEN": "Open notifications",
+    "OPEN_UNREAD": "Open notifications, {{count}} unread",
+    "UNREAD": "Unread",
+    "MARK_ALL_READ": "Mark all as read",
+    "LOAD_MORE": "Load older notifications",
+    "LOADING": "Loading notifications…",
+    "EMPTY": "You're all caught up",
+    "EMPTY_HINT": "New notifications will show up here."
   }
 }

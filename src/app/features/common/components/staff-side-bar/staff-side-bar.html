@@ -3,46 +3,53 @@
   [initial]="{ opacity: 0 }"
   [animate]="{ opacity: 1 }"
   [transition]="fadeTransition"
-  class="bg-surface-subtle border-border flex h-full w-full flex-col overflow-hidden border-e"
+  class="bg-surface-subtle border-border flex h-full w-full flex-col border-e"
 >
   <!-- Profile header: links to the profile editing page for teachers only;
        admins and assistants get the same block as plain, non-clickable text. -->
-  <a appTourStep="teacher-welcome-profile"
-    [routerLink]="profileRoute()"
-    (click)="profileRoute() && closeMobileMenu.emit()"
-    [attr.title]="profileRoute() ? ('SIDEBAR.PROFILE.EDIT' | translate) : null"
-    [attr.aria-label]="profileRoute() ? ('SIDEBAR.PROFILE.EDIT' | translate) : null"
-    class="border-border flex h-20 shrink-0 items-center justify-center gap-3 border-b p-5 no-underline transition-colors duration-200"
-    [class]="headerClass()"
-  >
-    <div
-      class="bg-primary flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-base font-black text-white shadow-[0_4px_12px_var(--color-primary-glow)]"
-      ngmMotion
-      [initial]="{ opacity: 0, scale: 0.8 }"
-      [animate]="{ opacity: 1, scale: 1 }"
-      [transition]="{ type: 'spring', stiffness: 320, damping: 22, delay: 0.05 }"
-    >
-      {{ teacherInitial() }}
-    </div>
-    <div
-      class="min-w-0 overflow-hidden transition-opacity duration-200"
-      [class]="headerLabelClass()"
-      ngmMotion
-      [initial]="{ opacity: 0, x: -10 }"
-      [animate]="{ opacity: 1, x: 0 }"
-      [transition]="{ type: 'spring', stiffness: 300, damping: 26, delay: 0.1 }"
+  <div class="border-border flex h-20 shrink-0 items-center gap-2 border-b p-5">
+    <a appTourStep="teacher-welcome-profile"
+      [routerLink]="profileRoute()"
+      (click)="profileRoute() && closeMobileMenu.emit()"
+      [attr.title]="profileRoute() ? ('SIDEBAR.PROFILE.EDIT' | translate) : null"
+      [attr.aria-label]="profileRoute() ? ('SIDEBAR.PROFILE.EDIT' | translate) : null"
+      class="flex min-w-0 flex-1 items-center justify-center gap-3 no-underline transition-colors duration-200"
+      [class]="headerClass()"
     >
       <div
-        class="text-ink overflow-hidden text-base font-bold text-ellipsis whitespace-nowrap"
-        [attr.title]="teacherName()"
+        class="bg-primary flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-base font-black text-white shadow-[0_4px_12px_var(--color-primary-glow)]"
+        ngmMotion
+        [initial]="{ opacity: 0, scale: 0.8 }"
+        [animate]="{ opacity: 1, scale: 1 }"
+        [transition]="{ type: 'spring', stiffness: 320, damping: 22, delay: 0.05 }"
       >
-        {{ teacherName() }}
+        {{ teacherInitial() }}
       </div>
-      <div class="text-muted mt-1 text-xs font-normal whitespace-nowrap">
-        {{ teacherSubject() | translate }}
+      <div
+        class="min-w-0 overflow-hidden transition-opacity duration-200"
+        [class]="headerLabelClass()"
+        ngmMotion
+        [initial]="{ opacity: 0, x: -10 }"
+        [animate]="{ opacity: 1, x: 0 }"
+        [transition]="{ type: 'spring', stiffness: 300, damping: 26, delay: 0.1 }"
+      >
+        <div
+          class="text-ink overflow-hidden text-base font-bold text-ellipsis whitespace-nowrap"
+          [attr.title]="teacherName()"
+        >
+          {{ teacherName() }}
+        </div>
+        <div class="text-muted mt-1 text-xs font-normal whitespace-nowrap">
+          {{ teacherSubject() | translate }}
+        </div>
       </div>
-    </div>
-  </a>
+    </a>
+
+    <!-- Hidden on the collapsed rail: 4rem leaves no room beside the avatar. -->
+    @if (isDesktopExpanded() || isMobileMenuOpen()) {
+      <app-notification-bell />
+    }
+  </div>
 
   <nav appTourStep="teacher-welcome-sidebar"
     class="flex flex-1 scrollbar-none flex-col items-start gap-1 overflow-x-hidden overflow-y-auto p-3 [&::-webkit-scrollbar]:hidden"

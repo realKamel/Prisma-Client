@@ -7,6 +7,7 @@ import { FooterComponent } from '../../features/common/components/footer/footer'
 import { NavbarComponent } from '../../features/common/components/navbar/navbar';
 // import { AiChatComponent } from '../../features/student/components/ai-chat-component/ai-chat-component';
 import { StarsCanvas } from '../../features/common/components/stars-canvas/stars-canvas';
+import { NotificationStore } from '../../features/notification/notification-store/notification.store';
 
 @Component({
   selector: 'app-main-layout',
@@ -20,4 +21,11 @@ export class MainLayoutPageComponent {
   protected readonly errorMessage = this.configService.errorMessage;
   // private readonly auth = inject(AuthStore);
   // protected isAuthenticated = this.auth.isAuthenticated;
+
+  constructor() {
+    // The notification hub follows the session, so the store starts with the shell
+    // rather than the root bundle: realtime works on every page while SignalR stays
+    // out of the initial download.
+    inject(NotificationStore);
+  }
 }

@@ -5,6 +5,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { NgmMotionDirective } from '@scripttype/ng-motion';
 import { AuthService } from '../../../../core/services/auth/auth';
 import { LanguageService } from '../../../../core/services/language/language';
+import { NotificationBellComponent } from '../../../notification/components/notification-bell/notification-bell';
 import {
   navbarEntranceTransition,
   navbarOverlayTransition,
@@ -24,6 +25,7 @@ import { ThemeToggleComponent } from './components/theme-toggle/theme-toggle';
     NavLinksComponent,
     AuthButtons,
     ProfileMenuComponent,
+    NotificationBellComponent,
     TranslatePipe,
     NgmMotionDirective,
     NgIcon,

@@ -55,6 +55,11 @@ The build output is configured to deploy directly into the API's `wwwroot/` dire
 - **Activity Monitoring** — Comprehensive system-wide activity logs
 - **User Profiles** — Detailed user overview with performance insights
 
+### ⚡ Realtime
+
+- **Live Notifications** — SignalR bell with unread badge, dropdown inbox, and single/all mark-as-read over a REST fallback
+- **Messenger** — Real-time conversations with typing indicators, presence, read receipts, and offline-safe delivery
+
 ### 🔐 Authentication & Security
 
 - **Role-based Access Control** — 5 roles: Guest, Student, Teacher, Assistant, Admin
