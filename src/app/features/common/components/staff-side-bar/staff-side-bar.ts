@@ -47,25 +47,12 @@ import {
   phosphorUsersThreeDuotone,
 } from '@ng-icons/phosphor-icons/duotone';
 import { TranslatePipe } from '@ngx-translate/core';
-import { NgmMotionDirective } from '@scripttype/ng-motion';
 import { filter, fromEvent, map, of } from 'rxjs';
 import { AppRole } from '../../../../core/enums/role-enum';
 import { AuthService } from '../../../../core/services/auth/auth';
 import { LanguageService } from '../../../../core/services/language/language';
 import { ThemeService } from '../../../../core/services/theme/theme';
 import { AuthStore } from '../../../../core/stores/auth.store';
-import {
-  sidebarActionIconVariants,
-  sidebarActionVariants,
-  stateSwapTransition,
-} from '../../../../shared/animations/motion.animations';
-import {
-  fadeTransition,
-  sidebarItemTap,
-  sidebarItemTransition,
-  sidebarSubItemStaggerBase,
-  sidebarSubItemStaggerStep,
-} from '../../../../shared/animations/navigation.animations';
 import { NavItem } from '../../../../shared/models/navigation.model';
 import { ChatStoreService } from '../../../chat/services/chat-store.service';
 import { NotificationBellComponent } from '../../../notification/components/notification-bell/notification-bell';
@@ -74,8 +61,9 @@ import { TourStepDirective } from '../../../../shared/directives/tour-step/tour-
 
 @Component({
   selector: 'app-staff-side-bar',
-  imports: [RouterLink, RouterLinkActive, NgIcon, TranslatePipe, NgmMotionDirective, TourStepDirective, NotificationBellComponent],
+  imports: [RouterLink, RouterLinkActive, NgIcon, TranslatePipe, TourStepDirective, NotificationBellComponent],
   templateUrl: './staff-side-bar.html',
+  styleUrl: './staff-side-bar.css',
   viewProviders: [
     provideIcons({
       lucideLayoutDashboard,
@@ -236,9 +224,9 @@ export class StaffSideBarComponent {
       `${this.isDesktopExpanded() ? 'md:hidden lg:block' : 'md:hidden'} ${this.labelStateClass()}`,
   );
 
-  /** Sub-menu padding panel: `flex` column only while the rail is expanded. */
+  /** Sub-menu panel: a grid only while the rail is expanded (`lg` and the mobile drawer). */
   protected readonly subMenuPanelClass = computed(() =>
-    this.isDesktopExpanded() ? 'md:hidden lg:flex' : 'md:hidden',
+    this.isDesktopExpanded() ? 'md:hidden lg:grid' : 'md:hidden',
   );
 
   /** i18n key of the collapse/expand toggle, which also names it for screen readers. */
@@ -383,19 +371,6 @@ export class StaffSideBarComponent {
   protected parentIconStateClass(item: NavItem): string {
     return this.isSectionCurrent(item) ? 'opacity-100' : 'opacity-70 group-hover:opacity-100';
   }
-
-  /** Variant trigger for sidebar action buttons — see motion.animations.ts. */
-  protected readonly sidebarActionVariants = sidebarActionVariants;
-  /** Matching child variants applied to the icon inside those buttons. */
-  protected readonly sidebarActionIconVariants = sidebarActionIconVariants;
-  protected readonly fadeTransition = fadeTransition;
-  protected readonly sidebarItemTransition = sidebarItemTransition;
-  protected readonly sidebarItemTap = sidebarItemTap;
-  /** Spring driving the rail toggle's chevron swap — see motion.animations.ts. */
-  protected readonly stateSwapTransition = stateSwapTransition;
-  /** Stagger timing for the nested sub-menu links, driven by the @for index. */
-  protected readonly sidebarSubItemStaggerBase = sidebarSubItemStaggerBase;
-  protected readonly sidebarSubItemStaggerStep = sidebarSubItemStaggerStep;
 
   public readonly teacherName = computed(() => this.auth.name() ?? '');
 

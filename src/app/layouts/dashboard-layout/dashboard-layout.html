@@ -1,84 +1,100 @@
-<mat-sidenav-container
+<div
   [dir]="direction()"
-  [hasBackdrop]="false"
-  [autosize]="false"
-  class="text-ink relative h-dvh antialiased transition-colors duration-380"
+  (keydown.escape)="closeMobileMenu()"
+  class="text-ink relative flex h-dvh antialiased transition-colors duration-380"
 >
-  <mat-sidenav
-    [mode]="isMobile() ? 'over' : 'side'"
-    [opened]="!isMobile() || mobileMenuOpen()"
-    (openedChange)="onDrawerOpenedChange($event)"
-    [disableClose]="!isMobile()"
-    [autoFocus]="isMobile()"
-    [attr.data-collapsed]="!desktopSidebarExpanded()"
-  >
-    <app-staff-side-bar
-      [(isDesktopExpanded)]="desktopSidebarExpanded"
-      [isMobileMenuOpen]="mobileMenuOpen()"
-      (closeMobileMenu)="closeMobileMenu()"
-    ></app-staff-side-bar>
-  </mat-sidenav>
+  <!-- Desktop rail: fixed beside the scrollable content, labels only on `lg`. -->
+  @if (!isMobile()) {
+    <aside
+      [attr.aria-label]="'SIDEBAR.NAVIGATION' | translate"
+      class="border-border bg-surface-subtle fixed inset-y-0 inset-s-0 z-40 border-e transition-[width] duration-260 ease-out"
+      [class]="railWidthClass()"
+    >
+      <app-staff-side-bar
+        [(isDesktopExpanded)]="desktopSidebarExpanded"
+        [isMobileMenuOpen]="false"
+        (closeMobileMenu)="closeMobileMenu()"
+      ></app-staff-side-bar>
+    </aside>
+  }
 
-  <mat-sidenav-content class="scrollbar-thin scrollbar-gutter-stable overflow-x-hidden">
+  <main
+    class="h-dvh flex-1 scrollbar-thin scrollbar-gutter-stable overflow-x-hidden overflow-y-auto"
+  >
     <div
       #scrollContainer
-      class="min-h-dvh px-0 transition-all duration-260 md:ps-16 lg:ps-60 data-[collapsed=true]:lg:ps-16"
+      class="min-h-dvh px-0 transition-[padding] duration-260 md:ps-16 lg:ps-60 data-[collapsed=true]:lg:ps-16"
       [attr.data-collapsed]="!desktopSidebarExpanded()"
     >
       <!-- <app-toast /> -->
       <router-outlet />
     </div>
+  </main>
 
-    <!--
-      Dismiss layer for the mobile drawer. It is scoped to the mobile breakpoint
-      as well as the open state, so a stray `mobileMenuOpen` can never dim the
-      desktop shell. Escape and the drawer's own close button do the same via
-      `openedChange`, and it stays inert for screen readers because it only
-      duplicates that behaviour.
-    -->
-    @if (isMobile() && mobileMenuOpen()) {
-      <div
-        ngmMotion
-        [initial]="{ opacity: 0 }"
-        [animate]="{ opacity: 1 }"
-        [transition]="fadeTransition"
-        class="fixed inset-0 z-190 bg-[#0a0a14]/60 backdrop-blur-[2px]"
-        (click)="closeMobileMenu()"
-        aria-hidden="true"
-      ></div>
-    }
+  <!--
+    Mobile drawer: a modal overlay below `md`. `animate.enter` / `animate.leave`
+    keep the scrim and panel mounted until their CSS animations finish, and
+    `cdkTrapFocus` holds Tab inside the panel and restores focus to the menu
+    button on close. Escape and the scrim both close it.
+  -->
+  @if (isMobile() && mobileMenuOpen()) {
+    <div
+      animate.enter="anim-overlay"
+      animate.leave="anim-overlay-out"
+      class="fixed inset-0 z-190 bg-[#0a0a14]/60 backdrop-blur-[2px]"
+      (click)="closeMobileMenu()"
+      aria-hidden="true"
+    ></div>
 
-    <button [appTourStep]="isTeacher() ? 'teacher-welcome-menu' : 'assistant-welcome-menu'"
-      (click)="toggleMobileMenu()"
-      [class]="mobileToggleClass()"
-      [attr.aria-expanded]="mobileMenuOpen()"
-      class="bg-surface border-border fixed inset-e-auto top-4 z-300 flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl border shadow-lg transition-[inset-inline-start] duration-260 ease-out md:hidden"
-      aria-label="Toggle Menu"
+    <aside
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="'SIDEBAR.NAVIGATION' | translate"
+      cdkTrapFocus
+      [cdkTrapFocusAutoCapture]="true"
+      animate.enter="drawer-panel-in"
+      animate.leave="drawer-panel-out"
+      class="drawer-panel fixed inset-y-0 inset-s-0 z-200 w-60"
     >
-      <!-- Burger / close swap: both glyphs stay mounted and only their state
-         classes flip, so the outgoing glyph dissolves into a blur while the
-         incoming one sharpens up. -->
-      <span class="relative flex h-6 w-6 shrink-0 items-center justify-center">
-        <!-- Burger — visible while the drawer is closed -->
-        <ng-icon
-          name="phosphorSidebarSimple"
-          class="absolute inset-0 m-auto text-[1.5rem] transition-[opacity,filter,scale] duration-300 motion-reduce:transition-none"
-          [class.opacity-0]="mobileMenuOpen()"
-          [class.blur-xs]="mobileMenuOpen()"
-          [class.scale-75]="mobileMenuOpen()"
-          aria-hidden="true"
-        />
+      <app-staff-side-bar
+        [(isDesktopExpanded)]="desktopSidebarExpanded"
+        [isMobileMenuOpen]="true"
+        (closeMobileMenu)="closeMobileMenu()"
+      ></app-staff-side-bar>
+    </aside>
+  }
 
-        <!-- Close — visible while the drawer is open -->
-        <ng-icon
-          name="bootstrapX"
-          class="absolute inset-0 m-auto flex items-center justify-center text-[1.5rem] transition-[opacity,filter,scale] duration-300 motion-reduce:transition-none"
-          [class.opacity-0]="!mobileMenuOpen()"
-          [class.blur-xs]="!mobileMenuOpen()"
-          [class.scale-75]="!mobileMenuOpen()"
-          aria-hidden="true"
-        />
-      </span>
-    </button>
-  </mat-sidenav-content>
-</mat-sidenav-container>
+  <button
+    [appTourStep]="isTeacher() ? 'teacher-welcome-menu' : 'assistant-welcome-menu'"
+    (click)="toggleMobileMenu()"
+    [class]="mobileToggleClass()"
+    [attr.aria-expanded]="mobileMenuOpen()"
+    class="bg-surface border-border fixed inset-e-auto top-4 z-300 flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl border shadow-lg transition-[inset-inline-start] duration-260 ease-out md:hidden"
+    aria-label="Toggle Menu"
+  >
+    <!-- Burger / close swap: both glyphs stay mounted and only their state
+       classes flip, so the outgoing glyph dissolves into a blur while the
+       incoming one sharpens up. -->
+    <span class="relative flex h-6 w-6 shrink-0 items-center justify-center">
+      <!-- Burger — visible while the drawer is closed -->
+      <ng-icon
+        name="phosphorSidebarSimple"
+        class="absolute inset-0 m-auto text-[1.5rem] transition-[opacity,filter,scale] duration-300 motion-reduce:transition-none"
+        [class.opacity-0]="mobileMenuOpen()"
+        [class.blur-xs]="mobileMenuOpen()"
+        [class.scale-75]="mobileMenuOpen()"
+        aria-hidden="true"
+      />
+
+      <!-- Close — visible while the drawer is open -->
+      <ng-icon
+        name="bootstrapX"
+        class="absolute inset-0 m-auto flex items-center justify-center text-[1.5rem] transition-[opacity,filter,scale] duration-300 motion-reduce:transition-none"
+        [class.opacity-0]="!mobileMenuOpen()"
+        [class.blur-xs]="!mobileMenuOpen()"
+        [class.scale-75]="!mobileMenuOpen()"
+        aria-hidden="true"
+      />
+    </span>
+  </button>
+</div>

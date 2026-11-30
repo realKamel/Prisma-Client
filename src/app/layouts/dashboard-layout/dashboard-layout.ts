@@ -1,17 +1,16 @@
+import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { Dir } from '@angular/cdk/bidi';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { MatSidenavModule } from '@angular/material/sidenav';
 import { RouterOutlet } from '@angular/router';
 import { bootstrapX } from '@ng-icons/bootstrap-icons';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { phosphorSidebarSimple } from '@ng-icons/phosphor-icons/regular';
-import { NgmMotionDirective } from '@scripttype/ng-motion';
+import { TranslatePipe } from '@ngx-translate/core';
 import { map } from 'rxjs';
 import { LanguageService } from '../../core/services/language/language';
 import { StaffSideBarComponent } from '../../features/common/components/staff-side-bar/staff-side-bar';
-import { fadeTransition } from '../../shared/animations/navigation.animations';
 import { TourStepDirective } from '../../shared/directives/tour-step/tour-step.directive';
 import { AppRole } from '../../core/enums/role-enum';
 import { AuthStore } from '../../core/stores/auth.store';
@@ -22,7 +21,7 @@ const MOBILE_BREAKPOINT = '(max-width: 47.99rem)';
 
 @Component({
   selector: 'app-dashboard-layout',
-  imports: [RouterOutlet, StaffSideBarComponent, NgIcon, MatSidenavModule, NgmMotionDirective, Dir, TourStepDirective],
+  imports: [RouterOutlet, StaffSideBarComponent, NgIcon, CdkTrapFocus, Dir, TourStepDirective, TranslatePipe],
   templateUrl: './dashboard-layout.html',
   styleUrl: './dashboard-layout.css',
   host: {
@@ -49,9 +48,9 @@ export class DashboardLayout {
     return role !== AppRole.ADMIN && role !== AppRole.ASSISTANT;
   });
   /**
-   * The drawer is position-aware, but `Directionality` only samples the document
-   * once. Providing the direction through the `Dir` directive keeps the drawer on
-   * the correct edge when the language is switched at runtime.
+   * Direction for the layout's logical inset utilities, and for the CDK
+   * overlays inside the sidebar: `Directionality` only samples the document
+   * once, so the `Dir` directive keeps them correct after a language switch.
    */
   protected readonly direction = computed(() => (this.langService.lang() === 'ar' ? 'rtl' : 'ltr'));
 
@@ -94,17 +93,15 @@ export class DashboardLayout {
     this.mobileMenuOpen() ? 'inset-s-[calc(15rem+1rem)]' : 'inset-s-4',
   );
 
-  protected readonly fadeTransition = fadeTransition;
+  /** Desktop rail width: icon strip on tablets, labels until collapsed on `lg`. */
+  protected readonly railWidthClass = computed(() =>
+    this.desktopSidebarExpanded() ? 'w-16 lg:w-60' : 'w-16',
+  );
 
   constructor() {
     // Mirror the main layout: the staff shell bootstraps the notification store so
     // hub deliveries and toasts work on dashboard pages too.
     inject(NotificationStore);
-  }
-
-  /** Keeps our mobile state in sync with drawer events (Escape, close requests). */
-  protected onDrawerOpenedChange(opened: boolean): void {
-    if (this.isMobile()) this.mobileMenuOpen.set(opened);
   }
 
   protected toggleMobileMenu(): void {

@@ -1,60 +1,37 @@
 /*
- * Material owns the drawer's behaviour (open/close, RTL, focus handling); the
- * dashboard keeps its own width and palette so the rail looks like the rest of
- * the app. These selectors carry the component's encapsulation attribute, so
- * they outrank Material's own `.mat-drawer` rules without needing `!important`.
+ * Mobile drawer motion, paired with `animate.enter` / `animate.leave`.
+ * The panel slides from its own inline-start edge, so the offset mirrors in RTL.
  */
-mat-sidenav.mat-drawer {
-  --mat-sidenav-container-width: 15rem;
-
-  width: var(--mat-sidenav-container-width);
-  border: 0;
-  border-radius: 0;
-  background-color: transparent;
-  box-shadow: none;
-  /*
-   * Keep the rail on its own compositing layer. Material's drawer lives in the
-   * container's paint layer, so every frame of the collapse animation used to
-   * re-raster the whole viewport; on a high-refresh display that alone dropped
-   * frames. The hint only promotes the element — the drawer's own transform is
-   * still driven by Material.
-   */
-  will-change: transform;
-  /* Keep the rail's width and the drawer's slide on the app's motion timing. */
-  transition:
-    transform 260ms ease-out,
-    width 260ms ease-out;
-}
-
-@media (min-width: 48rem) {
-  mat-sidenav.mat-drawer {
-    --mat-sidenav-container-width: 4rem;
+@keyframes drawer-panel-in {
+  from {
+    translate: var(--drawer-offset) 0;
   }
 }
 
-@media (min-width: 64rem) {
-  mat-sidenav.mat-drawer {
-    --mat-sidenav-container-width: 15rem;
-  }
-
-  mat-sidenav.mat-drawer[data-collapsed='true'] {
-    --mat-sidenav-container-width: 4rem;
+@keyframes drawer-panel-out {
+  to {
+    translate: var(--drawer-offset) 0;
   }
 }
 
-/*
- * The page wrapper applies its own padding so it can follow the rail's width
- * transition; Material's inline margins would double that offset. Inline styles
- * can only be beaten by `!important`.
- */
-mat-sidenav-content.mat-drawer-content {
-  margin: 0 !important;
+.drawer-panel {
+  --drawer-offset: -100%;
 }
 
-/* A layout animation is never worth forcing on someone who asked for less motion. */
-@media (prefers-reduced-motion: reduce) {
-  mat-sidenav.mat-drawer,
-  mat-sidenav-content > div {
-    transition: none;
-  }
+[dir='rtl'] .drawer-panel {
+  --drawer-offset: 100%;
+}
+
+.drawer-panel-in {
+  animation: drawer-panel-in 280ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+/* Same iOS sheet curve on the way out, a touch longer so it doesn't snap shut. */
+.drawer-panel-out {
+  animation: drawer-panel-out 340ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+/* Keep the scrim in step, or the page flashes through before the panel is gone. */
+.anim-overlay-out {
+  animation-duration: 340ms;
 }

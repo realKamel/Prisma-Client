@@ -156,7 +156,8 @@
     "LOGOUT": "Logout",
     "ENGLISH": "English",
     "ARABIC": "العربية",
-    "MESSAGES": "Messages"
+    "MESSAGES": "Messages",
+    "NAVIGATION": "Navigation"
   },
   "ACTIVITY_LOG_PAGE": {
     "TITLE": "Activity Log",
