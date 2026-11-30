@@ -7,13 +7,17 @@ import { IProblemDetails } from '../../../shared/models/problem-details';
 import { AssignmentSubmission, LessonPlayerResult } from '../models/Lesson-player.model';
 import { LessonApiResponse } from '../models/lesson-expired';
 import {
+  AddLessonMaterialResponse,
   AddLessonRequest,
   AddLessonResponse,
+  AttachLessonAssignmentRequest,
+  AttachLessonAssignmentResponse,
   CreateLessonResponse,
   CreateLessonSectionRequest,
   CreateLessonSectionResponse,
   Lesson,
   LessonEditDetails,
+  LessonFileMetadata,
   LessonFormOptionsResponse,
   LessonResponse,
   RenewSectionUploadLinkResponse,
@@ -61,10 +65,10 @@ export class LessonService {
     return this._currentLesson();
   }
 
-  // ── Lesson Details (player) ────────────────────────────────────────────────
+  //Lesson Details (player)
   private readonly _lessonDetails = signal<LessonPlayerResult | null>(null);
 
-  /** Read-only signal for lesson player details */
+  // Read-only signal for lesson player details
   public readonly lessonDetails = this._lessonDetails.asReadonly();
 
   public setLessonDetails(details: LessonPlayerResult): void {
@@ -122,11 +126,73 @@ export class LessonService {
     return this.http.post<AddLessonResponse>(`${environment.apiUrl}/Lessons/v2`, request);
   }
 
-  /**
-   * Creates one lesson section together with the video it will hold, and returns the signed TUS
-   * credentials needed to upload the file straight to Bunny Stream. The video is already attached
-   * to the section, so uploading is the only remaining step.
-   */
+  // Persists later edits of the lesson main info. The Guid-based update endpoint is still being
+  // added on the backend; until it exists this call fails and the wizard keeps the local values.
+  public updateLessonInfo(
+    lessonId: string | number,
+    request: AddLessonRequest,
+  ): Observable<AddLessonResponse> {
+    return this.http.put<AddLessonResponse>(`${environment.apiUrl}/Lessons/${lessonId}`, request);
+  }
+
+  // Uploads the cover straight to the API; the file is scanned there before it is stored.
+  public updateLessonCover(lessonId: string, file: File): Observable<void> {
+    const body = new FormData();
+    body.append('content', file, file.name);
+
+    return this.http.put<void>(`${environment.apiUrl}/Lessons/${lessonId}/cover`, body);
+  }
+
+  //Attaches the assignment metadata and returns the presigned link the file is uploaded to.
+  // A lesson can only hold one assignment, so a replacement has to be de-attached first.
+  public attachLessonAssignment(
+    lessonId: string,
+    request: AttachLessonAssignmentRequest,
+  ): Observable<AttachLessonAssignmentResponse> {
+    return this.http.put<AttachLessonAssignmentResponse>(
+      `${environment.apiUrl}/Lessons/${lessonId}/assignment`,
+      request,
+    );
+  }
+
+  public deattachLessonAssignment(lessonId: string): Observable<void> {
+    return this.http.delete<void>(`${environment.apiUrl}/Lessons/${lessonId}/assignment`);
+  }
+
+  // Registers one lesson material and returns the presigned link its file is uploaded to.
+  public addLessonMaterial(
+    lessonId: string,
+    file: LessonFileMetadata,
+  ): Observable<AddLessonMaterialResponse> {
+    const body = new FormData();
+    body.append('FileName', file.fileName);
+    body.append('ContentType', file.contentType);
+    body.append('Size', String(file.size));
+
+    return this.http.post<AddLessonMaterialResponse>(
+      `${environment.apiUrl}/Lessons/${lessonId}/materials`,
+      body,
+    );
+  }
+
+  // Tells the API the material finished uploading, so its storage metadata gets verified.
+  public confirmLessonMaterialUploaded(lessonId: string, materialId: number): Observable<void> {
+    return this.http.patch<void>(
+      `${environment.apiUrl}/Lessons/${lessonId}/materials/${materialId}/confirm-uploaded`,
+      {},
+    );
+  }
+
+  public deleteLessonMaterial(lessonId: string, materialId: number): Observable<void> {
+    return this.http.delete<void>(
+      `${environment.apiUrl}/Lessons/${lessonId}/materials/${materialId}`,
+    );
+  }
+
+  // Creates one lesson section together with the video it will hold, and returns the signed TUS
+  // credentials needed to upload the file straight to Bunny Stream. The video is already attached
+  // to the section, so uploading is the only remaining step.
+
   public createLessonSection(
     lessonId: string,
     request: CreateLessonSectionRequest,

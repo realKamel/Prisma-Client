@@ -26,6 +26,8 @@ import {
   bootstrapArrowRight,
   bootstrapBook,
   bootstrapCameraVideo,
+  bootstrapCheckCircleFill,
+  bootstrapExclamationTriangleFill,
 } from '@ng-icons/bootstrap-icons';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideFileStack } from '@ng-icons/lucide';
@@ -35,11 +37,13 @@ import { firstValueFrom } from 'rxjs';
 import { AppRole } from '../../../../core/enums/role-enum';
 import { CanComponentDeactivate } from '../../../../core/guards/navigation/pending-changes-guard';
 import { AuthService } from '../../../../core/services/auth/auth';
+import { LessonPublishSnapshot } from '../../../../domain/lessons/models/lesson-publish-status.model';
 import {
   AddLessonRequest,
-  AddLessonResponse,
+  LessonFileMetadata,
   SectionVideoUploadLink,
 } from '../../../../domain/lessons/models/lesson.model';
+import { LessonPublishStateService } from '../../../../domain/lessons/services/lesson-publish-state.service';
 import { LessonService } from '../../../../domain/lessons/services/lesson.service';
 import { FileUploadService } from '../../../../domain/services/file-upload/file-upload.service';
 import { VideosTusUploadService } from '../../../../domain/services/videos-service/video-tus-upload.service';
@@ -51,12 +55,12 @@ import { DeleteModalService } from '../../../../shared/components/delete-modal/d
 import { SubmitButtonComponent } from '../../../../shared/components/submit-button/submit-button.component';
 import { TeachersService } from '../../services/teachers.service';
 import { AcademicYearsComponent } from '../lesson-editor-page-component/component/academic-years/academic-years';
-import { AssignmentSectionComponent } from '../lesson-editor-page-component/component/assignment-section-component/assignment-section-component';
-import { ImageUploadComponent } from '../lesson-editor-page-component/component/image-upload/image-upload';
 import { LessonInfoSectionComponent } from '../lesson-editor-page-component/component/lesson-info-section-component/lesson-info-section-component';
 import { OutcomesEdit } from '../lesson-editor-page-component/component/outcomes-edit/outcomes-edit';
 import { requiredText } from '../lesson-editor-page-component/component/utils/form-errors';
+import { LessonStatusOverviewComponent } from '../lesson-status-page/components/lesson-status-overview/lesson-status-overview';
 import { ChapterVideosStepComponent } from './components/chapter-videos-step/chapter-videos-step';
+import { LessonFilesStepComponent } from './components/lesson-files-step/lesson-files-step';
 import { LessonStepperComponent } from './components/lesson-stepper/lesson-stepper';
 import { SuccessModalService } from './components/success-modal/success-modal.service';
 import { ChapterRow, createChapterRow } from './models/chapter-row.model';
@@ -65,13 +69,19 @@ import {
   ChapterVideoUpload,
   createChapterVideoUpload,
 } from './models/chapter-video-upload.model';
+import {
+  LessonFileState,
+  LessonMaterialRow,
+  createLessonFileState,
+  createLessonMaterialRow,
+} from './models/lesson-files.model';
 import { readVideoDuration } from './utils/video-duration';
-import { LessonUploadPageComponent } from '../upload-materials-component/upload-materials-component';
 
 /**
- * Two-step lesson creation: lesson details first, chapter videos second.
- * The lesson is saved (v2) before any section exists; creating a chapter's section also creates
- * its video and the signed upload link the TUS upload needs.
+ * Four-step lesson creation. Step one creates the lesson and yields the id every later endpoint
+ * needs, step two uploads the cover, the assignment and the materials, step three creates the
+ * sections and their videos, and step four reports what is still missing before the lesson can
+ * go live (video processing on Bunny finishes asynchronously).
  */
 @Component({
   selector: 'app-add-lesson-page',
@@ -81,15 +91,14 @@ import { LessonUploadPageComponent } from '../upload-materials-component/upload-
     NgIcon,
     NgmMotionDirective,
     LessonStepperComponent,
+    LessonFilesStepComponent,
     ChapterVideosStepComponent,
+    LessonStatusOverviewComponent,
     LessonInfoSectionComponent,
-    ImageUploadComponent,
     AcademicYearsComponent,
     OutcomesEdit,
-    AssignmentSectionComponent,
     SubmitButtonComponent,
-    LessonUploadPageComponent
-],
+  ],
   // host: {
   //   '(window:beforeunload)': 'unloadNotification($event)',
   // },
@@ -100,6 +109,8 @@ import { LessonUploadPageComponent } from '../upload-materials-component/upload-
       bootstrapArrowRight,
       bootstrapBook,
       bootstrapCameraVideo,
+      bootstrapCheckCircleFill,
+      bootstrapExclamationTriangleFill,
       lucideFileStack,
     }),
   ],
@@ -113,10 +124,12 @@ export class AddLessonPageComponent implements OnInit, CanComponentDeactivate, O
   private readonly successModal = inject(SuccessModalService);
   private readonly fileUploadService = inject(FileUploadService);
   private readonly deleteModal = inject(DeleteModalService);
+  private readonly publishState = inject(LessonPublishStateService);
   private readonly auth = inject(AuthService);
 
   private readonly stepper = viewChild.required(LessonStepperComponent);
 
+  /** Step 1: the main info, i.e. everything the lesson needs to exist on the server. */
   protected readonly detailsForm: FormGroup = this.fb.group({
     info: this.fb.group({
       title: ['', [requiredText, Validators.minLength(5)]],
@@ -128,14 +141,17 @@ export class AddLessonPageComponent implements OnInit, CanComponentDeactivate, O
     }),
     outcomes: this.fb.array([this.createOutcomeControl()], Validators.required),
     academicYearIds: this.fb.array([], Validators.required),
-    assignment: this.fb.group({
-      assignmentEnabled: [false],
-      assignmentDueDate: [null as string | null],
-      assignmentGrade: [null as number | null, Validators.min(1)],
-      assignmentFileName: [null as string | null],
-    }),
   });
 
+  /** Step 2: the assignment metadata; its file is uploaded to the presigned link the API returns. */
+  protected readonly assignmentForm: FormGroup = this.fb.group({
+    assignmentEnabled: [false],
+    assignmentDueDate: [null as string | null],
+    assignmentGrade: [null as number | null, Validators.min(1)],
+    assignmentFileName: [null as string | null],
+  });
+
+  protected readonly savingDetails = signal(false);
   protected readonly publishing = signal(false);
   protected readonly prerequisitesOptions = signal<{ id: number; name: string }[]>([]);
   protected readonly allAcademicYears = signal<{ id: number; name: string }[]>([]);
@@ -151,25 +167,56 @@ export class AddLessonPageComponent implements OnInit, CanComponentDeactivate, O
   /** Row whose video upload the teacher explicitly started. */
   protected readonly uploadingRowIndex = signal<number | null>(null);
 
-  /** Set once the lesson exists on the server, so a retry never creates it twice. */
-  private readonly lessonLinks = signal<AddLessonResponse | null>(null);
-  private readonly coverUploaded = signal(false);
-  private readonly assignmentUploaded = signal(false);
+  /** Step 2 state: the cover, the assignment file and every material of the lesson. */
+  protected readonly cover = signal<LessonFileState>(createLessonFileState());
+  protected readonly assignment = signal<LessonFileState>(createLessonFileState());
+  protected readonly materials = signal<LessonMaterialRow[]>([]);
+
+  /** Set by step 1; every endpoint of the later steps needs this lesson id. */
+  private readonly lessonId = signal<string | null>(null);
+  protected readonly lessonCreated = computed(() => this.lessonId() !== null);
+  /** Mirrors the form values the status view needs, so it reacts to the signals only. */
+  private readonly lessonTitle = signal('');
+  protected readonly assignmentEnabled = signal(false);
+  /** Last state handed to the status step and the status page. */
+  private readonly statusSnapshot = signal<LessonPublishSnapshot | null>(null);
+
   private readonly hasUnsavedChanges = signal(true);
-  protected readonly structureLocked = computed(() => this.lessonLinks() !== null);
-  /** Any long-running server work: creating the lesson, a section, or uploading a video. */
+  /** Signature of the details the API last accepted, so an unchanged step 1 skips the update. */
+  private savedDetailsSignature: string | null = null;
+
+  private assignmentFile: File | null =
+    null; /** True once the assignment metadata was attached, so replacing it de-attaches first. */
+  private assignmentAttached = false;
+
+  protected readonly filesBusy = computed(
+    () =>
+      this.cover().status === 'uploading' ||
+      this.assignment().status === 'uploading' ||
+      this.materials().some((material) => material.status === 'uploading'),
+  );
+
+  /** Any long-running server work: saving details, uploading a file or a chapter video. */
   protected readonly busy = computed(
     () =>
+      this.savingDetails() ||
       this.publishing() ||
+      this.filesBusy() ||
       this.uploadingRowIndex() !== null ||
       this.creatingSectionIndex() !== null ||
       this.deletingSectionIndex() !== null,
   );
 
   protected readonly busyMessage = computed(() => {
-    if (this.publishing()) {
-      return 'جاري إنشاء الدرس ورفع الفيديوهات... لا تغلق الصفحة.';
-    }
+    if (this.savingDetails()) return 'جاري حفظ بيانات الدرس...';
+
+    if (this.publishing()) return 'جاري إنشاء الفصول ورفع الفيديوهات... لا تغلق الصفحة.';
+
+    if (this.cover().status === 'uploading') return 'جاري رفع صورة الغلاف...';
+    if (this.assignment().status === 'uploading') return 'جاري رفع ملف الواجب...';
+
+    const material = this.materials().find((row) => row.status === 'uploading');
+    if (material) return `جاري رفع الملف ${material.file.name}...`;
 
     const uploading = this.uploadingRowIndex();
     if (uploading !== null) {
@@ -185,17 +232,17 @@ export class AddLessonPageComponent implements OnInit, CanComponentDeactivate, O
     return '';
   });
 
-  private thumbnailFile: File | null = null;
-  private assignmentFile: File | null = null;
-
   private readonly normalizedRole = this.auth.role()?.toString().toLowerCase() as
     AppRole | undefined;
 
   constructor() {
-    this.detailsForm
-      .get('assignment.assignmentEnabled')!
+    this.assignmentForm
+      .get('assignmentEnabled')!
       .valueChanges.pipe(takeUntilDestroyed())
-      .subscribe((enabled: boolean) => this.applyAssignmentValidators(!!enabled));
+      .subscribe((enabled: boolean) => {
+        this.assignmentEnabled.set(!!enabled);
+        this.applyAssignmentValidators(!!enabled);
+      });
 
     // Mirrors the single active TUS upload into the row it belongs to.
     effect(() => {
@@ -214,6 +261,7 @@ export class AddLessonPageComponent implements OnInit, CanComponentDeactivate, O
       });
     });
   }
+
   canDeactivate(): boolean {
     if (this.hasUnsavedChanges()) {
       // return confirm('You have unsaved changes! Do you really want to leave?');
@@ -228,10 +276,6 @@ export class AddLessonPageComponent implements OnInit, CanComponentDeactivate, O
 
   protected get academicYearIds(): FormArray {
     return this.detailsForm.get('academicYearIds') as FormArray;
-  }
-
-  private get assignmentGroup(): FormGroup {
-    return this.detailsForm.get('assignment') as FormGroup;
   }
 
   public ngOnInit(): void {
@@ -257,7 +301,7 @@ export class AddLessonPageComponent implements OnInit, CanComponentDeactivate, O
 
   private applyAssignmentValidators(enabled: boolean): void {
     for (const name of ['assignmentDueDate', 'assignmentFileName']) {
-      const control = this.assignmentGroup.get(name)!;
+      const control = this.assignmentForm.get(name)!;
       if (enabled) {
         control.setValidators(Validators.required);
       } else {
@@ -267,10 +311,349 @@ export class AddLessonPageComponent implements OnInit, CanComponentDeactivate, O
     }
 
     // The grade is optional while the assignment is off, but must be a positive number once it is on.
-    const grade = this.assignmentGroup.get('assignmentGrade')!;
+    const grade = this.assignmentForm.get('assignmentGrade')!;
     grade.setValidators(enabled ? [Validators.required, Validators.min(1)] : [Validators.min(1)]);
     grade.updateValueAndValidity();
   }
+
+  protected addOutcome(): void {
+    this.outcomes.push(this.createOutcomeControl());
+  }
+
+  protected removeOutcome(index: number): void {
+    this.outcomes.removeAt(index);
+  }
+
+  // ─────────────────────────── step 1: lesson info ───────────────────────────
+
+  /** Saves the lesson first: its id is what makes step two's endpoints callable. */
+  protected async goToFiles(): Promise<void> {
+    if (this.busy()) return;
+
+    if (!this.detailsForm.valid) {
+      this.detailsForm.markAllAsTouched();
+      toast.error('يرجى استكمال بيانات الدرس بشكل صحيح للمتابعة.');
+      return;
+    }
+
+    this.savingDetails.set(true);
+    try {
+      await this.saveLessonDetails();
+    } catch (error) {
+      toast.error(`تعذّر حفظ الدرس: ${this.describeError(error)}`);
+      return;
+    } finally {
+      this.savingDetails.set(false);
+    }
+
+    this.stepper().next();
+  }
+
+  /**
+   * Creates the lesson on the first pass, then persists later edits of the same fields. The
+   * Guid-based update endpoint is still being added on the backend, so a rejected edit is
+   * reported without blocking the rest of the wizard.
+   */
+  private async saveLessonDetails(): Promise<void> {
+    const request = this.buildAddLessonRequest();
+    const signature = JSON.stringify(request);
+    const existing = this.lessonId();
+
+    if (!existing) {
+      const created = await firstValueFrom(this.lessonService.addLessonV2(request));
+      this.lessonId.set(created.lessonId);
+      this.lessonTitle.set(request.title);
+      this.savedDetailsSignature = signature;
+      this.persistSnapshot();
+      return;
+    }
+
+    if (signature === this.savedDetailsSignature) return;
+
+    try {
+      // TODO(api): the Guid-based `PUT /Lessons/{lessonId}` is pending on the backend.
+      await firstValueFrom(this.lessonService.updateLessonInfo(existing, request));
+      this.lessonTitle.set(request.title);
+      this.savedDetailsSignature = signature;
+      this.persistSnapshot();
+    } catch (error) {
+      toast.warning(`لم تُحفظ تعديلات بيانات الدرس: ${this.describeError(error)}`);
+    }
+  }
+
+  // ─────────────────────────── step 2: cover, assignment, materials ───────────────────────────
+
+  protected onCoverSelected(file: File | null): void {
+    if (this.busy()) return;
+
+    const lessonId = this.lessonId();
+    if (!lessonId) {
+      toast.error('احفظ بيانات الدرس أولًا ثم ارفع صورة الغلاف.');
+      return;
+    }
+
+    if (!file) {
+      this.cover.set(createLessonFileState());
+      this.persistSnapshot();
+      return;
+    }
+
+    void this.uploadCover(lessonId, file);
+  }
+
+  private async uploadCover(lessonId: string, file: File): Promise<void> {
+    this.cover.set({ fileName: file.name, status: 'uploading', progress: 0, error: null });
+
+    try {
+      await firstValueFrom(this.lessonService.updateLessonCover(lessonId, file));
+      this.cover.set({ fileName: file.name, status: 'done', progress: 100, error: null });
+      toast.success('تم رفع صورة الغلاف.');
+    } catch (error) {
+      this.cover.set({
+        fileName: file.name,
+        status: 'error',
+        progress: 0,
+        error: this.describeError(error),
+      });
+    } finally {
+      this.persistSnapshot();
+    }
+  }
+
+  protected onAssignmentToggle(): void {
+    const control = this.assignmentForm.get('assignmentEnabled')!;
+    control.setValue(!control.value);
+  }
+
+  protected onAssignmentFileSelected(file: File | null): void {
+    const control = this.assignmentForm.get('assignmentFileName')!;
+    control.setValue(file ? file.name : null);
+    control.markAsTouched(); // the file input isn't bound to the control, so nothing else touches it
+
+    this.assignmentFile = file;
+    this.assignmentAttached = false;
+
+    this.assignment.set(
+      file
+        ? { fileName: file.name, status: 'idle', progress: 0, error: null }
+        : createLessonFileState(),
+    );
+    this.persistSnapshot();
+  }
+
+  protected async uploadAssignment(): Promise<void> {
+    if (this.busy()) return;
+
+    const lessonId = this.lessonId();
+    const file = this.assignmentFile;
+
+    if (!lessonId) {
+      toast.error('احفظ بيانات الدرس أولًا ثم ارفع الواجب.');
+      return;
+    }
+
+    if (!file) {
+      toast.error('اختر ملف الواجب أولًا.');
+      return;
+    }
+
+    if (this.assignmentForm.invalid) {
+      this.assignmentForm.markAllAsTouched();
+      toast.error('أكمل بيانات الواجب قبل رفعه.');
+      return;
+    }
+
+    this.assignment.set({ fileName: file.name, status: 'uploading', progress: 0, error: null });
+
+    try {
+      await this.attachAssignmentFile(lessonId, file);
+      this.assignment.set({ fileName: file.name, status: 'done', progress: 100, error: null });
+      toast.success('تم رفع ملف الواجب.');
+    } catch (error) {
+      this.assignment.set({
+        fileName: file.name,
+        status: 'error',
+        progress: 0,
+        error: this.describeError(error),
+      });
+    } finally {
+      this.persistSnapshot();
+    }
+  }
+
+  /** Attaches the assignment metadata, then puts the file on the returned presigned link. */
+  private async attachAssignmentFile(lessonId: string, file: File): Promise<void> {
+    // A lesson holds a single assignment, so a replacement has to remove the previous one first.
+    if (this.assignmentAttached) {
+      await firstValueFrom(this.lessonService.deattachLessonAssignment(lessonId));
+      this.assignmentAttached = false;
+    }
+
+    const { assignmentGrade, assignmentDueDate } = this.assignmentForm.getRawValue();
+
+    const link = await firstValueFrom(
+      this.lessonService.attachLessonAssignment(lessonId, {
+        totalMarks: Number(assignmentGrade ?? 0),
+        assignmentDueDate: assignmentDueDate ? new Date(assignmentDueDate).toISOString() : null,
+        file: this.toFileMetadata(file),
+      }),
+    );
+
+    this.assignmentAttached = true;
+
+    await this.uploadToLink(link.assignmentUploadLink, file, (progress) =>
+      this.assignment.update((state) => ({ ...state, progress })),
+    );
+  }
+
+  protected onMaterialsSelected(files: File[]): void {
+    if (this.busy()) return;
+
+    const lessonId = this.lessonId();
+    if (!lessonId) {
+      toast.error('احفظ بيانات الدرس أولًا ثم ارفع المواد.');
+      return;
+    }
+
+    const rows = files.map((file) => createLessonMaterialRow(file));
+    this.materials.update((current) => [...current, ...rows]);
+    void this.uploadMaterials(lessonId, rows);
+  }
+
+  /** Registers and uploads the rows one after the other, so one slow file doesn't stall the rest. */
+  private async uploadMaterials(lessonId: string, rows: LessonMaterialRow[]): Promise<void> {
+    for (const row of rows) {
+      await this.uploadMaterial(lessonId, row);
+    }
+
+    this.persistSnapshot();
+  }
+
+  protected onRetryMaterial(key: string): void {
+    const lessonId = this.lessonId();
+    const row = this.materials().find((material) => material.key === key);
+    if (!lessonId || !row || this.busy()) return;
+
+    void this.uploadMaterial(lessonId, row).then(() => this.persistSnapshot());
+  }
+
+  /** One material: register it, upload the file to its presigned link, then confirm the upload. */
+  private async uploadMaterial(lessonId: string, row: LessonMaterialRow): Promise<void> {
+    this.patchMaterial(row.key, { status: 'uploading', progress: 0, error: null });
+
+    try {
+      let { materialId, uploadUrl } = row;
+
+      if (materialId === null || !uploadUrl) {
+        const created = await firstValueFrom(
+          this.lessonService.addLessonMaterial(lessonId, this.toFileMetadata(row.file)),
+        );
+
+        materialId = created.materialId;
+        uploadUrl = created.presignedUploadUrl;
+        this.patchMaterial(row.key, { materialId, uploadUrl });
+      }
+
+      await this.uploadToLink(uploadUrl, row.file, (progress) =>
+        this.patchMaterial(row.key, { progress }),
+      );
+
+      await firstValueFrom(this.lessonService.confirmLessonMaterialUploaded(lessonId, materialId));
+      this.patchMaterial(row.key, { status: 'done', progress: 100 });
+    } catch (error) {
+      this.patchMaterial(row.key, { status: 'error', error: this.describeError(error) });
+    }
+  }
+
+  protected async onRemoveMaterial(key: string): Promise<void> {
+    const row = this.materials().find((material) => material.key === key);
+    if (!row || this.busy()) return;
+
+    const lessonId = this.lessonId();
+
+    if (row.materialId !== null && lessonId) {
+      try {
+        await firstValueFrom(this.lessonService.deleteLessonMaterial(lessonId, row.materialId));
+      } catch (error) {
+        toast.error(`تعذّر حذف الملف: ${this.describeError(error)}`);
+        return;
+      }
+    }
+
+    this.materials.update((rows) => rows.filter((material) => material.key !== key));
+    this.persistSnapshot();
+  }
+
+  private async uploadToLink(
+    url: string,
+    file: File,
+    onProgress?: (percent: number) => void,
+  ): Promise<void> {
+    const task = this.fileUploadService.upload(url, file, onProgress);
+    await this.fileUploadService.waitForCompletion(task);
+  }
+
+  private toFileMetadata(file: File): LessonFileMetadata {
+    return {
+      fileName: file.name,
+      contentType: file.type || 'application/octet-stream',
+      size: file.size,
+    };
+  }
+
+  private patchMaterial(key: string, patch: Partial<LessonMaterialRow>): void {
+    untracked(() =>
+      this.materials.update((rows) =>
+        rows.map((row) => (row.key === key ? { ...row, ...patch } : row)),
+      ),
+    );
+  }
+
+  // ─────────────────────────── navigation ───────────────────────────
+
+  protected async goToVideos(): Promise<void> {
+    if (this.busy()) return;
+
+    if (!this.lessonId()) {
+      toast.error('احفظ بيانات الدرس أولًا للمتابعة.');
+      this.stepper().selectedIndex = 0;
+      return;
+    }
+
+    if (this.assignmentForm.invalid) {
+      this.assignmentForm.markAllAsTouched();
+      toast.error('يرجى استكمال بيانات الواجب بشكل صحيح للمتابعة.');
+      return;
+    }
+
+    if (this.assignmentEnabled() && this.assignment().status !== 'done') {
+      toast.error('ارفع ملف الواجب قبل المتابعة، أو أوقف تفعيل الواجب.');
+      return;
+    }
+
+    this.stepper().next();
+  }
+
+  /** Shared by steps 2-4: moving back is always allowed unless a request is running. */
+  protected goPrevious(): void {
+    if (this.busy()) return;
+    this.stepper().previous();
+  }
+
+  protected cancel(): void {
+    if (this.busy()) return;
+    this.navigateToMyLessons();
+  }
+
+  private navigateToMyLessons(): void {
+    if (this.normalizedRole === AppRole.ASSISTANT) {
+      void this.router.navigate(['/dashboard/lessons']);
+    } else if (this.normalizedRole === AppRole.TEACHER || this.normalizedRole === AppRole.ADMIN) {
+      void this.router.navigate(['/dashboard/mylessons']);
+    }
+  }
+
+  // ─────────────────────────── step 3: sections and videos ───────────────────────────
 
   protected addChapter(): void {
     if (this.busy()) return;
@@ -285,9 +668,10 @@ export class AddLessonPageComponent implements OnInit, CanComponentDeactivate, O
     const row = this.chapterRows()[index];
     if (!row || this.busy() || this.chapterRows().length <= 1) return;
 
-    const lesson = this.lessonLinks();
-    if (!row.sectionId || !lesson) {
+    const lessonId = this.lessonId();
+    if (!row.sectionId || !lessonId) {
       this.dropChapter(index);
+      this.persistSnapshot();
       return;
     }
 
@@ -298,7 +682,7 @@ export class AddLessonPageComponent implements OnInit, CanComponentDeactivate, O
       )
       .closed.subscribe((confirmed) => {
         if (!confirmed) return;
-        void this.deleteSection(index, lesson.lessonId, row.sectionId!);
+        void this.deleteSection(index, lessonId, row.sectionId!);
       });
   }
 
@@ -313,6 +697,7 @@ export class AddLessonPageComponent implements OnInit, CanComponentDeactivate, O
       toast.error(`تعذّر حذف الفصل${index + 1}: ${this.describeError(error)}`);
     } finally {
       this.deletingSectionIndex.set(null);
+      this.persistSnapshot();
     }
   }
 
@@ -354,103 +739,38 @@ export class AddLessonPageComponent implements OnInit, CanComponentDeactivate, O
     });
   }
 
-  protected addOutcome(): void {
-    this.outcomes.push(this.createOutcomeControl());
-  }
-
-  protected removeOutcome(index: number): void {
-    this.outcomes.removeAt(index);
-  }
-
-  protected onThumbnailSelected(file: File | null): void {
-    this.thumbnailFile = file;
-  }
-
-  protected onAssignmentToggle(): void {
-    const control = this.assignmentGroup.get('assignmentEnabled')!;
-    control.setValue(!control.value);
-  }
-
-  protected onAssignmentFileSelected(file: File | null): void {
-    this.assignmentFile = file;
-    const control = this.assignmentGroup.get('assignmentFileName')!;
-    control.setValue(file ? file.name : null);
-    control.markAsTouched(); // the file input isn't bound to the control, so nothing else touches it
-  }
-
-  // ─────────────────────────── navigation ───────────────────────────
-
-  protected goToVideos(): void {
-    if (this.detailsForm.invalid) {
-      this.detailsForm.markAllAsTouched();
-      toast.error('يرجى استكمال بيانات الدرس بشكل صحيح للمتابعة.');
-      return;
-    }
-
-    // The lesson itself is only created once a section is needed, so this step is purely local.
-    this.stepper().next();
-  }
-
-  protected goBackToDetails(): void {
-    if (this.busy()) return;
-    this.stepper().previous();
-  }
-
-  protected cancel(): void {
-    if (this.busy()) return;
-    this.navigateToMyLessons();
-  }
-
-  private navigateToMyLessons(): void {
-    if (this.normalizedRole === AppRole.ASSISTANT) {
-      void this.router.navigate(['/dashboard/lessons']);
-    } else if (this.normalizedRole === AppRole.TEACHER || this.normalizedRole === AppRole.ADMIN) {
-      void this.router.navigate(['/dashboard/mylessons']);
-    }
-  }
-
   // publishing
 
   protected publish(): void {
     if (this.publishing()) return;
 
-    if (!this.ensureDetailsValid()) return;
-
     const videosProblem = this.validateVideos();
     if (videosProblem) {
       this.showChapterErrors.set(true);
-      this.stepper().selectedIndex = 1;
+      this.stepper().selectedIndex = 2;
       toast.error(videosProblem);
       return;
     }
 
     this.showChapterErrors.set(false);
-    this.stepper().selectedIndex = 1;
+    this.stepper().selectedIndex = 2;
     void this.runPublishPipeline();
   }
 
-  /** Marks step 1 and returns false when the lesson details can't be saved yet. */
-  private ensureDetailsValid(): boolean {
-    if (!this.detailsForm.invalid) return true;
-
-    this.detailsForm.markAllAsTouched();
-    this.stepper().selectedIndex = 0;
-    toast.error('يرجى استكمال بيانات الدرس بشكل صحيح قبل المتابعة.');
-    return false;
-  }
-
   /**
-   * create lesson (v2 JSON) -> upload cover -> upload assignment file -> create each chapter's
-   * section (which also creates its video and upload link) -> upload each chapter video through TUS.
-   * Every step is idempotent, so pressing publish again only retries what is still missing.
+   * Creates each chapter's section (which also creates its video and upload link) and uploads its
+   * file through TUS, then moves on to the status step.
    */
   private async runPublishPipeline(): Promise<void> {
+    if (!this.lessonId()) {
+      toast.error('احفظ بيانات الدرس أولًا قبل النشر.');
+      this.stepper().selectedIndex = 0;
+      return;
+    }
+
     this.publishing.set(true);
 
     try {
-      const links = await this.ensureLesson();
-      await this.saveLessonFiles(links);
-
       for (let index = 0; index < this.chapterRows().length; index++) {
         await this.ensureSection(index);
         await this.uploadRow(index);
@@ -465,13 +785,15 @@ export class AddLessonPageComponent implements OnInit, CanComponentDeactivate, O
 
     this.finishPublishing();
   }
+
   unloadNotification($event: BeforeUnloadEvent): void {
     if (this.hasUnsavedChanges()) {
       $event.preventDefault();
       $event.returnValue = ''; // Required for Chrome/Firefox
     }
   }
-  /** Creates the lesson (with its cover/assignment files) once, when the teacher needs a section. */
+
+  /** Creates the section of one chapter, uploading the video only when the teacher asks for it. */
   protected async onCreateSection(index: number): Promise<void> {
     const row = this.chapterRows()[index];
     if (!row || row.sectionId !== null) return;
@@ -487,8 +809,6 @@ export class AddLessonPageComponent implements OnInit, CanComponentDeactivate, O
       return;
     }
 
-    if (!this.ensureDetailsValid()) return;
-
     if (!row.name.trim()) {
       this.showChapterErrors.set(true);
       toast.error(`اكتب عنوانًا للفصل ${index + 1} أولًا.`);
@@ -498,14 +818,13 @@ export class AddLessonPageComponent implements OnInit, CanComponentDeactivate, O
     this.creatingSectionIndex.set(index);
 
     try {
-      const links = await this.ensureLesson();
-      await this.saveLessonFiles(links);
       await this.ensureSection(index);
       toast.success(`تم إنشاء الفصل${index + 1}، يمكنك الآن رفع الفيديو.`);
     } catch (error) {
       toast.error(this.describeError(error));
     } finally {
       this.creatingSectionIndex.set(null);
+      this.persistSnapshot();
     }
   }
 
@@ -520,13 +839,9 @@ export class AddLessonPageComponent implements OnInit, CanComponentDeactivate, O
       return;
     }
 
-    if (!this.ensureDetailsValid()) return;
-
     this.uploadingRowIndex.set(index);
 
     try {
-      const links = await this.ensureLesson();
-      await this.saveLessonFiles(links);
       await this.ensureSection(index);
       await this.uploadRow(index);
     } catch (error) {
@@ -534,9 +849,8 @@ export class AddLessonPageComponent implements OnInit, CanComponentDeactivate, O
       return;
     } finally {
       this.uploadingRowIndex.set(null);
+      this.persistSnapshot();
     }
-
-    if (this.isEveryRowUploaded()) this.finishPublishing();
   }
 
   protected onPauseUpload(index: number): void {
@@ -557,68 +871,82 @@ export class AddLessonPageComponent implements OnInit, CanComponentDeactivate, O
     this.patchUpload(index, { status: 'ready', progress: 0, error: null });
   }
 
+  /** Everything is uploaded, so the wizard moves to the step that reports the publish status. */
   private finishPublishing(): void {
     this.activeUploadIndex.set(null);
     this.uploadingRowIndex.set(null);
     this.creatingSectionIndex.set(null);
     this.videosService.reset();
     this.publishing.set(false);
-    this.successModal.openPublishSuccess().closed.subscribe(() => this.navigateToMyLessons());
+    this.persistSnapshot();
+    this.stepper().selectedIndex = 3;
   }
 
-  private isEveryRowUploaded(): boolean {
-    const rows = this.chapterRows();
-    return rows.length > 0 && rows.every((row) => row.upload.status === 'done');
+  // ─────────────────────────── step 4: publish status ───────────────────────────
+
+  protected openStatusPage(): void {
+    const lessonId = this.lessonId();
+    if (!lessonId || this.busy()) return;
+
+    this.hasUnsavedChanges.set(false);
+    void this.router.navigate(['/dashboard/mylessons', lessonId, 'status']);
   }
 
-  private async ensureLesson(): Promise<AddLessonResponse> {
-    const existing = this.lessonLinks();
-    if (existing) return existing;
+  protected finish(): void {
+    if (this.busy()) return;
 
-    try {
-      const links = await firstValueFrom(
-        this.lessonService.addLessonV2(this.buildAddLessonRequest()),
-      );
-      this.lessonLinks.set(links);
-      return links;
-    } catch (error) {
-      throw new Error(`تعذّر حفظ الدرس: ${this.describeError(error)}`, { cause: error });
+    if (!this.lessonId()) {
+      toast.error('احفظ بيانات الدرس أولًا قبل الإنهاء.');
+      this.stepper().selectedIndex = 0;
+      return;
     }
+
+    this.hasUnsavedChanges.set(false);
+    this.successModal
+      .openPublishSuccess({
+        title: 'تم حفظ الدرس!',
+        message:
+          'رُفعت ملفات الدرس وفيديوهاته. يمكنك متابعة حالة المعالجة من صفحة حالة الدرس في أي وقت.',
+      })
+      .closed.subscribe(() => this.navigateToMyLessons());
   }
 
-  /** Uploads the cover/assignment files the API returned links for; each one is uploaded only once. */
-  private async saveLessonFiles(links: AddLessonResponse): Promise<void> {
-    await this.uploadCover(links);
-    await this.uploadAssignmentFile(links);
+  private persistSnapshot(): void {
+    const snapshot = this.buildSnapshot();
+    if (!snapshot.lessonId) return;
+
+    this.statusSnapshot.set(snapshot);
+    this.publishState.save(snapshot);
   }
 
-  private async uploadCover(links: AddLessonResponse): Promise<void> {
-    const file = this.thumbnailFile;
-    if (!file || this.coverUploaded()) return;
-
-    try {
-      const task = this.fileUploadService.upload(links.coverUploadUrl, file);
-      if (task.status() == 'completed') {
-        this.coverUploaded.set(true);
-      }
-    } catch (error) {
-      throw new Error(`تعذّر رفع صورة الغلاف: ${this.describeError(error)}`, { cause: error });
-    }
+  private buildSnapshot(): LessonPublishSnapshot {
+    return {
+      lessonId: this.lessonId() ?? '',
+      title: this.lessonTitle(),
+      coverFileName: this.cover().fileName,
+      coverUploaded: this.cover().status === 'done',
+      assignmentEnabled: this.assignmentEnabled(),
+      assignmentFileName: this.assignment().fileName,
+      assignmentUploaded: this.assignment().status === 'done',
+      materials: this.materials().map((material) => ({
+        name: material.file.name,
+        uploaded: material.status === 'done',
+      })),
+      chapters: this.chapterRows().map((row, index) => ({
+        name: row.name.trim() || `الفصل ${index + 1}`,
+        fileName: row.upload.file?.name ?? null,
+        uploaded: row.upload.status === 'done',
+      })),
+      updatedAt: new Date().toISOString(),
+    };
   }
 
-  private async uploadAssignmentFile(links: AddLessonResponse): Promise<void> {
-    const file = this.assignmentFile;
-    // The API only returns a link when the assignment was enabled for this lesson.
-    if (!file || !links.assignmentUploadUrl || this.assignmentUploaded()) return;
+  // ─────────────────────────── sections and videos helpers ───────────────────────────
 
-    try {
-      const task = this.fileUploadService.upload(links.assignmentUploadUrl, file);
-      if (task.status() == 'completed') {
-        this.assignmentUploaded.set(true);
-      }
-    } catch (error) {
-      throw new Error(`تعذّر رفع ملف الواجب: ${this.describeError(error)}`, { cause: error });
-    }
+  private requireLessonId(): string {
+    const lessonId = this.lessonId();
+    if (!lessonId) throw new Error('لم تُحفظ بيانات الدرس بعد، تعذّر تنفيذ العملية.');
+    return lessonId;
   }
 
   /**
@@ -630,11 +958,11 @@ export class AddLessonPageComponent implements OnInit, CanComponentDeactivate, O
     if (!row) throw new Error(`الفصل ${index + 1} غير موجود.`);
     if (row.sectionId !== null) return row.sectionId;
 
-    const lesson = await this.ensureLesson();
+    const lessonId = this.requireLessonId();
 
     try {
       const created = await firstValueFrom(
-        this.lessonService.createLessonSection(lesson.lessonId, {
+        this.lessonService.createLessonSection(lessonId, {
           title: this.chapterTitle(index),
           // The API stores a whole number of seconds, while the browser reports a float.
           videoDurationInSeconds: Math.round(row.upload.durationSeconds),
@@ -673,12 +1001,11 @@ export class AddLessonPageComponent implements OnInit, CanComponentDeactivate, O
 
     if (canReuse) return current;
 
-    const lesson = this.lessonLinks();
-    if (!lesson) throw new Error('لم يتم حفظ الدرس بعد، تعذّر تجديد رابط الرفع.');
+    const lessonId = this.requireLessonId();
 
     try {
       const renewed = await firstValueFrom(
-        this.lessonService.renewSectionVideoUploadLink(lesson.lessonId, row.sectionId, row.videoId),
+        this.lessonService.renewSectionVideoUploadLink(lessonId, row.sectionId, row.videoId),
       );
 
       const credentials = this.toUploadCredentials(renewed);
@@ -819,8 +1146,7 @@ export class AddLessonPageComponent implements OnInit, CanComponentDeactivate, O
   }
 
   private buildAddLessonRequest(): AddLessonRequest {
-    const { info, assignment } = this.detailsForm.getRawValue();
-    const assignmentEnabled = !!assignment.assignmentEnabled;
+    const { info } = this.detailsForm.getRawValue();
 
     return {
       title: (info.title ?? '').trim(),
@@ -828,11 +1154,6 @@ export class AddLessonPageComponent implements OnInit, CanComponentDeactivate, O
       price: Number(info.price ?? 0),
       currency: info.currency ?? '',
       prerequisiteLessonId: info.prerequisiteLessonId ?? null,
-      assignmentEnabled,
-      assignmentDueDate: assignment.assignmentDueDate
-        ? new Date(assignment.assignmentDueDate).toISOString()
-        : null,
-      assignmentGrade: assignmentEnabled ? Number(assignment.assignmentGrade ?? 0) : null,
       // TODO(api): the options endpoint still returns numeric ids; send them as Guid strings once
       // it exposes AcademicYear.PublicId.
       academicYearIds: this.academicYearIds.value,

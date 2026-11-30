@@ -2,7 +2,7 @@
   aria-label="خطوات إنشاء الدرس"
   class="rounded-card border-border bg-surface border p-3 sm:p-4"
 >
-  <ol class="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+  <ol class="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3 lg:flex lg:items-center">
     @for (step of stepViews(); track step.index) {
       <li class="flex min-w-0 flex-1 items-center gap-3">
         <button
@@ -30,7 +30,7 @@
           </span>
 
           <span class="min-w-0 flex-1">
-            <span class="text-muted block text-[11px] font-bold">الخطوة {{ step.index + 1 }}</span>
+            <span class="text-muted block text-xs font-bold">الخطوة {{ step.index + 1 }}</span>
             <span
               [class]="step.labelClass"
               class="block truncate text-sm font-extrabold"
@@ -45,8 +45,9 @@
         </button>
 
         @if (!step.isLast) {
+          <!-- Fixed width: a `flex-1` connector steals half of the label's space. -->
           <span
-            class="bg-border hidden h-px flex-1 sm:block"
+            class="bg-border hidden h-px w-6 shrink-0 lg:block"
             aria-hidden="true"
           ></span>
         }

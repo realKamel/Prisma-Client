@@ -1,0 +1,50 @@
+<div
+  class="mx-auto max-w-4xl p-4 pt-20 md:p-6 lg:p-8"
+  ngmMotion
+  [initial]="{ opacity: 0, y: 16 }"
+  [animate]="{ opacity: 1, y: 0 }"
+  [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
+>
+  <a
+    routerLink="/dashboard/mylessons"
+    class="text-muted hover:text-ink-subtle flex w-fit items-center gap-2 text-sm font-extrabold transition-colors"
+  >
+    <ng-icon
+      name="bootstrapArrowRight"
+      class="text-base"
+    ></ng-icon>
+    العودة لدروسي
+  </a>
+
+  <div class="mt-6 mb-8">
+    <h1 class="text-ink text-2xl font-extrabold sm:text-3xl">حالة الدرس</h1>
+
+    @if (snapshot(); as state) {
+      <p class="text-ink-subtle mt-2 text-sm font-semibold sm:text-base">{{ state.title }}</p>
+      <p class="text-muted mt-1 text-xs">آخر تحديث معروف: {{ state.updatedAt | date: 'short' }}</p>
+    } @else {
+      <p class="text-muted mt-2 text-sm sm:text-base">
+        لا توجد حالة محفوظة لهذا الدرس على هذا الجهاز.
+      </p>
+    }
+  </div>
+
+  @if (snapshot(); as state) {
+    <app-lesson-status-overview [snapshot]="state" />
+  } @else {
+    <div class="rounded-card border-border bg-surface border px-6 py-10 text-center">
+      <ng-icon
+        name="bootstrapClock"
+        class="text-muted mx-auto flex items-center text-3xl"
+        aria-hidden="true"
+      ></ng-icon>
+
+      <p class="text-ink-subtle mt-3 text-sm font-bold">
+        تُبنى هذه الصفحة من آخر حالة معروفة للدرس، ولم تُسجَّل بعد.
+      </p>
+      <p class="text-muted mx-auto mt-1 max-w-md text-xs">
+        أكمل خطوات إنشاء الدرس لتظهر هنا حالة الغلاف والواجب والمواد والفيديوهات.
+      </p>
+    </div>
+  }
+</div>

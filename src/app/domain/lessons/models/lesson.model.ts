@@ -9,15 +9,13 @@ export interface Chapter {
   isPreview: boolean;
 }
 
+/** Body of `POST /Lessons/v2`: the lesson main info only. */
 export interface AddLessonRequest {
   title: string;
   description?: string | null;
   price: number;
   currency: string;
   prerequisiteLessonId?: number | null;
-  assignmentEnabled: boolean;
-  assignmentDueDate?: string | null; // ISO 8601 date string (representing DateTimeOffset)
-  assignmentGrade?: number | null;
   academicYearIds: number[]; // Representing Guid[]
   outcomes: string[];
   validityDurationInSeconds: number;
@@ -25,10 +23,31 @@ export interface AddLessonRequest {
 
 export interface AddLessonResponse {
   lessonId: string; // Representing Guid
-  coverUploadUrl: string;
-  assignmentUploadUrl?: string | null;
 }
 
+/** Metadata the API needs before it hands out a presigned upload link. */
+export interface LessonFileMetadata {
+  fileName: string;
+  contentType: string;
+  size: number;
+}
+
+/** Body of `PUT /Lessons/{lessonId}/assignment`, sent before the file is uploaded to the link. */
+export interface AttachLessonAssignmentRequest {
+  totalMarks: number;
+  assignmentDueDate?: string | null; // ISO 8601 date string (representing DateTimeOffset)
+  file: LessonFileMetadata;
+}
+
+export interface AttachLessonAssignmentResponse {
+  assignmentUploadLink: string;
+}
+
+/** Response of `POST /Lessons/{lessonId}/materials`, sent as form-data of the file metadata. */
+export interface AddLessonMaterialResponse {
+  materialId: number;
+  presignedUploadUrl: string;
+}
 /**
  * Body of `POST /Lessons/{lessonId}/sections`.
  * Creating a section also creates its video and the TUS upload link that points at it.

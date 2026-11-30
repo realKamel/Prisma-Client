@@ -1,0 +1,59 @@
+<div class="flex flex-col gap-4">
+  <div
+    [class]="
+      ready()
+        ? 'border-mint bg-[color-mix(in_srgb,var(--color-mint)_10%,transparent)]'
+        : 'border-border bg-surface'
+    "
+    class="flex items-start gap-3 rounded-2xl border px-5 py-4"
+  >
+    @if (ready()) {
+      <ng-icon
+        name="bootstrapCheckCircleFill"
+        class="text-mint mt-0.5 flex shrink-0 items-center text-lg"
+        aria-hidden="true"
+      ></ng-icon>
+      <p class="text-ink-subtle text-sm font-semibold">
+        كل العناصر المطلوبة مكتملة. يتبقى انتهاء معالجة الفيديوهات على Bunny، ويظهر الدرس للطلاب
+        بعدها.
+      </p>
+    } @else {
+      <ng-icon
+        name="bootstrapExclamationTriangleFill"
+        class="text-star mt-0.5 flex shrink-0 items-center text-lg"
+        aria-hidden="true"
+      ></ng-icon>
+      <p class="text-ink-subtle text-sm font-semibold">
+        هناك عناصر ناقصة. أكملها قبل أن يصبح الدرس جاهزًا للنشر.
+      </p>
+    }
+  </div>
+
+  @for (group of groups(); track group.key) {
+    <section class="rounded-card border-border bg-surface border p-6 sm:p-8">
+      <h3 class="text-ink mb-4 text-lg font-bold">{{ group.title }}</h3>
+
+      <ul class="flex flex-col gap-3">
+        @for (item of group.items; track item.key) {
+          <li
+            class="border-border bg-surface-subtle flex items-start gap-3 rounded-xl border px-4 py-3"
+          >
+            <ng-icon
+              [name]="iconOf(item.state)"
+              [class]="iconClass(item.state)"
+              class="mt-0.5 flex shrink-0 items-center text-base"
+              aria-hidden="true"
+            ></ng-icon>
+
+            <div class="min-w-0">
+              <p class="text-ink text-sm font-bold">{{ item.label }}</p>
+              @if (item.detail) {
+                <p class="text-muted mt-0.5 text-xs wrap-break-word">{{ item.detail }}</p>
+              }
+            </div>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+</div>

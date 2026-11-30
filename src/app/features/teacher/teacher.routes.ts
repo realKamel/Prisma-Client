@@ -65,6 +65,16 @@ export const teacherRoutes: Route[] = [
       ),
   },
   {
+    path: 'mylessons/:lessonId/status',
+    canActivate: [roleGuard],
+    data: { roles: [AppRole.TEACHER, AppRole.ADMIN] },
+    title: 'TITLES.LESSON_STATUS',
+    loadComponent: () =>
+      import('./pages/lesson-status-page/lesson-status-page').then(
+        (m) => m.LessonStatusPageComponent,
+      ),
+  },
+  {
     path: 'mylessons/upload-materials',
     canActivate: [roleGuard],
     data: { roles: [AppRole.TEACHER, AppRole.ADMIN] },

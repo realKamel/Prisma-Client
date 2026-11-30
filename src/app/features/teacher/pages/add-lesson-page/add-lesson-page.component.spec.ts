@@ -5,12 +5,12 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormArray, FormControl, FormGroup } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { of } from 'rxjs';
-import { AddLessonResponse } from '../../../../domain/lessons/models/lesson.model';
 import { DeleteModalService } from '../../../../shared/components/delete-modal/delete-modal.service';
 import { AddLessonPageComponent } from './add-lesson-page.component';
 import { LessonStepperComponent } from './components/lesson-stepper/lesson-stepper';
 import { ChapterRow } from './models/chapter-row.model';
 import { createChapterVideoUpload } from './models/chapter-video-upload.model';
+import { LessonFileState, LessonMaterialRow } from './models/lesson-files.model';
 
 /** The auth store writes to `localStorage`, which the Node test environment does not provide. */
 function createStorageMock(): Storage {
@@ -28,6 +28,28 @@ function createStorageMock(): Storage {
   };
 }
 
+/** Presigned uploads go through `XMLHttpRequest`, which the Node environment does not provide. */
+class FakeXhr {
+  public upload: { onprogress?: (event: ProgressEvent) => void } = {};
+  public status = 200;
+  public onload: (() => void) | null = null;
+  public onerror: (() => void) | null = null;
+
+  public open(): void {}
+  public setRequestHeader(): void {}
+
+  public send(): void {
+    this.upload.onprogress?.({
+      lengthComputable: true,
+      loaded: 100,
+      total: 100,
+    } as ProgressEvent);
+    this.onload?.();
+  }
+
+  public abort(): void {}
+}
+
 describe('AddLessonPageComponent', () => {
   let component: AddLessonPageComponent;
   let fixture: ComponentFixture<AddLessonPageComponent>;
@@ -35,6 +57,7 @@ describe('AddLessonPageComponent', () => {
 
   beforeEach(async () => {
     vi.stubGlobal('localStorage', createStorageMock());
+    vi.stubGlobal('XMLHttpRequest', FakeXhr);
 
     await TestBed.configureTestingModule({
       imports: [AddLessonPageComponent],
@@ -69,6 +92,24 @@ describe('AddLessonPageComponent', () => {
     vi.unstubAllGlobals();
   });
 
+  type Internals = {
+    detailsForm: FormGroup;
+    assignmentForm: FormGroup;
+    lessonId: WritableSignal<string | null>;
+    chapterRows: WritableSignal<ChapterRow[]>;
+    cover: WritableSignal<LessonFileState>;
+    assignment: WritableSignal<LessonFileState>;
+    materials: WritableSignal<LessonMaterialRow[]>;
+    onCoverSelected: (file: File | null) => void;
+    onAssignmentFileSelected: (file: File | null) => void;
+    uploadAssignment: () => Promise<void>;
+    onMaterialsSelected: (files: File[]) => void;
+  };
+
+  function internals(): Internals {
+    return component as unknown as Internals;
+  }
+
   function stepper(): LessonStepperComponent {
     return fixture.debugElement.query(By.directive(LessonStepperComponent))
       .componentInstance as LessonStepperComponent;
@@ -81,21 +122,19 @@ describe('AddLessonPageComponent', () => {
     return button;
   }
 
-  function rowsSignal(): WritableSignal<ChapterRow[]> {
-    return (component as unknown as { chapterRows: WritableSignal<ChapterRow[]> }).chapterRows;
-  }
-
   function chapterRows(): ChapterRow[] {
-    return rowsSignal()();
+    return internals().chapterRows();
   }
 
   function setRow(index: number, patch: Partial<ChapterRow>): void {
-    rowsSignal().update((rows) => rows.map((row, i) => (i === index ? { ...row, ...patch } : row)));
+    internals().chapterRows.update((rows) =>
+      rows.map((row, i) => (i === index ? { ...row, ...patch } : row)),
+    );
     fixture.detectChanges();
   }
 
   function fillValidDetails(): void {
-    const form = (component as unknown as { detailsForm: FormGroup }).detailsForm;
+    const form = internals().detailsForm;
     (form.get('outcomes') as FormArray).at(0).setValue('نتيجة تعلّم');
     (form.get('academicYearIds') as FormArray).push(new FormControl(1));
     form.patchValue({
@@ -108,92 +147,177 @@ describe('AddLessonPageComponent', () => {
     });
   }
 
-  function goToVideosStep(): void {
-    // Let the button pick up the form's validity before clicking it.
+  /** Walks steps 1 and 2, creating the lesson on the way, and stops on the videos step. */
+  async function goToVideosStep(lessonId = 'lesson-guid'): Promise<void> {
+    fillValidDetails();
     fixture.detectChanges();
-    buttonByText('التالي').click();
+    buttonByText('التالي: الغلاف').click();
     fixture.detectChanges();
-  }
 
-  function startButton(): HTMLButtonElement {
-    return buttonByText('بدء الرفع');
+    httpTesting.expectOne('/api/v1/Lessons/v2').flush({ lessonId });
+    await tick();
+    fixture.detectChanges();
+
+    buttonByText('التالي: الفيديوهات').click();
+    fixture.detectChanges();
+    await tick();
   }
 
   it('should create', () => {
     expect(component).toBeTruthy();
   });
 
-  it('renders both step headers and keeps the videos step hidden until it is reachable', () => {
-    expect(fixture.nativeElement.querySelectorAll('nav button').length).toBe(2);
+  it('renders the four step headers', () => {
+    expect(fixture.nativeElement.querySelectorAll('nav button').length).toBe(4);
     expect(fixture.nativeElement.textContent).toContain('بيانات الدرس');
-
-    const videosStep = fixture.nativeElement.querySelector(
-      'app-chapter-videos-step',
-    ) as HTMLElement | null;
-    expect(videosStep?.closest('[hidden]')).toBeTruthy();
+    expect(fixture.nativeElement.textContent).toContain('الغلاف والملفات');
+    expect(fixture.nativeElement.textContent).toContain('حالة النشر');
   });
 
-  it('does not advance to the videos step while the details are invalid', () => {
-    buttonByText('التالي').click();
+  it('does not create the lesson while the details are invalid', () => {
+    buttonByText('التالي: الغلاف').click();
     fixture.detectChanges();
 
+    httpTesting.expectNone('/api/v1/Lessons/v2');
     expect(stepper().selectedIndex).toBe(0);
   });
 
   it('binds the details section to the nested info group', () => {
-    const form = (component as unknown as { detailsForm: FormGroup }).detailsForm;
     const title = fixture.nativeElement.querySelector('#title') as HTMLInputElement;
 
     title.value = 'درس جديد عن الكهرباء';
     title.dispatchEvent(new Event('input'));
     fixture.detectChanges();
 
-    expect(form.get('info.title')?.value).toBe('درس جديد عن الكهرباء');
-    expect(form.get('title')).toBeNull();
+    expect(internals().detailsForm.get('info.title')?.value).toBe('درس جديد عن الكهرباء');
+    expect(internals().detailsForm.get('title')).toBeNull();
   });
 
-  it('binds the assignment section to the nested assignment group', () => {
-    const form = (component as unknown as { detailsForm: FormGroup }).detailsForm;
-    const toggle = fixture.nativeElement.querySelector(
-      '[role="switch"]',
-    ) as HTMLButtonElement | null;
-
-    toggle?.click();
+  it('creates the lesson before showing the files step', async () => {
+    fillValidDetails();
+    fixture.detectChanges();
+    buttonByText('التالي: الغلاف').click();
     fixture.detectChanges();
 
-    expect(form.get('assignment.assignmentEnabled')?.value).toBe(true);
-  });
-
-  it('shows the videos step once the details are valid', () => {
-    const form = (component as unknown as { detailsForm: FormGroup }).detailsForm;
-    const outcomes = form.get('outcomes') as FormArray;
-    outcomes.at(0).setValue('نتيجة تعلّم');
-    (form.get('academicYearIds') as FormArray).push(new FormControl(1));
-    form.patchValue({
-      info: {
-        title: 'درس تجريبي عن الكهرباء',
-        price: 100,
-        currency: 'EGP',
-        validityDurationInSeconds: 3600,
-      },
+    const create = httpTesting.expectOne('/api/v1/Lessons/v2');
+    expect(create.request.body).toMatchObject({
+      title: 'درس تجريبي عن الكهرباء',
+      price: 100,
+      currency: 'EGP',
+      // Passed through exactly as the academic-year options provide it.
+      academicYearIds: [1],
+      outcomes: ['نتيجة تعلّم'],
+      validityDurationInSeconds: 3600,
     });
+    // The assignment is attached by its own endpoint, so it is not part of the lesson body.
+    expect(create.request.body).not.toHaveProperty('assignmentEnabled');
 
-    // Let the submit button pick up the form's validity before clicking it.
-    fixture.detectChanges();
-    buttonByText('التالي').click();
+    create.flush({ lessonId: 'lesson-guid' });
+    await tick();
     fixture.detectChanges();
 
+    expect(internals().lessonId()).toBe('lesson-guid');
     expect(stepper().selectedIndex).toBe(1);
+  });
 
-    const videosStep = fixture.nativeElement.querySelector(
-      'app-chapter-videos-step',
-    ) as HTMLElement | null;
-    expect(videosStep?.closest('[hidden]')).toBeNull();
+  it('never creates a second lesson when step 1 is revisited', async () => {
+    await goToVideosStep();
+
+    stepper().selectedIndex = 0;
+    fixture.detectChanges();
+
+    buttonByText('التالي: الغلاف').click();
+    fixture.detectChanges();
+    await tick();
+
+    httpTesting.expectNone('/api/v1/Lessons/v2');
+    expect(stepper().selectedIndex).toBe(1);
+  });
+
+  it('uploads the cover to the API cover endpoint', async () => {
+    await goToVideosStep();
+
+    const file = new File(['cover'], 'cover.jpg', { type: 'image/jpeg' });
+    internals().onCoverSelected(file);
+    fixture.detectChanges();
+
+    const upload = httpTesting.expectOne('/api/v1/Lessons/lesson-guid/cover');
+    expect(upload.request.method).toBe('PUT');
+    expect(upload.request.body).toBeInstanceOf(FormData);
+
+    // The API binds the cover from a form field named `content`.
+    const sent = (upload.request.body as FormData).get('content') as File;
+    expect(sent.name).toBe('cover.jpg');
+    expect(sent.size).toBe(file.size);
+
+    upload.flush(null);
+    await tick();
+    fixture.detectChanges();
+
+    expect(internals().cover().status).toBe('done');
+  });
+
+  it('attaches the assignment then uploads its file to the returned link', async () => {
+    await goToVideosStep();
+
+    internals().assignmentForm.patchValue({
+      assignmentEnabled: true,
+      assignmentDueDate: '2026-11-01',
+      assignmentGrade: 10,
+    });
+    internals().onAssignmentFileSelected(
+      new File(['answers'], 'answers.pdf', { type: 'application/pdf' }),
+    );
+
+    const upload = internals().uploadAssignment();
+    fixture.detectChanges();
+
+    const attach = httpTesting.expectOne('/api/v1/Lessons/lesson-guid/assignment');
+    expect(attach.request.method).toBe('PUT');
+    expect(attach.request.body).toMatchObject({
+      totalMarks: 10,
+      file: { fileName: 'answers.pdf', contentType: 'application/pdf', size: 7 },
+    });
+    expect(attach.request.body.assignmentDueDate).toContain('2026-11-01');
+
+    attach.flush({ assignmentUploadLink: 'https://storage.test/assignment' });
+    await upload;
+    await tick();
+    fixture.detectChanges();
+
+    expect(internals().assignment().status).toBe('done');
+  });
+
+  it('registers a material, uploads its file and confirms the upload', async () => {
+    await goToVideosStep();
+
+    internals().onMaterialsSelected([
+      new File(['slides'], 'slides.pdf', { type: 'application/pdf' }),
+    ]);
+    fixture.detectChanges();
+
+    const register = httpTesting.expectOne('/api/v1/Lessons/lesson-guid/materials');
+    expect(register.request.method).toBe('POST');
+    expect(register.request.body).toBeInstanceOf(FormData);
+
+    register.flush({ materialId: 7, presignedUploadUrl: 'https://storage.test/material' });
+    await tick();
+    fixture.detectChanges();
+
+    const confirm = httpTesting.expectOne(
+      '/api/v1/Lessons/lesson-guid/materials/7/confirm-uploaded',
+    );
+    expect(confirm.request.method).toBe('PATCH');
+
+    confirm.flush(null);
+    await tick();
+    fixture.detectChanges();
+
+    expect(internals().materials()[0].status).toBe('done');
   });
 
   it('requires a grade while the assignment is enabled', () => {
-    const form = (component as unknown as { detailsForm: FormGroup }).detailsForm;
-    const assignment = form.get('assignment') as FormGroup;
+    const assignment = internals().assignmentForm;
 
     assignment.get('assignmentEnabled')!.setValue(true);
     assignment.patchValue({
@@ -207,23 +331,36 @@ describe('AddLessonPageComponent', () => {
     expect(assignment.get('assignmentGrade')?.valid).toBe(true);
   });
 
-  it('creates the lesson through v2 and requests one section per chapter', async () => {
-    const form = (component as unknown as { detailsForm: FormGroup }).detailsForm;
-    (form.get('outcomes') as FormArray).at(0).setValue('نتيجة تعلّم');
-    (form.get('academicYearIds') as FormArray).push(new FormControl(1));
-    form.patchValue({
-      info: {
-        title: 'درس تجريبي عن الكهرباء',
-        price: 100,
-        currency: 'EGP',
-        validityDurationInSeconds: 3600,
-      },
+  it('blocks the videos step while the assignment is enabled without an uploaded file', async () => {
+    await goToVideosStep();
+
+    stepper().selectedIndex = 1;
+    internals().assignmentForm.patchValue({
+      assignmentEnabled: true,
+      assignmentDueDate: '2026-11-01',
+      assignmentGrade: 10,
+      assignmentFileName: 'answers.pdf',
+    });
+    fixture.detectChanges();
+
+    internals().assignment.set({
+      fileName: 'answers.pdf',
+      status: 'idle',
+      progress: 0,
+      error: null,
     });
 
+    buttonByText('التالي: الفيديوهات').click();
+    fixture.detectChanges();
+
+    expect(stepper().selectedIndex).toBe(1);
+  });
+
+  it('creates one section per chapter on publish and opens the status step', async () => {
+    await goToVideosStep();
+
     // A completed row needs no real upload, so the pipeline runs without TUS.
-    const rows = (component as unknown as { chapterRows: WritableSignal<ChapterRow[]> })
-      .chapterRows;
-    rows.set([
+    internals().chapterRows.set([
       {
         key: 'chapter-1',
         name: 'الفصل الأول',
@@ -232,29 +369,9 @@ describe('AddLessonPageComponent', () => {
         upload: { ...createChapterVideoUpload(), status: 'done' },
       },
     ]);
-
-    buttonByText('نشر الدرس').click();
     fixture.detectChanges();
 
-    const create = httpTesting.expectOne('/api/v1/Lessons/v2');
-    expect(create.request.body).toMatchObject({
-      title: 'درس تجريبي عن الكهرباء',
-      price: 100,
-      currency: 'EGP',
-      assignmentEnabled: false,
-      assignmentGrade: null,
-      // Passed through exactly as the academic-year options provide it.
-      academicYearIds: [1],
-      outcomes: ['نتيجة تعلّم'],
-      validityDurationInSeconds: 3600,
-    });
-    create.flush({
-      lessonId: 'lesson-guid',
-      coverUploadUrl: 'https://storage.test/cover',
-      assignmentUploadUrl: null,
-    });
-
-    await tick();
+    buttonByText('نشر الدرس').click();
     fixture.detectChanges();
 
     const sections = httpTesting.expectOne('/api/v1/Lessons/lesson-guid/sections');
@@ -274,25 +391,15 @@ describe('AddLessonPageComponent', () => {
 
     await tick();
     fixture.detectChanges();
+
+    expect(stepper().selectedIndex).toBe(3);
   });
 
   it('creates a single section on demand for a chapter', async () => {
-    fillValidDetails();
-    // A file is required before the row can offer an upload, but creating a section doesn't upload.
+    await goToVideosStep();
     setRow(0, { name: 'الفصل الأول' });
-    goToVideosStep();
 
     buttonByText('إنشاء القسم').click();
-    fixture.detectChanges();
-
-    const create = httpTesting.expectOne('/api/v1/Lessons/v2');
-    create.flush({
-      lessonId: 'lesson-guid',
-      coverUploadUrl: 'https://storage.test/cover',
-      assignmentUploadUrl: null,
-    });
-
-    await tick();
     fixture.detectChanges();
 
     const sections = httpTesting.expectOne('/api/v1/Lessons/lesson-guid/sections');
@@ -321,11 +428,10 @@ describe('AddLessonPageComponent', () => {
       expirationTime: expect.any(Number),
       signature: 'signature',
     });
-    expect(fixture.nativeElement.textContent).toContain('الفصلجاهز');
   });
 
   it('renews an expired upload link for the video already attached to a section', async () => {
-    fillValidDetails();
+    await goToVideosStep();
     setRow(0, {
       name: 'الفصل الأول',
       sectionId: 'section-guid',
@@ -341,17 +447,11 @@ describe('AddLessonPageComponent', () => {
       },
     });
 
-    const internals = component as unknown as {
-      lessonLinks: WritableSignal<AddLessonResponse | null>;
-      resolveUploadCredentials(index: number): Promise<{ signature: string }>;
-    };
-    internals.lessonLinks.set({
-      lessonId: 'lesson-guid',
-      coverUploadUrl: 'https://storage.test/cover',
-      assignmentUploadUrl: null,
-    });
-
-    const credentials = internals.resolveUploadCredentials(0);
+    const resolve = (
+      component as unknown as {
+        resolveUploadCredentials(index: number): Promise<{ signature: string }>;
+      }
+    ).resolveUploadCredentials(0);
 
     const renew = httpTesting.expectOne('/api/v1/lessons/lesson-guid/sections/section-guid');
     expect(renew.request.method).toBe('PATCH');
@@ -364,13 +464,13 @@ describe('AddLessonPageComponent', () => {
       signature: 'renewed',
     });
 
-    await expect(credentials).resolves.toMatchObject({ signature: 'renewed' });
+    await expect(resolve).resolves.toMatchObject({ signature: 'renewed' });
     expect(chapterRows()[0].upload.credentials?.signature).toBe('renewed');
   });
 
-  it('blocks creating a section before the earlier chapters have one', () => {
-    fillValidDetails();
-    rowsSignal().set([
+  it('blocks creating a section before the earlier chapters have one', async () => {
+    await goToVideosStep();
+    internals().chapterRows.set([
       {
         key: 'chapter-1',
         name: 'الفصل الأول',
@@ -386,7 +486,7 @@ describe('AddLessonPageComponent', () => {
         upload: createChapterVideoUpload(),
       },
     ]);
-    goToVideosStep();
+    fixture.detectChanges();
 
     const createButtons = [...fixture.nativeElement.querySelectorAll('button')].filter(
       (button: HTMLButtonElement) => button.textContent?.includes('إنشاء القسم'),
@@ -400,12 +500,12 @@ describe('AddLessonPageComponent', () => {
     fixture.detectChanges();
 
     // The page guard rejects the out-of-order request as well.
-    httpTesting.expectNone('/api/v1/Lessons/v2');
+    httpTesting.expectNone('/api/v1/Lessons/lesson-guid/sections');
   });
 
   it('deletes a chapter section on the server before dropping its row', async () => {
-    fillValidDetails();
-    rowsSignal().set([
+    await goToVideosStep();
+    internals().chapterRows.set([
       {
         key: 'chapter-1',
         name: 'الفصل الأول',
@@ -421,16 +521,8 @@ describe('AddLessonPageComponent', () => {
         upload: createChapterVideoUpload(),
       },
     ]);
-    (
-      component as unknown as { lessonLinks: WritableSignal<AddLessonResponse | null> }
-    ).lessonLinks.set({
-      lessonId: 'lesson-guid',
-      coverUploadUrl: 'https://storage.test/cover',
-      assignmentUploadUrl: null,
-    });
+    fixture.detectChanges();
 
-    // The lesson exists, so the details are locked, but chapters can still be deleted.
-    goToVideosStep();
     const removeButton = fixture.nativeElement.querySelector(
       '[aria-label="حذف الفصل 1"]',
     ) as HTMLButtonElement;
@@ -450,9 +542,9 @@ describe('AddLessonPageComponent', () => {
     expect(chapterRows()[0].sectionId).toBe('section-2');
   });
 
-  it('removes a chapter whose section was never created without calling the API', () => {
-    fillValidDetails();
-    rowsSignal().set([
+  it('removes a chapter whose section was never created without calling the API', async () => {
+    await goToVideosStep();
+    internals().chapterRows.set([
       {
         key: 'chapter-1',
         name: 'الفصل الأول',
@@ -468,7 +560,7 @@ describe('AddLessonPageComponent', () => {
         upload: createChapterVideoUpload(),
       },
     ]);
-    goToVideosStep();
+    fixture.detectChanges();
 
     (
       fixture.nativeElement.querySelector('[aria-label="حذف الفصل 1"]') as HTMLButtonElement
@@ -480,8 +572,8 @@ describe('AddLessonPageComponent', () => {
     expect(chapterRows()[0].name).toBe('الفصل الثاني');
   });
 
-  it('keeps the upload controls disabled until the section exists', () => {
-    fillValidDetails();
+  it('keeps the upload controls disabled until the section exists', async () => {
+    await goToVideosStep();
     setRow(0, {
       name: 'الفصل الأول',
       upload: {
@@ -489,19 +581,18 @@ describe('AddLessonPageComponent', () => {
         file: new File(['x'], 'v.mp4', { type: 'video/mp4' }),
       },
     });
-    goToVideosStep();
 
-    expect(startButton().disabled).toBe(true);
+    expect(buttonByText('بدء الرفع').disabled).toBe(true);
     expect(buttonByText('إيقاف مؤقت').disabled).toBe(true);
     expect(buttonByText('متابعة الرفع').disabled).toBe(true);
 
     setRow(0, { sectionId: 'section-guid', videoId: 'video-guid' });
 
-    expect(startButton().disabled).toBe(false);
+    expect(buttonByText('بدء الرفع').disabled).toBe(false);
   });
 });
 
-/** Lets pending promise chains (the publish pipeline) settle. */
+/** Lets pending promise chains (creation, uploads) settle. */
 function tick(): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, 0));
 }
