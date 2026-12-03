@@ -358,9 +358,8 @@ export class AddLessonPageComponent implements OnInit, CanComponentDeactivate, O
   }
 
   /**
-   * Creates the lesson on the first pass, then persists later edits of the same fields. The
-   * Guid-based update endpoint is still being added on the backend, so a rejected edit is
-   * reported without blocking the rest of the wizard.
+   * Creates the lesson on the first pass, then persists later edits of the same fields. A rejected
+   * edit is reported without blocking the rest of the wizard.
    */
   private async saveLessonDetails(): Promise<void> {
     const request = this.buildAddLessonRequest();
@@ -379,7 +378,6 @@ export class AddLessonPageComponent implements OnInit, CanComponentDeactivate, O
     if (signature === this.savedDetailsSignature) return;
 
     try {
-      // TODO(api): the Guid-based `PUT /Lessons/{lessonId}` is pending on the backend.
       await firstValueFrom(this.lessonService.updateLessonInfo(existing, request));
       this.lessonTitle.set(request.title);
       this.savedDetailsSignature = signature;

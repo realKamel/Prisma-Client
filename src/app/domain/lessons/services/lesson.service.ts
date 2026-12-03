@@ -142,13 +142,9 @@ export class LessonService {
     return this.http.post<void>(`${environment.apiUrl}/Lessons/${lessonId}/publish`, null);
   }
 
-  // Persists later edits of the lesson main info. The Guid-based update endpoint is still being
-  // added on the backend; until it exists this call fails and the wizard keeps the local values.
-  public updateLessonInfo(
-    lessonId: string | number,
-    request: AddLessonRequest,
-  ): Observable<AddLessonResponse> {
-    return this.http.put<AddLessonResponse>(`${environment.apiUrl}/Lessons/${lessonId}`, request);
+  // Persists later edits of the lesson main info by its Guid public id.
+  public updateLessonInfo(lessonId: string, request: AddLessonRequest): Observable<void> {
+    return this.http.put<void>(`${environment.apiUrl}/Lessons/${lessonId}`, request);
   }
 
   // Uploads the cover straight to the API; the file is scanned there before it is stored.
