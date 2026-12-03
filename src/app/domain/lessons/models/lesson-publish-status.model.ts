@@ -25,6 +25,15 @@ export interface LessonPublishChapterSnapshot {
   uploaded: boolean;
 }
 
+/** What the wizard last sent to `POST /Lessons/{id}/save`. */
+export interface LessonPublishSave {
+  /** `true` = the API publishes the lesson automatically once every part is processed. */
+  autoPublish: boolean;
+  savedAt: string;
+  /** Set once `POST /Lessons/{id}/publish` succeeded. */
+  publishedAt: string | null;
+}
+
 /**
  * What the creation wizard knows about a lesson after its uploads ran. The API does not expose
  * these states yet, so the snapshot is what the publish step and the lesson status page render.
@@ -39,6 +48,8 @@ export interface LessonPublishSnapshot {
   assignmentUploaded: boolean;
   materials: LessonPublishMaterialSnapshot[];
   chapters: LessonPublishChapterSnapshot[];
+  /** Absent on snapshots recorded before the save/publish endpoints existed. */
+  save?: LessonPublishSave | null;
   updatedAt: string;
 }
 
@@ -147,5 +158,26 @@ export function buildLessonStatus(snapshot: LessonPublishSnapshot): LessonStatus
         },
       ],
     },
+    {
+      key: 'publish-state',
+      title: 'النشر',
+      items: [
+        {
+          key: 'publish-state',
+          label: 'حالة النشر',
+          detail: describePublishState(snapshot),
+          state: snapshot.save?.publishedAt ? 'done' : snapshot.save ? 'info' : 'pending',
+        },
+      ],
+    },
   ];
+}
+
+function describePublishState(snapshot: LessonPublishSnapshot): string {
+  if (snapshot.save?.publishedAt) return 'تم نشر الدرس.';
+  if (!snapshot.save) return 'لم تُحفظ حالة النشر بعد.';
+
+  return snapshot.save.autoPublish
+    ? 'سيُنشر الدرس تلقائيًا بعد اكتمال معالجة كل الملفات والفيديوهات.'
+    : 'الدرس محفوظ كمسودة؛ يمكن نشره يدويًا من صفحة حالة الدرس بعد اكتمال المعالجة.';
 }

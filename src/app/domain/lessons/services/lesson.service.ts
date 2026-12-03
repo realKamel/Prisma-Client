@@ -126,6 +126,22 @@ export class LessonService {
     return this.http.post<AddLessonResponse>(`${environment.apiUrl}/Lessons/v2`, request);
   }
 
+  /**
+   * Persists whether the lesson publishes itself once every video and file finished processing
+   * (`true`), or stays a draft the teacher can publish later (`false`). The body is a raw boolean.
+   */
+  public saveLesson(lessonId: string, autoPublish: boolean): Observable<void> {
+    return this.http.post<void>(`${environment.apiUrl}/Lessons/${lessonId}/save`, autoPublish);
+  }
+
+  /**
+   * Manual publish fallback. The API rejects it while any chapter video, the assignment or a
+   * material is still being processed, because a lesson only goes live once every part is ready.
+   */
+  public publishLesson(lessonId: string): Observable<void> {
+    return this.http.post<void>(`${environment.apiUrl}/Lessons/${lessonId}/publish`, null);
+  }
+
   // Persists later edits of the lesson main info. The Guid-based update endpoint is still being
   // added on the backend; until it exists this call fails and the wizard keeps the local values.
   public updateLessonInfo(
@@ -157,6 +173,14 @@ export class LessonService {
 
   public deattachLessonAssignment(lessonId: string): Observable<void> {
     return this.http.delete<void>(`${environment.apiUrl}/Lessons/${lessonId}/assignment`);
+  }
+
+  // Tells the API the assignment file finished uploading, so the lesson can become publishable.
+  public confirmLessonAssignmentUploaded(lessonId: string): Observable<void> {
+    return this.http.patch<void>(
+      `${environment.apiUrl}/Lessons/${lessonId}/assignment/confirm-uploaded`,
+      {},
+    );
   }
 
   // Registers one lesson material and returns the presigned link its file is uploaded to.

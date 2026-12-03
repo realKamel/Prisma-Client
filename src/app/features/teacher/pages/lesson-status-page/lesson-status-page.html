@@ -31,6 +31,32 @@
 
   @if (snapshot(); as state) {
     <app-lesson-status-overview [snapshot]="state" />
+
+    <div class="border-border bg-surface mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border px-5 py-6">
+      <div>
+        <p class="text-ink text-sm font-extrabold">نشر الدرس</p>
+        <p class="text-muted mt-1 max-w-xl text-xs leading-5">
+          @if (published()) {
+            تم نشر هذا الدرس بالفعل.
+          } @else if (!ready()) {
+            يتفعّل النشر بعد اكتمال رفع الغلاف وكل ملفات الدرس وفيديوهات فصوله.
+          } @else {
+            كل الملفات مرفوعة. قد ترفض الخدمة النشر حتى تنتهي معالجة الفيديوهات على السيرفر، أعد
+            المحاولة بعد قليل إن حدث ذلك.
+          }
+        </p>
+      </div>
+
+      <app-submit-button
+        [buttonType]="'button'"
+        [isDisabled]="!canPublish()"
+        [isLoading]="publishing()"
+        (clicked)="publishLesson()"
+        className="bg-primary items-center justify-center gap-2 px-8 py-3 text-sm font-bold text-white"
+      >
+        نشر الآن
+      </app-submit-button>
+    </div>
   } @else {
     <div class="rounded-card border-border bg-surface border px-6 py-10 text-center">
       <ng-icon

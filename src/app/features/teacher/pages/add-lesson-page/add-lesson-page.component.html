@@ -40,7 +40,7 @@
 
   <form
     [formGroup]="detailsForm"
-    (ngSubmit)="publish()"
+    (ngSubmit)="startVideoUploads()"
     class="flex flex-col gap-6"
     novalidate
   >
@@ -226,14 +226,14 @@
             [disabled]="busy()"
             class="bg-primary relative inline-flex cursor-pointer items-center justify-center gap-2 rounded-full px-8 py-3 text-sm font-bold text-white shadow-[0_6px_28px_var(--color-primary-glow)] transition-transform hover:scale-[1.03] active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:scale-100 disabled:active:scale-100"
           >
-            @if (publishing()) {
+            @if (uploadingVideos()) {
               <span
                 class="border-primary border-t-ink h-4 w-4 animate-spin rounded-full border-2"
                 aria-hidden="true"
               ></span>
-              جاري الرفع والنشر...
+              جاري رفع الفيديوهات...
             } @else {
-              نشر الدرس
+              التالي: الحفظ والنشر
             }
           </button>
         </div>
@@ -256,6 +256,58 @@
           >
             لم تُحفظ بيانات الدرس بعد، لذلك لا توجد حالة نشر لعرضها. ابدأ من الخطوة الأولى.
           </p>
+        }
+
+        @if (lessonCreated()) {
+          <div class="border-border bg-surface mt-6 flex flex-col gap-5 rounded-2xl border px-5 py-6">
+            <div class="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <p class="text-ink text-sm font-extrabold">حفظ حالة النشر</p>
+                <p class="text-muted mt-1 max-w-xl text-xs leading-5">
+                  النشر متاح بعد اكتمال معالجة كل فيديوهات الفصول وملفات الدرس. مع النشر التلقائي
+                  ينشر الدرس نفسه بمجرد جهوزيته، وإن أوقفته يُحفظ كمسودة ويمكنك نشره لاحقًا من صفحة
+                  حالة الدرس.
+                </p>
+              </div>
+
+              <label
+                class="flex cursor-pointer items-center gap-3 select-none"
+                [class.opacity-50]="busy()"
+              >
+                <input
+                  type="checkbox"
+                  role="switch"
+                  class="peer sr-only"
+                  [checked]="autoPublish()"
+                  [disabled]="busy()"
+                  (change)="onAutoPublishChange($event)"
+                />
+                <span
+                  class="bg-border peer-checked:bg-primary peer-focus-visible:ring-primary-glow relative h-6 w-11 shrink-0 rounded-full transition-colors peer-focus-visible:ring-2 peer-checked:[&>span]:-translate-x-5"
+                  aria-hidden="true"
+                >
+                  <span
+                    class="absolute top-0.5 right-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-transform"
+                  ></span>
+                </span>
+                <span class="text-ink-subtle text-sm font-bold">
+                  نشر تلقائي بعد اكتمال المعالجة
+                </span>
+              </label>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-end gap-3">
+              <app-submit-button
+                [buttonType]="'button'"
+                [isDisabled]="busy()"
+                [isLoading]="savingLesson()"
+                (clicked)="saveLesson()"
+                className="bg-primary items-center justify-center gap-2 px-8 py-3 text-sm font-bold text-white"
+              >
+                حفظ الدرس
+              </app-submit-button>
+            </div>
+          </div>
         }
 
         <div class="mt-6 flex flex-wrap items-center justify-between gap-3">

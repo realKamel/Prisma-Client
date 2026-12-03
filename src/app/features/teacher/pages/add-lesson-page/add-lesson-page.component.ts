@@ -1,5 +1,4 @@
 import { CdkStepperModule } from '@angular/cdk/stepper';
-import { HttpErrorResponse } from '@angular/common/http';
 import {
   Component,
   OnDestroy,
@@ -37,7 +36,10 @@ import { firstValueFrom } from 'rxjs';
 import { AppRole } from '../../../../core/enums/role-enum';
 import { CanComponentDeactivate } from '../../../../core/guards/navigation/pending-changes-guard';
 import { AuthService } from '../../../../core/services/auth/auth';
-import { LessonPublishSnapshot } from '../../../../domain/lessons/models/lesson-publish-status.model';
+import {
+  LessonPublishSave,
+  LessonPublishSnapshot,
+} from '../../../../domain/lessons/models/lesson-publish-status.model';
 import {
   AddLessonRequest,
   LessonFileMetadata,
@@ -53,6 +55,7 @@ import {
 } from '../../../../domain/services/videos-service/videos.models';
 import { DeleteModalService } from '../../../../shared/components/delete-modal/delete-modal.service';
 import { SubmitButtonComponent } from '../../../../shared/components/submit-button/submit-button.component';
+import { describeError } from '../../../../utils/http-error';
 import { TeachersService } from '../../services/teachers.service';
 import { AcademicYearsComponent } from '../lesson-editor-page-component/component/academic-years/academic-years';
 import { LessonInfoSectionComponent } from '../lesson-editor-page-component/component/lesson-info-section-component/lesson-info-section-component';
@@ -99,9 +102,6 @@ import { readVideoDuration } from './utils/video-duration';
     OutcomesEdit,
     SubmitButtonComponent,
   ],
-  // host: {
-  //   '(window:beforeunload)': 'unloadNotification($event)',
-  // },
   templateUrl: './add-lesson-page.component.html',
   viewProviders: [
     provideIcons({
@@ -152,7 +152,13 @@ export class AddLessonPageComponent implements OnInit, CanComponentDeactivate, O
   });
 
   protected readonly savingDetails = signal(false);
-  protected readonly publishing = signal(false);
+  protected readonly savingLesson = signal(false);
+  /** Creates the sections and uploads the chapter videos; publishing is a separate save call. */
+  protected readonly uploadingVideos = signal(false);
+  /** Whether the API should publish the lesson by itself once every part is processed. */
+  protected readonly autoPublish = signal(true);
+  /** Last successful `POST /Lessons/{id}/save`, mirrored into the snapshot for the status views. */
+  private readonly lastSave = signal<LessonPublishSave | null>(null);
   protected readonly prerequisitesOptions = signal<{ id: number; name: string }[]>([]);
   protected readonly allAcademicYears = signal<{ id: number; name: string }[]>([]);
   protected readonly chapterRows = signal<ChapterRow[]>([createChapterRow()]);
@@ -178,8 +184,11 @@ export class AddLessonPageComponent implements OnInit, CanComponentDeactivate, O
   /** Mirrors the form values the status view needs, so it reacts to the signals only. */
   private readonly lessonTitle = signal('');
   protected readonly assignmentEnabled = signal(false);
-  /** Last state handed to the status step and the status page. */
-  private readonly statusSnapshot = signal<LessonPublishSnapshot | null>(null);
+  /** The publish state store is the single owner of the snapshot both status views read. */
+  protected readonly statusSnapshot = computed(() => {
+    const lessonId = this.lessonId();
+    return lessonId ? this.publishState.get(lessonId) : null;
+  });
 
   private readonly hasUnsavedChanges = signal(true);
   /** Signature of the details the API last accepted, so an unchanged step 1 skips the update. */
@@ -200,7 +209,8 @@ export class AddLessonPageComponent implements OnInit, CanComponentDeactivate, O
   protected readonly busy = computed(
     () =>
       this.savingDetails() ||
-      this.publishing() ||
+      this.savingLesson() ||
+      this.uploadingVideos() ||
       this.filesBusy() ||
       this.uploadingRowIndex() !== null ||
       this.creatingSectionIndex() !== null ||
@@ -210,7 +220,9 @@ export class AddLessonPageComponent implements OnInit, CanComponentDeactivate, O
   protected readonly busyMessage = computed(() => {
     if (this.savingDetails()) return 'جاري حفظ بيانات الدرس...';
 
-    if (this.publishing()) return 'جاري إنشاء الفصول ورفع الفيديوهات... لا تغلق الصفحة.';
+    if (this.savingLesson()) return 'جاري حفظ حالة النشر...';
+
+    if (this.uploadingVideos()) return 'جاري إنشاء الفصول ورفع الفيديوهات... لا تغلق الصفحة.';
 
     if (this.cover().status === 'uploading') return 'جاري رفع صورة الغلاف...';
     if (this.assignment().status === 'uploading') return 'جاري رفع ملف الواجب...';
@@ -263,11 +275,7 @@ export class AddLessonPageComponent implements OnInit, CanComponentDeactivate, O
   }
 
   canDeactivate(): boolean {
-    if (this.hasUnsavedChanges()) {
-      // return confirm('You have unsaved changes! Do you really want to leave?');
-      return false;
-    }
-    return true;
+    return !this.hasUnsavedChanges();
   }
 
   protected get outcomes(): FormArray {
@@ -340,7 +348,7 @@ export class AddLessonPageComponent implements OnInit, CanComponentDeactivate, O
     try {
       await this.saveLessonDetails();
     } catch (error) {
-      toast.error(`تعذّر حفظ الدرس: ${this.describeError(error)}`);
+      toast.error(`تعذّر حفظ الدرس: ${describeError(error)}`);
       return;
     } finally {
       this.savingDetails.set(false);
@@ -377,7 +385,7 @@ export class AddLessonPageComponent implements OnInit, CanComponentDeactivate, O
       this.savedDetailsSignature = signature;
       this.persistSnapshot();
     } catch (error) {
-      toast.warning(`لم تُحفظ تعديلات بيانات الدرس: ${this.describeError(error)}`);
+      toast.warning(`لم تُحفظ تعديلات بيانات الدرس: ${describeError(error)}`);
     }
   }
 
@@ -413,7 +421,7 @@ export class AddLessonPageComponent implements OnInit, CanComponentDeactivate, O
         fileName: file.name,
         status: 'error',
         progress: 0,
-        error: this.describeError(error),
+        error: describeError(error),
       });
     } finally {
       this.persistSnapshot();
@@ -474,7 +482,7 @@ export class AddLessonPageComponent implements OnInit, CanComponentDeactivate, O
         fileName: file.name,
         status: 'error',
         progress: 0,
-        error: this.describeError(error),
+        error: describeError(error),
       });
     } finally {
       this.persistSnapshot();
@@ -504,6 +512,8 @@ export class AddLessonPageComponent implements OnInit, CanComponentDeactivate, O
     await this.uploadToLink(link.assignmentUploadLink, file, (progress) =>
       this.assignment.update((state) => ({ ...state, progress })),
     );
+
+    await firstValueFrom(this.lessonService.confirmLessonAssignmentUploaded(lessonId));
   }
 
   protected onMaterialsSelected(files: File[]): void {
@@ -561,7 +571,7 @@ export class AddLessonPageComponent implements OnInit, CanComponentDeactivate, O
       await firstValueFrom(this.lessonService.confirmLessonMaterialUploaded(lessonId, materialId));
       this.patchMaterial(row.key, { status: 'done', progress: 100 });
     } catch (error) {
-      this.patchMaterial(row.key, { status: 'error', error: this.describeError(error) });
+      this.patchMaterial(row.key, { status: 'error', error: describeError(error) });
     }
   }
 
@@ -575,7 +585,7 @@ export class AddLessonPageComponent implements OnInit, CanComponentDeactivate, O
       try {
         await firstValueFrom(this.lessonService.deleteLessonMaterial(lessonId, row.materialId));
       } catch (error) {
-        toast.error(`تعذّر حذف الملف: ${this.describeError(error)}`);
+        toast.error(`تعذّر حذف الملف: ${describeError(error)}`);
         return;
       }
     }
@@ -694,7 +704,7 @@ export class AddLessonPageComponent implements OnInit, CanComponentDeactivate, O
       this.dropChapter(index);
       toast.success(`تم حذف الفصل${index + 1}.`);
     } catch (error) {
-      toast.error(`تعذّر حذف الفصل${index + 1}: ${this.describeError(error)}`);
+      toast.error(`تعذّر حذف الفصل${index + 1}: ${describeError(error)}`);
     } finally {
       this.deletingSectionIndex.set(null);
       this.persistSnapshot();
@@ -739,10 +749,10 @@ export class AddLessonPageComponent implements OnInit, CanComponentDeactivate, O
     });
   }
 
-  // publishing
+  // video uploads
 
-  protected publish(): void {
-    if (this.publishing()) return;
+  protected startVideoUploads(): void {
+    if (this.uploadingVideos()) return;
 
     const videosProblem = this.validateVideos();
     if (videosProblem) {
@@ -754,21 +764,21 @@ export class AddLessonPageComponent implements OnInit, CanComponentDeactivate, O
 
     this.showChapterErrors.set(false);
     this.stepper().selectedIndex = 2;
-    void this.runPublishPipeline();
+    void this.runVideoUploadPipeline();
   }
 
   /**
    * Creates each chapter's section (which also creates its video and upload link) and uploads its
-   * file through TUS, then moves on to the status step.
+   * file through TUS, then moves on to the step where the lesson is saved and published.
    */
-  private async runPublishPipeline(): Promise<void> {
+  private async runVideoUploadPipeline(): Promise<void> {
     if (!this.lessonId()) {
-      toast.error('احفظ بيانات الدرس أولًا قبل النشر.');
+      toast.error('احفظ بيانات الدرس أولًا قبل رفع الفيديوهات.');
       this.stepper().selectedIndex = 0;
       return;
     }
 
-    this.publishing.set(true);
+    this.uploadingVideos.set(true);
 
     try {
       for (let index = 0; index < this.chapterRows().length; index++) {
@@ -778,26 +788,19 @@ export class AddLessonPageComponent implements OnInit, CanComponentDeactivate, O
     } catch (error) {
       this.activeUploadIndex.set(null);
       this.uploadingRowIndex.set(null);
-      this.publishing.set(false);
-      toast.error(this.describeError(error));
+      this.uploadingVideos.set(false);
+      toast.error(describeError(error));
       return;
     }
 
-    this.finishPublishing();
-  }
-
-  unloadNotification($event: BeforeUnloadEvent): void {
-    if (this.hasUnsavedChanges()) {
-      $event.preventDefault();
-      $event.returnValue = ''; // Required for Chrome/Firefox
-    }
+    this.finishVideoUploads();
   }
 
   /** Creates the section of one chapter, uploading the video only when the teacher asks for it. */
   protected async onCreateSection(index: number): Promise<void> {
     const row = this.chapterRows()[index];
     if (!row || row.sectionId !== null) return;
-    if (this.publishing() || this.creatingSectionIndex() !== null) return;
+    if (this.uploadingVideos() || this.creatingSectionIndex() !== null) return;
 
     // The backend assigns `sectionSortOrder` in creation order, so chapters must be created in order.
     if (
@@ -821,7 +824,7 @@ export class AddLessonPageComponent implements OnInit, CanComponentDeactivate, O
       await this.ensureSection(index);
       toast.success(`تم إنشاء الفصل${index + 1}، يمكنك الآن رفع الفيديو.`);
     } catch (error) {
-      toast.error(this.describeError(error));
+      toast.error(describeError(error));
     } finally {
       this.creatingSectionIndex.set(null);
       this.persistSnapshot();
@@ -832,7 +835,7 @@ export class AddLessonPageComponent implements OnInit, CanComponentDeactivate, O
   protected async onStartRowUpload(index: number): Promise<void> {
     const row = this.chapterRows()[index];
     if (!row?.upload.file || row.upload.status === 'done') return;
-    if (this.publishing() || this.uploadingRowIndex() !== null) return;
+    if (this.uploadingVideos() || this.uploadingRowIndex() !== null) return;
 
     if (this.videosService.isActive()) {
       toast.error('هناك فيديو آخر قيد الرفع، أوقفه مؤقتًا أو انتظر انتهاءه.');
@@ -845,7 +848,7 @@ export class AddLessonPageComponent implements OnInit, CanComponentDeactivate, O
       await this.ensureSection(index);
       await this.uploadRow(index);
     } catch (error) {
-      toast.error(this.describeError(error));
+      toast.error(describeError(error));
       return;
     } finally {
       this.uploadingRowIndex.set(null);
@@ -871,18 +874,58 @@ export class AddLessonPageComponent implements OnInit, CanComponentDeactivate, O
     this.patchUpload(index, { status: 'ready', progress: 0, error: null });
   }
 
-  /** Everything is uploaded, so the wizard moves to the step that reports the publish status. */
-  private finishPublishing(): void {
+  /** Everything is uploaded, so the wizard moves to the step that saves and reports the status. */
+  private finishVideoUploads(): void {
     this.activeUploadIndex.set(null);
     this.uploadingRowIndex.set(null);
     this.creatingSectionIndex.set(null);
     this.videosService.reset();
-    this.publishing.set(false);
+    this.uploadingVideos.set(false);
     this.persistSnapshot();
     this.stepper().selectedIndex = 3;
   }
 
-  // ─────────────────────────── step 4: publish status ───────────────────────────
+  // ─────────────────────────── step 4: save & publish status ───────────────────────────
+
+  protected onAutoPublishChange(event: Event): void {
+    this.autoPublish.set((event.target as HTMLInputElement).checked);
+  }
+
+  /**
+   * Persists the auto-publish preference with `POST /Lessons/{id}/save`. With the toggle on, the
+   * API publishes the lesson by itself as soon as every video and file finished processing;
+   * otherwise it stays a draft the teacher publishes later from the lesson status page.
+   */
+  protected async saveLesson(): Promise<void> {
+    if (this.busy()) return;
+
+    const lessonId = this.lessonId();
+    if (!lessonId) {
+      toast.error('احفظ بيانات الدرس أولًا قبل حفظ حالة النشر.');
+      this.stepper().selectedIndex = 0;
+      return;
+    }
+
+    const autoPublish = this.autoPublish();
+    this.savingLesson.set(true);
+
+    try {
+      await firstValueFrom(this.lessonService.saveLesson(lessonId, autoPublish));
+
+      this.lastSave.set({ autoPublish, savedAt: new Date().toISOString(), publishedAt: null });
+      this.persistSnapshot();
+
+      toast.success(
+        autoPublish
+          ? 'تم حفظ الدرس، وسيُنشر تلقائيًا بعد اكتمال معالجة كل الملفات والفيديوهات.'
+          : 'تم حفظ الدرس كمسودة. يمكنك نشره يدويًا من صفحة حالة الدرس بعد اكتمال المعالجة.',
+      );
+    } catch (error) {
+      toast.error(`تعذّر حفظ حالة النشر: ${describeError(error)}`);
+    } finally {
+      this.savingLesson.set(false);
+    }
+  }
 
   protected openStatusPage(): void {
     const lessonId = this.lessonId();
@@ -902,12 +945,16 @@ export class AddLessonPageComponent implements OnInit, CanComponentDeactivate, O
     }
 
     this.hasUnsavedChanges.set(false);
+
+    const save = this.lastSave();
+    const message = !save
+      ? 'رُفعت ملفات الدرس وفيديوهاته، لكن حالة النشر لم تُحفظ بعد. استخدم زر حفظ الدرس قبل الإنهاء.'
+      : save.autoPublish
+        ? 'حُفظ الدرس وسيُنشر تلقائيًا بعد اكتمال معالجة كل الملفات والفيديوهات.'
+        : 'حُفظ الدرس كمسودة. يمكنك نشره يدويًا من صفحة حالة الدرس بعد اكتمال المعالجة.';
+
     this.successModal
-      .openPublishSuccess({
-        title: 'تم حفظ الدرس!',
-        message:
-          'رُفعت ملفات الدرس وفيديوهاته. يمكنك متابعة حالة المعالجة من صفحة حالة الدرس في أي وقت.',
-      })
+      .openPublishSuccess({ title: save ? 'تم حفظ الدرس!' : 'تم رفع محتوى الدرس!', message })
       .closed.subscribe(() => this.navigateToMyLessons());
   }
 
@@ -915,7 +962,6 @@ export class AddLessonPageComponent implements OnInit, CanComponentDeactivate, O
     const snapshot = this.buildSnapshot();
     if (!snapshot.lessonId) return;
 
-    this.statusSnapshot.set(snapshot);
     this.publishState.save(snapshot);
   }
 
@@ -937,6 +983,7 @@ export class AddLessonPageComponent implements OnInit, CanComponentDeactivate, O
         fileName: row.upload.file?.name ?? null,
         uploaded: row.upload.status === 'done',
       })),
+      save: this.lastSave(),
       updatedAt: new Date().toISOString(),
     };
   }
@@ -975,7 +1022,7 @@ export class AddLessonPageComponent implements OnInit, CanComponentDeactivate, O
 
       return created.sectionId;
     } catch (error) {
-      throw new Error(`تعذّر إنشاء الفصل${index + 1}: ${this.describeError(error)}`, {
+      throw new Error(`تعذّر إنشاء الفصل${index + 1}: ${describeError(error)}`, {
         cause: error,
       });
     }
@@ -1013,10 +1060,9 @@ export class AddLessonPageComponent implements OnInit, CanComponentDeactivate, O
 
       return credentials;
     } catch (error) {
-      throw new Error(
-        `تعذّر تجديد رابط رفع فيديو الفصل ${index + 1}: ${this.describeError(error)}`,
-        { cause: error },
-      );
+      throw new Error(`تعذّر تجديد رابط رفع فيديو الفصل ${index + 1}: ${describeError(error)}`, {
+        cause: error,
+      });
     }
   }
 
@@ -1122,27 +1168,6 @@ export class AddLessonPageComponent implements OnInit, CanComponentDeactivate, O
       return 'المتصفح لا يدعم رفع الفيديوهات القابل للاستكمال.';
 
     return `تعذّر رفع الفيديو: ${message}`;
-  }
-
-  /** Prefers the API's problem details over the raw HTTP status. */
-  private describeError(error: unknown): string {
-    if (error instanceof HttpErrorResponse) {
-      const problem = error.error as {
-        title?: string;
-        detail?: string;
-        errors?: Record<string, string[]>;
-      } | null;
-
-      return (
-        problem?.detail ??
-        problem?.title ??
-        Object.values(problem?.errors ?? {}).flat()[0] ??
-        `HTTP ${error.status}`
-      );
-    }
-
-    const message = error instanceof Error ? error.message : '';
-    return message || 'خطأ غير متوقع.';
   }
 
   private buildAddLessonRequest(): AddLessonRequest {

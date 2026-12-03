@@ -59,4 +59,44 @@ describe('lesson publish status', () => {
   it('requires at least one chapter before the lesson can be published', () => {
     expect(isLessonReadyToPublish(snapshot({ chapters: [] }))).toBe(false);
   });
+
+  it('reports the save and publish state of the lesson', () => {
+    const publishState = (patch: Partial<LessonPublishSnapshot>) =>
+      buildLessonStatus(snapshot(patch))
+        .find((group) => group.key === 'publish-state')
+        ?.items.find((item) => item.key === 'publish-state');
+
+    expect(publishState({})).toMatchObject({
+      state: 'pending',
+      detail: 'لم تُحفظ حالة النشر بعد.',
+    });
+
+    expect(
+      publishState({
+        save: { autoPublish: true, savedAt: '2026-12-01T10:00:00.000Z', publishedAt: null },
+      }),
+    ).toMatchObject({
+      state: 'info',
+      detail: 'سيُنشر الدرس تلقائيًا بعد اكتمال معالجة كل الملفات والفيديوهات.',
+    });
+
+    expect(
+      publishState({
+        save: { autoPublish: false, savedAt: '2026-12-01T10:00:00.000Z', publishedAt: null },
+      }),
+    ).toMatchObject({
+      state: 'info',
+      detail: 'الدرس محفوظ كمسودة؛ يمكن نشره يدويًا من صفحة حالة الدرس بعد اكتمال المعالجة.',
+    });
+
+    expect(
+      publishState({
+        save: {
+          autoPublish: false,
+          savedAt: '2026-12-01T10:00:00.000Z',
+          publishedAt: '2026-12-02T10:00:00.000Z',
+        },
+      }),
+    ).toMatchObject({ state: 'done', detail: 'تم نشر الدرس.' });
+  });
 });
