@@ -1352,5 +1352,26 @@
       "TRY_AGAIN": "جرب تاني",
       "HOME": "رجّع للرئيسية"
     }
+  },
+  "LESSON_CARD": {
+    "NO_TEACHER": "مدرس غير محدد",
+    "LOCKED": "الدرس مقفول",
+    "EXPIRES_AT": "ينتهي في {{date}}",
+    "CTA": {
+      "BUY": "اشتري",
+      "ENTER": "ادخل الدرس",
+      "LOCKED": "مغلق",
+      "RENEW": "جدد",
+      "DONE": "مكتمل",
+      "SUSPENDED": "معلق"
+    }
+  },
+  "LESSON_CONTEXT": {
+    "NO_TEACHER": "مدرس غير محدد",
+    "NO_DURATION": "مدة غير محددة",
+    "NO_CHAPTERS": "عدد الفصول غير محدد",
+    "CHAPTERS": "{{count}} فصول",
+    "ERROR": "مقدرناش نحمّل بيانات الدرس",
+    "RETRY": "حاول تاني"
   }
 }

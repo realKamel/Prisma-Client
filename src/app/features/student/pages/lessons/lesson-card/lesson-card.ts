@@ -1,88 +1,72 @@
-import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
-import { Component, computed, inject, input, signal } from '@angular/core';
-import { Router, RouterModule } from '@angular/router';
+import { CurrencyPipe, DatePipe } from '@angular/common';
+import { Component, computed, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { bootstrapArrowRight, bootstrapLockFill } from '@ng-icons/bootstrap-icons';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { phosphorClockBold } from '@ng-icons/phosphor-icons/bold';
+import { TranslatePipe } from '@ngx-translate/core';
 import { NgmMotionDirective } from '@scripttype/ng-motion';
 import { Lesson } from '../../../../../domain/lessons/models/lesson.model';
-import { DurationPipe } from '../../../../../shared/pipes/duration/duration-pipe';
 import { ImagePlaceholderDirective } from '../../../../../shared/directives/Image-placeholder/image-placeholder.directive';
+import { DurationPipe } from '../../../../../shared/pipes/duration/duration-pipe';
+
+type LessonStatus = Lesson['status'];
+
+const CTA_KEYS: Record<LessonStatus, string> = {
+  available: 'LESSON_CARD.CTA.BUY',
+  active: 'LESSON_CARD.CTA.ENTER',
+  locked: 'LESSON_CARD.CTA.LOCKED',
+  expired: 'LESSON_CARD.CTA.RENEW',
+  done: 'LESSON_CARD.CTA.DONE',
+  suspended: 'LESSON_CARD.CTA.SUSPENDED',
+};
+
+/** Route segment under /lessons/:publicId. Statuses not listed have no link. */
+const LINK_SEGMENTS: Partial<Record<LessonStatus, string>> = {
+  available: 'details',
+  active: 'watch',
+  expired: 'expired',
+};
+
+const STATE_CLASSES: Partial<Record<LessonStatus, string>> = {
+  locked: 'opacity-80',
+  expired: 'opacity-60 grayscale',
+};
 
 @Component({
   selector: 'app-lesson-card',
-  imports: [RouterModule, NgmMotionDirective, NgIcon, CurrencyPipe, DatePipe, DurationPipe, ImagePlaceholderDirective],
+  imports: [
+    RouterLink,
+    NgmMotionDirective,
+    NgIcon,
+    CurrencyPipe,
+    DatePipe,
+    DurationPipe,
+    TranslatePipe,
+    ImagePlaceholderDirective,
+  ],
   templateUrl: './lesson-card.html',
-  styleUrls: ['./lesson-card.css'],
-  providers: [DecimalPipe],
-  viewProviders: [provideIcons({ phosphorClockBold })],
+  viewProviders: [provideIcons({ phosphorClockBold, bootstrapLockFill, bootstrapArrowRight })],
 })
 export class LessonCardComponent {
-  public readonly tourAnchor = input<string | null>(null);
-  private router = inject(Router);
-  private readonly numberPipe = inject(DecimalPipe);
   public readonly lesson = input.required<Lesson>();
-
+  public readonly tourAnchor = input<string | null>(null);
   public readonly animationDelay = input(0);
 
-  private readonly STATUS_LABELS: Record<Lesson['status'], string> = {
-    available: 'متاح',
-    active: 'نشط',
-    locked: 'مقفول',
-    expired: 'منتهي الصلاحية',
-    done: 'مكتمل',
-    suspended: 'معلق',
-  };
+  protected readonly ctaKey = computed(() => CTA_KEYS[this.lesson().status] ?? '');
 
-  private readonly CTA_LABELS: Record<Lesson['status'], string> = {
-    available: 'اشتري',
-    active: 'ادخل الدرس',
-    locked: 'مغلق',
-    expired: 'جدد',
-    done: 'مكتمل',
-    suspended: 'معلق',
-  };
+  protected readonly ctaLink = computed(() => {
+    const lesson = this.lesson();
+    const segment = LINK_SEGMENTS[lesson.status];
+    return segment ? ['/lessons', lesson.publicId, segment] : null;
+  });
 
-  protected navigateToLesson(): void {
-    switch (this.lesson()?.status) {
-      case 'available':
-        void this.router.navigate(['/lessons', this.lesson().publicId, 'details']);
-        break;
-      case 'expired':
-        void this.router.navigate(['/lessons', this.lesson().publicId, 'expired']);
-        break;
-      case 'active':
-        void this.router.navigate(['/lessons', this.lesson().publicId, 'watch']);
-        break;
-      case 'locked':
-        break;
-    }
-  }
+  protected readonly stateClasses = computed(() => STATE_CLASSES[this.lesson().status] ?? '');
 
-  protected readonly statusLabel = computed(() => this.STATUS_LABELS[this.lesson().status] ?? '');
-
-  protected readonly ctaLabel = computed(() => this.CTA_LABELS[this.lesson().status] ?? '');
-
-  // protected readonly durationDisplay = computed(() => {
-  //   const total = this.lesson().duration.seconds ?? 0;
-  //   if (total <= 0) return '';
-
-  //   const hours = Math.floor(total / 60);
-  //   const minutes = total % 60;
-
-  //   const parts: string[] = [];
-  //   if (hours > 0) parts.push(`${this.numberPipe.transform(String(hours))} ساعة`);
-  //   if (minutes > 0) parts.push(`${this.numberPipe.transform(String(minutes))} دقيقة`);
-
-  //   return parts.join(' و ');
-  // });
+  protected readonly hoverLift = computed(() => (this.stateClasses() ? -2 : -4));
 
   protected readonly showPrice = computed(() => {
     const lesson = this.lesson();
-    return (
-      lesson.status === 'available' &&
-      lesson.money !== null &&
-      lesson.money !== undefined &&
-      lesson.money.amount > 0
-    );
+    return lesson.status === 'available' && (lesson.money?.amount ?? 0) > 0;
   });
 }

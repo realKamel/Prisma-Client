@@ -1352,5 +1352,26 @@
       "TRY_AGAIN": "Try again",
       "HOME": "Back to home"
     }
+  },
+  "LESSON_CARD": {
+    "NO_TEACHER": "Teacher not specified",
+    "LOCKED": "Lesson locked",
+    "EXPIRES_AT": "Expires {{date}}",
+    "CTA": {
+      "BUY": "Buy",
+      "ENTER": "Enter lesson",
+      "LOCKED": "Locked",
+      "RENEW": "Renew",
+      "DONE": "Completed",
+      "SUSPENDED": "Suspended"
+    }
+  },
+  "LESSON_CONTEXT": {
+    "NO_TEACHER": "Teacher not specified",
+    "NO_DURATION": "Duration not specified",
+    "NO_CHAPTERS": "Chapter count not specified",
+    "CHAPTERS": "{{count}} chapters",
+    "ERROR": "Couldn't load the lesson details",
+    "RETRY": "Try again"
   }
 }

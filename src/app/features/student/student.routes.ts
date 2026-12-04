@@ -76,6 +76,16 @@ export const studentRoutes: Route[] = [
         (m) => m.CheckoutCardComponent,
       ),
   },
+    {
+    path: 'lessons/:id/checkout/fawry',
+    canActivate: [authGuard, roleGuard, lessonStatusGuard],
+    data: { roles: [AppRole.STUDENT], expectedStatus: 'available' },
+    title: 'TITLES.PAYMENT_FAWRY',
+    loadComponent: () =>
+      import('./pages/lessons/checkout-page/component/checkout-fawry-component/checkout-fawry-component').then(
+        (m) => m.CheckoutFawryComponent,
+      ),
+  },
   {
     path: 'lessons/:id/redeem',
     canActivate: [authGuard, roleGuard, lessonStatusGuard],
