@@ -41,6 +41,11 @@
       "SHOWING": "Showing {{from}} to {{to}} of {{total}}",
       "PREVIOUS": "Previous page",
       "NEXT": "Next page"
+    },
+    "BREADCRUMB": {
+      "LABEL": "Breadcrumb",
+      "HOME": "Home",
+      "LESSONS": "Lesson library"
     }
   },
   "TITLES": {
@@ -1283,5 +1288,69 @@
     "LOADING": "Loading notifications…",
     "EMPTY": "You're all caught up",
     "EMPTY_HINT": "New notifications will show up here."
+  },
+  "CHECKOUT": {
+    "BREADCRUMB": {
+      "PAYMENT_METHOD": "Payment method",
+      "CARD": "Bank card",
+      "FAWRY": "Pay with Fawry"
+    },
+    "PAGE": {
+      "TITLE": "Buy {{title}}",
+      "TITLE_FALLBACK": "Choose a payment method",
+      "SUBTITLE": "Pick the option that suits you to unlock the lesson and start right away",
+      "CONTINUE": "Continue",
+      "BACK_TO_LESSON": "Back to lesson details"
+    },
+    "FEATURES": {
+      "SECURE": "100% secure, encrypted payment",
+      "INSTANT_ACCESS": "The lesson unlocks right away",
+      "INSTANT_RECEIPT": "Instant electronic receipt",
+      "CARD_TYPES": "Visa, Mastercard and Meeza"
+    },
+    "METHODS": {
+      "FAWRY": {
+        "NAME": "Pay with Fawry online",
+        "BADGE": "Fastest",
+        "DESC": "Pay securely through Fawry and unlock the lesson right after payment"
+      },
+      "CARD": {
+        "NAME": "Bank card",
+        "BADGE": "Visa · Mastercard",
+        "DESC": "Pay directly with your credit or debit card and unlock the lesson right away"
+      }
+    },
+    "CARD": {
+      "LABEL": "// Bank card",
+      "TITLE": "Pay with",
+      "TITLE_HIGHLIGHT": "your card",
+      "SUBTITLE": "You'll be redirected to the secure payment page now",
+      "PREPARING": "Preparing the payment page…",
+      "ERROR_TITLE": "Something went wrong",
+      "ERROR_DESC": "Something went wrong, please try again",
+      "RETRY": "Try again",
+      "BACK_TO_METHODS": "Back to payment methods"
+    },
+    "FAWRY": {
+      "LABEL": "// Pay with Fawry",
+      "TITLE": "Pay and unlock the",
+      "TITLE_HIGHLIGHT": "lesson",
+      "SUBTITLE": "You'll be redirected to the payment page now to get your Fawry code",
+      "PREPARING": "Preparing the payment page…",
+      "ERROR_TITLE": "Something went wrong",
+      "ERROR_DESC": "Something went wrong, please try again",
+      "RETRY": "Try again",
+      "BACK_TO_METHODS": "Back to choosing a payment method"
+    },
+    "CALLBACK": {
+      "SUCCESS_TITLE": "Payment successful!",
+      "SUCCESS_DESC": "The lesson is unlocked. Start studying right away",
+      "TRANSACTION_ID": "Transaction ID",
+      "START_LESSON": "Start the lesson",
+      "FAILED_TITLE": "Payment failed",
+      "FAILED_DESC": "There was a problem with the payment. Check your details and try again",
+      "TRY_AGAIN": "Try again",
+      "HOME": "Back to home"
+    }
   }
 }

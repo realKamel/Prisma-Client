@@ -1,270 +1,77 @@
-<main class="relative min-h-dvh p-6">
-  <div class="mx-auto max-w-xl">
-    <!-- BREADCRUMB -->
-    <nav class="text-muted mb-6 flex items-center gap-2 text-xs font-semibold">
-      <a
-        routerLink="/home"
-        class="hover:text-primary-light transition-colors"
-        >الرئيسية</a
+<main class="min-h-dvh p-4 sm:p-6">
+  <div class="mx-auto max-w-130">
+    <app-breadcrumb [items]="breadcrumbs()" />
+
+    <div class="mb-6 sm:mb-8">
+      <p class="text-primary-light mb-2 text-xs font-bold tracking-wider">
+        {{ 'CHECKOUT.FAWRY.LABEL' | translate }}
+      </p>
+      <h1 class="text-ink mb-2 text-2xl leading-tight font-black sm:text-3xl md:text-4xl">
+        {{ 'CHECKOUT.FAWRY.TITLE' | translate }}
+        <span class="text-primary-light">{{ 'CHECKOUT.FAWRY.TITLE_HIGHLIGHT' | translate }}</span>
+      </h1>
+      <p class="text-muted text-sm sm:text-base">{{ 'CHECKOUT.FAWRY.SUBTITLE' | translate }}</p>
+    </div>
+
+    <app-lesson-context
+      (lessonLoaded)="onLessonLoaded($event)"
+      (loadFailed)="lessonFailed.set($event)"
+    />
+
+    @if (paymentFailed()) {
+      <div
+        class="py-8 text-center sm:py-10"
+        role="alert"
       >
-      <span>›</span>
-      <a
-        routerLink="/lessons"
-        class="hover:text-primary-light transition-colors"
-        >مكتبة الدروس</a
-      >
-      <span>›</span>
-      @if (lesson) {
-        <span
-          [routerLink]="['/lessons', lesson.id, 'details']"
-          class="hover:text-primary-light max-w-40 cursor-pointer truncate transition-colors"
-        >
-          {{ lesson.title }}
-        </span>
-      }
-      <span>›</span>
-      @if (lesson) {
-        <a
-          [routerLink]="['/lessons', lesson.id, 'checkout']"
-          class="hover:text-primary-light transition-colors"
-          >طريقة الدفع</a
-        >
-      }
-      <span>›</span>
-      <span class="text-ink font-bold">الدفع بفوري</span>
-    </nav>
-
-    <!-- PAGE HEADER -->
-    <p class="text-muted mb-2 text-xs font-bold">// الدفع بفوري</p>
-    <h1 class="text-ink mb-2 text-4xl font-black">
-      ادفع وافتح <span class="text-primary-light">الدرس</span>
-    </h1>
-    <p class="text-muted mb-8 text-sm">اطلب كود الدفع وادفع من أي فرع فوري أو التطبيق</p>
-
-    <!-- LESSON CONTEXT (dynamic) -->
-    <!-- FIXME this must fixed -->
-    <app-lesson-context id=""></app-lesson-context>
-
-    <!-- PAY CARD -->
-    <div class="bg-surface border-border rounded-card relative mb-5 overflow-hidden border">
-      <!-- ── SUCCESS STATE ─────────────────────────────────────── -->
-      <!-- ── SUCCESS STATE ─────────────────────────────────────── -->
-      @if (paymentSuccess()) {
-        <span
-          aria-hidden="true"
-          class="via-mint pointer-events-none absolute inset-s-0 inset-e-0 top-0 h-0.5 bg-gradient-to-l from-transparent to-transparent opacity-50"
-        ></span>
-      }
-
-      @if (paymentSuccess()) {
         <div
-          class="flex animate-[panelIn_450ms_cubic-bezier(0.22,1,0.36,1)_both] flex-col items-center p-10 text-center"
+          class="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-[rgba(240,106,106,0.10)]"
         >
-          <!-- Animated SVG checkmark -->
-          <div
-            class="mb-6 h-20 w-20 animate-[fadeUp_400ms_cubic-bezier(0.22,1,0.36,1)_50ms_both]"
-            aria-hidden="true"
-          >
-            <svg
-              viewBox="0 0 52 52"
-              class="h-full w-full"
-            >
-              <circle
-                cx="26"
-                cy="26"
-                r="25"
-                fill="none"
-                stroke="var(--color-mint)"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-dasharray="166"
-                class="animate-[circleIn_600ms_cubic-bezier(0.65,0,0.45,1)_100ms_both] [stroke-dashoffset:166]"
-              />
-              <path
-                d="M14 26.5l8 8 16-16"
-                fill="none"
-                stroke="var(--color-mint)"
-                stroke-width="2.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-dasharray="50"
-                class="animate-[checkIn_400ms_cubic-bezier(0.65,0,0.45,1)_650ms_both] [stroke-dashoffset:50]"
-              />
-            </svg>
-          </div>
-          <h2
-            class="text-ink mb-2 animate-[fadeUp_400ms_cubic-bezier(0.22,1,0.36,1)_800ms_both] text-2xl font-black"
-          >
-            تم الدفع بنجاح!
-          </h2>
-          <p
-            class="text-muted mb-5 animate-[fadeUp_400ms_cubic-bezier(0.22,1,0.36,1)_900ms_both] text-sm leading-relaxed font-semibold"
-          >
-            دفعت
-            <span class="text-ink-subtle font-bold">{{ paidAmount() | number }} جنيه</span>
-            وفتحت درس
-            <span class="text-ink-subtle font-bold">{{ lesson?.title }}</span>
-          </p>
-          <div
-            class="text-mint bg-mint/10 border-mint/25 mb-8 inline-flex animate-[fadeUp_400ms_cubic-bezier(0.22,1,0.36,1)_1000ms_both] items-center gap-2 rounded-full border px-5 py-2 text-xs font-bold"
+          <ng-icon
+            name="bootstrapExclamationCircle"
+            class="text-coral text-3xl"
+          ></ng-icon>
+        </div>
+        <h2 class="text-ink mb-2 text-xl font-black">
+          {{ 'CHECKOUT.FAWRY.ERROR_TITLE' | translate }}
+        </h2>
+        <p class="text-muted mb-6 text-sm">{{ 'CHECKOUT.FAWRY.ERROR_DESC' | translate }}</p>
+        <button
+          type="button"
+          (click)="retry()"
+          class="bg-primary w-full rounded-full px-6 py-3 text-sm font-bold text-white transition-all hover:scale-[1.03] sm:w-auto"
+        >
+          {{ 'CHECKOUT.FAWRY.RETRY' | translate }}
+        </button>
+      </div>
+    } @else if (!lessonFailed()) {
+      <div
+        class="flex flex-col items-center justify-center gap-4 py-12 sm:py-16"
+        aria-busy="true"
+      >
+        <span
+          class="border-primary h-10 w-10 animate-spin rounded-full border-4 border-t-transparent"
+        ></span>
+        <p class="text-muted text-center text-sm font-semibold">
+          {{ 'CHECKOUT.FAWRY.PREPARING' | translate }}
+        </p>
+      </div>
+    }
+
+    @if (!paymentFailed()) {
+      @if (lesson(); as current) {
+        <div class="mt-4 text-center">
+          <a
+            [routerLink]="['/lessons', current.id, 'checkout']"
+            class="text-muted hover:text-primary-light inline-flex items-center gap-1 text-sm font-semibold transition-colors"
           >
             <ng-icon
-              name="bootstrapCheckCircleFill"
-              class="text-mint text-sm"
+              name="bootstrapChevronRight"
+              class="ms-1 rtl:rotate-180"
             ></ng-icon>
-            <span>الدرس صالح لغاية &nbsp; {{ validUntil() }}</span>
-          </div>
-          @if (lesson) {
-            <a
-              [routerLink]="['/lessons', lesson.id, 'watch']"
-              class="fp-btn mb-4 flex w-full animate-[fadeUp_400ms_cubic-bezier(0.22,1,0.36,1)_1050ms_both] items-center justify-center gap-2 no-underline"
-            >
-              ادخل الدرس دلوقتي
-            </a>
-          }
-          <a
-            routerLink="/home"
-            class="text-muted hover:text-ink-subtle animate-[fadeUp_400ms_cubic-bezier(0.22,1,0.36,1)_1100ms_both] text-xs font-semibold transition-colors"
-          >
-            رجّع للرئيسية
+            {{ 'CHECKOUT.FAWRY.BACK_TO_METHODS' | translate }}
           </a>
         </div>
       }
-
-      <!-- ── DEFAULT (code) STATE ─────────────────────────────── -->
-      @if (!paymentSuccess()) {
-        <span
-          aria-hidden="true"
-          class="via-star pointer-events-none absolute inset-s-0 inset-e-0 top-0 h-0.5 bg-gradient-to-l from-transparent to-transparent opacity-60"
-        ></span>
-      }
-
-      @if (!paymentSuccess()) {
-        <div class="p-8">
-          <div class="mb-7 flex items-center justify-between">
-            <p class="text-muted text-xs font-bold tracking-wide">// كود الدفع جاهز</p>
-            <span
-              class="text-star bg-star/10 border-star/25 inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-sm font-black"
-            >
-              <span class="bg-star h-2 w-2 shrink-0 animate-pulse rounded-full"></span>
-              فوري
-            </span>
-          </div>
-          <div
-            class="bg-surface-subtle border-star/30 relative mb-6 overflow-hidden rounded-2xl border-2 p-6"
-          >
-            <span
-              aria-hidden="true"
-              class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(247,201,72,0.06)_0%,transparent_60%)]"
-            ></span>
-            <p class="text-muted mb-3 text-xs font-bold">كود الدفع الخاص بيك</p>
-            <div class="mb-4 flex items-center gap-3">
-              <span
-                class="text-star flex-1 text-4xl leading-none font-black tracking-[0.12em] tabular-nums"
-              >
-                {{ fawryCodeDisplay() }}
-              </span>
-              <button
-                (click)="copyCode()"
-                class="flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-xs font-bold transition-all duration-200"
-                [class]="
-                  isCopied()
-                    ? 'text-mint border-mint/40 bg-mint/8'
-                    : 'text-star border-star/35 hover:bg-star/10'
-                "
-              >
-                <ng-icon [name]="isCopied() ? 'bootstrapCheckLg' : 'bootstrapCopy'"></ng-icon>
-                {{ isCopied() ? 'تم النسخ' : 'نسخ الكود' }}
-              </button>
-            </div>
-            <div class="text-muted flex items-center gap-2 text-xs font-semibold">
-              <span>ينتهي الساعة {{ expiryTime() }}</span>
-              <span class="opacity-30">·</span>
-              <ng-icon
-                name="bootstrapClock"
-                class="text-star/80"
-              ></ng-icon>
-              <span
-                class="text-base font-black tabular-nums"
-                [class]="isUrgent() ? 'text-coral' : 'text-star'"
-              >
-                {{ countdown() }}
-              </span>
-            </div>
-          </div>
-          <p class="text-ink-subtle mb-4 text-xs font-bold">كيف تدفع؟</p>
-          <div class="mb-6 flex flex-col gap-2">
-            <div class="border-border flex items-start gap-4 rounded-2xl border px-5 py-4">
-              <div
-                class="bg-mint/12 text-mint flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-xl"
-              >
-                <ng-icon name="bootstrapPhone"></ng-icon>
-              </div>
-              <div>
-                <p class="text-ink mb-1 text-sm font-black">تطبيق فوري</p>
-                <p class="text-muted text-xs leading-relaxed font-semibold">
-                  افتح التطبيق ← دفع الفواتير ← كود الدفع ← أكد
-                </p>
-              </div>
-            </div>
-            <div class="border-border flex items-start gap-4 rounded-2xl border px-5 py-4">
-              <div
-                class="bg-star/10 text-star flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-xl"
-              >
-                <ng-icon name="bootstrapShop"></ng-icon>
-              </div>
-              <div>
-                <p class="text-ink mb-1 text-sm font-black">فرع أو نقطة بيع</p>
-                <p class="text-muted text-xs leading-relaxed font-semibold">
-                  روح أي فرع فوري أو نقطة BIM — قول للموظف الكود ده وهو هيعمل الباقي
-                </p>
-              </div>
-            </div>
-          </div>
-          <div class="border-border border-t pt-6">
-            <div
-              class="text-muted mb-5 flex items-start gap-3 text-xs leading-relaxed font-semibold"
-            >
-              <ng-icon
-                name="bootstrapCheckCircleFill"
-                class="text-mint mt-0.5 shrink-0 text-base"
-              ></ng-icon>
-              <span>بعد ما تدفع، الدرس بيتفتحلك أوتوماتيك. لو فضلت، اضغط الزر للتحقق يدوياً</span>
-            </div>
-            <button
-              (click)="checkPayment()"
-              class="fp-btn mb-4 flex w-full items-center justify-center gap-2"
-            >
-              <ng-icon name="bootstrapShieldCheck"></ng-icon>
-              دفعت؟ تحقق من حالة الدفع
-            </button>
-            @if (lesson) {
-              <a
-                [routerLink]="['/lessons', lesson.id, 'checkout']"
-                class="text-muted hover:text-ink-subtle block text-center text-xs font-semibold transition-colors"
-              >
-                غيّر طريقة الدفع
-              </a>
-            }
-          </div>
-        </div>
-      }
-    </div>
-    <!-- /pay-card -->
-
-    <div class="mt-1 text-center">
-      @if (lesson && !paymentSuccess()) {
-        <a
-          [routerLink]="['/lessons', lesson.id, 'checkout']"
-          class="text-muted hover:text-primary-light text-sm font-semibold transition-colors"
-        >
-          <ng-icon
-            name="bootstrapChevronRight"
-            class="ms-1"
-          ></ng-icon>
-          رجّع لاختيار طريقة الدفع
-        </a>
-      }
-    </div>
+    }
   </div>
 </main>

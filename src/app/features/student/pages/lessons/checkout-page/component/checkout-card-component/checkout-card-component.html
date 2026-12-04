@@ -1,54 +1,28 @@
-<main class="min-h-dvh p-6">
+<main class="min-h-dvh p-4 sm:p-6">
   <div class="mx-auto max-w-130">
-    <nav class="text-muted mb-6 flex flex-wrap items-center gap-2 text-xs font-semibold">
-      <a
-        routerLink="/home"
-        class="hover:text-primary-light transition-colors"
-        >الرئيسية</a
-      >
-      <span>›</span>
-      <a
-        routerLink="/lessons"
-        class="hover:text-primary-light transition-colors"
-        >مكتبة الدروس</a
-      >
-      <span>›</span>
-      @if (lesson()) {
-        <span
-          [routerLink]="['/lessons', lesson()?.id, 'details']"
-          class="hover:text-primary-light max-w-40 truncate transition-colors"
-        >
-          {{ lesson()?.title }}
-        </span>
-      }
-      <span>›</span>
-      <span class="text-ink font-bold">بطاقة بنكية</span>
-    </nav>
+    <app-breadcrumb [items]="breadcrumbs()" />
 
-    <div class="mb-8">
-      <p class="text-primary-light mb-2 text-xs font-bold tracking-wider">// بطاقة بنكية</p>
-      <h1 class="text-ink mb-2 text-3xl leading-tight font-black md:text-4xl">
-        ادفع بـ <span class="text-primary-light">بطاقتك</span>
+    <div class="mb-6 sm:mb-8">
+      <p class="text-primary-light mb-2 text-xs font-bold tracking-wider">
+        {{ 'CHECKOUT.CARD.LABEL' | translate }}
+      </p>
+      <h1 class="text-ink mb-2 text-2xl leading-tight font-black sm:text-3xl md:text-4xl">
+        {{ 'CHECKOUT.CARD.TITLE' | translate }}
+        <span class="text-primary-light">{{ 'CHECKOUT.CARD.TITLE_HIGHLIGHT' | translate }}</span>
       </h1>
-      <p class="text-muted text-base">هيتحولك لصفحة الدفع الآمنة دلوقتي</p>
+      <p class="text-muted text-sm sm:text-base">{{ 'CHECKOUT.CARD.SUBTITLE' | translate }}</p>
     </div>
 
-    <!-- //FIXME this must be fixed ///why the id and be number and string ???? -->
-    <app-lesson-context [id]="lesson()?.id?.toString() ?? ''"></app-lesson-context>
+    <app-lesson-context
+      (lessonLoaded)="onLessonLoaded($event)"
+      (loadFailed)="lessonFailed.set($event)"
+    />
 
-    <!-- Loading -->
-    @if (isLoading() && !errorMessage()) {
-      <div class="flex flex-col items-center justify-center gap-4 py-16">
-        <span
-          class="border-primary h-10 w-10 animate-spin rounded-full border-4 border-t-transparent"
-        ></span>
-        <p class="text-muted text-sm font-semibold">جاري تجهيز صفحة الدفع…</p>
-      </div>
-    }
-
-    <!-- Error -->
-    @if (errorMessage()) {
-      <div class="py-10 text-center">
+    @if (paymentFailed()) {
+      <div
+        class="py-8 text-center sm:py-10"
+        role="alert"
+      >
         <div
           class="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-[rgba(240,106,106,0.10)]"
         >
@@ -57,29 +31,47 @@
             class="text-coral text-3xl"
           ></ng-icon>
         </div>
-        <h2 class="text-ink mb-2 text-xl font-black">حصل خطأ</h2>
-        <p class="text-muted mb-6 text-sm">{{ errorMessage() }}</p>
+        <h2 class="text-ink mb-2 text-xl font-black">
+          {{ 'CHECKOUT.CARD.ERROR_TITLE' | translate }}
+        </h2>
+        <p class="text-muted mb-6 text-sm">{{ 'CHECKOUT.CARD.ERROR_DESC' | translate }}</p>
         <button
+          type="button"
           (click)="retry()"
-          class="bg-primary rounded-full px-6 py-3 text-sm font-bold text-white transition-all hover:scale-[1.03]"
+          class="bg-primary w-full rounded-full px-6 py-3 text-sm font-bold text-white transition-all hover:scale-[1.03] sm:w-auto"
         >
-          حاول تاني
+          {{ 'CHECKOUT.CARD.RETRY' | translate }}
         </button>
       </div>
-    }
-    @if (!errorMessage()) {
-      <div class="mt-4 text-center">
-        <a
-          [routerLink]="['/lessons', lesson()?.id, 'checkout']"
-          class="text-muted hover:text-primary-light inline-flex items-center gap-1 text-sm font-semibold transition-colors"
-        >
-          <ng-icon
-            name="bootstrapChevronRight"
-            class="ms-1"
-          ></ng-icon>
-          رجّع لطريقة الدفع
-        </a>
+    } @else if (!lessonFailed()) {
+      <div
+        class="flex flex-col items-center justify-center gap-4 py-12 sm:py-16"
+        aria-busy="true"
+      >
+        <span
+          class="border-primary h-10 w-10 animate-spin rounded-full border-4 border-t-transparent"
+        ></span>
+        <p class="text-muted text-center text-sm font-semibold">
+          {{ 'CHECKOUT.CARD.PREPARING' | translate }}
+        </p>
       </div>
+    }
+
+    @if (!paymentFailed()) {
+      @if (lesson(); as current) {
+        <div class="mt-4 text-center">
+          <a
+            [routerLink]="['/lessons', current.id, 'checkout']"
+            class="text-muted hover:text-primary-light inline-flex items-center gap-1 text-sm font-semibold transition-colors"
+          >
+            <ng-icon
+              name="bootstrapChevronRight"
+              class="ms-1 rtl:rotate-180"
+            ></ng-icon>
+            {{ 'CHECKOUT.CARD.BACK_TO_METHODS' | translate }}
+          </a>
+        </div>
+      }
     }
   </div>
 </main>

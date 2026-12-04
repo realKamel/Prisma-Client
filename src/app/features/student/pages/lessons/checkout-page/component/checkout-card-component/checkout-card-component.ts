@@ -1,75 +1,82 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { bootstrapChevronRight, bootstrapExclamationCircle } from '@ng-icons/bootstrap-icons';
 import { NgIcon, provideIcons } from '@ng-icons/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { AuthStore } from '../../../../../../../core/stores/auth.store';
-import { LessonService } from '../../../../../../../domain/lessons/services/lesson.service';
+import { LessonResponse } from '../../../../../../../domain/lessons/models/lesson.model';
 import { PaymentService } from '../../../../../../../domain/payments/services/payment/payment.service';
+import {
+  BreadcrumbComponent,
+  BreadcrumbItem,
+} from '../../../../../../../shared/components/breadcrumb/breadcrumb';
 import { LessonContextComponent } from '../lesson-context-component/lesson-context-component';
+
+const CARD_PAYMENT_METHOD = 0;
+const UNKNOWN_USER_FIELD = 'NA';
+const PAYMOB_CHECKOUT_URL = 'https://accept.paymob.com/unifiedcheckout/';
 
 @Component({
   selector: 'app-checkout-card',
-  imports: [RouterLink, LessonContextComponent, NgIcon],
+  imports: [RouterLink, LessonContextComponent, BreadcrumbComponent, NgIcon, TranslatePipe],
   templateUrl: './checkout-card-component.html',
-  viewProviders: [
-    provideIcons({
-      bootstrapChevronRight,
-      bootstrapExclamationCircle,
-    }),
-  ],
+  viewProviders: [provideIcons({ bootstrapChevronRight, bootstrapExclamationCircle })],
 })
-export class CheckoutCardComponent implements OnInit {
-  private lessonService = inject(LessonService);
-  private paymentService = inject(PaymentService);
-  private authStore = inject(AuthStore);
+export class CheckoutCardComponent {
+  private readonly paymentService = inject(PaymentService);
+  private readonly authStore = inject(AuthStore);
+  private readonly destroyRef = inject(DestroyRef);
+  private started = false;
 
-  // Core State Signals
-  readonly isLoading = signal<boolean>(true);
-  readonly errorMessage = signal<string>('');
+  protected readonly lesson = signal<LessonResponse | null>(null);
+  protected readonly lessonFailed = signal(false);
+  protected readonly paymentFailed = signal(false);
 
-  // Computed selector mirroring internal service signal
-  readonly lesson = computed(() => this.lessonService.currentLesson());
+  protected readonly breadcrumbs = computed<BreadcrumbItem[]>(() => {
+    const lesson = this.lesson();
+    return [
+      { labelKey: 'COMMON.BREADCRUMB.HOME', link: '/home' },
+      { labelKey: 'COMMON.BREADCRUMB.LESSONS', link: '/lessons' },
+      ...(lesson ? [{ label: lesson.title, link: ['/lessons', lesson.id, 'details'] }] : []),
+      { labelKey: 'CHECKOUT.BREADCRUMB.CARD' },
+    ];
+  });
 
-  ngOnInit(): void {
-    if (!this.lessonService.currentLesson()) {
-      const stored = sessionStorage.getItem('currentLesson');
-      if (stored) {
-        try {
-          this.lessonService.setCurrentLesson(JSON.parse(stored));
-        } catch {}
-      }
-    }
-    this.initiatePayment();
+  /** Payment starts only once the lesson for this route is verified. */
+  protected onLessonLoaded(lesson: LessonResponse): void {
+    this.lesson.set(lesson);
+    if (this.started) return;
+    this.started = true;
+    this.initiatePayment(lesson);
   }
 
-  private initiatePayment(): void {
-    const lesson = this.lessonService.currentLesson();
+  protected retry(): void {
+    const lesson = this.lesson();
+    if (!lesson) return;
+    this.paymentFailed.set(false);
+    this.initiatePayment(lesson);
+  }
+
+  private initiatePayment(lesson: LessonResponse): void {
     const user = this.authStore.user();
 
     this.paymentService
       .initiatePayment({
-        amountCents: lesson?.money ? lesson.money.amount * 100 : 5000,
-        email: user?.email ?? 'NA',
-        firstName: user?.firstName ?? 'NA',
-        lastName: user?.secondName ?? 'NA',
-        method: 0,
+        amountCents: Math.round(lesson.money.amount * 100),
+        email: user?.email ?? UNKNOWN_USER_FIELD,
+        firstName: user?.firstName ?? UNKNOWN_USER_FIELD,
+        lastName: user?.secondName ?? UNKNOWN_USER_FIELD,
+        method: CARD_PAYMENT_METHOD,
         studentId: user?.id ?? '',
-        lessonId: lesson?.id ?? 0,
+        lessonId: lesson.id,
       })
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ clientSecret, publicKey }) => {
-          window.location.href = `https://accept.paymob.com/unifiedcheckout/?publicKey=${publicKey}&clientSecret=${clientSecret}`;
+          window.location.href = `${PAYMOB_CHECKOUT_URL}?publicKey=${encodeURIComponent(publicKey)}&clientSecret=${encodeURIComponent(clientSecret)}`;
         },
-        error: () => {
-          this.isLoading.set(false);
-          this.errorMessage.set('حصل خطأ، حاول تاني');
-        },
+        error: () => this.paymentFailed.set(true),
       });
-  }
-
-  retry(): void {
-    this.isLoading.set(true);
-    this.errorMessage.set('');
-    this.initiatePayment();
   }
 }

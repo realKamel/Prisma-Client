@@ -1,190 +1,90 @@
-import { DecimalPipe } from '@angular/common';
-import { Component, effect, inject, OnInit, signal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import {
-  bootstrapCheckCircleFill,
-  bootstrapCheckLg,
-  bootstrapChevronRight,
-  bootstrapClock,
-  bootstrapCopy,
-  bootstrapPhone,
-  bootstrapShieldCheck,
-  bootstrapShop,
-} from '@ng-icons/bootstrap-icons';
+import { bootstrapChevronRight, bootstrapExclamationCircle } from '@ng-icons/bootstrap-icons';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { LessonService } from '../../../../../../../domain/lessons/services/lesson.service';
+import { TranslatePipe } from '@ngx-translate/core';
+import { AuthStore } from '../../../../../../../core/stores/auth.store';
+import { LessonResponse } from '../../../../../../../domain/lessons/models/lesson.model';
+import { PaymentService } from '../../../../../../../domain/payments/services/payment/payment.service';
+import {
+  BreadcrumbComponent,
+  BreadcrumbItem,
+} from '../../../../../../../shared/components/breadcrumb/breadcrumb';
 import { LessonContextComponent } from '../lesson-context-component/lesson-context-component';
+
+const FAWRY_PAYMENT_METHOD = 1;
+const UNKNOWN_USER_FIELD = 'NA';
+const PAYMOB_CHECKOUT_URL = 'https://accept.paymob.com/unifiedcheckout/';
 
 @Component({
   selector: 'app-checkout-fawry',
-  imports: [LessonContextComponent, RouterLink, DecimalPipe, NgIcon],
+  imports: [RouterLink, LessonContextComponent, BreadcrumbComponent, NgIcon, TranslatePipe],
   templateUrl: './checkout-fawry-component.html',
-  viewProviders: [
-    provideIcons({
-      bootstrapCheckCircleFill,
-      bootstrapCheckLg,
-      bootstrapCopy,
-      bootstrapClock,
-      bootstrapPhone,
-      bootstrapShop,
-      bootstrapShieldCheck,
-      bootstrapChevronRight,
-    }),
-  ],
-  providers: [DecimalPipe],
+  viewProviders: [provideIcons({ bootstrapChevronRight, bootstrapExclamationCircle })],
 })
-export class CheckoutFawryComponent implements OnInit {
-  private readonly lessonService = inject(LessonService);
-  private readonly numberPipe = inject(DecimalPipe);
+export class CheckoutFawryComponent {
+  private readonly paymentService = inject(PaymentService);
+  private readonly authStore = inject(AuthStore);
+  private readonly destroyRef = inject(DestroyRef);
+  private started = false;
 
-  // Dynamic Lesson State Mirroring
-  get lesson() {
-    return this.lessonService.currentLesson();
-  }
+  protected readonly lesson = signal<LessonResponse | null>(null);
+  protected readonly lessonFailed = signal(false);
+  protected readonly paymentFailed = signal(false);
 
-  // Core Fawry & UI Signals
-  readonly fawryCode = signal('');
-  readonly fawryCodeDisplay = signal('');
-  readonly isCopied = signal(false);
-
-  // Countdown & Timing Signals
-  readonly expiryTime = signal('');
-  readonly countdown = signal('');
-  readonly isUrgent = signal(false);
-  private readonly timerSecs = signal(12 * 60 * 60);
-  private readonly startTimer = signal(false);
-
-  // Post-Payment Success Signals
-  readonly paymentSuccess = signal(false);
-  readonly paidAmount = signal(0);
-  readonly validUntil = signal('');
-
-  constructor() {
-    // Reactive Countdown Loop Strategy
-    effect((onCleanup) => {
-      if (!this.startTimer() || this.paymentSuccess()) return;
-
-      const interval = setInterval(() => {
-        this.timerSecs.update((seconds) => {
-          if (seconds <= 0) {
-            clearInterval(interval);
-            return 0;
-          }
-
-          const current = seconds - 1;
-          const h = Math.floor(current / 3600);
-          const m = Math.floor((current % 3600) / 60);
-          const s = current % 60;
-
-          this.countdown.set(
-            `${this.numberPipe.transform(this.pad(h))}:${this.numberPipe.transform(this.pad(m))}:${this.numberPipe.transform(this.pad(s))}`,
-          );
-          this.isUrgent.set(current < 3600);
-
-          return current;
-        });
-      }, 1000);
-
-      onCleanup(() => clearInterval(interval));
-    });
-
-    // Reactive Temporary State Reset (Copy Code Feedback)
-    effect((onCleanup) => {
-      if (this.isCopied()) {
-        const timeout = setTimeout(() => this.isCopied.set(false), 2200);
-        onCleanup(() => clearTimeout(timeout));
-      }
-    });
-  }
-
-  ngOnInit(): void {
-    if (!this.lessonService.currentLesson) {
-      const stored = sessionStorage.getItem('currentLesson');
-      if (stored) {
-        try {
-          this.lessonService.setCurrentLesson(JSON.parse(stored));
-        } catch {}
-      }
-    }
-
-    this.generateCode();
-    this.setExpiryLabel();
-
-    // Kick off the countdown loop implicitly
-    this.tickInitial();
-    this.startTimer.set(true);
-  }
-  private pad(n: number): string {
-    return String(n).padStart(2, '0');
-  }
-
-  // ── Business Logic ──────────────────────────────────────────────────────────
-  private generateCode(): void {
-    const rawCode = Array.from({ length: 9 }, () => Math.floor(Math.random() * 10)).join('');
-    this.fawryCode.set(rawCode);
-
-    const formatted = rawCode.replace(/(\d{4})(\d{4})(\d{1})/, '$1 $2 $3');
-    this.fawryCodeDisplay.set(formatted.replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d]));
-  }
-
-  private setExpiryLabel(): void {
-    const exp = new Date(Date.now() + 12 * 60 * 60 * 1000);
-    const h = exp.getHours();
-    const m = this.pad(exp.getMinutes());
-    const ampm = h >= 12 ? 'م' : 'ص';
-    const h12 = h % 12 || 12;
-    this.expiryTime.set(
-      `${this.numberPipe.transform(h12)}:${this.numberPipe.transform(m)} ${ampm}`,
-    );
-  }
-
-  private tickInitial(): void {
-    const secs = this.timerSecs();
-    const h = Math.floor(secs / 3600);
-    const m = Math.floor((secs % 3600) / 60);
-    const s = secs % 60;
-    this.countdown.set(
-      `${this.numberPipe.transform(this.pad(h))}:${this.numberPipe.transform(this.pad(m))}:${this.numberPipe.transform(this.pad(s))}`,
-    );
-  }
-
-  private setValidUntil(): void {
-    const months = [
-      'يناير',
-      'فبراير',
-      'مارس',
-      'أبريل',
-      'مايو',
-      'يونيو',
-      'يوليو',
-      'أغسطس',
-      'سبتمبر',
-      'أكتوبر',
-      'نوفمبر',
-      'ديسمبر',
+  protected readonly breadcrumbs = computed<BreadcrumbItem[]>(() => {
+    const lesson = this.lesson();
+    return [
+      { labelKey: 'COMMON.BREADCRUMB.HOME', link: '/home' },
+      { labelKey: 'COMMON.BREADCRUMB.LESSONS', link: '/lessons' },
+      ...(lesson
+        ? [
+            { label: lesson.title, link: ['/lessons', lesson.id, 'details'] },
+            {
+              labelKey: 'CHECKOUT.BREADCRUMB.PAYMENT_METHOD',
+              link: ['/lessons', lesson.id, 'checkout'],
+            },
+          ]
+        : []),
+      { labelKey: 'CHECKOUT.BREADCRUMB.FAWRY' },
     ];
-    const d = new Date();
-    d.setDate(d.getDate() + 30);
-    this.validUntil.set(
-      `${this.numberPipe.transform(d.getDate())} ${months[d.getMonth()]} ${this.numberPipe.transform(d.getFullYear())}`,
-    );
+  });
+
+  /** Payment starts only once the lesson for this route is verified. */
+  protected onLessonLoaded(lesson: LessonResponse): void {
+    this.lesson.set(lesson);
+    if (this.started) return;
+    this.started = true;
+    this.initiatePayment(lesson);
   }
 
-  // ── Component View Actions ──────────────────────────────────────────────────
-  copyCode(): void {
-    navigator.clipboard.writeText(this.fawryCode()).catch(() => {});
-    this.isCopied.set(true);
+  protected retry(): void {
+    const lesson = this.lesson();
+    if (!lesson) return;
+    this.paymentFailed.set(false);
+    this.initiatePayment(lesson);
   }
 
-  checkPayment(): void {
-    // TODO: Replace with your actual service stream subscription pipeline
-    this.onPaymentConfirmed(this.lesson?.money.amount ?? 0);
-  }
+  private initiatePayment(lesson: LessonResponse): void {
+    const user = this.authStore.user();
 
-  private onPaymentConfirmed(amount: number): void {
-    this.paidAmount.set(amount);
-    this.setValidUntil();
-    this.paymentSuccess.set(true);
-    this.startTimer.set(false); // Disables the effect interval chain clean
+    this.paymentService
+      .initiatePayment({
+        amountCents: Math.round(lesson.money.amount * 100),
+        email: user?.email ?? UNKNOWN_USER_FIELD,
+        firstName: user?.firstName ?? UNKNOWN_USER_FIELD,
+        lastName: user?.secondName ?? UNKNOWN_USER_FIELD,
+        method: FAWRY_PAYMENT_METHOD,
+        studentId: user?.id ?? '',
+        lessonId: lesson.id,
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: ({ clientSecret, publicKey }) => {
+          window.location.href = `${PAYMOB_CHECKOUT_URL}?publicKey=${encodeURIComponent(publicKey)}&clientSecret=${encodeURIComponent(clientSecret)}`;
+        },
+        error: () => this.paymentFailed.set(true),
+      });
   }
 }

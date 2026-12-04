@@ -1,51 +1,73 @@
-@if (lesson(); as lesson) {
+@let current = lesson();
+
+@if (current) {
+  @let seconds = current.duration?.seconds ?? 0;
+
   <div
-    class="bg-surface-subtle border-border rounded-card relative mb-8 flex items-center gap-4 border p-5"
+    class="bg-surface-subtle border-border rounded-card relative mb-6 flex flex-wrap items-center gap-3 border p-4 sm:mb-8 sm:gap-4 sm:p-5"
   >
     <div
-      class="to-mint flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-[#1f4a3a] text-2xl"
+      class="to-mint flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-[#1f4a3a] text-xl sm:h-13 sm:w-13 sm:text-2xl"
     >
       <ng-icon
         name="bootstrapLightningCharge"
         class="text-white"
       ></ng-icon>
     </div>
-    <div class="min-w-0 flex-1">
-      <div class="text-ink mb-1 truncate font-black">{{ lesson.title }}</div>
-      <div class="text-muted flex items-center gap-2 text-xs font-semibold">
-        <span
-          class="bg-primary flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-white"
-          >{{ lesson.teacher[0] }}</span
-        >
-        @if (lesson.teacher) {
-          <span class="truncate">{{ lesson.teacher }}</span>
+
+    <div class="min-w-0 flex-1 basis-40">
+      <div class="text-ink mb-1 truncate font-black">{{ current.title }}</div>
+      <div class="text-muted flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold">
+        @if (current.teacher) {
+          <span
+            class="bg-primary flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-white"
+            >{{ current.teacher[0] }}</span
+          >
+          <span class="max-w-full truncate">{{ current.teacher }}</span>
         } @else {
-          <span class="truncate">مدرس غير محدد</span>
+          <span class="truncate">{{ 'LESSON_CONTEXT.NO_TEACHER' | translate }}</span>
         }
-        @if (lesson.duration?.seconds ?? 0 > 0) {
-          · {{ lesson.duration?.seconds | duration: 'human' }}
+
+        <span aria-hidden="true">·</span>
+        @if (seconds > 0) {
+          <span>{{ seconds | duration: 'human' }}</span>
         } @else {
-          <span class="truncate">مدة غير محددة</span>
+          <span>{{ 'LESSON_CONTEXT.NO_DURATION' | translate }}</span>
         }
-        ·
-        @if (lesson.chaptersCount) {
-          {{ lesson.chaptersCount }} فصول
+
+        <span aria-hidden="true">·</span>
+        @if (current.chaptersCount) {
+          <span>{{ 'LESSON_CONTEXT.CHAPTERS' | translate: { count: current.chaptersCount } }}</span>
         } @else {
-          <span class="truncate">عدد الفصول غير محدد</span>
+          <span>{{ 'LESSON_CONTEXT.NO_CHAPTERS' | translate }}</span>
         }
       </div>
     </div>
-    <div class="flex flex-row items-baseline">
-      <span class="text-star ms-1 text-2xl font-black">{{
-        lesson.money.amount | currency: lesson.money.currency
-      }}</span>
-    </div>
+
+    <span class="text-star ms-auto shrink-0 text-xl font-black sm:text-2xl">
+      {{ current.money.amount | currency: current.money.currency }}
+    </span>
+  </div>
+} @else if (failed()) {
+  <div
+    class="bg-surface border-border rounded-card mb-6 flex flex-col items-start gap-3 border p-4 sm:mb-8 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:p-5"
+    role="alert"
+  >
+    <p class="text-muted text-sm font-semibold">{{ 'LESSON_CONTEXT.ERROR' | translate }}</p>
+    <button
+      type="button"
+      (click)="retry()"
+      class="bg-surface-subtle border-border text-ink hover:border-primary cursor-pointer rounded-xl border px-4 py-2 text-xs font-semibold transition-colors"
+    >
+      {{ 'LESSON_CONTEXT.RETRY' | translate }}
+    </button>
   </div>
 } @else {
   <div
-    class="bg-surface border-border rounded-card mb-8 flex animate-pulse items-center gap-4 border p-5"
+    class="bg-surface border-border rounded-card mb-6 flex animate-pulse items-center gap-3 border p-4 sm:mb-8 sm:gap-4 sm:p-5"
+    aria-busy="true"
   >
-    <div class="bg-border h-13 w-13 shrink-0 rounded-2xl"></div>
+    <div class="bg-border h-11 w-11 shrink-0 rounded-2xl sm:h-13 sm:w-13"></div>
     <div class="flex-1 space-y-2">
       <div class="bg-border h-4 w-3/4 rounded"></div>
       <div class="bg-border h-3 w-1/2 rounded"></div>
