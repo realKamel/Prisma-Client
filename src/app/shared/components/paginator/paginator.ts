@@ -2,6 +2,7 @@ import { DecimalPipe } from '@angular/common';
 import { Component, computed, input, output } from '@angular/core';
 import { bootstrapChevronLeft, bootstrapChevronRight } from '@ng-icons/bootstrap-icons';
 import { NgIcon, provideIcons } from '@ng-icons/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 /**
  * Reusable paginator driven by the fields of PaginatedList<T>.
@@ -9,7 +10,7 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
  */
 @Component({
   selector: 'app-paginator',
-  imports: [NgIcon, DecimalPipe],
+  imports: [NgIcon, DecimalPipe, TranslatePipe],
   templateUrl: './paginator.html',
   viewProviders: [provideIcons({ bootstrapChevronLeft, bootstrapChevronRight })],
 })
@@ -49,8 +50,7 @@ export class PaginatorComponent {
   protected readonly pageBtn =
     'flex h-9 min-w-9 cursor-pointer items-center justify-center rounded-full border px-2 text-xs font-bold transition-colors duration-150';
   protected readonly pageBtnActive = 'bg-primary border-primary text-white';
-  protected readonly pageBtnIdle =
-    'bg-surface border-border text-ink-subtle hover:text-ink';
+  protected readonly pageBtnIdle = 'bg-surface border-border text-ink-subtle hover:text-ink';
 
   protected go(page: number): void {
     if (page < 1 || page > this.totalPages() || page === this.pageNumber()) return;

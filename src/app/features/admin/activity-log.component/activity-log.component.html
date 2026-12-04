@@ -6,7 +6,11 @@
   [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
 >
   <app-log-page-header />
-  <app-kpi-strip [stats]="stats()" />
+  <app-kpi-strip
+    [stats]="stats()"
+    [loading]="loading()"
+  />
+
   <div
     class="border-border bg-surface rounded-2xl border p-5"
     ngmMotion
@@ -18,13 +22,26 @@
     <app-filter-chips
       [activeFilter]="activeFilter()"
       [counts]="chipCounts()"
+      [loading]="loading()"
       (filterChange)="onFilterChange($event)"
     />
     <app-log-table
       [events]="filteredEvents()"
-      [hasMore]="hasMore()"
-      [loadingMore]="loadingMore()"
-      (loadMore)="onLoadMore()"
+      [loading]="loading()"
+      [failed]="failed()"
+      [filtered]="isFiltered()"
+      (retry)="loadPage(pageNumber())"
     />
+
+    @if (totalCount() > 0 && !failed()) {
+      <app-paginator
+        class="mt-5 block"
+        [pageNumber]="pageNumber()"
+        [pageSize]="pageSize"
+        [totalCount]="totalCount()"
+        [totalPages]="totalPages()"
+        (pageChange)="loadPage($event)"
+      />
+    }
   </div>
 </div>

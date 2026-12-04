@@ -1,15 +1,18 @@
 <nav
   class="flex flex-wrap items-center justify-between gap-3"
-  aria-label="التنقل بين الصفحات"
+  [attr.aria-label]="'COMMON.PAGINATOR.LABEL' | translate"
 >
   <p class="text-muted m-0 text-xs">
-    عرض {{ from() | number }} إلى {{ to() | number }} من {{ totalCount() | number }}
+    {{
+      'COMMON.PAGINATOR.SHOWING'
+        | translate: { from: (from() | number), to: (to() | number), total: (totalCount() | number) }
+    }}
   </p>
 
   <div class="flex items-center gap-1.5">
     <button
       type="button"
-      aria-label="الصفحة السابقة"
+      [attr.aria-label]="'COMMON.PAGINATOR.PREVIOUS' | translate"
       [disabled]="pageNumber() <= 1"
       (click)="go(pageNumber() - 1)"
       class="{{ pageBtn }} {{ pageBtnIdle }} disabled:cursor-not-allowed disabled:opacity-40"
@@ -37,7 +40,7 @@
 
     <button
       type="button"
-      aria-label="الصفحة التالية"
+      [attr.aria-label]="'COMMON.PAGINATOR.NEXT' | translate"
       [disabled]="pageNumber() >= totalPages()"
       (click)="go(pageNumber() + 1)"
       class="{{ pageBtn }} {{ pageBtnIdle }} disabled:cursor-not-allowed disabled:opacity-40"

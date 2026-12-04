@@ -1,10 +1,8 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { bootstrapPcDisplay } from '@ng-icons/bootstrap-icons';
-import { provideIcons } from '@ng-icons/core';
-import { lucideUserCog, lucideUsersRound } from '@ng-icons/lucide';
-import { phosphorStudentBold } from '@ng-icons/phosphor-icons/bold';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NgmMotionDirective } from '@scripttype/ng-motion';
-import { AppRole } from '../../../core/types/app-role';
+import { Subscription } from 'rxjs';
+import { PaginatorComponent } from '../../../shared/components/paginator/paginator';
 import { ActivityEvent, ActivityLogStats, RoleFilter } from '../models/activity-log.model';
 import { ActivityLogService } from '../services/activity-log.service';
 import { FilterChipsComponent } from './components/filter-chips/filter-chips.component';
@@ -12,6 +10,8 @@ import { KpiStripComponent } from './components/kpi-strip/kpi-strip.component';
 import { LogPageHeaderComponent } from './components/log-page-header/log-page-header.component';
 import { LogTableComponent } from './components/log-table/log-table.component';
 import { LogToolbarComponent } from './components/log-toolbar/log-toolbar.component';
+
+const PAGE_SIZE = 20;
 
 @Component({
   selector: 'app-activity-log',
@@ -21,37 +21,41 @@ import { LogToolbarComponent } from './components/log-toolbar/log-toolbar.compon
     LogToolbarComponent,
     FilterChipsComponent,
     LogTableComponent,
+    PaginatorComponent,
     NgmMotionDirective,
   ],
   templateUrl: './activity-log.component.html',
-  viewProviders: [
-    provideIcons({
-      bootstrapPcDisplay,
-      lucideUserCog,
-      phosphorStudentBold,
-      lucideUsersRound,
-    }),
-  ],
 })
 export class ActivityLogPageComponent implements OnInit {
   private readonly activityLogService = inject(ActivityLogService);
-  private readonly PAGE_SIZE = 20;
-  private readonly ROLES: AppRole[] = ['teacher', 'assistant', 'student', 'admin', 'system'];
-  private readonly allEvents = signal<ActivityEvent[]>([]);
-  private currentSkip = 0;
+  private readonly destroyRef = inject(DestroyRef);
+  private request?: Subscription;
+
+  protected readonly pageSize = PAGE_SIZE;
 
   protected readonly stats = signal<ActivityLogStats | null>(null);
+  protected readonly events = signal<ActivityEvent[]>([]);
+  protected readonly pageNumber = signal(1);
+  protected readonly totalCount = signal(0);
+  protected readonly loading = signal(true);
+  protected readonly failed = signal(false);
+
   protected readonly activeFilter = signal<RoleFilter>('all');
   protected readonly searchQuery = signal('');
-  protected readonly hasMore = signal(false);
-  protected readonly loadingInitial = signal(true);
-  protected readonly loadingMore = signal(false);
+
+  protected readonly totalPages = computed(() =>
+    Math.max(1, Math.ceil(this.totalCount() / PAGE_SIZE)),
+  );
+
+  protected readonly isFiltered = computed(
+    () => this.activeFilter() !== 'all' || this.searchQuery().trim() !== '',
+  );
 
   protected readonly filteredEvents = computed(() => {
     const filter = this.activeFilter();
     const query = this.searchQuery().trim().toLowerCase();
 
-    return this.allEvents().filter((ev) => {
+    return this.events().filter((ev) => {
       const matchesRole = filter === 'all' || ev.role === filter;
       const matchesSearch =
         !query || ev.user.toLowerCase().includes(query) || ev.action.toLowerCase().includes(query);
@@ -60,9 +64,7 @@ export class ActivityLogPageComponent implements OnInit {
   });
 
   protected readonly chipCounts = computed(() => {
-    const events = this.allEvents();
-
-    // 1. Initialize all keys to guaranteed 0s
+    const events = this.events();
     const counts: Record<Exclude<RoleFilter, 'guest'>, number> = {
       all: events.length,
       teacher: 0,
@@ -72,7 +74,6 @@ export class ActivityLogPageComponent implements OnInit {
       system: 0,
     };
 
-    // 2. Count in a single O(N) pass
     for (const event of events) {
       if (event.role in counts) {
         counts[event.role as Exclude<RoleFilter, 'guest'>]++;
@@ -83,38 +84,30 @@ export class ActivityLogPageComponent implements OnInit {
   });
 
   public ngOnInit(): void {
-    this.loadInitial();
+    this.loadPage(1);
   }
 
-  private loadInitial(): void {
-    this.loadingInitial.set(true);
-    this.currentSkip = 0;
+  protected loadPage(page: number): void {
+    this.request?.unsubscribe();
+    this.loading.set(true);
+    this.failed.set(false);
 
-    this.activityLogService.getActivityLog(0, this.PAGE_SIZE).subscribe({
-      next: (res) => {
-        if (res.stats) this.stats.set(res.stats);
-        this.allEvents.set(res.events);
-        this.hasMore.set(res.hasMore);
-        this.currentSkip = res.events.length;
-        this.loadingInitial.set(false);
-      },
-      error: () => this.loadingInitial.set(false),
-    });
-  }
-
-  protected onLoadMore(): void {
-    if (this.loadingMore() || !this.hasMore()) return;
-
-    this.loadingMore.set(true);
-    this.activityLogService.getActivityLog(this.currentSkip, this.PAGE_SIZE).subscribe({
-      next: (res) => {
-        this.allEvents.set([...this.allEvents(), ...res.events]);
-        this.hasMore.set(res.hasMore);
-        this.currentSkip += res.events.length;
-        this.loadingMore.set(false);
-      },
-      error: () => this.loadingMore.set(false),
-    });
+    this.request = this.activityLogService
+      .getActivityLog((page - 1) * PAGE_SIZE, PAGE_SIZE)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (res) => {
+          if (res.stats) this.stats.set(res.stats);
+          this.events.set(res.events);
+          this.totalCount.set(res.totalCount);
+          this.pageNumber.set(page);
+          this.loading.set(false);
+        },
+        error: () => {
+          this.failed.set(true);
+          this.loading.set(false);
+        },
+      });
   }
 
   protected onFilterChange(filter: RoleFilter): void {

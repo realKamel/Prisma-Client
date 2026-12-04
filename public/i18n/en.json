@@ -35,7 +35,13 @@
       "CONFIRM": "Confirm"
     },
     "CURRENCY_EGP": "EGP",
-    "LOADING": "Loading..."
+    "LOADING": "Loading...",
+    "PAGINATOR": {
+      "LABEL": "Pagination",
+      "SHOWING": "Showing {{from}} to {{to}} of {{total}}",
+      "PREVIOUS": "Previous page",
+      "NEXT": "Next page"
+    }
   },
   "TITLES": {
     "HOME": "Home",
@@ -161,7 +167,40 @@
   },
   "ACTIVITY_LOG_PAGE": {
     "TITLE": "Activity Log",
-    "SUBTITLE": "All platform events from teachers, assistants, students, and the system"
+    "SUBTITLE": "All platform events from teachers, assistants, students, and the system",
+    "SEARCH_PLACEHOLDER": "Search by user or event...",
+    "FILTERS_LABEL": "Filter events",
+    "CHIPS": {
+      "ALL": "All",
+      "TEACHER": "Teachers",
+      "ASSISTANT": "Assistants",
+      "STUDENT": "Students",
+      "ADMIN": "Admin",
+      "SYSTEM": "System"
+    },
+    "KPI": {
+      "TOTAL_EVENTS": "Total events",
+      "TOTAL_EVENTS_SUB": "Last 7 days",
+      "TODAY_EVENTS": "Today's events",
+      "TODAY_EVENTS_SUB": "Since midnight",
+      "ACTIVE_USERS": "Active users",
+      "ACTIVE_USERS_SUB": "This week",
+      "ALERTS": "Alerts",
+      "ALERTS_SUB": "Warnings and errors"
+    },
+    "TABLE": {
+      "TIME": "Time",
+      "USER": "User",
+      "EVENT": "Event",
+      "CATEGORY": "Category",
+      "STATUS": "Status"
+    },
+    "STATES": {
+      "EMPTY": "No events recorded yet",
+      "NO_RESULTS": "No results match your search",
+      "ERROR": "Something went wrong while loading the log",
+      "RETRY": "Try again"
+    }
   },
   "ROLES": {
     "ASSISTANT": "Assistant Teacher",

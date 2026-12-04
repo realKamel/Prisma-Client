@@ -1,7 +1,7 @@
 <div
   class="mb-5 flex flex-wrap items-center gap-2"
   role="group"
-  aria-label="تصفية الأحداث"
+  [attr.aria-label]="'ACTIVITY_LOG_PAGE.FILTERS_LABEL' | translate"
 >
   @for (chip of chips; track chip.id) {
     <button
@@ -19,7 +19,7 @@
       [class.hover:text-ink-subtle]="chip.id !== activeFilter()"
       (click)="select(chip.id)"
     >
-      {{ chip.label }}
+      {{ chip.label | translate }}
 
       <span
         class="min-w-6 rounded-full px-2 py-0.5 text-center text-xs font-extrabold"
@@ -29,7 +29,11 @@
             : 'text-primary-light bg-[rgba(var(--color-primary-rgb),0.15)]'
         "
       >
-        {{ getCount(chip.id) | number }}
+        @if (loading()) {
+          <span class="inline-block h-3 w-3 animate-pulse rounded bg-current opacity-30"></span>
+        } @else {
+          {{ getCount(chip.id) | number }}
+        }
       </span>
     </button>
   }

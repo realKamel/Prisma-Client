@@ -1,128 +1,137 @@
 <div class="bg-surface overflow-x-auto">
-  @if (events().length) {
-    <table class="w-full border-collapse text-end">
-      <thead>
-        <tr class="bg-surface-subtle text-muted border-border text-start text-xs">
-          <th
-            class="rounded-be-2xl rounded-ss-2xl px-3 py-3 text-start font-bold whitespace-nowrap"
-          >
-            الوقت
-          </th>
-          <th class="px-3 py-3 text-start font-bold whitespace-nowrap">المستخدم</th>
-          <th class="px-3 py-3 text-start font-bold whitespace-nowrap">الحدث</th>
-          <th class="px-3 py-3 text-start font-bold whitespace-nowrap">التصنيف</th>
-          <th
-            class="rounded-bs-2xl rounded-se-2xl px-3 py-3 text-start font-bold whitespace-nowrap"
-          >
-            الحالة
-          </th>
-        </tr>
-      </thead>
-      <tbody class="bg-surface">
-        @for (ev of events(); track trackEvent($index, ev); let i = $index) {
-          <tr
-            class="border-border border-b text-start transition-colors duration-150 last:border-0 hover:bg-[rgba(var(--color-primary-rgb),.04)]"
-            ngmMotion
-            [initial]="{ opacity: 0, y: 6 }"
-            [animate]="{ opacity: 1, y: 0 }"
-            [transition]="{ type: 'spring', stiffness: 300, damping: 28, delay: i * 0.025 }"
-          >
-            <td class="text-muted px-3 py-3 font-semibold whitespace-nowrap">
-              {{ ev.time | date: 'medium' }}
-            </td>
-
-            <td class="px-3 py-3">
-              <div class="flex items-center gap-2.5">
-                <div [class]="roleMeta(ev.role).avatarClasses">
-                  @if (roleMeta(ev.role).icon) {
-                    <!-- Ensure roleMeta component pipe values are changed to register matching ng-icon keys if needed -->
-                    <ng-icon
-                      name="{{ roleMeta(ev.role).icon }}"
-                      class="text-sm"
-                    ></ng-icon>
-                  } @else {
-                    {{ initials(ev.user) }}
-                  }
-                </div>
-                <div class="text-ink text-sm font-bold">{{ ev.user }}</div>
-              </div>
-            </td>
-
-            <td class="px-3 py-3">
-              <div class="flex items-start gap-2.5">
-                <div
-                  class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
-                  [class]="actionIcon(ev.actionType).bgClass"
-                >
-                  <ng-icon
-                    [name]="actionIcon(ev.actionType).icon"
-                    [class]="'text-sm ' + actionIcon(ev.actionType).colorClass"
-                    aria-hidden="true"
-                  ></ng-icon>
-                </div>
-                <div class="min-w-0">
-                  <div class="text-ink text-sm leading-snug font-bold">
-                    {{ ev.action }}
-                  </div>
-                  <div class="text-muted mt-0.5 truncate text-xs">{{ ev.subtitle }}</div>
-                </div>
-              </div>
-            </td>
-
-            <td class="px-3 py-3">
-              <span [class]="roleMeta(ev.role).pillClasses">
-                <span class="h-1.25 w-1.25 shrink-0 rounded-full bg-current"></span>
-                {{ roleMeta(ev.role).label }}
-              </span>
-            </td>
-
-            <td class="px-3 py-3">
-              <span [class]="statusMeta(ev.status).classes">
-                {{ statusMeta(ev.status).label }}
-              </span>
-            </td>
-          </tr>
-        }
-      </tbody>
-    </table>
-
-    @if (hasMore()) {
-      <div class="flex justify-center py-4">
-        <button
-          type="button"
-          (click)="onLoadMoreClick()"
-          [disabled]="loadingMore()"
-          ngmMotion
-          [whileTap]="loadingMore() ? {} : { scale: 0.97 }"
-          class="bg-surface-subtle border-border text-ink hover:border-primary flex h-10 cursor-pointer items-center gap-2 rounded-xl border px-6 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          @if (loadingMore()) {
-            <span
-              class="inline-block h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"
-            ></span>
-            <span>بيتم التحميل...</span>
-          } @else {
-            <span>تحميل المزيد</span>
-          }
-        </button>
-      </div>
-    }
-  } @else {
-    <div
-      class="flex flex-col items-center justify-center gap-3 px-6 py-16 text-center"
-      ngmMotion
-      [initial]="{ opacity: 0, scale: 0.96 }"
-      [animate]="{ opacity: 1, scale: 1 }"
-    >
-      <div
-        class="text-primary-light flex h-14 w-14 items-center justify-center rounded-full bg-[rgba(var(--color-primary-rgb),0.10)]"
-      >
-        <ng-icon
-          name="bootstrapSearch"
-          class="text-xl"
-        ></ng-icon>
-      </div>
-      <p class="text-muted text-base font-semibold">مفيش نتائج مطابقة للبحث</p>
+  @if (failed()) {
+  <div class="flex flex-col items-center justify-center gap-3 px-6 py-16 text-center" role="alert" ngmMotion
+    [initial]="{ opacity: 0, scale: 0.96 }" [animate]="{ opacity: 1, scale: 1 }">
+    <div class="text-coral bg-coral/10 flex h-14 w-14 items-center justify-center rounded-full">
+      <ng-icon name="bootstrapExclamationTriangle" class="text-xl"></ng-icon>
     </div>
+    <p class="text-muted text-base font-semibold">
+      {{ 'ACTIVITY_LOG_PAGE.STATES.ERROR' | translate }}
+    </p>
+    <button type="button" (click)="retry.emit()"
+      class="bg-surface-subtle border-border text-ink hover:border-primary h-10 cursor-pointer rounded-xl border px-6 text-sm font-semibold transition-colors">
+      {{ 'ACTIVITY_LOG_PAGE.STATES.RETRY' | translate }}
+    </button>
+  </div>
+  } @else if (loading() || events().length) {
+  <table class="w-full border-collapse text-end" [attr.aria-busy]="loading()">
+    <thead>
+      <tr class="bg-surface-subtle text-muted border-border text-start text-xs">
+        <th class="rounded-be-2xl rounded-ss-2xl px-3 py-3 text-start font-bold whitespace-nowrap">
+          {{ 'ACTIVITY_LOG_PAGE.TABLE.TIME' | translate }}
+        </th>
+        <th class="px-3 py-3 text-start font-bold whitespace-nowrap">
+          {{ 'ACTIVITY_LOG_PAGE.TABLE.USER' | translate }}
+        </th>
+        <th class="px-3 py-3 text-start font-bold whitespace-nowrap">
+          {{ 'ACTIVITY_LOG_PAGE.TABLE.EVENT' | translate }}
+        </th>
+        <th class="px-3 py-3 text-start font-bold whitespace-nowrap">
+          {{ 'ACTIVITY_LOG_PAGE.TABLE.CATEGORY' | translate }}
+        </th>
+        <th class="rounded-bs-2xl rounded-se-2xl px-3 py-3 text-start font-bold whitespace-nowrap">
+          {{ 'ACTIVITY_LOG_PAGE.TABLE.STATUS' | translate }}
+        </th>
+      </tr>
+    </thead>
+
+    <tbody class="bg-surface">
+      @if (loading()) {
+      @for (row of skeletonRows; track row) {
+      <tr class="border-border border-b last:border-0">
+        <td class="px-3 py-3">
+          <div class="bg-surface-subtle h-4 w-28 animate-pulse rounded"></div>
+        </td>
+        <td class="px-3 py-3">
+          <div class="flex items-center gap-2.5">
+            <div class="bg-surface-subtle h-9 w-9 shrink-0 animate-pulse rounded-full"></div>
+            <div class="bg-surface-subtle h-4 w-24 animate-pulse rounded"></div>
+          </div>
+        </td>
+        <td class="px-3 py-3">
+          <div class="flex items-start gap-2.5">
+            <div class="bg-surface-subtle h-9 w-9 shrink-0 animate-pulse rounded-xl"></div>
+            <div class="space-y-2">
+              <div class="bg-surface-subtle h-4 w-40 animate-pulse rounded"></div>
+              <div class="bg-surface-subtle h-3 w-28 animate-pulse rounded"></div>
+            </div>
+          </div>
+        </td>
+        <td class="px-3 py-3">
+          <div class="bg-surface-subtle h-6 w-20 animate-pulse rounded-full"></div>
+        </td>
+        <td class="px-3 py-3">
+          <div class="bg-surface-subtle h-6 w-16 animate-pulse rounded-full"></div>
+        </td>
+      </tr>
+      }
+      } @else {
+      @for (ev of events(); track trackEvent(ev); let i = $index) {
+      <tr
+        class="border-border border-b text-start transition-colors duration-150 last:border-0 hover:bg-[rgba(var(--color-primary-rgb),.04)]"
+        ngmMotion [initial]="{ opacity: 0, y: 6 }" [animate]="{ opacity: 1, y: 0 }"
+        [transition]="{ type: 'spring', stiffness: 300, damping: 28, delay: i * 0.025 }">
+        <td class="text-muted px-3 py-3 font-semibold whitespace-nowrap">
+          {{ ev.time | date: 'medium' }}
+        </td>
+
+        <td class="px-3 py-3">
+          <div class="flex items-center gap-2.5">
+            <div [class]="roleMeta(ev.role).avatarClasses">
+              @if (roleMeta(ev.role).icon; as icon) {
+              <ng-icon [name]="icon" class="text-sm"></ng-icon>
+              } @else {
+              {{ initials(ev.user) }}
+              }
+            </div>
+            <div class="text-ink text-sm font-bold">{{ ev.user }}</div>
+          </div>
+        </td>
+
+        <td class="px-3 py-3">
+          <div class="flex items-start gap-2.5">
+            <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
+              [class]="actionIcon(ev.actionType).bgClass">
+              <ng-icon [name]="actionIcon(ev.actionType).icon"
+                [class]="'text-sm ' + actionIcon(ev.actionType).colorClass" aria-hidden="true"></ng-icon>
+            </div>
+            <div class="min-w-0">
+              <div class="text-ink text-sm leading-snug font-bold">{{ ev.action }}</div>
+              <div class="text-muted mt-0.5 truncate text-xs">{{ ev.subtitle }}</div>
+            </div>
+          </div>
+        </td>
+
+        <td class="px-3 py-3">
+          <span [class]="roleMeta(ev.role).pillClasses">
+            <span class="h-1.25 w-1.25 shrink-0 rounded-full bg-current"></span>
+            {{ roleMeta(ev.role).label }}
+          </span>
+        </td>
+
+        <td class="px-3 py-3">
+          <span [class]="statusMeta(ev.status).classes">
+            {{ statusMeta(ev.status).label }}
+          </span>
+        </td>
+      </tr>
+      }
+      }
+    </tbody>
+  </table>
+  } @else {
+  <div class="flex flex-col items-center justify-center gap-3 px-6 py-16 text-center" ngmMotion
+    [initial]="{ opacity: 0, scale: 0.96 }" [animate]="{ opacity: 1, scale: 1 }">
+    <div
+      class="text-primary-light flex h-14 w-14 items-center justify-center rounded-full bg-[rgba(var(--color-primary-rgb),0.10)]">
+      <ng-icon [name]="filtered() ? 'bootstrapSearch' : 'bootstrapInbox'" class="text-xl"></ng-icon>
+    </div>
+    <p class="text-muted text-base font-semibold">
+      {{
+      (filtered() ? 'ACTIVITY_LOG_PAGE.STATES.NO_RESULTS' : 'ACTIVITY_LOG_PAGE.STATES.EMPTY')
+      | translate
+      }}
+    </p>
+  </div>
   }
 </div>
