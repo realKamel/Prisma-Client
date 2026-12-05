@@ -1373,5 +1373,89 @@
     "CHAPTERS": "{{count}} chapters",
     "ERROR": "Couldn't load the lesson details",
     "RETRY": "Try again"
+  },
+  "REDEEM": {
+    "BREADCRUMB": {
+      "CURRENT": "Enter code"
+    },
+    "TITLE": "Enter your code to unlock the lesson",
+    "SUBTITLE": "Type the code you got from your school or bought",
+    "CODE_LABEL": "Lesson code",
+    "LENGTH_HINT": "6 to 12 letters or digits",
+    "PLACEHOLDER": "e.g. PHY-2024-001",
+    "CLEAR": "Clear code",
+    "EXAMPLE": "e.g. {{code}}",
+    "OR": "or",
+    "ACTIVATE": "Activate code",
+    "VERIFYING": "Verifying…",
+    "ERRORS": {
+      "WRONG": "This code is wrong. Check that you typed it correctly",
+      "USED": "This code was already used. If there's a problem, contact your school",
+      "EXPIRED": "This code has expired. Ask your school for a new one",
+      "LESSON": "This code is valid but not for this lesson. Make sure you're using the right code for the right lesson",
+      "YEAR": "This code isn't for your school year. Contact your school",
+      "NETWORK": "No connection. Check your internet and try again"
+    },
+    "SUCCESS": {
+      "TITLE": "Lesson unlocked!",
+      "DESC": "You activated your code and unlocked {{title}}",
+      "VALID_UNTIL": "Lesson valid until: {{date}}",
+      "OPEN_LESSON": "Go to the lesson now",
+      "HOME": "Back to home"
+    },
+    "BACK_TO_METHODS": "Back to choosing a payment method",
+    "NO_CODE": "Don't have a code?",
+    "BUY_ONLINE": "Buy the lesson online with Fawry or card"
+  },
+  "LESSON": {
+    "DETAILS": {
+      "LOADING": "Loading lesson",
+      "BREADCRUMB": {
+        "HOME": "Home",
+        "LESSONS": "Lessons Library"
+      },
+      "ERROR": {
+        "TITLE": "Something went wrong",
+        "DESCRIPTION": "We couldn't load the lesson details right now. Please try again.",
+        "RETRY": "Try again"
+      },
+      "EMPTY": {
+        "TITLE": "We couldn't find this lesson",
+        "DESCRIPTION": "It may be unavailable or may have been removed.",
+        "ACTION": "Browse the lessons library"
+      },
+      "HERO": {
+        "AVAILABLE": "Available to buy",
+        "CHAPTERS": "{{count}} chapters",
+        "STUDENTS": "{{count}} students bought this lesson"
+      },
+      "ABOUT": {
+        "TITLE": "About this lesson"
+      },
+      "OUTCOMES": {
+        "TITLE": "What you'll learn"
+      },
+      "PREREQUISITES": {
+        "TITLE": "Lesson prerequisites",
+        "DONE": "Completed",
+        "NOT_DONE": "Not completed"
+      },
+      "CHAPTERS": {
+        "TITLE": "Lesson content",
+        "COUNT": "{{count}} chapters",
+        "FREE_PREVIEW": "Free preview",
+        "EMPTY": "No chapters have been added to this lesson yet."
+      },
+      "PRICE": {
+        "LABEL": "Lesson price",
+        "VALIDITY": "{{duration}} access after purchase",
+        "BUY": "Buy lesson",
+        "PROMO": "Have a promo code?",
+        "CHAPTERS": "Chapters: {{count}}",
+        "DURATION": "Lesson duration: {{duration}}",
+        "ACCESS": "Full access to video and files",
+        "QUIZ": "Interactive quiz at the end of the lesson"
+      }
+    }
   }
 }

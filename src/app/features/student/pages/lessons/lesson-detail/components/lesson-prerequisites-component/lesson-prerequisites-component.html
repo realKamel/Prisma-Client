@@ -1,55 +1,54 @@
-<section
-  class="bg-surface border border-border rounded-card p-6 md:p-8 shadow-sm relative"
->
-  <h2 class="text-lg font-black text-ink mb-4">
-    متطلبات <span class="text-primary-light">الدرس</span>
+<section class="bg-surface border-border rounded-card relative border p-6 shadow-sm md:p-8">
+  <h2 class="text-ink mb-5 text-lg font-black">
+    {{ 'LESSON.DETAILS.PREREQUISITES.TITLE' | translate }}
   </h2>
 
-  <div class="flex flex-col gap-4 max-w-full">
+  <div class="flex max-w-full flex-col gap-4">
     @for (req of prerequisites(); track req.title) {
       <div
-        class="flex items-center justify-between gap-4 p-4 bg-surface-subtle border border-primary/10 rounded-2xl transition-all duration-200 hover:border-primary/40 hover:-translate-x-1"
+        class="bg-surface-subtle border-primary/10 hover:border-primary/40 flex items-center justify-between gap-4 rounded-2xl border p-4 transition-all duration-200 hover:-translate-x-1"
       >
-        <div class="flex items-center gap-3 min-w-0">
-          @if (req.isDone) {
-            <div
-              class="w-9 h-9 rounded-xl shrink-0 flex items-center justify-center text-sm bg-mint/10 text-mint"
-            >
-              <ng-icon name="bootstrapJournalBookmark" class="flex items-center"></ng-icon>
-            </div>
-          } @else {
-            <div
-              class="w-9 h-9 rounded-xl shrink-0 flex items-center justify-center text-sm bg-coral/10 text-coral"
-            >
-              <ng-icon name="bootstrapJournalBookmark" class="flex items-center"></ng-icon>
-            </div>
-          }
+        <div class="flex min-w-0 items-center gap-3">
+          <div
+            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm"
+            [class]="req.isDone ? 'bg-mint/10 text-mint' : 'bg-coral/10 text-coral'"
+          >
+            <ng-icon
+              name="bootstrapJournalBookmark"
+              class="flex items-center"
+              aria-hidden="true"
+            ></ng-icon>
+          </div>
+
           <div class="min-w-0">
-            <div class="text-sm font-bold text-ink truncate">{{ req.title }}</div>
-            @if (req.isDone) {
-              <div class="text-xs text-mint flex items-center gap-1 mt-1">
-                <span>مكتمل</span>
-                <ng-icon name="bootstrapCheck2" class="flex items-center"></ng-icon>
-              </div>
-            } @else {
-              <div class="text-xs text-coral flex items-center gap-1 mt-1">
-                <span>غير مكتمل</span>
-                <ng-icon name="bootstrapX" class="flex items-center"></ng-icon>
-              </div>
-            }
+            <div class="text-ink truncate text-sm font-bold">{{ req.title }}</div>
+            <div
+              class="mt-1 flex items-center gap-1 text-xs"
+              [class]="req.isDone ? 'text-mint' : 'text-coral'"
+            >
+              <span>
+                {{
+                  (req.isDone
+                    ? 'LESSON.DETAILS.PREREQUISITES.DONE'
+                    : 'LESSON.DETAILS.PREREQUISITES.NOT_DONE'
+                  ) | translate
+                }}
+              </span>
+              <ng-icon
+                [name]="req.isDone ? 'bootstrapCheck2' : 'bootstrapX'"
+                class="flex items-center"
+                aria-hidden="true"
+              ></ng-icon>
+            </div>
           </div>
         </div>
-        @if (req.isDone) {
-          <ng-icon
-            name="bootstrapCheckAll"
-            class="text-mint text-xl shrink-0 flex items-center"
-          ></ng-icon>
-        } @else {
-          <ng-icon
-            name="bootstrapXCircle"
-            class="text-coral text-xl shrink-0 flex items-center"
-          ></ng-icon>
-        }
+
+        <ng-icon
+          [name]="req.isDone ? 'bootstrapCheckAll' : 'bootstrapXCircle'"
+          class="flex shrink-0 items-center text-xl"
+          [class]="req.isDone ? 'text-mint' : 'text-coral'"
+          aria-hidden="true"
+        ></ng-icon>
       </div>
     }
   </div>
