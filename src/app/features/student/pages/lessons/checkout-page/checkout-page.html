@@ -1,74 +1,63 @@
-<main class="bg-main min-h-dvh p-6 md:p-10">
+<main class="bg-main min-h-dvh p-4 sm:p-6 md:p-10">
   <div class="mx-auto max-w-175">
-    <nav class="text-muted mb-6 flex items-center gap-2 text-xs font-semibold">
-      <a
-        routerLink="/home"
-        class="hover:text-primary-light transition-colors"
-        >الرئيسية</a
-      >
-      <span>›</span>
-      <a
-        routerLink="/lessons"
-        class="hover:text-primary-light transition-colors"
-        >مكتبة الدروس</a
-      >
-      <span>›</span>
-      @if (lesson) {
-        <span
-          [routerLink]="['/lessons', lesson.id, 'details']"
-          class="hover:text-primary-light max-w-40 truncate transition-colors"
-          >{{ lesson.title }}</span
-        >
-      }
-      <span>›</span>
-      <a class="hover:text-primary-light transition-colors">طريقة الدفع</a>
-    </nav>
+    <app-breadcrumb [items]="breadcrumbs()" />
 
-    <div class="mb-8 text-center md:text-start">
-      <!-- <p class="text-muted mb-1 text-sm font-bold">// اختار طريقة الدفع</p> -->
-      <h1 class="text-ink mb-3 text-4xl font-black">
-        شراء
-        @if (lesson) {
-          {{ lesson.title }}
+    <div class="mb-6 text-center sm:mb-8 md:text-start">
+      <h1
+        class="text-ink mb-3 text-2xl leading-tight font-black break-words sm:text-3xl md:text-4xl"
+      >
+        @if (lesson(); as current) {
+          {{ 'CHECKOUT.PAGE.TITLE' | translate: { title: current.title } }}
+        } @else if (lessonFailed()) {
+          {{ 'CHECKOUT.PAGE.TITLE_FALLBACK' | translate }}
+        } @else {
+          <span
+            class="bg-border mx-auto block h-8 w-3/4 animate-pulse rounded md:mx-0"
+            aria-hidden="true"
+          ></span>
         }
       </h1>
-      <p class="text-muted text-sm">اختار الطريقة اللي تناسبك عشان تفتح الدرس وتبدأ على طول</p>
+      <p class="text-muted text-sm">{{ 'CHECKOUT.PAGE.SUBTITLE' | translate }}</p>
     </div>
 
-    <app-lesson-context [id]="id()"></app-lesson-context>
+    <app-lesson-context
+      (lessonLoaded)="lesson.set($event)"
+      (loadFailed)="lessonFailed.set($event)"
+    />
 
     <div class="mb-6 flex flex-col gap-4 md:flex-row">
-      @for (m of methods; track m) {
+      @for (m of methods; track m.id) {
         <app-payment-method
           [data]="m"
-          [selected]="selectedMethod === m.id"
-          (select)="handleMethodSelection($event)"
-        >
-        </app-payment-method>
+          [selected]="selectedMethod() === m.id"
+          (select)="onMethodSelect($event)"
+        />
       }
     </div>
 
     <button
+      type="button"
       (click)="continue()"
-      class="fp-btn group flex items-center justify-center gap-3"
+      [disabled]="!lesson()"
+      class="fp-btn group flex w-full items-center justify-center gap-3 disabled:cursor-not-allowed disabled:opacity-60"
     >
-      <span>متابعة</span>
+      <span>{{ 'CHECKOUT.PAGE.CONTINUE' | translate }}</span>
       <ng-icon
         name="bootstrapArrowLeft"
-        class="transition-transform duration-150 group-hover:translate-x-1"
+        class="transition-transform duration-150 group-hover:translate-x-1 rtl:group-hover:-translate-x-1"
       ></ng-icon>
     </button>
 
     <div class="mt-4 text-center">
       <a
-        [routerLink]="['/lessons', this.id(), 'details']"
+        [routerLink]="['/lessons', id(), 'details']"
         class="text-muted hover:text-primary-light text-sm font-semibold transition-colors"
       >
         <ng-icon
           name="bootstrapChevronRight"
-          class="ms-1"
+          class="ms-1 rtl:rotate-180"
         ></ng-icon>
-        رجّع لتفاصيل الدرس
+        {{ 'CHECKOUT.PAGE.BACK_TO_LESSON' | translate }}
       </a>
     </div>
   </div>

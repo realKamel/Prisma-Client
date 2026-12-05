@@ -3,11 +3,9 @@
     <ng-icon
       name="bootstrapSearch"
       class="text-muted pointer-events-none absolute inset-e-4 top-1/2 -translate-y-1/2"
-    >
-    </ng-icon>
-    <!-- <input (input)="onSearchInput($any($event.target).value)" /> -->
+    ></ng-icon>
     <app-search-input
-      placeholder="ابحث باسم المستخدم أو الحدث..."
+      [placeholder]="'ACTIVITY_LOG_PAGE.SEARCH_PLACEHOLDER' | translate"
       [(content)]="searchContent"
     />
   </div>

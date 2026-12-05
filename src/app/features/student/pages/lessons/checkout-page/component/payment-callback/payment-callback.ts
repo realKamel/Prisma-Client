@@ -1,16 +1,18 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
+  bootstrapArrowClockwise,
   bootstrapCheckLg,
   bootstrapPlayFill,
   bootstrapXLg,
-  bootstrapArrowClockwise,
 } from '@ng-icons/bootstrap-icons';
 import { NgIcon, provideIcons } from '@ng-icons/core';
+import { TranslatePipe } from '@ngx-translate/core';
+import { LessonService } from '../../../../../../../domain/lessons/services/lesson.service';
 
 @Component({
   selector: 'app-payment-callback',
-  imports: [RouterLink, NgIcon],
+  imports: [RouterLink, NgIcon, TranslatePipe],
   templateUrl: './payment-callback.html',
   viewProviders: [
     provideIcons({
@@ -21,33 +23,17 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
     }),
   ],
 })
-export class PaymentCallback implements OnInit {
-  private route = inject(ActivatedRoute);
-  private router = inject(Router);
+export class PaymentCallback {
+  private readonly router = inject(Router);
+  private readonly lessonService = inject(LessonService);
+  private readonly query = inject(ActivatedRoute).snapshot.queryParamMap;
 
-  // Core State Signals
-  readonly state = signal<'success' | 'failed'>('failed');
-  readonly transactionId = signal<string>('');
+  protected readonly success = this.query.get('success') === 'true';
+  protected readonly transactionId = this.query.get('id') ?? '';
 
-  ngOnInit(): void {
-    const params = this.route.snapshot.queryParams;
-    const success = params['success'] === 'true';
-
-    this.transactionId.set(params['id'] ?? '');
-    this.state.set(success ? 'success' : 'failed');
-  }
-
-  goToLesson(): void {
-    const stored = sessionStorage.getItem('currentLesson');
-    if (stored) {
-      try {
-        const lesson = JSON.parse(stored);
-        this.router.navigate(['/lessons', lesson.id, 'watch']);
-      } catch {
-        this.router.navigate(['/home']);
-      }
-    } else {
-      this.router.navigate(['/home']);
-    }
+  protected goToLesson(): void {
+    this.lessonService.restoreFromSession();
+    const lesson = this.lessonService.currentLesson();
+    void this.router.navigate(lesson ? ['/lessons', lesson.id, 'watch'] : ['/home']);
   }
 }

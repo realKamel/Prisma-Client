@@ -1,20 +1,35 @@
-<div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-  @for (tile of tiles(); track tile.label; let i = $index) {
-    <div
-      class="rounded-card border-border bg-surface cursor-default border p-5 transition-shadow hover:shadow-[0_6px_28px_var(--accent-glow)]"
-      ngmMotion
-      [initial]="{ opacity: 0, y: 14 }"
-      [animate]="{ opacity: 1, y: 0 }"
-      [transition]="{ type: 'spring', stiffness: 280, damping: 26, delay: i * 0.05 }"
-    >
-      <div class="text-muted mb-2 text-xs font-bold">{{ tile.label }}</div>
-      <div
-        class="text-3xl font-extrabold"
-        [class]="tile.valueColorClass"
-      >
-        <span [appCountUp]="tile.value"></span>
+@if (showSkeleton()) {
+  <div
+    class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
+    aria-busy="true"
+  >
+    @for (i of skeletonTiles; track i) {
+      <div class="rounded-card border-border bg-surface border p-5">
+        <div class="bg-surface-subtle mb-3 h-3 w-24 animate-pulse rounded"></div>
+        <div class="bg-surface-subtle h-8 w-16 animate-pulse rounded"></div>
+        <div class="bg-surface-subtle mt-3 h-3 w-20 animate-pulse rounded"></div>
       </div>
-      <div class="text-muted mt-1 text-xs">{{ tile.sub }}</div>
-    </div>
-  }
-</div>
+    }
+  </div>
+} @else if (tiles().length) {
+  <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    @for (tile of tiles(); track tile.label; let i = $index) {
+      <div
+        class="rounded-card border-border bg-surface cursor-default border p-5 transition-shadow hover:shadow-[0_6px_28px_var(--accent-glow)]"
+        ngmMotion
+        [initial]="{ opacity: 0, y: 14 }"
+        [animate]="{ opacity: 1, y: 0 }"
+        [transition]="{ type: 'spring', stiffness: 280, damping: 26, delay: i * 0.05 }"
+      >
+        <div class="text-muted mb-2 text-xs font-bold">{{ tile.label | translate }}</div>
+        <div
+          class="text-3xl font-extrabold"
+          [class]="tile.valueColorClass"
+        >
+          <span [appCountUp]="tile.value"></span>
+        </div>
+        <div class="text-muted mt-1 text-xs">{{ tile.sub | translate }}</div>
+      </div>
+    }
+  </div>
+}

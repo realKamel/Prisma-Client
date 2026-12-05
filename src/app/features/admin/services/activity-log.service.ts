@@ -6,23 +6,18 @@ import { environment } from '../../../../environments/environment';
 import { mapActivityLogResponse } from '../models/activity-log.mapper';
 import { ActivityLogResponse, ApiActivityLogResponseDto } from '../models/activity-log.model';
 
+const EMPTY_RESPONSE: ActivityLogResponse = { stats: null, events: [], totalCount: 0 };
+
 @Service()
 export class ActivityLogService {
   private readonly http = inject(HttpClient);
-
   private readonly endpoint = `${environment.apiUrl}/Admin/activity-logs`;
 
-  getActivityLog(skip = 0, take = 20): Observable<ActivityLogResponse> {
+  public getActivityLog(skip = 0, take = 20): Observable<ActivityLogResponse> {
     const params = new HttpParams().set('skip', skip).set('take', take);
 
-    return this.http.get<ApiActivityLogResponseDto>(this.endpoint, { params }).pipe(
-      map((response) => {
-        if (!response) {
-          // ترجع شكل آمن بدل ما ينهار الـ mapper على null
-          return { stats: null, events: [], hasMore: false } as ActivityLogResponse;
-        }
-        return mapActivityLogResponse(response);
-      }),
-    );
+    return this.http
+      .get<ApiActivityLogResponseDto | null>(this.endpoint, { params })
+      .pipe(map((response) => (response ? mapActivityLogResponse(response) : EMPTY_RESPONSE)));
   }
 }

@@ -1,12 +1,22 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, input, output } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { NgmMotionDirective } from '@scripttype/ng-motion';
 import { RoleFilter } from '../../../models/activity-log.model';
 import { ChipDef } from '../../../models/activity-ui.model';
 
+const CHIPS: ChipDef[] = [
+  { id: 'all', label: 'ACTIVITY_LOG_PAGE.CHIPS.ALL' },
+  { id: 'teacher', label: 'ACTIVITY_LOG_PAGE.CHIPS.TEACHER' },
+  { id: 'assistant', label: 'ACTIVITY_LOG_PAGE.CHIPS.ASSISTANT' },
+  { id: 'student', label: 'ACTIVITY_LOG_PAGE.CHIPS.STUDENT' },
+  { id: 'admin', label: 'ACTIVITY_LOG_PAGE.CHIPS.ADMIN' },
+  { id: 'system', label: 'ACTIVITY_LOG_PAGE.CHIPS.SYSTEM' },
+];
+
 @Component({
   selector: 'app-filter-chips',
-  imports: [DecimalPipe, NgmMotionDirective],
+  imports: [DecimalPipe, NgmMotionDirective, TranslatePipe],
   templateUrl: './filter-chips.component.html',
 })
 export class FilterChipsComponent {
@@ -19,19 +29,14 @@ export class FilterChipsComponent {
     admin: 0,
     system: 0,
   });
+  public readonly loading = input(false);
   public readonly filterChange = output<RoleFilter>();
+
+  protected readonly chips = CHIPS;
+
   protected getCount(id: RoleFilter): number {
-    if (id === 'guest') return 0;
-    return this.counts()[id] ?? 0;
+    return id === 'guest' ? 0 : (this.counts()[id] ?? 0);
   }
-  protected readonly chips: ChipDef[] = [
-    { id: 'all', label: 'الكل' },
-    { id: 'teacher', label: 'معلمون' },
-    { id: 'assistant', label: 'مساعدون' },
-    { id: 'student', label: 'طلاب' },
-    { id: 'admin', label: 'مدير' },
-    { id: 'system', label: 'النظام' },
-  ];
 
   protected select(id: RoleFilter): void {
     this.filterChange.emit(id);

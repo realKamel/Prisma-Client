@@ -35,7 +35,18 @@
       "CONFIRM": "Confirm"
     },
     "CURRENCY_EGP": "EGP",
-    "LOADING": "Loading..."
+    "LOADING": "Loading...",
+    "PAGINATOR": {
+      "LABEL": "Pagination",
+      "SHOWING": "Showing {{from}} to {{to}} of {{total}}",
+      "PREVIOUS": "Previous page",
+      "NEXT": "Next page"
+    },
+    "BREADCRUMB": {
+      "LABEL": "Breadcrumb",
+      "HOME": "Home",
+      "LESSONS": "Lesson library"
+    }
   },
   "TITLES": {
     "HOME": "Home",
@@ -161,7 +172,40 @@
   },
   "ACTIVITY_LOG_PAGE": {
     "TITLE": "Activity Log",
-    "SUBTITLE": "All platform events from teachers, assistants, students, and the system"
+    "SUBTITLE": "All platform events from teachers, assistants, students, and the system",
+    "SEARCH_PLACEHOLDER": "Search by user or event...",
+    "FILTERS_LABEL": "Filter events",
+    "CHIPS": {
+      "ALL": "All",
+      "TEACHER": "Teachers",
+      "ASSISTANT": "Assistants",
+      "STUDENT": "Students",
+      "ADMIN": "Admin",
+      "SYSTEM": "System"
+    },
+    "KPI": {
+      "TOTAL_EVENTS": "Total events",
+      "TOTAL_EVENTS_SUB": "Last 7 days",
+      "TODAY_EVENTS": "Today's events",
+      "TODAY_EVENTS_SUB": "Since midnight",
+      "ACTIVE_USERS": "Active users",
+      "ACTIVE_USERS_SUB": "This week",
+      "ALERTS": "Alerts",
+      "ALERTS_SUB": "Warnings and errors"
+    },
+    "TABLE": {
+      "TIME": "Time",
+      "USER": "User",
+      "EVENT": "Event",
+      "CATEGORY": "Category",
+      "STATUS": "Status"
+    },
+    "STATES": {
+      "EMPTY": "No events recorded yet",
+      "NO_RESULTS": "No results match your search",
+      "ERROR": "Something went wrong while loading the log",
+      "RETRY": "Try again"
+    }
   },
   "ROLES": {
     "ASSISTANT": "Assistant Teacher",
@@ -1244,5 +1288,224 @@
     "LOADING": "Loading notifications…",
     "EMPTY": "You're all caught up",
     "EMPTY_HINT": "New notifications will show up here."
+  },
+  "CHECKOUT": {
+    "BREADCRUMB": {
+      "PAYMENT_METHOD": "Payment method",
+      "CARD": "Bank card",
+      "FAWRY": "Pay with Fawry"
+    },
+    "PAGE": {
+      "TITLE": "Buy {{title}}",
+      "TITLE_FALLBACK": "Choose a payment method",
+      "SUBTITLE": "Pick the option that suits you to unlock the lesson and start right away",
+      "CONTINUE": "Continue",
+      "BACK_TO_LESSON": "Back to lesson details"
+    },
+    "FEATURES": {
+      "SECURE": "100% secure, encrypted payment",
+      "INSTANT_ACCESS": "The lesson unlocks right away",
+      "INSTANT_RECEIPT": "Instant electronic receipt",
+      "CARD_TYPES": "Visa, Mastercard and Meeza"
+    },
+    "METHODS": {
+      "FAWRY": {
+        "NAME": "Pay with Fawry online",
+        "BADGE": "Fastest",
+        "DESC": "Pay securely through Fawry and unlock the lesson right after payment"
+      },
+      "CARD": {
+        "NAME": "Bank card",
+        "BADGE": "Visa · Mastercard",
+        "DESC": "Pay directly with your credit or debit card and unlock the lesson right away"
+      }
+    },
+    "CARD": {
+      "LABEL": "// Bank card",
+      "TITLE": "Pay with",
+      "TITLE_HIGHLIGHT": "your card",
+      "SUBTITLE": "You'll be redirected to the secure payment page now",
+      "PREPARING": "Preparing the payment page…",
+      "ERROR_TITLE": "Something went wrong",
+      "ERROR_DESC": "Something went wrong, please try again",
+      "RETRY": "Try again",
+      "BACK_TO_METHODS": "Back to payment methods"
+    },
+    "FAWRY": {
+      "LABEL": "// Pay with Fawry",
+      "TITLE": "Pay and unlock the",
+      "TITLE_HIGHLIGHT": "lesson",
+      "SUBTITLE": "You'll be redirected to the payment page now to get your Fawry code",
+      "PREPARING": "Preparing the payment page…",
+      "ERROR_TITLE": "Something went wrong",
+      "ERROR_DESC": "Something went wrong, please try again",
+      "RETRY": "Try again",
+      "BACK_TO_METHODS": "Back to choosing a payment method"
+    },
+    "CALLBACK": {
+      "SUCCESS_TITLE": "Payment successful!",
+      "SUCCESS_DESC": "The lesson is unlocked. Start studying right away",
+      "TRANSACTION_ID": "Transaction ID",
+      "START_LESSON": "Start the lesson",
+      "FAILED_TITLE": "Payment failed",
+      "FAILED_DESC": "There was a problem with the payment. Check your details and try again",
+      "TRY_AGAIN": "Try again",
+      "HOME": "Back to home"
+    }
+  },
+  "LESSON_CARD": {
+    "NO_TEACHER": "Teacher not specified",
+    "LOCKED": "Lesson locked",
+    "EXPIRES_AT": "Expires {{date}}",
+    "CTA": {
+      "BUY": "Buy",
+      "ENTER": "Enter lesson",
+      "LOCKED": "Locked",
+      "RENEW": "Renew",
+      "DONE": "Completed",
+      "SUSPENDED": "Suspended"
+    }
+  },
+  "LESSON_CONTEXT": {
+    "NO_TEACHER": "Teacher not specified",
+    "NO_DURATION": "Duration not specified",
+    "NO_CHAPTERS": "Chapter count not specified",
+    "CHAPTERS": "{{count}} chapters",
+    "ERROR": "Couldn't load the lesson details",
+    "RETRY": "Try again"
+  },
+  "REDEEM": {
+    "BREADCRUMB": {
+      "CURRENT": "Enter code"
+    },
+    "TITLE": "Enter your code to unlock the lesson",
+    "SUBTITLE": "Type the code you got from your school or bought",
+    "CODE_LABEL": "Lesson code",
+    "LENGTH_HINT": "6 to 12 letters or digits",
+    "PLACEHOLDER": "e.g. PHY-2024-001",
+    "CLEAR": "Clear code",
+    "EXAMPLE": "e.g. {{code}}",
+    "OR": "or",
+    "ACTIVATE": "Activate code",
+    "VERIFYING": "Verifying…",
+    "ERRORS": {
+      "WRONG": "This code is wrong. Check that you typed it correctly",
+      "USED": "This code was already used. If there's a problem, contact your school",
+      "EXPIRED": "This code has expired. Ask your school for a new one",
+      "LESSON": "This code is valid but not for this lesson. Make sure you're using the right code for the right lesson",
+      "YEAR": "This code isn't for your school year. Contact your school",
+      "NETWORK": "No connection. Check your internet and try again"
+    },
+    "SUCCESS": {
+      "TITLE": "Lesson unlocked!",
+      "DESC": "You activated your code and unlocked {{title}}",
+      "VALID_UNTIL": "Lesson valid until: {{date}}",
+      "OPEN_LESSON": "Go to the lesson now",
+      "HOME": "Back to home"
+    },
+    "BACK_TO_METHODS": "Back to choosing a payment method",
+    "NO_CODE": "Don't have a code?",
+    "BUY_ONLINE": "Buy the lesson online with Fawry or card"
+  },
+  "LESSON": {
+    "DETAILS": {
+      "LOADING": "Loading lesson",
+      "BREADCRUMB": {
+        "HOME": "Home",
+        "LESSONS": "Lessons Library"
+      },
+      "ERROR": {
+        "TITLE": "Something went wrong",
+        "DESCRIPTION": "We couldn't load the lesson details right now. Please try again.",
+        "RETRY": "Try again"
+      },
+      "EMPTY": {
+        "TITLE": "We couldn't find this lesson",
+        "DESCRIPTION": "It may be unavailable or may have been removed.",
+        "ACTION": "Browse the lessons library"
+      },
+      "HERO": {
+        "AVAILABLE": "Available to buy",
+        "CHAPTERS": "{{count}} chapters",
+        "STUDENTS": "{{count}} students bought this lesson"
+      },
+      "ABOUT": {
+        "TITLE": "About this lesson"
+      },
+      "OUTCOMES": {
+        "TITLE": "What you'll learn"
+      },
+      "PREREQUISITES": {
+        "TITLE": "Lesson prerequisites",
+        "DONE": "Completed",
+        "NOT_DONE": "Not completed"
+      },
+      "CHAPTERS": {
+        "TITLE": "Lesson content",
+        "COUNT": "{{count}} chapters",
+        "FREE_PREVIEW": "Free preview",
+        "EMPTY": "No chapters have been added to this lesson yet."
+      },
+      "PRICE": {
+        "LABEL": "Lesson price",
+        "VALIDITY": "{{duration}} access after purchase",
+        "BUY": "Buy lesson",
+        "PROMO": "Have a promo code?",
+        "CHAPTERS": "Chapters: {{count}}",
+        "DURATION": "Lesson duration: {{duration}}",
+        "ACCESS": "Full access to video and files",
+        "QUIZ": "Interactive quiz at the end of the lesson"
+      }
+    },
+    "EXPIRED": {
+      "LOADING": "Loading lesson",
+      "BREADCRUMB": {
+        "HOME": "Home",
+        "LESSONS": "Lessons Library",
+        "EXPIRED": "Expired"
+      },
+      "ERROR": {
+        "TITLE": "Something went wrong",
+        "DESCRIPTION": "We couldn't load the lesson details right now. Please try again.",
+        "RETRY": "Try again"
+      },
+      "EMPTY": {
+        "TITLE": "We couldn't find this lesson",
+        "DESCRIPTION": "It may be unavailable or may have been removed.",
+        "ACTION": "Browse the lessons library"
+      },
+      "CARD": {
+        "TITLE": "This lesson has expired",
+        "SUBTITLE": "You can't watch the videos or open the content until you renew",
+        "EXPIRED_TODAY": "Expired today",
+        "EXPIRED_DAYS_AGO": "Expired {{count}} days ago",
+        "STATS": {
+          "VIDEOS": "{{count}} videos",
+          "FILES": "{{count}} PDF files",
+          "QUIZ": "Quiz score: {{score}}%"
+        },
+        "PROGRESS": {
+          "LABEL": "Your progress",
+          "INCOMPLETE": "You haven't finished this lesson. Renew to pick up where you left off.",
+          "COMPLETE": "Lesson completed! Renew to review it again."
+        }
+      },
+      "PLAN": {
+        "EYEBROW": "Renew access",
+        "TITLE": "Get your access back",
+        "DESCRIPTION": "Renew and continue where you stopped, with all your previous content.",
+        "VALIDITY": "{{days}} days access after renewal",
+        "RENEW": "Renew access",
+        "PROMO": "Have a promo code?",
+        "BROWSE": "Browse other lessons",
+        "FAILED": "We couldn't open that page right now. Please try again.",
+        "FEATURES": {
+          "ACCESS": "Full access to all videos",
+          "FILES": "PDF files and revision summaries",
+          "QUIZ": "Interactive quiz with instant results",
+          "PROGRESS": "Your previous progress is saved"
+        }
+      }
+    }
   }
 }

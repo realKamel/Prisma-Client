@@ -7,12 +7,12 @@ import { LessonService } from '../../../domain/lessons/services/lesson.service';
 export const lessonStatusGuard: CanActivateFn = (route: ActivatedRouteSnapshot) => {
   const id = route.paramMap.get('id') as number | string;
   const lessonService = inject(LessonService);
-  const expectedStatus = route.data['expectedStatus'] as StudentEnrollmentStatus;
+  const expectedStatus = route.data['expectedStatus'] as StudentEnrollmentStatus[];
   const router = inject(Router);
   return lessonService.getLessonStatus(id).pipe(
     map((response) => {
       const status = response.status;
-      if (status == expectedStatus) return true;
+      if (expectedStatus.includes(status)) return true;
 
       switch (status) {
         case 'available':

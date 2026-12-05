@@ -1,75 +1,87 @@
-import { Component, OnInit, inject, input } from '@angular/core';
+import { Component, computed, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { bootstrapArrowLeft, bootstrapCarFront, bootstrapWallet2 } from '@ng-icons/bootstrap-icons';
+import { bootstrapArrowLeft, bootstrapChevronRight } from '@ng-icons/bootstrap-icons';
 import { NgIcon, provideIcons } from '@ng-icons/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { LessonResponse } from '../../../../../domain/lessons/models/lesson.model';
-import { LessonService } from '../../../../../domain/lessons/services/lesson.service';
+import {
+  BreadcrumbComponent,
+  BreadcrumbItem,
+} from '../../../../../shared/components/breadcrumb/breadcrumb';
 import { LessonContextComponent } from './component/lesson-context-component/lesson-context-component';
-import { PaymentMethodComponent } from './component/payment-method-component/payment-method-component';
+import {
+  PaymentMethodComponent,
+  PaymentMethodId,
+  PaymentMethodOption,
+} from './component/payment-method-component/payment-method-component';
+
+const PAYMENT_METHODS: readonly PaymentMethodOption[] = [
+  {
+    id: 'fawry',
+    icon: 'bootstrapCarFront',
+    isFawry: true,
+    nameKey: 'CHECKOUT.METHODS.FAWRY.NAME',
+    badgeKey: 'CHECKOUT.METHODS.FAWRY.BADGE',
+    descKey: 'CHECKOUT.METHODS.FAWRY.DESC',
+    featureKeys: [
+      'CHECKOUT.FEATURES.SECURE',
+      'CHECKOUT.FEATURES.INSTANT_ACCESS',
+      'CHECKOUT.FEATURES.INSTANT_RECEIPT',
+    ],
+  },
+  {
+    id: 'card',
+    icon: 'bootstrapWallet2',
+    isFawry: false,
+    nameKey: 'CHECKOUT.METHODS.CARD.NAME',
+    badgeKey: 'CHECKOUT.METHODS.CARD.BADGE',
+    descKey: 'CHECKOUT.METHODS.CARD.DESC',
+    featureKeys: [
+      'CHECKOUT.FEATURES.CARD_TYPES',
+      'CHECKOUT.FEATURES.SECURE',
+      'CHECKOUT.FEATURES.INSTANT_ACCESS',
+    ],
+  },
+];
 
 @Component({
   selector: 'app-checkout-page',
-  imports: [RouterLink, PaymentMethodComponent, LessonContextComponent, NgIcon],
-  templateUrl: './checkout-page.html',
-  viewProviders: [
-    provideIcons({
-      bootstrapArrowLeft,
-      bootstrapWallet2,
-      bootstrapCarFront,
-    }),
+  imports: [
+    RouterLink,
+    PaymentMethodComponent,
+    LessonContextComponent,
+    BreadcrumbComponent,
+    NgIcon,
+    TranslatePipe,
   ],
+  templateUrl: './checkout-page.html',
+  viewProviders: [provideIcons({ bootstrapArrowLeft, bootstrapChevronRight })],
 })
-export class CheckoutPageComponent implements OnInit {
-  private lessonService = inject(LessonService);
-  private router = inject(Router);
-
-  protected lesson: LessonResponse | null = null;
-  protected selectedMethod = 'card';
-
-  protected methods = [
-    // {
-    //   id: 'fawry',
-    //   name: 'ادفع بفوري أونلاين',
-    //   icon: 'bootstrapCarFront',
-    //   isFawry: true,
-    //   badge: 'الأسرع',
-    //   desc: 'ادفع بأمان عن طريق فوري وافتح الدرس فوراً بعد الدفع',
-    //   features: ['دفع آمن ومشفر ١٠٠٪', 'الدرس بيتفتحلك على طول', 'إيصال إلكتروني فوري'],
-    // },
-    {
-      id: 'card',
-      name: 'بطاقة بنكية',
-      icon: 'bootstrapWallet2',
-      isFawry: false,
-      badge: 'فيزا · ماستر',
-      desc: 'ادفع مباشرة ببطاقتك الائتمانية أو المدينة وافتح الدرس على طول',
-      features: ['فيزا، ماستر وميزة', 'دفع آمن ومشفر ١٠٠٪', 'الدرس بيتفتحلك على طول'],
-    },
-  ];
+export class CheckoutPageComponent {
   public readonly id = input.required<string>();
 
-  public ngOnInit(): void {
-    this.lessonService.restoreFromSession();
-    if (this.lessonService.currentLesson()) {
-      this.lesson = this.lessonService.currentLesson();
-    } else {
-      this.lessonService.getLessonDetails(this.id()).subscribe({
-        next: () => {
-          this.lesson = this.lessonService.currentLesson();
-        },
-      });
-    }
+  protected readonly methods = PAYMENT_METHODS;
+  protected readonly selectedMethod = signal<PaymentMethodId>('card');
+  protected readonly lesson = signal<LessonResponse | null>(null);
+  protected readonly lessonFailed = signal(false);
+
+  protected readonly breadcrumbs = computed<BreadcrumbItem[]>(() => {
+    const lesson = this.lesson();
+    return [
+      { labelKey: 'COMMON.BREADCRUMB.HOME', link: '/home' },
+      { labelKey: 'COMMON.BREADCRUMB.LESSONS', link: '/lessons' },
+      ...(lesson ? [{ label: lesson.title, link: ['/lessons', lesson.id, 'details'] }] : []),
+      { labelKey: 'CHECKOUT.BREADCRUMB.PAYMENT_METHOD' },
+    ];
+  });
+
+  constructor(private readonly router: Router) {}
+
+  protected onMethodSelect(methodId: PaymentMethodId): void {
+    this.selectedMethod.set(methodId);
   }
 
-  protected handleMethodSelection(methodId: string): void {
-    this.selectedMethod = methodId;
-  }
-
-  protected continue() {
-    if (this.selectedMethod === 'card') {
-      void this.router.navigate(['/lessons', this.id(), 'checkout', 'card']);
-    } else {
-      void this.router.navigate(['/lessons', this.id(), 'checkout', 'fawry']);
-    }
+  protected continue(): void {
+    void this.router.navigate(['/lessons', this.id(), 'checkout', this.selectedMethod()]);
   }
 }

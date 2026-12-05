@@ -7,12 +7,13 @@ import {
   bootstrapPatchCheck,
 } from '@ng-icons/bootstrap-icons';
 import { NgIcon, provideIcons } from '@ng-icons/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { LessonResponse } from '../../../../../../../domain/lessons/models/lesson.model';
 import { DurationPipe } from '../../../../../../../shared/pipes/duration/duration-pipe';
 
 @Component({
   selector: 'app-lesson-price-card',
-  imports: [NgIcon, CurrencyPipe, DurationPipe],
+  imports: [NgIcon, CurrencyPipe, DurationPipe, TranslatePipe],
   templateUrl: './lesson-price-card-component.html',
   viewProviders: [
     provideIcons({
@@ -27,12 +28,11 @@ export class LessonPriceCardComponent {
   public readonly lesson = input.required<LessonResponse>();
   protected readonly imageError = signal(false);
 
-  // إضافة Output لإبلاغ الصفحة الأب
+  // Output to notify the parent page
   public readonly buyClick = output<void>();
   public readonly RedeemCode = output<void>();
 
   public onBuyLesson(): void {
-    // بدلاً من تنفيذ المنطق هنا، نرسل إشارة للأب
     this.buyClick.emit();
   }
 

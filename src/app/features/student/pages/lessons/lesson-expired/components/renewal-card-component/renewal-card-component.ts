@@ -1,74 +1,53 @@
 import { CurrencyPipe } from '@angular/common';
-import { Component, input, OnInit, output, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { Component, input, output } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import {
   bootstrapArrowClockwise,
   bootstrapArrowRepeat,
   bootstrapCheck2,
+  bootstrapMortarboard,
 } from '@ng-icons/bootstrap-icons';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import {
-  PromoResult,
-  RenewalPlan,
-} from '../../../../../../../domain/lessons/models/lesson-expired';
+import { TranslatePipe } from '@ngx-translate/core';
+import { NgmMotionDirective, type Transition } from '@scripttype/ng-motion';
 
-// Known promo codes — in a real app this lives on the server
-const PROMO_CODES: Record<string, PromoResult> = {
-  SAVE20: {
-    code: 'SAVE20',
-    valid: true,
-    message: 'خصم ٢٠٪ تم تطبيقه — السعر الجديد: ج١٢٠',
-    newPrice: 'ج١٢٠',
-  },
-};
+/** Maps to the existing routes `/lessons/:id/checkout` and `/lessons/:id/redeem`. */
+export type RenewalStep = 'checkout' | 'redeem';
+
+export interface RenewalPlanView {
+  amount: number;
+  currency: string;
+  validityDays: number | null;
+}
+
+const FEATURES = ['ACCESS', 'FILES', 'QUIZ', 'PROGRESS'] as const;
 
 @Component({
   selector: 'app-renewal-card',
-  imports: [FormsModule, NgIcon, CurrencyPipe],
+  imports: [CurrencyPipe, NgIcon, RouterLink, TranslatePipe, NgmMotionDirective],
   templateUrl: './renewal-card-component.html',
   viewProviders: [
     provideIcons({
-      bootstrapCheck2,
-      bootstrapArrowRepeat,
       bootstrapArrowClockwise,
+      bootstrapArrowRepeat,
+      bootstrapCheck2,
+      bootstrapMortarboard,
     }),
   ],
 })
-export class RenewalCardComponent implements OnInit {
-  readonly plan = input.required<RenewalPlan>();
-  readonly renewClicked = output<string>(); // emits active price
+export class RenewalCardComponent {
+  public readonly plan = input.required<RenewalPlanView>();
+  public readonly pending = input<RenewalStep | null>(null);
+  public readonly failed = input(false);
 
-  protected readonly promoCode = signal('');
-  protected readonly renewing = signal(false);
-  protected readonly promoMsg = signal('');
-  protected readonly promoMsgColor = signal('var(--color-muted)');
-  protected readonly currentPrice = signal('');
+  public readonly stepSelected = output<RenewalStep>();
 
-  ngOnInit() {
-    this.currentPrice.set(this.plan().priceLabel);
-  }
+  protected readonly featureKeys = FEATURES.map((key) => `LESSON.EXPIRED.PLAN.FEATURES.${key}`);
 
-  applyPromo() {
-    const code = this.promoCode().trim().toUpperCase();
-    if (!code) {
-      this.promoMsg.set('أدخل كودًا أولًا.');
-      this.promoMsgColor.set('var(--color-muted)');
-      return;
-    }
-    const result = PROMO_CODES[code];
-    if (result) {
-      this.promoMsg.set(result.message);
-      this.promoMsgColor.set('var(--color-mint)');
-      if (result.newPrice) this.currentPrice.set(result.newPrice);
-    } else {
-      this.promoMsg.set('هذا الكود غير صالح أو منتهي.');
-      this.promoMsgColor.set('var(--color-coral)');
-    }
-  }
-
-  onRenew() {
-    this.renewing.set(true);
-    this.renewClicked.emit(this.currentPrice());
-    // In a real app, navigate to payment gateway here
-  }
+  protected readonly priceTransition: Transition = {
+    type: 'spring',
+    stiffness: 220,
+    damping: 16,
+    delay: 0.15,
+  };
 }

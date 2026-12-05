@@ -231,7 +231,7 @@ export function mapActivityLogResponse(api: ApiActivityLogResponseDto): Activity
         }
       : null,
     events: api.events.map(mapEvent),
-    hasMore: api.hasMore,
+    totalCount: api.totalCount,
   };
 }
 

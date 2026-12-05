@@ -9,6 +9,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import {
   NgmMotionDirective,
   type TargetAndTransition,
@@ -26,7 +27,7 @@ const MARQUEE_MAX_SECONDS = 30;
 
 @Component({
   selector: 'app-lesson-hero',
-  imports: [NgmMotionDirective, ImagePlaceholderDirective],
+  imports: [NgmMotionDirective, ImagePlaceholderDirective, TranslatePipe],
   templateUrl: './lesson-hero.html',
   styleUrl: './lesson-hero.css',
 })

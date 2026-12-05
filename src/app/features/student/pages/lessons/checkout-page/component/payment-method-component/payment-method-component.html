@@ -1,10 +1,9 @@
 <button
-  class="bg-surface border-border rounded-card relative border transition-all duration-300"
+  type="button"
   (click)="select.emit(data().id)"
-  [class]="
-    'flex flex-1 cursor-pointer flex-col rounded-3xl border p-7 text-end ' +
-    (selected() ? 'border-primary' : 'border-border hover:-translate-y-1')
-  "
+  [attr.aria-pressed]="selected()"
+  class="bg-surface relative flex flex-1 cursor-pointer flex-col rounded-3xl border p-5 text-start transition-all duration-300 sm:p-7"
+  [class]="selected() ? 'border-primary' : 'border-border hover:-translate-y-1'"
 >
   <div class="mb-5 flex items-start justify-between">
     <div
@@ -15,28 +14,30 @@
     </div>
   </div>
 
-  <div class="text-ink mb-2 flex justify-between text-lg font-black">
-    {{ data().name }}
+  <div
+    class="text-ink mb-2 flex flex-wrap items-center justify-between gap-2 text-base font-black sm:text-lg"
+  >
+    {{ data().nameKey | translate }}
     <span
       class="rounded-full px-3 py-1 text-xs font-black"
       [class]="data().isFawry ? 'bg-mint/15 text-mint' : 'bg-star/15 text-star'"
     >
-      {{ data().badge }}
+      {{ data().badgeKey | translate }}
     </span>
   </div>
-  <p class="text-muted mb-5 text-sm leading-relaxed">{{ data().desc }}</p>
+  <p class="text-muted mb-5 text-sm leading-relaxed">{{ data().descKey | translate }}</p>
 
   <div class="bg-border mb-5 h-px w-full"></div>
 
   <div class="text-ink-subtle space-y-2 text-xs font-bold">
-    @for (feat of data().features; track feat) {
+    @for (key of data().featureKeys; track key) {
       <div class="flex items-center gap-2">
         <ng-icon
           name="bootstrapCheckCircleFill"
+          class="shrink-0"
           [class]="data().isFawry ? 'text-mint' : 'text-star'"
-        >
-        </ng-icon>
-        {{ feat }}
+        ></ng-icon>
+        {{ key | translate }}
       </div>
     }
   </div>

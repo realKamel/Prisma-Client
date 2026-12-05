@@ -61,7 +61,7 @@ export const studentRoutes: Route[] = [
   {
     path: 'lessons/:id/checkout',
     canActivate: [authGuard, roleGuard, lessonStatusGuard],
-    data: { roles: [AppRole.STUDENT], expectedStatus: 'available' },
+    data: { roles: [AppRole.STUDENT], expectedStatus: ['available','expired'] },
     title: 'TITLES.CHECKOUT',
     loadComponent: () =>
       import('./pages/lessons/checkout-page/checkout-page').then((m) => m.CheckoutPageComponent),
@@ -69,17 +69,27 @@ export const studentRoutes: Route[] = [
   {
     path: 'lessons/:id/checkout/card',
     canActivate: [authGuard, roleGuard, lessonStatusGuard],
-    data: { roles: [AppRole.STUDENT], expectedStatus: 'available' },
+    data: { roles: [AppRole.STUDENT], expectedStatus: ['available','expired'] },
     title: 'TITLES.PAYMENT_CARD',
     loadComponent: () =>
       import('./pages/lessons/checkout-page/component/checkout-card-component/checkout-card-component').then(
         (m) => m.CheckoutCardComponent,
       ),
   },
+    {
+    path: 'lessons/:id/checkout/fawry',
+    canActivate: [authGuard, roleGuard, lessonStatusGuard],
+    data: { roles: [AppRole.STUDENT], expectedStatus: ['available','expired']},
+    title: 'TITLES.PAYMENT_FAWRY',
+    loadComponent: () =>
+      import('./pages/lessons/checkout-page/component/checkout-fawry-component/checkout-fawry-component').then(
+        (m) => m.CheckoutFawryComponent,
+      ),
+  },
   {
     path: 'lessons/:id/redeem',
     canActivate: [authGuard, roleGuard, lessonStatusGuard],
-    data: { roles: [AppRole.STUDENT], expectedStatus: 'available' },
+    data: { roles: [AppRole.STUDENT], expectedStatus: ['available','expired'] },
     title: 'TITLES.REDEEM_CODE',
     loadComponent: () =>
       import('./pages/lessons/redeem-code/redeem-code').then((m) => m.RedeemCode),

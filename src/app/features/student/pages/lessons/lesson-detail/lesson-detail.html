@@ -3,26 +3,28 @@
     @if (isLoading()) {
       <div
         class="animate-pulse"
+        role="status"
+        aria-busy="true"
         ngmMotion
         [initial]="{ y: 14 }"
         [animate]="{ y: 0 }"
         [transition]="pageTransition"
       >
+        <span class="sr-only">{{ 'LESSON.DETAILS.LOADING' | translate }}</span>
+
         <div class="mb-7 flex items-center gap-2">
-          <div class="bg-surface h-4 w-16 rounded border border-black/5"></div>
+          <div class="bg-surface border-border h-4 w-16 rounded border"></div>
           <span class="text-muted text-xs">/</span>
-          <div class="bg-surface h-4 w-24 rounded border border-black/5"></div>
+          <div class="bg-surface border-border h-4 w-24 rounded border"></div>
           <span class="text-muted text-xs">/</span>
-          <div class="bg-surface h-4 w-32 rounded border border-black/5"></div>
+          <div class="bg-surface border-border h-4 w-32 rounded border"></div>
         </div>
 
         <div
-          class="bg-surface rounded-card relative mb-8 flex min-h-55 w-full flex-col justify-end overflow-hidden border border-black/5 p-6 md:min-h-65 md:p-10"
+          class="bg-surface border-border rounded-card relative mb-8 flex aspect-video w-full flex-col justify-end overflow-hidden border p-6 md:p-8"
         >
           <div class="bg-main mb-4 h-5 w-20 self-start rounded-full opacity-40"></div>
-
           <div class="bg-main mb-4 h-8 w-2/3 rounded-lg opacity-40 sm:w-1/2"></div>
-
           <div class="flex items-center gap-4 opacity-30">
             <div class="bg-main h-4 w-24 rounded"></div>
             <div class="bg-main h-4 w-16 rounded"></div>
@@ -32,14 +34,14 @@
 
         <div class="mt-8 grid grid-cols-1 items-start gap-8 lg:grid-cols-[1fr_360px]">
           <div class="order-2 flex flex-col gap-8 lg:order-1">
-            <div class="bg-surface rounded-card space-y-4 border border-black/5 p-6">
+            <div class="bg-surface border-border rounded-card space-y-4 border p-6 md:p-8">
               <div class="bg-main mb-2 h-5 w-24 rounded"></div>
               <div class="bg-main h-4 w-full rounded opacity-70"></div>
               <div class="bg-main h-4 w-11/12 rounded opacity-70"></div>
               <div class="bg-main h-4 w-3/4 rounded opacity-70"></div>
             </div>
 
-            <div class="bg-surface rounded-card space-y-4 border border-black/5 p-6">
+            <div class="bg-surface border-border rounded-card space-y-4 border p-6 md:p-8">
               <div class="bg-main mb-2 h-5 w-32 rounded"></div>
               <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div class="bg-main h-4 w-full rounded opacity-60"></div>
@@ -49,11 +51,11 @@
               </div>
             </div>
 
-            <div class="bg-surface rounded-card space-y-3 border border-black/5 p-6">
+            <div class="bg-surface border-border rounded-card space-y-3 border p-6 md:p-8">
               <div class="bg-main mb-4 h-5 w-28 rounded"></div>
-              <div class="bg-main h-14 w-full rounded-xl border border-black/5 opacity-50"></div>
-              <div class="bg-main h-14 w-full rounded-xl border border-black/5 opacity-50"></div>
-              <div class="bg-main h-14 w-full rounded-xl border border-black/5 opacity-50"></div>
+              <div class="bg-main h-14 w-full rounded-2xl opacity-50"></div>
+              <div class="bg-main h-14 w-full rounded-2xl opacity-50"></div>
+              <div class="bg-main h-14 w-full rounded-2xl opacity-50"></div>
             </div>
           </div>
 
@@ -61,23 +63,21 @@
             class="order-1 mx-auto w-full max-w-md lg:sticky lg:top-24 lg:order-2 lg:max-w-none"
           >
             <div
-              class="bg-surface rounded-card flex flex-col items-center border border-black/5 p-6"
+              class="bg-surface border-border rounded-card flex flex-col items-center border p-6"
             >
               <div class="bg-main mb-2 h-3 w-16 rounded opacity-50"></div>
               <div class="bg-main mb-3 h-8 w-32 rounded"></div>
               <div class="bg-main mb-6 h-6 w-28 rounded-full opacity-40"></div>
-
               <div class="bg-main mb-4 h-12 w-full rounded-xl opacity-80"></div>
               <div class="bg-main h-4 w-24 rounded opacity-40"></div>
             </div>
           </aside>
         </div>
       </div>
-    }
-
-    @if (hasError()) {
+    } @else if (hasError()) {
       <div
         class="bg-surface border-coral/20 rounded-card mx-auto mt-12 max-w-md border p-8 text-center"
+        role="alert"
         ngmMotion
         [initial]="pageInitial"
         [animate]="pageAnimate"
@@ -86,48 +86,28 @@
         <ng-icon
           name="bootstrapExclamationTriangle"
           class="text-coral mb-3 block text-4xl"
+          aria-hidden="true"
         ></ng-icon>
-        <h3 class="text-ink mb-2 text-lg font-bold">عذراً، حدث خطأ ما</h3>
+        <h3 class="text-ink mb-2 text-lg font-bold">
+          {{ 'LESSON.DETAILS.ERROR.TITLE' | translate }}
+        </h3>
         <p class="text-muted mb-4 text-sm">
-          لم نتمكن من جلب بيانات الدرس حالياً، يرجى المحاولة مرة أخرى.
+          {{ 'LESSON.DETAILS.ERROR.DESCRIPTION' | translate }}
         </p>
-        <button
-          (click)="ngOnInit()"
-          class="fp-btn w-auto! px-6 py-2"
-        >
-          إعادة المحاولة
+        <button type="button" (click)="retry()" class="fp-btn w-auto! px-6 py-2">
+          {{ 'LESSON.DETAILS.ERROR.RETRY' | translate }}
         </button>
       </div>
-    }
-
-    @if (!isLoading() && !hasError() && lessonData(); as data) {
-      <div
-        ngmMotion
-        [initial]="pageInitial"
-        [animate]="pageAnimate"
-        [transition]="pageTransition"
-      >
-        <nav
-          class="text-muted mb-7 flex items-center gap-2 text-sm"
+    } @else if (lessonData(); as data) {
+      <div ngmMotion [initial]="pageInitial" [animate]="pageAnimate" [transition]="pageTransition">
+        <app-breadcrumb
+          class="block"
           ngmMotion
           [initial]="{ opacity: 0, x: 12 }"
           [animate]="{ opacity: 1, x: 0 }"
           [transition]="{ ...pageTransition, delay: 0.04 }"
-        >
-          <a
-            routerLink="/home"
-            class="hover:text-primary-light transition-colors"
-            >الرئيسية</a
-          >
-          <span class="text-xs">/</span>
-          <a
-            routerLink="/lessons"
-            class="hover:text-primary-light transition-colors"
-            >مكتبة الدروس</a
-          >
-          <span class="text-xs">/</span>
-          <span class="text-ink-subtle max-w-50 truncate">{{ data.title }}</span>
-        </nav>
+          [items]="breadcrumbItems()"
+        ></app-breadcrumb>
 
         <div class="mt-8 grid grid-cols-1 items-start gap-8 lg:grid-cols-[1fr_360px]">
           <div class="order-2 flex flex-col gap-8 lg:order-1">
@@ -138,8 +118,9 @@
               [animate]="sectionAnimate"
               [transition]="{ ...sectionTransition, delay: 0.1 }"
               [lesson]="data"
-            ></app-lesson-hero>            
-            @if(data.aboutText){
+            ></app-lesson-hero>
+
+            @if (data.aboutText) {
               <app-lesson-about
                 class="block"
                 ngmMotion
@@ -149,7 +130,8 @@
                 [text]="data.aboutText"
               ></app-lesson-about>
             }
-            @if(data.outcomes){
+
+            @if (data.outcomes && data.outcomes.length > 0) {
               <app-lesson-outcomes
                 class="block"
                 ngmMotion
@@ -159,6 +141,7 @@
                 [outcomes]="data.outcomes"
               ></app-lesson-outcomes>
             }
+
             @if (data.prerequisites && data.prerequisites.length > 0) {
               <app-lesson-prerequisites
                 class="block"
@@ -169,21 +152,37 @@
                 [prerequisites]="data.prerequisites"
               ></app-lesson-prerequisites>
             }
-            <app-lesson-chapters
-              appTourStep="student-purchase-chapters"
-              class="block"
-              ngmMotion
-              [initial]="sectionInitial"
-              [animate]="sectionAnimate"
-              [transition]="{ ...sectionTransition, delay: 0.34 }"
-              [chapters]="data.chapters"
-            ></app-lesson-chapters>
+
+            @if (data.chapters.length > 0) {
+              <app-lesson-chapters
+                appTourStep="student-purchase-chapters"
+                class="block"
+                ngmMotion
+                [initial]="sectionInitial"
+                [animate]="sectionAnimate"
+                [transition]="{ ...sectionTransition, delay: 0.34 }"
+                [chapters]="data.chapters"
+              ></app-lesson-chapters>
+            } @else {
+              <section
+                appTourStep="student-purchase-chapters"
+                class="bg-surface border-border rounded-card relative border p-6 text-center shadow-sm md:p-8"
+              >
+                <h2 class="text-ink mb-2 text-lg font-black">
+                  {{ 'LESSON.DETAILS.CHAPTERS.TITLE' | translate }}
+                </h2>
+                <p class="text-muted text-sm">
+                  {{ 'LESSON.DETAILS.CHAPTERS.EMPTY' | translate }}
+                </p>
+              </section>
+            }
           </div>
-          <!-- <app-lesson-hero [lesson]="data"></app-lesson-hero> -->
+
           <aside
             class="order-1 mx-auto w-full max-w-md lg:sticky lg:top-24 lg:order-2 lg:max-w-none"
           >
-            <app-lesson-price-card appTourStep="student-purchase-price"
+            <app-lesson-price-card
+              appTourStep="student-purchase-price"
               class="block"
               ngmMotion
               [initial]="sectionInitial"
@@ -192,10 +191,32 @@
               [lesson]="data"
               (buyClick)="buyNow()"
               (RedeemCode)="RedeemWithCode()"
-            >
-            </app-lesson-price-card>
+            ></app-lesson-price-card>
           </aside>
         </div>
+      </div>
+    } @else {
+      <div
+        class="bg-surface border-border rounded-card mx-auto mt-12 max-w-md border p-8 text-center"
+        ngmMotion
+        [initial]="pageInitial"
+        [animate]="pageAnimate"
+        [transition]="pageTransition"
+      >
+        <ng-icon
+          name="bootstrapInbox"
+          class="text-muted mb-3 block text-4xl"
+          aria-hidden="true"
+        ></ng-icon>
+        <h3 class="text-ink mb-2 text-lg font-bold">
+          {{ 'LESSON.DETAILS.EMPTY.TITLE' | translate }}
+        </h3>
+        <p class="text-muted mb-4 text-sm">
+          {{ 'LESSON.DETAILS.EMPTY.DESCRIPTION' | translate }}
+        </p>
+        <a routerLink="/lessons" class="fp-btn w-auto! px-6 py-2">
+          {{ 'LESSON.DETAILS.EMPTY.ACTION' | translate }}
+        </a>
       </div>
     }
   </div>
