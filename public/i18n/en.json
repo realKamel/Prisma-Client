@@ -1670,5 +1670,57 @@
         }
       }
     }
+  },
+  "PAYMENT": {
+    "HISTORY": {
+      "BREADCRUMB": {
+        "CURRENT": "Payment history"
+      },
+      "TITLE": "Payment history",
+      "SUBTITLE": "All the purchases you've made",
+      "LOADING": "Loading payments...",
+      "STATS": {
+        "TOTAL": "Total paid (EGP)",
+        "PURCHASED": "Lessons purchased",
+        "ACTIVE": "Active lessons",
+        "EXPIRED": "Expired lessons"
+      },
+      "FILTERS": {
+        "LABEL": "Filter payments",
+        "ALL": "All",
+        "ONLINE": "Online",
+        "CODE": "Code",
+        "TEACHER_GRANT": "Teacher grant"
+      },
+      "CARD": {
+        "CURRENCY": "EGP",
+        "RENEW": "Renew lesson",
+        "ENTER": "Open lesson",
+        "STATUS": {
+          "PAID": "Paid",
+          "EXPIRED": "Expired"
+        },
+        "METHOD": {
+          "CODE": "Code",
+          "ONLINE": "Online",
+          "TEACHER_GRANT": "Teacher grant"
+        }
+      },
+      "EMPTY": {
+        "NONE": {
+          "TITLE": "No payments yet",
+          "DESCRIPTION": "Lessons you buy will show up here"
+        },
+        "FILTERED": {
+          "TITLE": "No payments with this method",
+          "DESCRIPTION": "Try another filter"
+        }
+      },
+      "ERROR": {
+        "TITLE": "We couldn't load your payments",
+        "DESCRIPTION": "Something went wrong. Please try again in a moment.",
+        "RETRY": "Try again"
+      }
+    }
   }
 }

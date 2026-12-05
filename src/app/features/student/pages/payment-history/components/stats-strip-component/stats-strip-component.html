@@ -1,27 +1,20 @@
-<div class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 mb-9">
-  <app-stat-tile
-    icon="bootstrapStars"
-    variant="star"
-    [value]="stats().totalAmount"
-    label="إجمالي المدفوعات (جنيه)"
-    [compact]="true"
-  />
-  <app-stat-tile
-    icon="bootstrapMortarboardFill"
-    variant="purple"
-    [value]="stats().lessonsPurchased"
-    label="دروس مشتراة"
-  />
-  <app-stat-tile
-    icon="bootstrapCheckCircleFill"
-    variant="mint"
-    [value]="stats().activeLessons"
-    label="دروس نشطة"
-  />
-  <app-stat-tile
-    icon="bootstrapXCircleFill"
-    variant="coral"
-    [value]="stats().expiredLessons"
-    label="دروس منتهية"
-  />
+<div class="mb-9 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+  @for (tile of tiles; track tile.key) {
+    <div
+      class="rounded-20 border-border bg-surface flex flex-col gap-2 border p-6 shadow-[0_4px_16px_rgba(0,0,0,0.08)]"
+    >
+      <div class="mb-1 flex h-10 w-10 items-center justify-center rounded-xl" [class]="tile.iconBg">
+        <ng-icon class="text-lg" [class]="tile.iconColor" [name]="tile.icon" aria-hidden="true" />
+      </div>
+
+      <div
+        class="text-ink leading-none font-black tracking-[-1px]"
+        [class.text-4xl]="!tile.compact"
+        [class.text-[28px]]="tile.compact"
+      >
+        <span [appCountUp]="stats()[tile.key]"></span>
+      </div>
+      <div class="text-muted text-xs font-bold">{{ tile.labelKey | translate }}</div>
+    </div>
+  }
 </div>

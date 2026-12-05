@@ -1,15 +1,16 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, input, output } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { PaymentFilter, PaymentFilterCounts } from '../../../../models/payment-history.model';
 
 interface FilterChipConfig {
   key: PaymentFilter;
-  label: string;
+  labelKey: string;
 }
 
 @Component({
   selector: 'app-filter-chips',
-  imports: [DecimalPipe],
+  imports: [DecimalPipe, TranslatePipe],
   templateUrl: './filter-chips-component.html',
 })
 export class FilterChipsComponent {
@@ -17,10 +18,10 @@ export class FilterChipsComponent {
   readonly activeFilter = input<PaymentFilter>('ALL');
   readonly filterChange = output<PaymentFilter>();
 
-  readonly chips: FilterChipConfig[] = [
-    { key: 'ALL', label: 'الكل' },
-    { key: 'ONLINE', label: 'أونلاين' },
-    { key: 'CODE', label: 'كود' },
-    { key: 'TEACHER_GRANT', label: 'منح معلم' },
+  protected readonly chips: FilterChipConfig[] = [
+    { key: 'ALL', labelKey: 'PAYMENT.HISTORY.FILTERS.ALL' },
+    { key: 'ONLINE', labelKey: 'PAYMENT.HISTORY.FILTERS.ONLINE' },
+    { key: 'CODE', labelKey: 'PAYMENT.HISTORY.FILTERS.CODE' },
+    { key: 'TEACHER_GRANT', labelKey: 'PAYMENT.HISTORY.FILTERS.TEACHER_GRANT' },
   ];
 }
