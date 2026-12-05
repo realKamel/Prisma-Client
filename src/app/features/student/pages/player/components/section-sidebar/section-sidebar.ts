@@ -68,7 +68,9 @@ export class SectionSidebarComponent {
   public readonly itemSelected = output<Section>();
   public readonly justCompletedId = input<number | null>(null);
   public readonly bookmarkCount = input(0);
+  public readonly canAddBookmark = input(false);
   public readonly bookmarkSeek = output<number>();
+  public readonly bookmarkAdd = output<void>();
 
   protected readonly fx = lessonCelebration;
   protected readonly reducedMotion = prefersReducedMotion();

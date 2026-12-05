@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import {
   bootstrapBookmarkFill,
+  bootstrapBookmarkPlus,
   bootstrapCheckLg,
   bootstrapPencil,
   bootstrapPlayFill,
@@ -35,6 +36,7 @@ import { BookmarksState } from '../../bookmarks.state';
   viewProviders: [
     provideIcons({
       bootstrapBookmarkFill,
+      bootstrapBookmarkPlus,
       bootstrapCheckLg,
       bootstrapPencil,
       bootstrapPlayFill,
@@ -49,7 +51,10 @@ export class BookmarksPanelComponent {
   private readonly injector = inject(Injector);
 
   public readonly sectionTitle = input<string>('');
+  /** False when there is no playing video to bookmark (quiz, assignment, or a lecture without video). */
+  public readonly canAdd = input(false);
   public readonly seek = output<number>();
+  public readonly add = output<void>();
 
   protected readonly maxNoteLength = MAX_BOOKMARK_NOTE_LENGTH;
   protected readonly format = formatBookmarkTime;

@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   afterNextRender,
   Component,
@@ -12,11 +13,11 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import {
   bootstrapBookmarkFill,
-  bootstrapChevronLeft,
+  bootstrapExclamationTriangle,
   bootstrapFolder2Open,
+  bootstrapInbox,
   bootstrapInfoCircleFill,
   bootstrapJournalCheck,
   bootstrapLayersFill,
@@ -24,16 +25,16 @@ import {
   bootstrapTrophyFill,
   bootstrapXLg,
 } from '@ng-icons/bootstrap-icons';
-import { TOUR_KEYS, TourStep } from '../../../../core/models/tour.model';
-import { autoStartTour } from '../../../../core/services/tours/auto-start-tour';
-import { TourService } from '../../../../core/services/tours/tour.service';
-import { TourStepDirective } from '../../../../shared/directives/tour-step/tour-step.directive';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { NgmMotionDirective } from '@scripttype/ng-motion';
 import { toast } from 'ngx-sonner';
 import { switchMap } from 'rxjs';
+import { TOUR_KEYS, TourStep } from '../../../../core/models/tour.model';
+import { AuthStoreService } from '../../../../core/services/auth/auth-store.service';
 import { EnrollmentService } from '../../../../core/services/enrollment/enrollment.service';
+import { autoStartTour } from '../../../../core/services/tours/auto-start-tour';
+import { TourService } from '../../../../core/services/tours/tour.service';
 import {
   AssignmentSubmission,
   LessonPlayerResult,
@@ -49,8 +50,10 @@ import {
   pageEntranceInitial,
   sectionRevealEnter,
   sectionRevealTransition,
+  stateSwapTransition,
 } from '../../../../shared/animations/motion.animations';
-import { Breadcrumb } from '../../../../shared/models/navigation.model';
+import { BreadcrumbComponent } from '../../../../shared/components/breadcrumb/breadcrumb';
+import { TourStepDirective } from '../../../../shared/directives/tour-step/tour-step.directive';
 import { BookmarksState } from './bookmarks.state';
 import { AboutTabComponent } from './components/about-tab/about-tab';
 import { AssignmentTab } from './components/assignment-tab/assignment-tab';
@@ -60,11 +63,10 @@ import {
   LessonExtrasComponent,
 } from './components/lesson-extras/lesson-extras';
 import { MaterialsTabComponent } from './components/materials-tab/materials-tab';
+import { buildWatermarkText } from './components/player-watermark/player-watermark';
 import { QuizTab } from './components/quiz-tab/quiz-tab';
 import { SectionSidebarComponent } from './components/section-sidebar/section-sidebar';
 import { VideoJsPlayerComponent } from './components/videojs-player/videojs-player';
-import { AuthStoreService } from '../../../../core/services/auth/auth-store.service';
-import { buildWatermarkText } from './components/player-watermark/player-watermark';
 
 interface TabDef {
   id: 'about' | 'materials';
@@ -83,20 +85,22 @@ type StageKind = 'lecture' | ExtraKind;
     SectionSidebarComponent,
     LessonExtrasComponent,
     MaterialsTabComponent,
-    RouterLink,
+    BreadcrumbComponent,
     VideoJsPlayerComponent,
     NgIcon,
+    NgTemplateOutlet,
     NgmMotionDirective,
     TranslatePipe,
-    TourStepDirective
+    TourStepDirective,
   ],
   templateUrl: './lesson-player.html',
   // One bookmarks list per lesson page, shared by the player, the sidebar panel and its badge.
   providers: [BookmarksState],
   viewProviders: [
     provideIcons({
-      bootstrapChevronLeft,
+      bootstrapExclamationTriangle,
       bootstrapFolder2Open,
+      bootstrapInbox,
       bootstrapInfoCircleFill,
       bootstrapTrophyFill,
       bootstrapXLg,
@@ -108,6 +112,7 @@ export class LessonPlayerPageComponent implements OnInit {
   private readonly enrollmentService = inject(EnrollmentService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly injector = inject(Injector);
+  private readonly translate = inject(TranslateService);
 
   protected readonly bookmarks = inject(BookmarksState);
   private readonly player = viewChild(VideoJsPlayerComponent);
@@ -123,9 +128,13 @@ export class LessonPlayerPageComponent implements OnInit {
   protected readonly activeSection = signal<Section | null>(null);
   protected readonly lesson = signal<LessonPlayerResult | null>(null);
   protected readonly materials = signal<Material[]>([]);
-  protected readonly breadcrumbs = signal<Breadcrumb[]>([]);
   protected readonly assignmentSubmission = signal<AssignmentSubmission | null>(null);
   protected readonly loadError = signal<boolean>(false);
+
+  protected readonly breadcrumbItems = computed(() => [
+    { labelKey: 'LESSON_PLAYER.BREADCRUMB.LESSONS', link: '/lessons' },
+    { label: this.lesson()?.title ?? '' },
+  ]);
 
   private readonly activeStage = signal<StageKind>('lecture');
 
@@ -144,6 +153,7 @@ export class LessonPlayerPageComponent implements OnInit {
   protected readonly sectionRevealEnterInit = pageEntranceInitial;
   protected readonly sectionRevealAnimate = sectionRevealEnter;
   protected readonly sectionRevealTransition = sectionRevealTransition;
+  protected readonly stateTransition = stateSwapTransition;
 
   protected readonly tabs: TabDef[] = [
     { id: 'about', labelKey: 'LESSON_PLAYER.TABS.ABOUT', icon: 'bootstrapInfoCircleFill' },
@@ -165,9 +175,9 @@ export class LessonPlayerPageComponent implements OnInit {
   protected readonly shownExtras = computed<LessonExtra[]>(() =>
     this.previewExtras()
       ? [
-        { kind: 'quiz', title: 'اختبر نفسك', isDone: false },
-        { kind: 'assignment', title: 'الواجب المنزلي', isDone: false },
-      ]
+          { kind: 'quiz', isDone: false },
+          { kind: 'assignment', isDone: false },
+        ]
       : this.extraItems(),
   );
 
@@ -236,20 +246,21 @@ export class LessonPlayerPageComponent implements OnInit {
     return section ? [section] : [];
   });
 
+  /** A bookmark needs a playing video, so only the lecture stage with a video allows it. */
+  protected readonly canAddBookmark = computed(
+    () => this.stage() === 'lecture' && !!this.activeSection()?.contentUrl,
+  );
+
   protected readonly extraItems = computed<LessonExtra[]>(() => {
     const lesson = this.lesson();
     if (!lesson) return [];
 
     const items: LessonExtra[] = [];
     if (lesson.quiz) {
-      items.push({ kind: 'quiz', title: 'اختبر نفسك', isDone: !!lesson.quiz.isAttempted });
+      items.push({ kind: 'quiz', isDone: !!lesson.quiz.isAttempted });
     }
     if (lesson.assignment) {
-      items.push({
-        kind: 'assignment',
-        title: 'الواجب المنزلي',
-        isDone: this.assignmentSubmission() !== null,
-      });
+      items.push({ kind: 'assignment', isDone: this.assignmentSubmission() !== null });
     }
     return items;
   });
@@ -266,7 +277,10 @@ export class LessonPlayerPageComponent implements OnInit {
       key: TOUR_KEYS.student.player,
       steps: () => this.tourSteps,
       ready: () =>
-        !!this.lesson() && !this.loadError() && this.stage() === 'lecture' && !this.showCelebration(),
+        !!this.lesson() &&
+        !this.loadError() &&
+        this.stage() === 'lecture' &&
+        !this.showCelebration(),
       onReady: () => this.tourPreview.set(true),
       onSkip: () => this.tourPreview.set(false),
     });
@@ -281,6 +295,10 @@ export class LessonPlayerPageComponent implements OnInit {
   }
 
   protected retry(): void {
+    this.lesson.set(null);
+    this.activeSection.set(null);
+    this.materials.set([]);
+    this.assignmentSubmission.set(null);
     this.loadLesson();
   }
 
@@ -297,12 +315,6 @@ export class LessonPlayerPageComponent implements OnInit {
 
         const extractedMaterials: Material[] = [...(res?.materials ?? [])];
         this.materials.set(extractedMaterials);
-
-        this.breadcrumbs.set([
-          { label: 'الرئيسية', url: '/home' },
-          { label: 'مكتبة الدروس', url: '/lessons' },
-          { label: res?.title ?? '' },
-        ]);
 
         const sections = res?.sections ?? [];
         const current = sections.find((s) => !s.isCompleted) ?? sections[0] ?? null;
@@ -425,18 +437,18 @@ export class LessonPlayerPageComponent implements OnInit {
     this.justCompletedTimer = setTimeout(() => this.justCompletedSectionId.set(null), 1600);
 
     if (!isLast) {
-      toast.success('أحسنت! أنهيت هذه المحاضرة');
+      toast.success(this.translate.instant('LESSON_PLAYER.TOAST.SECTION_DONE'));
       return;
     }
 
     if (lesson.quiz && lesson.assignment) {
-      toast.success('أنهيت كل المحاضرات! الاختبار والواجب متاحان الآن');
+      toast.success(this.translate.instant('LESSON_PLAYER.TOAST.ALL_DONE_QUIZ_ASSIGNMENT'));
     } else if (lesson.quiz) {
-      toast.success('أنهيت كل المحاضرات! الاختبار متاح الآن');
+      toast.success(this.translate.instant('LESSON_PLAYER.TOAST.ALL_DONE_QUIZ'));
     } else if (lesson.assignment) {
-      toast.success('أنهيت كل المحاضرات! الواجب متاح الآن');
+      toast.success(this.translate.instant('LESSON_PLAYER.TOAST.ALL_DONE_ASSIGNMENT'));
     } else {
-      toast.success('أنهيت كل محاضرات الفصل، أحسنت');
+      toast.success(this.translate.instant('LESSON_PLAYER.TOAST.ALL_DONE'));
     }
   }
 
@@ -460,7 +472,7 @@ export class LessonPlayerPageComponent implements OnInit {
 
     const isReachable = item.isCompleted || itemIndex === nextRequiredIndex;
     if (!isReachable) {
-      toast.warning('أكمل المحاضرة الحالية أولاً');
+      toast.warning(this.translate.instant('LESSON_PLAYER.TOAST.FINISH_CURRENT'));
       return;
     }
 
@@ -471,7 +483,7 @@ export class LessonPlayerPageComponent implements OnInit {
 
   protected onExtraSelected(kind: ExtraKind): void {
     if (!this.allSectionsCompleted()) {
-      toast.warning('أكمل جميع محاضرات الفصل أولاً لفتح هذا القسم');
+      toast.warning(this.translate.instant('LESSON_PLAYER.TOAST.FINISH_ALL_FIRST'));
       return;
     }
     this.activeStage.set(kind);
@@ -484,6 +496,15 @@ export class LessonPlayerPageComponent implements OnInit {
     const seek = () => this.player()?.seekTo(seconds);
     if (this.player()) seek();
     else afterNextRender(seek, { injector: this.injector });
+  }
+
+  protected onBookmarkAdd(): void {
+    const player = this.player();
+    if (!player || this.bookmarks.isFull()) return;
+
+    this.bookmarks.add(Math.floor(player.getCurrentTime()??0)).subscribe((ok) => {
+      if (!ok) toast.error(this.translate.instant('BOOKMARKS.ERRORS.GENERIC'));
+    });
   }
 
   protected setTab(tab: TabDef): void {

@@ -1,38 +1,56 @@
 <main class="relative min-h-dvh overflow-clip p-4 text-start sm:p-6 lg:p-8">
-  @if (loadError()) {
-    <div class="flex flex-col items-center justify-center gap-4 py-24 text-center">
-      <p class="text-ink text-lg font-bold">حدث خطأ أثناء تحميل الدرس</p>
-      <p class="text-muted text-sm">تحقق من اتصالك بالإنترنت وحاول مرة أخرى</p>
-      <button
-        (click)="retry()"
-        class="bg-primary rounded-full px-6 py-2 text-sm font-bold text-white"
+  <!-- Shared empty card. Context: the key prefix, e.g. LESSON_PLAYER.EMPTY.NO_VIDEO -->
+  <ng-template
+    #emptyCard
+    let-key
+  >
+    <div
+      class="bg-surface border-border rounded-card mb-6 flex flex-col items-center gap-4 border p-6 text-center shadow-sm md:p-8"
+    >
+      <div
+        class="rounded-20 text-primary-light flex size-16 items-center justify-center bg-[rgba(var(--color-primary-rgb),0.1)]"
       >
-        إعادة المحاولة
+        <ng-icon
+          name="bootstrapInbox"
+          class="text-2xl"
+          aria-hidden="true"
+        />
+      </div>
+      <h2 class="text-ink text-lg font-black">{{ key + '.TITLE' | translate }}</h2>
+      <p class="text-muted max-w-md text-sm leading-relaxed">
+        {{ key + '.DESCRIPTION' | translate }}
+      </p>
+    </div>
+  </ng-template>
+
+  @if (loadError()) {
+    <div
+      role="alert"
+      class="bg-surface border-coral rounded-card mx-auto my-12 flex max-w-xl flex-col items-center gap-4 border p-6 text-center shadow-sm md:p-8"
+      ngmMotion
+      [initial]="{ opacity: 0, scale: 0.96 }"
+      [animate]="{ opacity: 1, scale: 1 }"
+      [transition]="stateTransition"
+    >
+      <ng-icon
+        name="bootstrapExclamationTriangle"
+        class="text-coral text-4xl"
+        aria-hidden="true"
+      />
+      <h2 class="text-ink text-lg font-black">{{ 'LESSON_PLAYER.ERROR.TITLE' | translate }}</h2>
+      <p class="text-muted max-w-md text-sm leading-relaxed">
+        {{ 'LESSON_PLAYER.ERROR.DESCRIPTION' | translate }}
+      </p>
+      <button
+        type="button"
+        class="fp-btn w-auto! px-6 py-2"
+        (click)="retry()"
+      >
+        {{ 'LESSON_PLAYER.ERROR.RETRY' | translate }}
       </button>
     </div>
   } @else if (lesson()) {
-    <nav
-      class="text-muted mb-6 flex items-center gap-2 text-sm whitespace-nowrap"
-      aria-label="مسار التنقل"
-    >
-      @for (crumb of breadcrumbs(); track $index; let last = $last) {
-        @if (!last && crumb.url) {
-          <a
-            [routerLink]="crumb.url"
-            class="hover:text-ink-subtle transition-colors"
-            >{{ crumb.label }}</a
-          >
-          <span
-            class="text-xs"
-            aria-hidden="true"
-          >
-            <ng-icon name="bootstrapChevronLeft"></ng-icon>
-          </span>
-        } @else {
-          <span class="text-ink font-semibold">{{ crumb.label }}</span>
-        }
-      }
-    </nav>
+    <app-breadcrumb [items]="breadcrumbItems()" />
 
     <header class="mb-6 opacity-100 transition-opacity duration-500">
       <h1
@@ -55,7 +73,9 @@
           class="bg-border h-1 w-1 rounded-full"
           aria-hidden="true"
         ></span>
-        <span class="text-muted">صلاحية الدرس: {{ lesson()?.validityDays }} يوم</span>
+        <span class="text-muted">{{
+          'LESSON_PLAYER.HEADER.VALIDITY' | translate: { days: lesson()?.validityDays }
+        }}</span>
 
         @if (lesson()?.isEnrollmentCompleted) {
           <span
@@ -65,7 +85,7 @@
             [transition]="fx.badgePop.transition"
             class="text-mint inline-flex items-center gap-1 rounded-full bg-[rgba(78,203,141,0.12)] px-3 py-1 text-xs font-bold"
           >
-            تم إكمال هذا الدرس
+            {{ 'LESSON_PLAYER.HEADER.COMPLETED' | translate }}
           </span>
         }
       </div>
@@ -115,18 +135,20 @@
                   (sectionCompleted)="onSectionCompleted()"
                 ></app-videojs-player>
               } @else {
-                <div
-                  class="bg-surface border-border text-muted mb-6 flex aspect-video w-full items-center justify-center rounded-2xl border text-sm"
-                >
-                  مفيش فيديو للفصل، شوف المواد المرفقة
-                </div>
+                <ng-container
+                  *ngTemplateOutlet="
+                    emptyCard;
+                    context: { $implicit: 'LESSON_PLAYER.EMPTY.NO_VIDEO' }
+                  "
+                />
               }
             } @empty {
-              <div
-                class="bg-surface border-border text-muted mb-6 flex aspect-video w-full items-center justify-center rounded-2xl border text-sm"
-              >
-                لا توجد محاضرات في هذا الفصل حالياً
-              </div>
+              <ng-container
+                *ngTemplateOutlet="
+                  emptyCard;
+                  context: { $implicit: 'LESSON_PLAYER.EMPTY.NO_SECTIONS' }
+                "
+              />
             }
           }
         }
@@ -164,9 +186,10 @@
             }
 
             <button
+              type="button"
               (click)="dismissCelebration()"
               class="text-muted hover:text-ink absolute end-3 top-3 rounded-full p-1.5 transition-colors"
-              aria-label="إغلاق"
+              [attr.aria-label]="'LESSON_PLAYER.CELEBRATION.CLOSE' | translate"
             >
               <ng-icon name="bootstrapXLg"></ng-icon>
             </button>
@@ -180,8 +203,10 @@
             >
               <ng-icon name="bootstrapTrophyFill"></ng-icon>
             </div>
-            <h3 class="text-ink mb-1 text-lg font-black">مبروك! أنهيت هذا الدرس بالكامل</h3>
-            <p class="text-muted text-sm">أكملت كل المحاضرات ومتطلبات الدرس، أحسنت</p>
+            <h3 class="text-ink mb-1 text-lg font-black">
+              {{ 'LESSON_PLAYER.CELEBRATION.TITLE' | translate }}
+            </h3>
+            <p class="text-muted text-sm">{{ 'LESSON_PLAYER.CELEBRATION.DESCRIPTION' | translate }}</p>
           </div>
         }
       </div>
@@ -198,7 +223,9 @@
             [activeItemId]="activeSection()?.id ?? null"
             [lectureActive]="stage() === 'lecture'"
             [bookmarkCount]="bookmarks.count()"
+            [canAddBookmark]="canAddBookmark()"
             (bookmarkSeek)="onBookmarkSeek($event)"
+            (bookmarkAdd)="onBookmarkAdd()"
           >
           </app-section-sidebar>
 
@@ -275,14 +302,29 @@
               ></app-about-tab>
             }
             @case ('materials') {
-              <app-materials-tab [materialsList]="materials()"></app-materials-tab>
+              @if (materials().length > 0) {
+                <app-materials-tab [materialsList]="materials()"></app-materials-tab>
+              } @else {
+                <ng-container
+                  *ngTemplateOutlet="
+                    emptyCard;
+                    context: { $implicit: 'LESSON_PLAYER.EMPTY.MATERIALS' }
+                  "
+                />
+              }
             }
           }
         </div>
       </div>
     </div>
   } @else {
-    <div class="animate-pulse">
+    <div
+      class="animate-pulse"
+      role="status"
+      aria-busy="true"
+    >
+      <span class="sr-only">{{ 'LESSON_PLAYER.LOADING' | translate }}</span>
+
       <div class="mb-6 flex items-center gap-2">
         <div class="bg-border h-4 w-16 rounded"></div>
         <div class="bg-border h-3 w-3 rounded"></div>

@@ -1,5 +1,4 @@
 import { Component, inject, input, OnInit, signal } from '@angular/core';
-
 import { Router, RouterLink } from '@angular/router';
 import {
   bootstrapEye,
@@ -8,6 +7,7 @@ import {
   bootstrapTrophyFill,
 } from '@ng-icons/bootstrap-icons';
 import { NgIcon, provideIcons } from '@ng-icons/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { Quiz } from '../../../../../../domain/lessons/models/Lesson-player.model';
 
 export interface QuizDetails {
@@ -19,7 +19,7 @@ export interface QuizDetails {
 
 @Component({
   selector: 'app-quiz-tab',
-  imports: [RouterLink, NgIcon],
+  imports: [RouterLink, NgIcon, TranslatePipe],
   templateUrl: './quiz-tab.html',
   viewProviders: [
     provideIcons({
@@ -32,13 +32,11 @@ export interface QuizDetails {
 })
 export class QuizTab implements OnInit {
   readonly lessonId = input<string | number>();
-  // @Input() quiz!: Quiz | null;
   readonly quiz = input<Quiz>();
   private router = inject(Router);
 
   protected readonly isQuizCompleted = signal(false);
   protected readonly isLoading = signal(false);
-  protected readonly btnText = signal('ابدأ الاختبار التقييمي الآن');
 
   ngOnInit(): void {
     if (this.quiz()?.isAttempted) {
@@ -48,7 +46,6 @@ export class QuizTab implements OnInit {
 
   startQuiz(): void {
     this.isLoading.set(true);
-    this.btnText.set('جاري التحميل...');
     this.router.navigate(['/quizzes', this.quiz()?.id]);
   }
 }

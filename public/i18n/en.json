@@ -1003,7 +1003,108 @@
       "CONTENTS": "Lesson contents",
       "BOOKMARKS": "My bookmarks",
       "SHOW_BOOKMARKS": "Show my bookmarks",
-      "SHOW_SECTIONS": "Show lesson contents"
+      "SHOW_SECTIONS": "Show lesson contents",
+      "PROGRESS": "Your progress in this lesson",
+      "PERCENT_DONE": "{{percent}} complete",
+      "VIDEO_LECTURE": "Video lecture"
+    },
+    "BREADCRUMB": {
+      "LESSONS": "Lessons library"
+    },
+    "LOADING": "Loading lesson...",
+    "ERROR": {
+      "TITLE": "We couldn't load this lesson",
+      "DESCRIPTION": "Check your internet connection and try again",
+      "RETRY": "Try again"
+    },
+    "HEADER": {
+      "VALIDITY": "Lesson validity: {{days}} days",
+      "COMPLETED": "You've completed this lesson"
+    },
+    "EMPTY": {
+      "NO_SECTIONS": {
+        "TITLE": "No lectures in this lesson yet",
+        "DESCRIPTION": "They'll show up here once the teacher adds them"
+      },
+      "NO_VIDEO": {
+        "TITLE": "No video for this lecture",
+        "DESCRIPTION": "Check the attached materials"
+      },
+      "MATERIALS": {
+        "TITLE": "No materials attached",
+        "DESCRIPTION": "Learning materials will show up here once they're added to the lesson"
+      }
+    },
+    "CELEBRATION": {
+      "CLOSE": "Close",
+      "TITLE": "Congratulations! You finished the whole lesson",
+      "DESCRIPTION": "You completed every lecture and requirement. Well done!"
+    },
+    "TOAST": {
+      "SECTION_DONE": "Well done! You finished this lecture",
+      "ALL_DONE_QUIZ_ASSIGNMENT": "You finished all lectures! The quiz and assignment are now open",
+      "ALL_DONE_QUIZ": "You finished all lectures! The quiz is now open",
+      "ALL_DONE_ASSIGNMENT": "You finished all lectures! The assignment is now open",
+      "ALL_DONE": "You finished all the lectures. Well done!",
+      "FINISH_CURRENT": "Finish the current lecture first",
+      "FINISH_ALL_FIRST": "Finish all lectures first to unlock this section"
+    },
+    "EXTRAS": {
+      "QUIZ": {
+        "TITLE": "Test yourself",
+        "LABEL": "Assessment quiz"
+      },
+      "ASSIGNMENT": {
+        "TITLE": "Homework",
+        "LABEL": "Homework assignment"
+      }
+    },
+    "MATERIALS": {
+      "DOWNLOAD": "Download"
+    },
+    "QUIZ": {
+      "TITLE": "Lecture assessment quiz",
+      "DESCRIPTION": "This quiz measures how well you understood the lesson",
+      "QUESTIONS": "Questions",
+      "TIME": "Time allowed",
+      "MINUTES_SHORT": "{{count}} min",
+      "PASSING_SCORE": "Exam score",
+      "START": "Start the quiz now",
+      "LOADING": "Loading...",
+      "ATTEMPTS": "Attempts allowed: one attempt per student",
+      "COMPLETED_BADGE": "Quiz completed",
+      "ALREADY_SOLVED": "You've already taken this exam",
+      "REVIEW": "Review the model answers"
+    },
+    "ASSIGNMENT": {
+      "TITLE": "Lesson assignment",
+      "INSTRUCTIONS": "Solve the problems in the lecture file on paper, then take a clear photo of your solution and upload it as a PDF or clear images for the teacher to review and grade.",
+      "DEADLINE": "Deadline: {{date}}",
+      "FILE": {
+        "TITLE": "Assignment file",
+        "HINT": "Click to open the file in a new window"
+      },
+      "UPLOAD": {
+        "TITLE": "Drag and drop your solution file here",
+        "BROWSE_HINT": "or click to pick a file from your device using the",
+        "BROWSE_LINK": "file browser",
+        "MAX_SIZE": "Maximum file size: {{size}} MB",
+        "CHANGE_HINT": "Click or drag a new file to change your selection"
+      },
+      "SUBMIT": "Submit the assignment for review",
+      "SUBMITTING": "Submitting...",
+      "SUBMITTED": "File submitted successfully",
+      "GRADE": "Assignment grade",
+      "EDIT": "Edit",
+      "LOCKED": "The deadline has passed, so the uploaded file can't be changed",
+      "NOTES": "Teacher's notes",
+      "TOAST": {
+        "FILE_UNAVAILABLE": "The assignment file isn't available right now",
+        "UNSUPPORTED_TYPE": "Unsupported file type. Allowed: PDF, JPG or PNG",
+        "TOO_LARGE": "The file is too large. Maximum is {{size}} MB",
+        "SUBMIT_FAILED": "Something went wrong while submitting. Please try again",
+        "DELETE_FAILED": "We couldn't delete the uploaded file. Please try again"
+      }
     }
   },
   "BOOKMARKS": {
@@ -1017,7 +1118,9 @@
     "PANEL": {
       "FOR_LECTURE": "Bookmarks in this lecture",
       "EMPTY": "No bookmarks in this lecture yet.",
-      "EMPTY_HINT": "Press the bookmark icon in the player bar to save a moment."
+      "EMPTY_HINT": "Press the bookmark icon in the player bar to save a moment.",
+      "ADD": "Add bookmark here",
+      "LOADING": "Loading bookmarks..."
     },
     "NOTE_PLACEHOLDER": "Optional note",
     "NO_NOTE": "No note",

@@ -51,18 +51,8 @@
           class="flex items-center"
           aria-hidden="true"
         ></ng-icon>
-        تحميل
+        {{ 'LESSON_PLAYER.MATERIALS.DOWNLOAD' | translate }}
       </a>
-    </div>
-  } @empty {
-    <div
-      class="text-muted border-border bg-surface flex items-center justify-center gap-3 rounded-2xl border border-dashed py-8 text-center text-2xl"
-    >
-      <ng-icon
-        name="bootstrapFolderX"
-        aria-hidden="true"
-      ></ng-icon>
-      <p class="text-muted text-sm">لا توجد مواد تعليمية مرفقة بهذا الدرس حاليًا.</p>
     </div>
   }
 </div>
