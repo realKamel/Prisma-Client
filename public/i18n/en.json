@@ -1539,5 +1539,136 @@
         "ACTION": "Show all"
       }
     }
+  },
+  "TEACHER": {
+    "LIST": {
+      "LOADING": "Loading teachers",
+      "BREADCRUMB": {
+        "HOME": "Home",
+        "TEACHERS": "Teachers"
+      },
+      "TITLE": "Our top teachers",
+      "COUNT": "{{count}} teachers on the platform",
+      "RESULTS": "{{count}} results",
+      "SEARCH": {
+        "PLACEHOLDER": "Search for a teacher or subject"
+      },
+      "FILTERS": {
+        "LABEL": "Filter teachers",
+        "ALL": "All",
+        "FEATURED": "Featured",
+        "MY_YEAR": "Teaches my year"
+      },
+      "ERROR": {
+        "TITLE": "Something went wrong",
+        "DESCRIPTION": "Check your internet connection and try again.",
+        "RETRY": "Try again"
+      },
+      "EMPTY": {
+        "TITLE": "No teachers yet",
+        "DESCRIPTION": "Teachers will show up here once they're added."
+      },
+      "NO_MATCH": {
+        "TITLE": "No matching teachers",
+        "DESCRIPTION": "Try a different search or remove the filter.",
+        "ACTION": "Clear search and filter"
+      }
+    },
+    "CARD": {
+      "TEACHES_MY_YEAR": "Teaches your year",
+      "FEATURED": "Featured",
+      "LESSON_ONE": "lesson",
+      "LESSON_MANY": "lessons",
+      "YEARS_SEPARATOR": ", ",
+      "YEARS_MORE": "and {{count}} more",
+      "VIEW_PROFILE": "View profile",
+      "VIEW_PROFILE_OF": "View the profile of {{name}}"
+    },
+    "PROFILE": {
+      "LOADING": "Loading profile",
+      "LESSON_CARD": {
+        "SECTIONS": "{{count}} sections",
+        "STUDENTS": "{{count}} students",
+        "FREE": "Free",
+        "VIEW": "View lesson"
+      },
+      "BREADCRUMB": {
+        "HOME": "Home",
+        "TEACHERS": "Teachers"
+      },
+      "ERROR": {
+        "TITLE": "Something went wrong",
+        "DESCRIPTION": "We couldn't load this profile right now. Please try again.",
+        "RETRY": "Try again",
+        "BACK": "Back to teachers"
+      },
+      "EMPTY": {
+        "TITLE": "We couldn't find this teacher",
+        "DESCRIPTION": "The profile may be unavailable or may have been removed.",
+        "ACTION": "Browse teachers"
+      },
+      "HERO": {
+        "FEATURED": "Featured",
+        "BROWSE": "Browse lessons",
+        "CONTACT": "Contact the teacher"
+      },
+      "STATS": {
+        "LABEL": "Statistics",
+        "STUDENTS": "Students",
+        "LESSONS": "Lessons",
+        "EXPERIENCE": "Years of experience",
+        "YEARS": "Academic years"
+      },
+      "ANNOUNCEMENT": {
+        "UNTIL": "Available until {{date}}",
+        "CLOSE": "Close announcement"
+      },
+      "YEARS": {
+        "TITLE": "Academic years"
+      },
+      "LESSONS": {
+        "TITLE": "Latest lessons",
+        "VIEW_ALL": "View all lessons"
+      },
+      "HOW": {
+        "TITLE": "How to start"
+      },
+      "STEPS": {
+        "AUTH": {
+          "TITLE": "Create your account",
+          "TEXT": "Sign in or create a new account to subscribe to lessons and contact the teacher.",
+          "LOGIN": "Sign in",
+          "REGISTER": "Create account"
+        },
+        "CHOOSE": {
+          "TITLE": "Choose a lesson",
+          "TEXT": "Browse the teacher's lessons and pick the one that fits your school year."
+        },
+        "SUBSCRIBE": {
+          "TITLE": "Subscribe to the lesson",
+          "TEXT": "Pay online or redeem a lesson code."
+        },
+        "START": {
+          "TITLE": "Start learning",
+          "TEXT": "Watch the sections in order, take the quiz and track your progress."
+        }
+      },
+      "ABOUT": {
+        "TITLE": "About the teacher"
+      },
+      "CONTACT": {
+        "TITLE": "Get in touch",
+        "START_CHAT": "Start a chat with the teacher",
+        "PLATFORMS": {
+          "WHATSAPP": "WhatsApp",
+          "TELEGRAM": "Telegram",
+          "YOUTUBE": "YouTube",
+          "FACEBOOK": "Facebook",
+          "INSTAGRAM": "Instagram",
+          "TIKTOK": "TikTok",
+          "WEBSITE": "Website"
+        }
+      }
+    }
   }
 }

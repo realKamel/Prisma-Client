@@ -34,7 +34,7 @@ type CardMode = 'photo' | 'cutout' | 'none';
 /** TODO: add `imageKind?: 'photo' | 'cutout' | null` to the Teacher model, then drop this intersection. */
 // type TeacherWithImageKind = Teacher & { imageKind?: 'photo' | 'cutout' | null };
 
-/** Years named on the card before collapsing into "و٤ أخرى". */
+/** Years named on the card before collapsing into "+N more". */
 const MAX_SHOWN_YEARS = 2;
 
 /** Length of the lessons-number count-up. */
@@ -110,13 +110,16 @@ interface CardArt {
 })
 export class TeacherCardComponent {
   public readonly tourAnchor = input<string | null>(null);
-  
+
   public readonly teacher = input.required<Teacher>();
   public readonly isLoggedIn = input<boolean>(false);
   public readonly studentCurrentYear = input<StudentCurrentYear>(null);
 
   public readonly viewProfile = output<Teacher>();
   public readonly viewLessons = output<Teacher>();
+
+  /** Set when the picture fails to load, so the card falls back to the monogram design. */
+  protected readonly imageError = signal(false);
 
   /** Stable per-teacher number, used to vary the background slightly from card to card. */
   private readonly seed = computed(() => hash(String(this.teacher().id)));
@@ -137,7 +140,7 @@ export class TeacherCardComponent {
     // if (!t.imageUrl) return 'none';
     // Safe default: anything not explicitly flagged as a cutout renders as a full photo.
     // return t.imageKind === 'cutout' ? 'cutout' : 'photo';
-    if(!this.teacher().imageUrl) return 'none';
+    if (!this.teacher().imageUrl?.trim() || this.imageError()) return 'none';
     return 'photo';
   });
 
@@ -257,8 +260,9 @@ export class TeacherCardComponent {
     String(this.countingLessons() ?? this.teacher().lessonsCount ?? 0).padStart(2, '0'),
   );
 
-  protected readonly lessonsUnit = computed(() =>
-    this.teacher().lessonsCount === 1 ? 'درس' : 'دروس',
+  /** Translation key, since ngx-translate has no plurals. */
+  protected readonly lessonsUnitKey = computed(() =>
+    this.teacher().lessonsCount === 1 ? 'TEACHER.CARD.LESSON_ONE' : 'TEACHER.CARD.LESSON_MANY',
   );
 
   // --- Count-up -------------------------------------------------------------

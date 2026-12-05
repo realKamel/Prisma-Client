@@ -6,11 +6,17 @@
 >
   @if (isLoading()) {
     <!-- ── Loading skeleton ─────────────────────────────────────────── -->
-    <div
-      class="flex flex-col gap-7"
-      aria-busy="true"
-      aria-label="جاري تحميل الملف الشخصي"
-    >
+    <div class="flex flex-col gap-7" role="status" aria-busy="true">
+      <span class="sr-only">{{ 'TEACHER.PROFILE.LOADING' | translate }}</span>
+
+      <div class="flex animate-pulse items-center gap-2">
+        <div class="bg-surface border-border h-4 w-16 rounded border"></div>
+        <span class="text-muted text-xs">/</span>
+        <div class="bg-surface border-border h-4 w-20 rounded border"></div>
+        <span class="text-muted text-xs">/</span>
+        <div class="bg-surface border-border h-4 w-32 rounded border"></div>
+      </div>
+
       <div class="bg-surface-subtle border-border min-h-80 animate-pulse rounded-3xl border"></div>
       <div
         class="bg-surface border-border mx-5 -mt-13 h-18 animate-pulse rounded-2xl border sm:mx-12"
@@ -24,32 +30,32 @@
   } @else if (error()) {
     <!-- ── Error state ──────────────────────────────────────────────── -->
     <div
-      class="bg-surface border-border mx-auto w-full max-w-lg overflow-hidden rounded-3xl border"
+      class="bg-surface border-coral/20 rounded-card mx-auto mt-12 w-full max-w-md border p-8 text-center"
+      role="alert"
     >
-      <div class="flex flex-col items-center gap-4 px-6 py-14 text-center">
-        <div
-          class="bg-coral/10 border-coral/25 flex h-16 w-16 items-center justify-center rounded-full border"
-        >
-          <ng-icon
-            name="bootstrapExclamationTriangleFill"
-            class="text-coral h-8 w-8"
-          ></ng-icon>
-        </div>
-        <p class="text-ink text-base font-bold">تعذّر تحميل الملف الشخصي</p>
-        <p class="text-muted text-center text-xs">{{ error() }}</p>
+      <ng-icon
+        name="bootstrapExclamationTriangleFill"
+        class="text-coral mb-3 block text-4xl"
+        aria-hidden="true"
+      ></ng-icon>
+      <h3 class="text-ink mb-2 text-lg font-bold">{{ 'TEACHER.PROFILE.ERROR.TITLE' | translate }}</h3>
+      <p class="text-muted mb-4 text-sm">{{ 'TEACHER.PROFILE.ERROR.DESCRIPTION' | translate }}</p>
+      <div class="flex flex-col items-center gap-3">
+        <button type="button" (click)="retry()" class="fp-btn w-auto! px-6 py-2">
+          {{ 'TEACHER.PROFILE.ERROR.RETRY' | translate }}
+        </button>
         <a
           routerLink="/teachers"
-          class="bg-primary mt-2 inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-sm font-bold text-white shadow-[0_6px_28px_var(--color-primary-glow)] transition-all hover:scale-[1.03] active:scale-[0.97]"
+          class="text-muted hover:text-ink inline-flex items-center gap-2 text-xs font-bold transition-colors"
         >
-          <ng-icon
-            name="bootstrapArrowLeft"
-            class="h-4 w-4"
-          ></ng-icon>
-          العودة إلى المدرسين
+          <ng-icon name="bootstrapArrowLeft" class="h-4 w-4 rtl:rotate-180" aria-hidden="true"></ng-icon>
+          {{ 'TEACHER.PROFILE.ERROR.BACK' | translate }}
         </a>
       </div>
     </div>
   } @else if (profile(); as p) {
+    <app-breadcrumb class="-mb-2 block" [items]="breadcrumbItems()"></app-breadcrumb>
+
     <!-- ── Hero ─────────────────────────────────────────────────────── -->
     <!--
       Phones: stacked, the square picture on top fading into the text.
@@ -64,12 +70,9 @@
         class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(255,255,255,0.16),transparent_60%)]"
         aria-hidden="true"
       ></div>
-      <div
-        class="hero-grain pointer-events-none absolute inset-0"
-        aria-hidden="true"
-      ></div>
+      <div class="hero-grain pointer-events-none absolute inset-0" aria-hidden="true"></div>
 
-      @if (p.imageUrl) {
+      @if (hasImage()) {
         <div
           class="hero-picture relative aspect-square w-full sm:absolute sm:inset-y-0 sm:end-0 sm:h-full sm:w-auto"
         >
@@ -78,36 +81,29 @@
             [src]="p.imageUrl"
             alt=""
             class="hero-picture-mask h-full w-full object-cover object-top"
+            (error)="imageError.set(true)"
           />
         </div>
       }
 
-      <div
-        class="hero-shine"
-        aria-hidden="true"
-      ></div>
+      <div class="hero-shine" aria-hidden="true"></div>
 
       <div
         class="relative z-10 flex flex-col justify-center gap-3.5 p-6 pb-12 sm:min-h-[22.5em] sm:gap-[0.8em] sm:p-[2.5em] sm:pb-[3em]"
-        [class]="p.imageUrl ? '-mt-14 sm:mt-0 sm:w-[calc(100%-21em)]' : 'sm:max-w-[40em]'"
+        [class]="hasImage() ? '-mt-14 sm:mt-0 sm:w-[calc(100%-21em)]' : 'sm:max-w-[40em]'"
       >
-        @if (p.featured || p.yearsOfExperience !== null) {
-          <div
-            class="enter flex flex-wrap gap-2 sm:gap-[0.6em]"
-            style="--d: 0"
-          >
-            @if (p.featured) {
-              <span
-                class="inline-flex items-center gap-1 rounded-full bg-amber-400 px-3 py-1 text-xs font-black text-black sm:px-[1em] sm:py-[0.35em] sm:text-[0.75em]"
-              >
-                <ng-icon
-                  name="bootstrapAwardFill"
-                  class="h-3 w-3 sm:h-[1em] sm:w-[1em]"
-                  aria-hidden="true"
-                ></ng-icon>
-                مميز
-              </span>
-            }
+        @if (p.featured) {
+          <div class="enter flex flex-wrap gap-2 sm:gap-[0.6em]" style="--d: 0">
+            <span
+              class="inline-flex items-center gap-1 rounded-full bg-amber-400 px-3 py-1 text-xs font-black text-black sm:px-[1em] sm:py-[0.35em] sm:text-[0.75em]"
+            >
+              <ng-icon
+                name="bootstrapAwardFill"
+                class="h-3 w-3 sm:h-[1em] sm:w-[1em]"
+                aria-hidden="true"
+              ></ng-icon>
+              {{ 'TEACHER.PROFILE.HERO.FEATURED' | translate }}
+            </span>
           </div>
         }
 
@@ -117,10 +113,7 @@
         >
           {{ fullName() }}
         </h1>
-        <p
-          class="enter text-lg font-bold text-white/90 sm:text-[1.5em]"
-          style="--d: 2"
-        >
+        <p class="enter text-lg font-bold text-white/90 sm:text-[1.5em]" style="--d: 2">
           {{ p.subject }}
         </p>
         @if (p.bio) {
@@ -140,7 +133,7 @@
             [routerLink]="['/teachers', p.id, 'lessons']"
             class="cta-ring inline-flex w-full items-center justify-center rounded-full bg-white px-6 py-3 text-sm font-black text-slate-900 transition-transform hover:scale-[1.03] active:scale-[0.97] sm:w-auto sm:px-[1.7em] sm:py-[0.85em] sm:text-[0.875em]"
           >
-            تصفح الدروس
+            {{ 'TEACHER.PROFILE.HERO.BROWSE' | translate }}
           </a>
           @if (p.canMessage) {
             <button
@@ -153,7 +146,7 @@
                 class="h-4 w-4 sm:h-[1.2em] sm:w-[1.2em]"
                 aria-hidden="true"
               ></ng-icon>
-              تواصل مع المدرس
+              {{ 'TEACHER.PROFILE.HERO.CONTACT' | translate }}
             </button>
           }
         </div>
@@ -164,10 +157,10 @@
     @if (stats().length > 0) {
       <section
         class="bg-surface border-border enter relative z-10 mx-5 -mt-13 flex rounded-2xl border py-3 shadow-[0_12px_32px_rgba(0,0,0,0.14)] sm:mx-12"
-        aria-label="إحصائيات"
+        [attr.aria-label]="'TEACHER.PROFILE.STATS.LABEL' | translate"
         style="--d: 5"
       >
-        @for (stat of stats(); track stat.label; let i = $index) {
+        @for (stat of stats(); track stat.labelKey; let i = $index) {
           <div
             class="enter border-border flex-1 border-s px-2 text-center first:border-s-0"
             [style.--d]="6 + i"
@@ -177,7 +170,7 @@
               [appCountUp]="stat.value"
               [duration]="1.6"
             ></div>
-            <div class="text-muted text-xs font-semibold sm:text-xs">{{ stat.label }}</div>
+            <div class="text-muted text-xs font-semibold">{{ stat.labelKey | translate }}</div>
           </div>
         }
       </section>
@@ -203,29 +196,26 @@
             class="grid size-9 shrink-0 place-items-center rounded-xl text-white"
             [style.background]="gradient()"
           >
-            <ng-icon
-              name="bootstrapMegaphoneFill"
-              class="h-4 w-4"
-              aria-hidden="true"
-            ></ng-icon>
+            <ng-icon name="bootstrapMegaphoneFill" class="h-4 w-4" aria-hidden="true"></ng-icon>
           </span>
           <div class="min-w-0 flex-1">
             <p class="text-ink text-sm leading-relaxed font-bold break-words">{{ a.text }}</p>
             @if (a.endsAt) {
-              <p class="text-muted mt-0.5 text-xs">متاح حتى {{ a.endsAt | date: 'mediumDate' }}</p>
+              <p class="text-muted mt-0.5 text-xs">
+                {{
+                  'TEACHER.PROFILE.ANNOUNCEMENT.UNTIL'
+                    | translate: { date: (a.endsAt | date: 'mediumDate') }
+                }}
+              </p>
             }
           </div>
           <button
             type="button"
             (click)="dismissAnnouncement()"
-            aria-label="إغلاق الإعلان"
+            [attr.aria-label]="'TEACHER.PROFILE.ANNOUNCEMENT.CLOSE' | translate"
             class="text-muted hover:text-ink hover:bg-surface-subtle -me-1 -mt-1 grid size-8 shrink-0 cursor-pointer place-items-center rounded-lg transition-colors"
           >
-            <ng-icon
-              name="bootstrapX"
-              class="h-4 w-4"
-              aria-hidden="true"
-            ></ng-icon>
+            <ng-icon name="bootstrapX" class="h-4 w-4" aria-hidden="true"></ng-icon>
           </button>
         </div>
       </aside>
@@ -233,24 +223,15 @@
 
     <!-- ── Academic years: a connected path ─────────────────────────── -->
     @if (p.academicYears.length > 0) {
-      <section
-        class="flex flex-col gap-3"
-        aria-labelledby="teacher-years-title"
-      >
-        <h2
-          id="teacher-years-title"
-          class="section-title reveal text-ink text-xl font-black"
-        >
-          السنوات الدراسية
+      <section class="flex flex-col gap-3" aria-labelledby="teacher-years-title">
+        <h2 id="teacher-years-title" class="section-title reveal text-ink text-xl font-black">
+          {{ 'TEACHER.PROFILE.YEARS.TITLE' | translate }}
         </h2>
         <ul
           class="-mx-4 flex [scrollbar-width:none] items-center overflow-x-auto px-4 py-2 sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden"
         >
           @for (year of p.academicYears; track year.id; let i = $index; let last = $last) {
-            <li
-              class="reveal flex shrink-0 items-center"
-              [style.--i]="i"
-            >
+            <li class="reveal flex shrink-0 items-center" [style.--i]="i">
               <div
                 class="group bg-surface border-border hover:border-border-focus flex items-center gap-3 rounded-2xl border py-2.5 ps-2.5 pe-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_12px_28px_rgba(0,0,0,0.16)]"
               >
@@ -258,11 +239,7 @@
                   class="grid size-10 shrink-0 place-items-center rounded-xl text-white transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6"
                   [style.background]="gradient()"
                 >
-                  <ng-icon
-                    name="bootstrapMortarboardFill"
-                    class="h-5 w-5"
-                    aria-hidden="true"
-                  ></ng-icon>
+                  <ng-icon name="bootstrapMortarboardFill" class="h-5 w-5" aria-hidden="true"></ng-icon>
                 </span>
                 <span class="text-ink text-sm font-bold whitespace-nowrap">{{ year.name }}</span>
               </div>
@@ -280,28 +257,21 @@
       </section>
     }
 
-    <!-- ── Lessons (your lesson card) ───────────────────────────────── -->
+    <!-- ── Lessons (hidden when the teacher has none) ───────────────── -->
     @if (lessons().length > 0) {
-      <section
-        id="lessons"
-        class="flex flex-col gap-3.5"
-        aria-labelledby="teacher-lessons-title"
-      >
+      <section id="lessons" class="flex flex-col gap-3.5" aria-labelledby="teacher-lessons-title">
         <div class="reveal flex items-center justify-between gap-3">
-          <h2
-            id="teacher-lessons-title"
-            class="section-title text-ink text-xl font-black"
-          >
-            أحدث الدروس
+          <h2 id="teacher-lessons-title" class="section-title text-ink text-xl font-black">
+            {{ 'TEACHER.PROFILE.LESSONS.TITLE' | translate }}
           </h2>
           <a
             [routerLink]="['/teachers', p.id, 'lessons']"
             class="text-primary-light hover:text-ink inline-flex items-center gap-1.5 text-sm font-bold transition-colors"
           >
-            عرض كل الدروس
+            {{ 'TEACHER.PROFILE.LESSONS.VIEW_ALL' | translate }}
             <ng-icon
               name="bootstrapArrowLeft"
-              class="h-4 w-4"
+              class="h-4 w-4 ltr:rotate-180"
               aria-hidden="true"
             ></ng-icon>
           </a>
@@ -321,21 +291,15 @@
     }
 
     <!-- ── How to start ─────────────────────────────────────────────── -->
-    <section
-      class="flex flex-col gap-3.5"
-      aria-labelledby="teacher-how-title"
-    >
-      <h2
-        id="teacher-how-title"
-        class="section-title reveal text-ink text-xl font-black"
-      >
-        كيف تبدأ؟
+    <section class="flex flex-col gap-3.5" aria-labelledby="teacher-how-title">
+      <h2 id="teacher-how-title" class="section-title reveal text-ink text-xl font-black">
+        {{ 'TEACHER.PROFILE.HOW.TITLE' | translate }}
       </h2>
       <ol
         class="grid gap-4"
         [class]="steps().length > 3 ? 'sm:grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-3'"
       >
-        @for (step of steps(); track step.title; let i = $index) {
+        @for (step of steps(); track step.titleKey; let i = $index) {
           <li
             class="reveal bg-surface border-border relative overflow-hidden rounded-2xl border p-5"
             [style.--i]="i"
@@ -350,14 +314,14 @@
               class="pop relative grid size-10 place-items-center rounded-xl text-white"
               [style.background]="gradient()"
             >
-              <ng-icon
-                [name]="step.icon"
-                class="h-5 w-5"
-                aria-hidden="true"
-              ></ng-icon>
+              <ng-icon [name]="step.icon" class="h-5 w-5" aria-hidden="true"></ng-icon>
             </span>
-            <h3 class="text-ink relative mt-3 text-base font-black">{{ step.title }}</h3>
-            <p class="text-muted relative mt-1 text-sm leading-relaxed">{{ step.text }}</p>
+            <h3 class="text-ink relative mt-3 text-base font-black">
+              {{ step.titleKey | translate }}
+            </h3>
+            <p class="text-muted relative mt-1 text-sm leading-relaxed">
+              {{ step.textKey | translate }}
+            </p>
             @if (step.needsAuth) {
               <div class="relative mt-4 flex flex-wrap gap-2">
                 <a
@@ -365,13 +329,13 @@
                   class="rounded-full px-4 py-2 text-xs font-black text-white transition-transform hover:scale-[1.04] active:scale-[0.97]"
                   [style.background]="gradient()"
                 >
-                  تسجيل الدخول
+                  {{ 'TEACHER.PROFILE.STEPS.AUTH.LOGIN' | translate }}
                 </a>
                 <a
                   routerLink="/register"
                   class="border-border text-ink hover:border-border-focus rounded-full border px-4 py-2 text-xs font-bold transition-colors"
                 >
-                  إنشاء حساب
+                  {{ 'TEACHER.PROFILE.STEPS.AUTH.REGISTER' | translate }}
                 </a>
               </div>
             }
@@ -382,13 +346,10 @@
 
     <!-- ── About + contact ──────────────────────────────────────────── -->
     @if (p.bio || p.canMessage || contactLinks().length > 0) {
-      <section
-        class="grid gap-5"
-        [class]="p.bio ? 'lg:grid-cols-[3fr_2fr]' : ''"
-      >
+      <section class="grid gap-5" [class]="p.bio ? 'lg:grid-cols-[3fr_2fr]' : ''">
         @if (p.bio) {
           <div class="reveal bg-surface border-border flex flex-col gap-3 rounded-3xl border p-6">
-            <h2 class="text-ink text-xl font-black">عن المدرس</h2>
+            <h2 class="text-ink text-xl font-black">{{ 'TEACHER.PROFILE.ABOUT.TITLE' | translate }}</h2>
             <p class="text-muted text-base leading-loose whitespace-pre-line">{{ p.bio }}</p>
           </div>
         }
@@ -399,7 +360,7 @@
             class="reveal bg-surface border-border flex flex-col gap-4 rounded-3xl border p-6"
             style="--i: 1"
           >
-            <h2 class="text-ink text-xl font-black">تواصل معي</h2>
+            <h2 class="text-ink text-xl font-black">{{ 'TEACHER.PROFILE.CONTACT.TITLE' | translate }}</h2>
 
             @if (p.canMessage) {
               <button
@@ -408,12 +369,8 @@
                 class="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-black text-white transition-transform hover:scale-[1.02] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-border-focus)] active:scale-[0.98]"
                 [style.background]="gradient()"
               >
-                <ng-icon
-                  name="bootstrapChatDotsFill"
-                  class="h-4 w-4"
-                  aria-hidden="true"
-                ></ng-icon>
-                ابدأ محادثة مع المدرس
+                <ng-icon name="bootstrapChatDotsFill" class="h-4 w-4" aria-hidden="true"></ng-icon>
+                {{ 'TEACHER.PROFILE.CONTACT.START_CHAT' | translate }}
               </button>
             }
 
@@ -426,12 +383,8 @@
                     rel="noopener noreferrer nofollow"
                     class="border-border bg-surface-subtle text-ink hover:border-border-focus inline-flex items-center gap-2 rounded-full border px-4 py-2 text-[13px] font-bold transition-all duration-200 hover:-translate-y-0.5"
                   >
-                    <ng-icon
-                      [name]="link.icon"
-                      class="h-4 w-4"
-                      aria-hidden="true"
-                    ></ng-icon>
-                    {{ link.label }}
+                    <ng-icon [name]="link.icon" class="h-4 w-4" aria-hidden="true"></ng-icon>
+                    {{ link.labelKey | translate }}
                   </a>
                 }
               </div>
@@ -440,5 +393,21 @@
         }
       </section>
     }
+  } @else {
+    <!-- ── Empty: no profile came back ──────────────────────────────── -->
+    <div
+      class="bg-surface border-border rounded-card mx-auto mt-12 w-full max-w-md border p-8 text-center"
+    >
+      <ng-icon
+        name="bootstrapInbox"
+        class="text-muted mb-3 block text-4xl"
+        aria-hidden="true"
+      ></ng-icon>
+      <h3 class="text-ink mb-2 text-lg font-bold">{{ 'TEACHER.PROFILE.EMPTY.TITLE' | translate }}</h3>
+      <p class="text-muted mb-4 text-sm">{{ 'TEACHER.PROFILE.EMPTY.DESCRIPTION' | translate }}</p>
+      <a routerLink="/teachers" class="fp-btn w-auto! px-6 py-2">
+        {{ 'TEACHER.PROFILE.EMPTY.ACTION' | translate }}
+      </a>
+    </div>
   }
 </div>

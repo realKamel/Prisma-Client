@@ -1,16 +1,16 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
-import { Router, RouterModule } from '@angular/router';
-import { NgIcon, provideIcons } from '@ng-icons/core';
+import { Router, RouterLink } from '@angular/router';
 import {
   bootstrapArrowLeft,
   bootstrapAwardFill,
   bootstrapChatDotsFill,
+  bootstrapCreditCardFill,
   bootstrapExclamationTriangleFill,
   bootstrapFacebook,
   bootstrapGlobe,
+  bootstrapInbox,
   bootstrapInstagram,
-  bootstrapCreditCardFill,
   bootstrapMegaphoneFill,
   bootstrapMortarboardFill,
   bootstrapPersonPlusFill,
@@ -22,8 +22,14 @@ import {
   bootstrapX,
   bootstrapYoutube,
 } from '@ng-icons/bootstrap-icons';
-// Adjust these two paths to your folder layout.
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { TranslatePipe } from '@ngx-translate/core';
+import {
+  BreadcrumbComponent,
+  BreadcrumbItem,
+} from '../../../../../shared/components/breadcrumb/breadcrumb';
 import { CountUpDirective } from '../../../../../shared/directives/count-up/count-up.directive';
+import { ImagePlaceholderDirective } from '../../../../../shared/directives/Image-placeholder/image-placeholder.directive';
 import {
   ContactPlatform,
   DEFAULT_PROFILE_COLOR,
@@ -32,22 +38,21 @@ import {
 } from '../../../../teacher/models/my-profile.model';
 import { ProfileLessonCardComponent } from './profile-lesson-card/profile-lesson-card';
 import { TeacherProfileStore } from './teacher-profile-store';
-import { ImagePlaceholderDirective } from '../../../../../shared/directives/Image-placeholder/image-placeholder.directive';
 
-const CONTACT_PLATFORMS: readonly { key: ContactPlatform; label: string; icon: string }[] = [
-  { key: 'whatsapp', label: 'واتساب', icon: 'bootstrapWhatsapp' },
-  { key: 'telegram', label: 'تيليجرام', icon: 'bootstrapTelegram' },
-  { key: 'youtube', label: 'يوتيوب', icon: 'bootstrapYoutube' },
-  { key: 'facebook', label: 'فيسبوك', icon: 'bootstrapFacebook' },
-  { key: 'instagram', label: 'إنستغرام', icon: 'bootstrapInstagram' },
-  { key: 'tiktok', label: 'تيك توك', icon: 'bootstrapTiktok' },
-  { key: 'website', label: 'الموقع', icon: 'bootstrapGlobe' },
+const CONTACT_PLATFORMS: readonly { key: ContactPlatform; labelKey: string; icon: string }[] = [
+  { key: 'whatsapp', labelKey: 'TEACHER.PROFILE.CONTACT.PLATFORMS.WHATSAPP', icon: 'bootstrapWhatsapp' },
+  { key: 'telegram', labelKey: 'TEACHER.PROFILE.CONTACT.PLATFORMS.TELEGRAM', icon: 'bootstrapTelegram' },
+  { key: 'youtube', labelKey: 'TEACHER.PROFILE.CONTACT.PLATFORMS.YOUTUBE', icon: 'bootstrapYoutube' },
+  { key: 'facebook', labelKey: 'TEACHER.PROFILE.CONTACT.PLATFORMS.FACEBOOK', icon: 'bootstrapFacebook' },
+  { key: 'instagram', labelKey: 'TEACHER.PROFILE.CONTACT.PLATFORMS.INSTAGRAM', icon: 'bootstrapInstagram' },
+  { key: 'tiktok', labelKey: 'TEACHER.PROFILE.CONTACT.PLATFORMS.TIKTOK', icon: 'bootstrapTiktok' },
+  { key: 'website', labelKey: 'TEACHER.PROFILE.CONTACT.PLATFORMS.WEBSITE', icon: 'bootstrapGlobe' },
 ];
 
 interface StartStep {
   icon: string;
-  title: string;
-  text: string;
+  titleKey: string;
+  textKey: string;
   /** Renders the sign-in / register buttons inside the step. */
   needsAuth?: boolean;
 }
@@ -55,8 +60,8 @@ interface StartStep {
 /** Only for visitors who aren't signed in; goes in front of the other steps. */
 const AUTH_STEP: StartStep = {
   icon: 'bootstrapPersonPlusFill',
-  title: 'سجّل حسابك',
-  text: 'سجّل دخولك أو أنشئ حسابًا جديدًا لتشترك في الدروس وتتواصل مع المدرس.',
+  titleKey: 'TEACHER.PROFILE.STEPS.AUTH.TITLE',
+  textKey: 'TEACHER.PROFILE.STEPS.AUTH.TEXT',
   needsAuth: true,
 };
 
@@ -64,18 +69,18 @@ const AUTH_STEP: StartStep = {
 const START_STEPS: readonly StartStep[] = [
   {
     icon: 'bootstrapSearch',
-    title: 'اختر الدرس',
-    text: 'تصفح دروس المدرس واختر ما يناسب سنتك الدراسية.',
+    titleKey: 'TEACHER.PROFILE.STEPS.CHOOSE.TITLE',
+    textKey: 'TEACHER.PROFILE.STEPS.CHOOSE.TEXT',
   },
   {
     icon: 'bootstrapCreditCardFill',
-    title: 'اشترك في الدرس',
-    text: 'ادفع أونلاين أو فعّل كود الدرس.',
+    titleKey: 'TEACHER.PROFILE.STEPS.SUBSCRIBE.TITLE',
+    textKey: 'TEACHER.PROFILE.STEPS.SUBSCRIBE.TEXT',
   },
   {
     icon: 'bootstrapPlayCircleFill',
-    title: 'ابدأ التعلم',
-    text: 'شاهد الأقسام بالترتيب وحل الاختبار وتابع تقدمك.',
+    titleKey: 'TEACHER.PROFILE.STEPS.START.TITLE',
+    textKey: 'TEACHER.PROFILE.STEPS.START.TEXT',
   },
 ];
 
@@ -117,7 +122,16 @@ function toHref(key: ContactPlatform, value: string | null | undefined): string 
 
 @Component({
   selector: 'app-teacher-profile',
-  imports: [RouterModule, NgIcon, DatePipe, ProfileLessonCardComponent, CountUpDirective, ImagePlaceholderDirective],
+  imports: [
+    RouterLink,
+    NgIcon,
+    DatePipe,
+    TranslatePipe,
+    BreadcrumbComponent,
+    ProfileLessonCardComponent,
+    CountUpDirective,
+    ImagePlaceholderDirective,
+  ],
   templateUrl: './teacher-profile.html',
   styleUrls: ['./teacher-profile.css'],
   viewProviders: [
@@ -125,11 +139,12 @@ function toHref(key: ContactPlatform, value: string | null | undefined): string 
       bootstrapArrowLeft,
       bootstrapAwardFill,
       bootstrapChatDotsFill,
+      bootstrapCreditCardFill,
       bootstrapExclamationTriangleFill,
       bootstrapFacebook,
       bootstrapGlobe,
+      bootstrapInbox,
       bootstrapInstagram,
-      bootstrapCreditCardFill,
       bootstrapMegaphoneFill,
       bootstrapMortarboardFill,
       bootstrapPersonPlusFill,
@@ -156,10 +171,20 @@ export class TeacherProfileComponent {
   protected readonly error = this.store.error;
   protected readonly lessons = this.store.lessons;
 
+  protected readonly imageError = signal(false);
+
   protected readonly fullName = computed(() => {
     const p = this.profile();
     return p ? `${p.firstName} ${p.secondName}` : '';
   });
+
+  protected readonly breadcrumbItems = computed<BreadcrumbItem[]>(() => [
+    { labelKey: 'TEACHER.PROFILE.BREADCRUMB.HOME', link: '/home' },
+    { labelKey: 'TEACHER.PROFILE.BREADCRUMB.TEACHERS', link: '/teachers' },
+    { label: this.fullName() },
+  ]);
+
+  protected readonly hasImage = computed(() => !!this.profile()?.imageUrl && !this.imageError());
 
   protected readonly gradient = computed(() =>
     profileGradient(this.profile()?.color ?? DEFAULT_PROFILE_COLOR),
@@ -176,14 +201,18 @@ export class TeacherProfileComponent {
     const p = this.profile();
     if (!p) return [];
 
-    const items: { label: string; value: number }[] = [];
-    if (p.totalStudents !== null) items.push({ label: 'طالب', value: p.totalStudents });
-    if (p.lessonsCount !== null) items.push({ label: 'درس', value: p.lessonsCount });
+    const items: { labelKey: string; value: number }[] = [];
+    if (p.totalStudents !== null) {
+      items.push({ labelKey: 'TEACHER.PROFILE.STATS.STUDENTS', value: p.totalStudents });
+    }
+    if (p.lessonsCount !== null) {
+      items.push({ labelKey: 'TEACHER.PROFILE.STATS.LESSONS', value: p.lessonsCount });
+    }
     if (p.yearsOfExperience !== null) {
-      items.push({ label: 'سنة خبرة', value: p.yearsOfExperience });
+      items.push({ labelKey: 'TEACHER.PROFILE.STATS.EXPERIENCE', value: p.yearsOfExperience });
     }
     if (p.academicYears.length > 0) {
-      items.push({ label: 'سنة دراسية', value: p.academicYears.length });
+      items.push({ labelKey: 'TEACHER.PROFILE.STATS.YEARS', value: p.academicYears.length });
     }
     return items;
   });
@@ -207,9 +236,9 @@ export class TeacherProfileComponent {
     const links = this.profile()?.links;
     if (!links) return [];
 
-    return CONTACT_PLATFORMS.flatMap(({ key, label, icon }) => {
+    return CONTACT_PLATFORMS.flatMap(({ key, labelKey, icon }) => {
       const href = toHref(key, links[key]);
-      return href ? [{ key, label, icon, href }] : [];
+      return href ? [{ key, labelKey, icon, href }] : [];
     });
   });
 
@@ -218,9 +247,14 @@ export class TeacherProfileComponent {
     effect(() => {
       const teacherId = this.id();
       untracked(() => {
+        this.imageError.set(false);
         if (teacherId) this.store.loadProfile(teacherId);
       });
     });
+  }
+
+  protected retry(): void {
+    this.store.loadProfile(this.id());
   }
 
   protected dismissAnnouncement(): void {

@@ -4,12 +4,31 @@
 >
   <!-- Cover, 16:9 -->
   <div class="relative aspect-video w-full shrink-0 overflow-hidden">
-      <img appImagePlaceholder
+    @if (hasImage()) {
+      <img
+        appImagePlaceholder
         [src]="lesson().imageThumbnailUrl"
         [alt]="lesson().title"
         loading="lazy"
         class="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+        (error)="imageError.set(true)"
       />
+    } @else {
+      <div
+        class="from-primary/90 to-primary absolute inset-0 flex items-center justify-center bg-linear-to-br"
+        [style.background]="gradient() || null"
+      >
+        <div
+          class="absolute inset-0 opacity-30 [background-image:radial-gradient(rgba(255,255,255,0.7)_1px,transparent_1px)] [background-size:16px_16px]"
+          aria-hidden="true"
+        ></div>
+        <span
+          class="relative flex size-14 items-center justify-center rounded-2xl bg-white/15 text-white/90 ring-1 ring-white/30 backdrop-blur-sm transition-transform duration-500 group-hover:scale-110"
+        >
+          <ng-icon name="bootstrapBookFill" class="text-2xl" aria-hidden="true"></ng-icon>
+        </span>
+      </div>
+    }
   </div>
 
   <div class="flex min-w-0 flex-1 flex-col gap-3 p-4 sm:p-5">
@@ -19,14 +38,14 @@
 
     <!-- Stats: a zero is never shown -->
     <ul class="text-muted flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-semibold">
-      @if (durationLabel()) {
+      @if (durationSeconds() > 0) {
         <li class="flex items-center gap-1.5">
           <ng-icon
             name="bootstrapClockFill"
             class="text-primary-light h-3.5 w-3.5"
             aria-hidden="true"
           ></ng-icon>
-          {{ durationLabel() }}
+          {{ durationSeconds() | duration: 'human' }}
         </li>
       }
       @if (lesson().sectionsCount > 0) {
@@ -36,7 +55,7 @@
             class="text-primary-light h-3.5 w-3.5"
             aria-hidden="true"
           ></ng-icon>
-          {{ lesson().sectionsCount }} أقسام
+          {{ 'TEACHER.PROFILE.LESSON_CARD.SECTIONS' | translate: { count: lesson().sectionsCount } }}
         </li>
       }
       @if (lesson().studentsCount > 0) {
@@ -46,7 +65,7 @@
             class="text-primary-light h-3.5 w-3.5"
             aria-hidden="true"
           ></ng-icon>
-          {{ lesson().studentsCount }} طالب
+          {{ 'TEACHER.PROFILE.LESSON_CARD.STUDENTS' | translate: { count: lesson().studentsCount } }}
         </li>
       }
     </ul>
@@ -54,7 +73,7 @@
     <div class="border-border mt-auto flex items-center justify-between gap-2 border-t pt-3">
       <span class="text-star text-base leading-none font-black tracking-tight">
         @if (isFree()) {
-          مجاني
+          {{ 'TEACHER.PROFILE.LESSON_CARD.FREE' | translate }}
         } @else {
           {{ lesson().money.amount | currency: lesson().money.currency }}
         }
@@ -62,10 +81,10 @@
       <span
         class="text-primary-light group-hover:text-ink flex items-center gap-2 text-xs font-bold transition-colors duration-200"
       >
-        عرض الدرس
+        {{ 'TEACHER.PROFILE.LESSON_CARD.VIEW' | translate }}
         <ng-icon
           name="bootstrapArrowLeft"
-          class="h-4 w-4 transition-transform duration-200 group-hover:-translate-x-1"
+          class="h-4 w-4 transition-transform duration-200 ltr:rotate-180 rtl:group-hover:-translate-x-1 ltr:group-hover:translate-x-1"
           aria-hidden="true"
         ></ng-icon>
       </span>

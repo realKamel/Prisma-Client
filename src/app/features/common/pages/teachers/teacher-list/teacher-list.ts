@@ -10,19 +10,33 @@ import {
 } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
-import { Router, RouterModule } from '@angular/router';
+import { Router } from '@angular/router';
+import {
+  bootstrapExclamationTriangle,
+  bootstrapInbox,
+  bootstrapMortarboardFill,
+  bootstrapSearch,
+} from '@ng-icons/bootstrap-icons';
 import { NgIcon, provideIcons } from '@ng-icons/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { NgmMotionDirective } from '@scripttype/ng-motion';
+import { TOUR_KEYS, TourStep } from '../../../../../core/models/tour.model';
 import { AuthStoreService } from '../../../../../core/services/auth/auth-store.service';
-import { Pagination } from '../../../components/pagination/pagination';
+import { autoStartTour } from '../../../../../core/services/tours/auto-start-tour';
+import {
+  pageEntranceAnimate,
+  pageEntranceInitial,
+  pageEntranceTransition,
+} from '../../../../../shared/animations/motion.animations';
+import {
+  BreadcrumbComponent,
+  BreadcrumbItem,
+} from '../../../../../shared/components/breadcrumb/breadcrumb';
+import { PaginatorComponent } from '../../../../../shared/components/paginator/paginator';
+import { TourStepDirective } from '../../../../../shared/directives/tour-step/tour-step.directive';
 import { Teacher, TeacherFilterKey } from '../../../../student/models/teacher.model';
 import { TeacherCardComponent } from './teacher-card/teacher-card';
 import { TeacherCatalogStore } from './teacher-store';
-import { bootstrapMortarboardFill, bootstrapSearch } from '@ng-icons/bootstrap-icons';
-import { TOUR_KEYS, TourStep } from '../../../../../core/models/tour.model';
-import { autoStartTour } from '../../../../../core/services/tours/auto-start-tour';
-import { TourStepDirective } from '../../../../../shared/directives/tour-step/tour-step.directive';
-
 
 /** The model's filter keys plus the local "teaches my year" filter. */
 type ListFilterKey = TeacherFilterKey | 'myYear';
@@ -41,8 +55,24 @@ const normalize = (value: string): string =>
 
 @Component({
   selector: 'app-teacher-list',
-  imports: [RouterModule, FormsModule, NgIcon, TeacherCardComponent, Pagination, NgmMotionDirective, TourStepDirective],
-  viewProviders: [provideIcons({ bootstrapSearch,bootstrapMortarboardFill })],
+  imports: [
+    FormsModule,
+    NgIcon,
+    TranslatePipe,
+    BreadcrumbComponent,
+    TeacherCardComponent,
+    PaginatorComponent,
+    NgmMotionDirective,
+    TourStepDirective,
+  ],
+  viewProviders: [
+    provideIcons({
+      bootstrapExclamationTriangle,
+      bootstrapInbox,
+      bootstrapMortarboardFill,
+      bootstrapSearch,
+    }),
+  ],
   templateUrl: './teacher-list.html',
   styleUrls: ['./teacher-list.css'],
 })
@@ -52,6 +82,17 @@ export class TeacherListPageComponent implements OnInit {
   protected readonly auth = inject(AuthStoreService);
 
   private readonly listTop = viewChild<ElementRef<HTMLElement>>('listTop');
+
+  protected readonly pageInitial = pageEntranceInitial;
+  protected readonly pageAnimate = pageEntranceAnimate;
+  protected readonly pageTransition = pageEntranceTransition;
+
+  protected readonly pageSize = PAGE_SIZE;
+
+  protected readonly breadcrumbItems: BreadcrumbItem[] = [
+    { labelKey: 'TEACHER.LIST.BREADCRUMB.HOME', link: '/home' },
+    { labelKey: 'TEACHER.LIST.BREADCRUMB.TEACHERS' },
+  ];
 
   // The full list (the catalog is small, so everything is loaded once)
   protected readonly teachers = this.store.teachers;
@@ -70,13 +111,13 @@ export class TeacherListPageComponent implements OnInit {
     computation: () => 1,
   });
 
-  protected readonly filters = computed<{ key: ListFilterKey; label: string }[]>(() => {
-    const base: { key: ListFilterKey; label: string }[] = [
-      { key: 'all', label: 'الكل' },
-      { key: 'featured', label: 'مميز' },
+  protected readonly filters = computed<{ key: ListFilterKey; labelKey: string }[]>(() => {
+    const base: { key: ListFilterKey; labelKey: string }[] = [
+      { key: 'all', labelKey: 'TEACHER.LIST.FILTERS.ALL' },
+      { key: 'featured', labelKey: 'TEACHER.LIST.FILTERS.FEATURED' },
     ];
     return this.studentCurrentYear() != null
-      ? [...base, { key: 'myYear', label: 'يدرّس سنتي' }]
+      ? [...base, { key: 'myYear', labelKey: 'TEACHER.LIST.FILTERS.MY_YEAR' }]
       : base;
   });
 
@@ -107,6 +148,7 @@ export class TeacherListPageComponent implements OnInit {
       myYear: list.filter((t) => this.teachesMyYear(t)).length,
     };
   });
+
   private readonly tourSteps: TourStep[] = [
     {
       element: '[data-tour-step="student-teachers-toolbar"]',
@@ -130,6 +172,7 @@ export class TeacherListPageComponent implements OnInit {
       ready: () => !this.isLoading() && !this.error() && this.pagedTeachers().length > 0,
     });
   }
+
   protected readonly filteredTeachers = computed<Teacher[]>(() => {
     const list = this.sorted();
     switch (this.activeFilter()) {
@@ -144,10 +187,6 @@ export class TeacherListPageComponent implements OnInit {
 
   protected readonly totalPages = computed(() =>
     Math.max(1, Math.ceil(this.filteredTeachers().length / PAGE_SIZE)),
-  );
-
-  protected readonly pagesArray = computed(() =>
-    Array.from({ length: this.totalPages() }, (_, i) => i + 1),
   );
 
   protected readonly pagedTeachers = computed<Teacher[]>(() => {
