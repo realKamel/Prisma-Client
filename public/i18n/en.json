@@ -1506,6 +1506,38 @@
           "PROGRESS": "Your previous progress is saved"
         }
       }
+    },
+    "LIST": {
+      "LOADING": "Loading lessons",
+      "TITLE": "Lessons Library",
+      "TOTAL": "{{count}} lessons",
+      "BREADCRUMB": {
+        "HOME": "Home",
+        "LESSONS": "Lessons Library"
+      },
+      "FILTERS": {
+        "ALL": "All",
+        "ACTIVE": "Available",
+        "PURCHASED": "Purchased",
+        "LOCKED": "Locked",
+        "EXPIRED": "Expired",
+        "DONE": "Completed",
+        "SUSPENDED": "Suspended"
+      },
+      "ERROR": {
+        "TITLE": "Something went wrong",
+        "DESCRIPTION": "We couldn't load the lessons right now. Please try again.",
+        "RETRY": "Try again"
+      },
+      "EMPTY": {
+        "TITLE": "No lessons yet",
+        "DESCRIPTION": "Lessons will show up here once they're added."
+      },
+      "FILTER_EMPTY": {
+        "TITLE": "No lessons in this category",
+        "DESCRIPTION": "Try another category",
+        "ACTION": "Show all"
+      }
     }
   }
 }
