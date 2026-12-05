@@ -1,82 +1,130 @@
-<div class="max-w-275 mx-auto px-14 pt-25 pb-20 max-sm:px-5 max-sm:pt-22 relative">
-  <!-- Breadcrumb -->
-  <app-breadcrumb [items]="breadcrumbs" />
+<main class="font-font text-ink relative min-h-dvh p-4 md:p-8">
+  <div class="relative z-10 mx-auto max-w-7xl">
+    <app-breadcrumb
+      class="block"
+      ngmMotion
+      [initial]="{ opacity: 0, x: 12 }"
+      [animate]="{ opacity: 1, x: 0 }"
+      [transition]="{ ...pageTransition, delay: 0.04 }"
+      [items]="breadcrumbItems"
+    ></app-breadcrumb>
 
-  <!-- Loading skeleton -->
-  @if (loading()) {
-    <div class="grid gap-8 items-start grid-cols-[1fr_360px] max-[900px]:grid-cols-1">
-      <!-- Left: lesson card skeleton -->
+    @if (isLoading()) {
       <div
-        class="bg-surface border border-border rounded-3xl overflow-hidden animate-pulse"
+        class="animate-pulse"
+        role="status"
+        aria-busy="true"
+        ngmMotion
+        [initial]="{ y: 14 }"
+        [animate]="{ y: 0 }"
+        [transition]="pageTransition"
       >
-        <!-- Thumbnail placeholder -->
-        <div class="h-70 bg-surface-subtle"></div>
-        <!-- Meta placeholder -->
-        <div class="px-7 py-6 flex flex-col gap-3">
-          <div class="h-4 w-24 rounded-full bg-surface-subtle"></div>
-          <div class="h-6 w-3/4 rounded-full bg-surface-subtle"></div>
-          <div class="h-4 w-full rounded-full bg-surface-subtle"></div>
-          <div class="h-4 w-2/3 rounded-full bg-surface-subtle"></div>
-          <div class="flex gap-4 pt-4 border-t border-border">
-            <div class="h-4 w-20 rounded-full bg-surface-subtle"></div>
-            <div class="h-4 w-20 rounded-full bg-surface-subtle"></div>
-            <div class="h-4 w-20 rounded-full bg-surface-subtle"></div>
-          </div>
-          <div class="h-2 w-full rounded-full bg-surface-subtle mt-2"></div>
-        </div>
-      </div>
-      <!-- Right: sidebar skeleton -->
-      <div class="flex flex-col gap-4 animate-pulse">
-        <!-- Renewal card -->
-        <div
-          class="bg-surface border border-border rounded-20 p-7 flex flex-col gap-3"
-        >
-          <div class="h-3 w-24 rounded-full bg-surface-subtle"></div>
-          <div class="h-6 w-48 rounded-full bg-surface-subtle"></div>
-          <div class="h-4 w-full rounded-full bg-surface-subtle"></div>
-          <div class="h-10 w-36 rounded-full bg-surface-subtle mt-2"></div>
-          <div class="flex flex-col gap-2 mt-3">
-            <div class="h-3 w-full rounded-full bg-surface-subtle"></div>
-            <div class="h-3 w-full rounded-full bg-surface-subtle"></div>
-            <div class="h-3 w-3/4 rounded-full bg-surface-subtle"></div>
-            <div class="h-3 w-full rounded-full bg-surface-subtle"></div>
-          </div>
-          <div class="h-12 w-full rounded-14 bg-surface-subtle mt-4"></div>
-        </div>
-        <!-- Alt options card -->
-        <div
-          class="bg-surface-subtle border border-border rounded-2xl p-5 flex flex-col gap-3"
-        >
-          <div class="h-4 w-20 rounded-full bg-surface"></div>
-          <div class="h-12 w-full rounded-xl bg-surface"></div>
-          <div class="h-12 w-full rounded-xl bg-surface"></div>
-          <div class="h-12 w-full rounded-xl bg-surface"></div>
-        </div>
-      </div>
-    </div>
-  }
+        <span class="sr-only">{{ 'LESSON.EXPIRED.LOADING' | translate }}</span>
 
-  <!-- Error state -->
-  @if (error() && !loading()) {
-    <div class="text-center py-24 text-muted">
-      <ng-icon
-        name="bootstrapExclamationCircle"
-        class="text-5xl block mb-4 text-coral"
-      ></ng-icon>
-      <p class="text-base">{{ error() }}</p>
-    </div>
-  }
+        <div class="grid grid-cols-1 items-start gap-8 lg:grid-cols-[1fr_360px]">
+          <div class="bg-surface border-border rounded-card overflow-hidden border">
+            <div class="bg-main aspect-video w-full opacity-40"></div>
+            <div class="space-y-4 p-6 md:p-8">
+              <div class="bg-main h-5 w-20 rounded-full opacity-40"></div>
+              <div class="bg-main h-7 w-2/3 rounded-lg opacity-50"></div>
+              <div class="bg-main h-4 w-full rounded opacity-60"></div>
+              <div class="bg-main h-4 w-3/4 rounded opacity-60"></div>
+              <div class="border-border flex gap-2 border-t pt-5">
+                <div class="bg-main h-7 w-24 rounded-full opacity-40"></div>
+                <div class="bg-main h-7 w-24 rounded-full opacity-40"></div>
+                <div class="bg-main h-7 w-24 rounded-full opacity-40"></div>
+              </div>
+              <div class="bg-main h-2 w-full rounded-full opacity-40"></div>
+            </div>
+          </div>
 
-  <!-- Main grid -->
-  @if (!loading() && !error()) {
-    <div class="grid gap-8 items-start grid-cols-[1fr_360px] max-[900px]:grid-cols-1">
-      <!-- Left: expired lesson card -->
-      <app-expired-lesson-card [lesson]="lessonData()" />
-      <!-- Right: sidebar -->
-      <div class="flex flex-col gap-4">
-        <app-renewal-card [plan]="renewalPlan()" (renewClicked)="handleRenew($event)" />
-        <app-alt-options-card [options]="altOptions" />
+          <aside class="bg-surface border-border rounded-card space-y-3 border p-6 md:p-7">
+            <div class="bg-main h-3 w-20 rounded opacity-50"></div>
+            <div class="bg-main h-6 w-3/4 rounded"></div>
+            <div class="bg-main h-4 w-full rounded opacity-60"></div>
+            <div class="bg-main my-4 h-9 w-32 rounded"></div>
+            <div class="bg-main h-4 w-full rounded opacity-50"></div>
+            <div class="bg-main h-4 w-5/6 rounded opacity-50"></div>
+            <div class="bg-main h-4 w-full rounded opacity-50"></div>
+            <div class="bg-main mt-4 h-12 w-full rounded-xl opacity-80"></div>
+            <div class="bg-main h-11 w-full rounded-full opacity-40"></div>
+          </aside>
+        </div>
       </div>
-    </div>
-  }
-</div>
+    } @else if (hasError()) {
+      <div
+        class="bg-surface border-coral/20 rounded-card mx-auto mt-12 max-w-md border p-8 text-center"
+        role="alert"
+        ngmMotion
+        [initial]="pageInitial"
+        [animate]="pageAnimate"
+        [transition]="pageTransition"
+      >
+        <ng-icon
+          name="bootstrapExclamationTriangle"
+          class="text-coral mb-3 block text-4xl"
+          aria-hidden="true"
+        ></ng-icon>
+        <h3 class="text-ink mb-2 text-lg font-bold">
+          {{ 'LESSON.EXPIRED.ERROR.TITLE' | translate }}
+        </h3>
+        <p class="text-muted mb-4 text-sm">
+          {{ 'LESSON.EXPIRED.ERROR.DESCRIPTION' | translate }}
+        </p>
+        <button type="button" (click)="retry()" class="fp-btn w-auto! px-6 py-2">
+          {{ 'LESSON.EXPIRED.ERROR.RETRY' | translate }}
+        </button>
+      </div>
+    } @else if (view(); as v) {
+      <div ngmMotion [initial]="pageInitial" [animate]="pageAnimate" [transition]="pageTransition">
+        <div class="grid grid-cols-1 items-start gap-8 lg:grid-cols-[1fr_360px]">
+          <app-expired-lesson-card
+            class="block"
+            ngmMotion
+            [initial]="sectionInitial"
+            [animate]="sectionAnimate"
+            [transition]="{ ...sectionTransition, delay: 0.1 }"
+            [lesson]="v.card"
+          ></app-expired-lesson-card>
+
+          <aside class="lg:sticky lg:top-24">
+            <app-renewal-card
+              class="block"
+              ngmMotion
+              [initial]="sectionInitial"
+              [animate]="sectionAnimate"
+              [transition]="{ ...sectionTransition, delay: 0.2 }"
+              [plan]="v.plan"
+              [pending]="pending()"
+              [failed]="flowFailed()"
+              (stepSelected)="startFlow($event)"
+            ></app-renewal-card>
+          </aside>
+        </div>
+      </div>
+    } @else {
+      <div
+        class="bg-surface border-border rounded-card mx-auto mt-12 max-w-md border p-8 text-center"
+        ngmMotion
+        [initial]="pageInitial"
+        [animate]="pageAnimate"
+        [transition]="pageTransition"
+      >
+        <ng-icon
+          name="bootstrapInbox"
+          class="text-muted mb-3 block text-4xl"
+          aria-hidden="true"
+        ></ng-icon>
+        <h3 class="text-ink mb-2 text-lg font-bold">
+          {{ 'LESSON.EXPIRED.EMPTY.TITLE' | translate }}
+        </h3>
+        <p class="text-muted mb-4 text-sm">
+          {{ 'LESSON.EXPIRED.EMPTY.DESCRIPTION' | translate }}
+        </p>
+        <a routerLink="/lessons" class="fp-btn w-auto! px-6 py-2">
+          {{ 'LESSON.EXPIRED.EMPTY.ACTION' | translate }}
+        </a>
+      </div>
+    }
+  </div>
+</main>

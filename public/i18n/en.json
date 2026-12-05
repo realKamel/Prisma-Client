@@ -1456,6 +1456,56 @@
         "ACCESS": "Full access to video and files",
         "QUIZ": "Interactive quiz at the end of the lesson"
       }
+    },
+    "EXPIRED": {
+      "LOADING": "Loading lesson",
+      "BREADCRUMB": {
+        "HOME": "Home",
+        "LESSONS": "Lessons Library",
+        "EXPIRED": "Expired"
+      },
+      "ERROR": {
+        "TITLE": "Something went wrong",
+        "DESCRIPTION": "We couldn't load the lesson details right now. Please try again.",
+        "RETRY": "Try again"
+      },
+      "EMPTY": {
+        "TITLE": "We couldn't find this lesson",
+        "DESCRIPTION": "It may be unavailable or may have been removed.",
+        "ACTION": "Browse the lessons library"
+      },
+      "CARD": {
+        "TITLE": "This lesson has expired",
+        "SUBTITLE": "You can't watch the videos or open the content until you renew",
+        "EXPIRED_TODAY": "Expired today",
+        "EXPIRED_DAYS_AGO": "Expired {{count}} days ago",
+        "STATS": {
+          "VIDEOS": "{{count}} videos",
+          "FILES": "{{count}} PDF files",
+          "QUIZ": "Quiz score: {{score}}%"
+        },
+        "PROGRESS": {
+          "LABEL": "Your progress",
+          "INCOMPLETE": "You haven't finished this lesson. Renew to pick up where you left off.",
+          "COMPLETE": "Lesson completed! Renew to review it again."
+        }
+      },
+      "PLAN": {
+        "EYEBROW": "Renew access",
+        "TITLE": "Get your access back",
+        "DESCRIPTION": "Renew and continue where you stopped, with all your previous content.",
+        "VALIDITY": "{{days}} days access after renewal",
+        "RENEW": "Renew access",
+        "PROMO": "Have a promo code?",
+        "BROWSE": "Browse other lessons",
+        "FAILED": "We couldn't open that page right now. Please try again.",
+        "FEATURES": {
+          "ACCESS": "Full access to all videos",
+          "FILES": "PDF files and revision summaries",
+          "QUIZ": "Interactive quiz with instant results",
+          "PROGRESS": "Your previous progress is saved"
+        }
+      }
     }
   }
 }

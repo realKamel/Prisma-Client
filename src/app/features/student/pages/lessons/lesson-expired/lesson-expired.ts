@@ -1,203 +1,150 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
-import {
-  bootstrapCameraVideo,
-  bootstrapChatDots,
-  bootstrapClock,
-  bootstrapCurrencyDollar,
-  bootstrapExclamationCircle,
-  bootstrapFileEarmarkPdf,
-  bootstrapMortarboard,
-  bootstrapStarFill,
-} from '@ng-icons/bootstrap-icons';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { bootstrapExclamationTriangle, bootstrapInbox } from '@ng-icons/bootstrap-icons';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-
-import { CurrencyPipe } from '@angular/common';
-import {
-  AltOption,
-  BreadcrumbItem,
-  LessonApiResponse,
-  LessonCardData,
-  RenewalPlan,
-} from '../../../../../domain/lessons/models/lesson-expired';
-
+import { TranslatePipe } from '@ngx-translate/core';
+import { NgmMotionDirective } from '@scripttype/ng-motion';
+import { LessonApiResponse } from '../../../../../domain/lessons/models/lesson-expired';
 import { LessonService } from '../../../../../domain/lessons/services/lesson.service';
-import { DurationPipe } from '../../../../../shared/pipes/duration/duration-pipe';
-import { AltOptionsCardComponent } from './components/alt-options-card-component/alt-options-card-component';
-import { BreadcrumbComponent } from './components/breadcrumb-component/breadcrumb-component';
-import { ExpiredLessonCardComponent } from './components/expired-lesson-card-component/expired-lesson-card-component';
-import { RenewalCardComponent } from './components/renewal-card-component/renewal-card-component';
+import {
+  contentEntranceAnimate,
+  contentEntranceInitial,
+  contentEntranceTransition,
+  pageEntranceAnimate,
+  pageEntranceInitial,
+  pageEntranceTransition,
+} from '../../../../../shared/animations/motion.animations';
+import {
+  BreadcrumbComponent,
+  BreadcrumbItem,
+} from '../../../../../shared/components/breadcrumb/breadcrumb';
+import {
+  ExpiredLessonCardComponent,
+  ExpiredLessonView,
+} from './components/expired-lesson-card-component/expired-lesson-card-component';
+import {
+  RenewalCardComponent,
+  RenewalPlanView,
+  RenewalStep,
+} from './components/renewal-card-component/renewal-card-component';
 
 @Component({
   selector: 'app-lesson-expired',
   imports: [
     NgIcon,
+    RouterLink,
+    TranslatePipe,
+    NgmMotionDirective,
+    BreadcrumbComponent,
     ExpiredLessonCardComponent,
     RenewalCardComponent,
-    AltOptionsCardComponent,
-    BreadcrumbComponent,
   ],
   templateUrl: './lesson-expired.html',
-  viewProviders: [
-    provideIcons({
-      bootstrapExclamationCircle,
-      bootstrapMortarboard,
-      bootstrapCurrencyDollar,
-      bootstrapChatDots,
-      bootstrapCameraVideo,
-      bootstrapClock,
-      bootstrapFileEarmarkPdf,
-      bootstrapStarFill,
-    }),
-  ],
-  providers: [DurationPipe, CurrencyPipe],
+  viewProviders: [provideIcons({ bootstrapExclamationTriangle, bootstrapInbox })],
 })
 export class LessonExpiredComponent implements OnInit {
-  private route = inject(ActivatedRoute);
-  private lessonService = inject(LessonService);
-  private readonly durationPipe = inject(DurationPipe);
-  private readonly currencyPipe = inject(CurrencyPipe);
-  // Core State Signals
-  readonly loading = signal<boolean>(true);
-  readonly error = signal<string>('');
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly lessonService = inject(LessonService);
 
-  readonly breadcrumbs: BreadcrumbItem[] = [
-    { label: 'الرئيسية', link: '/dashboard' },
-    { label: 'دروسي', link: '/history' },
-    { label: 'انتهت الصلاحية', colorClass: 'text-coral' },
+  private readonly lessonId = this.route.snapshot.paramMap.get('id') ?? '';
+
+  protected readonly lesson = signal<LessonApiResponse | null>(null);
+  protected readonly isLoading = signal(true);
+  protected readonly hasError = signal(false);
+
+  /** Which purchase step is being opened, so the card can show a spinner. */
+  protected readonly pending = signal<RenewalStep | null>(null);
+  protected readonly flowFailed = signal(false);
+
+  protected readonly pageInitial = pageEntranceInitial;
+  protected readonly pageAnimate = pageEntranceAnimate;
+  protected readonly pageTransition = pageEntranceTransition;
+
+  protected readonly sectionInitial = contentEntranceInitial;
+  protected readonly sectionAnimate = contentEntranceAnimate;
+  protected readonly sectionTransition = contentEntranceTransition;
+
+  protected readonly breadcrumbItems: BreadcrumbItem[] = [
+    { labelKey: 'LESSON.EXPIRED.BREADCRUMB.HOME', link: '/home' },
+    { labelKey: 'LESSON.EXPIRED.BREADCRUMB.LESSONS', link: '/lessons' },
+    { labelKey: 'LESSON.EXPIRED.BREADCRUMB.EXPIRED' },
   ];
 
-  readonly lessonData = signal<LessonCardData>({
-    subjectTag: '',
-    title: '',
-    description: '',
-    thumbnailUrl: null,
-    stats: [],
-    progressPercent: 0,
-    expiredDaysAgo: 0,
+  protected readonly view = computed(() => {
+    const data = this.lesson();
+    return data ? { card: this.toCard(data), plan: this.toPlan(data) } : null;
   });
 
-  readonly renewalPlan = signal<RenewalPlan>({
-    priceLabel: '',
-    currency: 'EGP',
-    amount: '',
-    periodLabel: '/ ٣٠ يوم',
-    features: [
-      'وصول كامل لجميع الفيديوهات',
-      'ملفات PDF وملخصات المراجعة',
-      'كويز تفاعلي مع نتيجة فورية',
-      'تقدمك السابق محفوظ بالكامل',
-    ],
-  });
-
-  readonly altOptions: AltOption[] = [
-    {
-      icon: 'bootstrapMortarboard',
-      iconVariant: 'purple',
-      name: 'تصفح دروس أخرى',
-      subtitle: 'اكتشف دروسًا جديدة في مكتبتنا',
-      link: '/lessons',
-    },
-    {
-      icon: 'bootstrapCurrencyDollar',
-      iconVariant: 'coral',
-      name: 'طلب استرداد',
-      subtitle: 'واجهت مشكلة؟ نستردّ لك المبلغ',
-      link: '/refund',
-    },
-    {
-      icon: 'bootstrapChatDots',
-      iconVariant: 'mint',
-      name: 'تواصل مع الدعم',
-      subtitle: 'فريقنا جاهز للمساعدة',
-      link: '/support',
-    },
-  ];
-
-  public ngOnInit() {
-    const id = this.route.snapshot.paramMap.get('id') ?? '';
-    this.loadLesson(id);
+  public ngOnInit(): void {
+    this.loadLesson();
   }
 
-  private loadLesson(id: string) {
-    this.loading.set(true);
-    this.error.set('');
+  protected retry(): void {
+    this.hasError.set(false);
+    this.isLoading.set(true);
+    this.loadLesson();
+  }
 
-    this.lessonService.getExpiredLessonDetails(id).subscribe({
-      next: (res) => {
-        this.lessonData.set(this.mapApiToCard(res));
-        this.renewalPlan.set(this.buildRenewalPlan(res));
-        this.loading.set(false);
+  /** Same flow as the lesson detail page: set the current lesson, then open the step. */
+  protected startFlow(step: RenewalStep): void {
+    if (this.pending()) return;
+
+    this.flowFailed.set(false);
+    this.pending.set(step);
+
+    this.lessonService.getLessonDetails(this.lessonId).subscribe({
+      next: (lesson) => {
+        this.lessonService.setCurrentLesson(lesson);
+        void this.router.navigate([`/lessons/${lesson.id}/${step}`]);
       },
       error: () => {
-        this.error.set('تعذّر تحميل بيانات الدرس. حاول مجددًا.');
-        this.loading.set(false);
+        this.flowFailed.set(true);
+        this.pending.set(null);
       },
     });
   }
 
-  private mapApiToCard(d: any): LessonCardData {
+  private loadLesson(): void {
+    this.lessonService.getExpiredLessonDetails(this.lessonId).subscribe({
+      next: (res) => {
+        this.lesson.set(res);
+        this.isLoading.set(false);
+      },
+      error: (err) => {
+        console.error('Error:', err);
+        this.hasError.set(true);
+        this.isLoading.set(false);
+      },
+    });
+  }
+
+  private toCard(d: LessonApiResponse): ExpiredLessonView {
     return {
-      subjectTag: d.subject ?? '',
+      subject: d.subject ?? '',
       title: d.title ?? '',
       description: d.description ?? '',
       thumbnailUrl: d.url ?? null,
       expiredDaysAgo: this.calcExpiredDays(d.expiredDate),
-      progressPercent: d.totalprogress,
-      stats: this.buildStats(d),
+      progressPercent: d.totalprogress ?? 0,
+      videosCount: d.chaptersCount ?? d.chapters?.length ?? 0,
+      materialsCount: d.materialsCount ?? 0,
+      durationSeconds: (d.chapters ?? []).reduce((sum, c) => sum + c.duration.seconds, 0),
+      quizScore: d.degree ?? null,
     };
   }
 
-  private buildStats(d: LessonApiResponse) {
-    const videoCount = d.chaptersCount ?? d.chapters?.length ?? 0;
-    const materials = d.materialsCount ?? 0;
-    const durationInSeconds = d.chapters.reduce((accumulator, current) => {
-      return accumulator + current.duration.seconds;
-    }, 1000);
-    const duration = this.durationPipe.transform(durationInSeconds, 'human');
-    const quizScore = d.degree;
-
-    const iconMap: Record<string, string> = {
-      'bi-camera-video': 'bootstrapCameraVideo',
-      'bi-clock': 'bootstrapClock',
-      'bi-file-earmark-pdf': 'bootstrapFileEarmarkPdf',
-      'bi-star-fill': 'bootstrapStarFill',
-    };
-
-    return [
-      { icon: iconMap['bi-camera-video'], value: videoCount.toString(), label: 'فيديوهات' },
-      { icon: iconMap['bi-clock'], value: duration, label: '' },
-      { icon: iconMap['bi-file-earmark-pdf'], value: materials.toString(), label: 'ملفات PDF' },
-      ...(quizScore !== null
-        ? [
-            {
-              icon: iconMap['bi-star-fill'],
-              value: `${Math.round(quizScore)}`,
-              label: '%',
-              valueColor: 'var(--color-star)',
-            },
-          ]
-        : []),
-    ];
-  }
-
-  private buildRenewalPlan(d: LessonApiResponse): RenewalPlan {
-    const amount = Math.round(d.price ?? 0).toString();
+  private toPlan(d: LessonApiResponse): RenewalPlanView {
     return {
-      ...this.renewalPlan(),
-      amount,
-      priceLabel: this.currencyPipe.transform(amount, d.money?.currency ?? 'EGP') ?? '',
-      periodLabel: d.validityDays ? `/ ${d.validityDays} يوم` : '/ ٣٠ يوم',
+      amount: d.price ?? 0,
+      currency: d.money?.currency ?? 'EGP',
+      validityDays: d.validityDays ?? null,
     };
   }
 
-  handleRenew(price: string) {
-    console.log('Renewing for', price);
-  }
-
-  private calcExpiredDays(endDate: string | null): number {
+  private calcExpiredDays(endDate: string | Date | null | undefined): number {
     if (!endDate) return 0;
     const diff = Date.now() - new Date(endDate).getTime();
     return Math.max(0, Math.floor(diff / (1000 * 60 * 60 * 24)));
-  }
+  } 
 }
