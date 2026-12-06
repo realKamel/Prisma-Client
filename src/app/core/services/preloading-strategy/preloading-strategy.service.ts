@@ -18,6 +18,7 @@ import {
   shareReplay,
   switchMap,
   take,
+  tap,
 } from 'rxjs';
 import { ROUTE_LOADING_DATA, RouteLoadingStrategy } from './RouteLoadingStrategy';
 
@@ -36,11 +37,16 @@ export class AppPreloadingStrategy implements PreloadingStrategy {
   preload(route: Route, load: () => Observable<unknown>): Observable<unknown> {
     const strategy = route.data?.[ROUTE_LOADING_DATA];
 
+    // Metadata is optional; skip routes without it.
+    if (strategy === undefined) {
+      return of(null);
+    }
+
     if (!this.isValidStrategy(strategy)) {
       if (isDevMode()) {
         console.warn(
           `Invalid loading strategy "${String(strategy)}" for route "${route.path}".`,
-          `Expected: eager, preloading, or on-demand.`,
+          'Expected: eager, preloading, or on-demand.',
         );
       }
 
@@ -52,18 +58,26 @@ export class AppPreloadingStrategy implements PreloadingStrategy {
     }
 
     return this.idle$.pipe(
-      switchMap(() =>
-        defer(load).pipe(
-          catchError((error) => {
-            console.warn(`Failed to preload route "${route.path}"`, error);
+      switchMap(() => {
+        if (isDevMode()) {
+          console.log(`📦 Preloading: ${route.path}`);
+        }
 
+        return defer(load).pipe(
+          tap(() => {
+            if (isDevMode()) {
+              console.log(`✅ Preloaded: ${route.path}`);
+            }
+          }),
+          catchError((error) => {
+            console.warn(`❌ Failed to preload: ${route.path}`, error);
             return of(null);
           }),
-        ),
-      ),
+        );
+      }),
     );
   }
   private isValidStrategy(value: unknown): value is RouteLoadingStrategy {
-    return value === 'eager' || value === 'preloading' || value === 'on-demand';
+    return value === 'preloading' || value === 'on-demand';
   }
 }

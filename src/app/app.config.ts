@@ -12,6 +12,7 @@ import {
   TitleStrategy,
   withComponentInputBinding,
   withInMemoryScrolling,
+  withPreloading,
   withViewTransitions,
 } from '@angular/router';
 import { provideServiceWorker } from '@angular/service-worker';
@@ -54,8 +55,10 @@ import { errorInterceptorInterceptor } from './core/interceptors/error-intercept
 import { idempotencyInterceptor } from './core/interceptors/idempotency/idempotency.interceptor';
 import { AuthStoreService } from './core/services/auth/auth-store.service';
 import { CustomTitleStrategy } from './core/services/custom-title-strategy/custom-title-strategy.service';
+import { AppPreloadingStrategy } from './core/services/preloading-strategy/preloading-strategy.service';
 
 const initialLang = typeof window !== 'undefined' ? (localStorage.getItem('lang') ?? 'ar') : 'ar';
+
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
@@ -72,6 +75,7 @@ export const appConfig: ApplicationConfig = {
       }),
       withComponentInputBinding(),
       withViewTransitions({ skipInitialTransition: true }),
+      withPreloading(AppPreloadingStrategy),
     ),
     {
       provide: TitleStrategy,
@@ -95,14 +99,10 @@ export const appConfig: ApplicationConfig = {
       } catch (error) {
         console.error('Failed to load translation core system:', error);
       }
-      await Promise.all([
-        authService.loadUserInfo().catch((err) => {
-          console.error(translateService.instant('COMMON.ERRORS.AUTH_CHECK_FAILED'), err);
-          return null;
-        }),
-      ]);
-
-      return;
+      await authService.loadUserInfo().catch((err) => {
+        console.error(translateService.instant('COMMON.ERRORS.AUTH_CHECK_FAILED'), err);
+        return null;
+      });
     }),
     provideTranslateService({
       loader: provideTranslateHttpLoader({
