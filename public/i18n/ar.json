@@ -1705,6 +1705,37 @@
     }
   },
   "TEACHER": {
+    "LESSONS": {
+      "BREADCRUMB": {
+        "TEACHERS": "المدرسون"
+      },
+      "TITLE": "دروس {{name}}",
+      "SUBTITLE": "تصفح مكتبة الدروس المتاحة من المدرس ده",
+      "FALLBACK_NAME": "المدرس",
+      "COUNT_ONE": "{{count}} درس",
+      "COUNT_MANY": "{{count}} دروس",
+      "LOADING": "جاري تحميل الدروس...",
+      "SEARCH": {
+        "PLACEHOLDER": "ابحث عن درس…",
+        "LABEL": "ابحث عن درس"
+      },
+      "FILTERS": {
+        "ALL": "الكل",
+        "AVAILABLE": "متاح",
+        "ACTIVE": "نشط",
+        "LOCKED": "مقفول",
+        "EXPIRED": "منتهي الصلاحية"
+      },
+      "EMPTY": {
+        "TITLE": "مفيش دروس في التصنيف ده",
+        "DESCRIPTION": "جرب تصنيف تاني أو كلمة بحث مختلفة"
+      },
+      "ERROR": {
+        "TITLE": "مقدرناش نحمّل الدروس",
+        "DESCRIPTION": "حصلت مشكلة، جرب تاني كمان شوية",
+        "RETRY": "حاول تاني"
+      }
+    },
     "LIST": {
       "LOADING": "بنحمّل المدرسين",
       "BREADCRUMB": {

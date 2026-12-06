@@ -1705,6 +1705,37 @@
     }
   },
   "TEACHER": {
+    "LESSONS": {
+      "BREADCRUMB": {
+        "TEACHERS": "Teachers"
+      },
+      "TITLE": "{{name}}'s lessons",
+      "SUBTITLE": "Browse the lessons available from this teacher",
+      "FALLBACK_NAME": "Teacher",
+      "COUNT_ONE": "{{count}} lesson",
+      "COUNT_MANY": "{{count}} lessons",
+      "LOADING": "Loading lessons...",
+      "SEARCH": {
+        "PLACEHOLDER": "Search for a lesson…",
+        "LABEL": "Search for a lesson"
+      },
+      "FILTERS": {
+        "ALL": "All",
+        "AVAILABLE": "Available",
+        "ACTIVE": "Active",
+        "LOCKED": "Locked",
+        "EXPIRED": "Expired"
+      },
+      "EMPTY": {
+        "TITLE": "No lessons in this category",
+        "DESCRIPTION": "Try another category or a different search term"
+      },
+      "ERROR": {
+        "TITLE": "We couldn't load the lessons",
+        "DESCRIPTION": "Something went wrong. Please try again in a moment.",
+        "RETRY": "Try again"
+      }
+    },
     "LIST": {
       "LOADING": "Loading teachers",
       "BREADCRUMB": {

@@ -1,120 +1,183 @@
 <main class="bg-main text-ink min-h-dvh px-4 py-6 sm:px-6 sm:py-8 md:px-10 md:py-10">
-  @if (isLoading() && totalLessons() === 0) {
-    <div class="mx-auto max-w-7xl">
-      <div class="mb-8 animate-pulse md:mb-10">
-        <div class="bg-border mb-4 h-3 w-28 rounded"></div>
-        <div class="bg-border mb-2 h-8 w-3/4 rounded md:h-10 md:w-1/2"></div>
-        <div class="bg-border mt-3 h-3 w-48 rounded"></div>
-      </div>
-      <!-- Skeleton search -->
-      <div class="bg-border mb-6 h-11 w-full max-w-sm animate-pulse rounded-full"></div>
-      <!-- Skeleton chips -->
-      <div class="border-border no-scrollbar mb-6 flex gap-2 overflow-x-auto border-b pb-4">
-        @for (i of [1, 2, 3, 4, 5]; track i) {
-          <div
-            class="bg-border h-8 shrink-0 animate-pulse rounded-full"
-            [class]="i === 1 ? 'w-18' : i === 5 ? 'w-30' : 'w-18'"
-          ></div>
-        }
-      </div>
-      <!-- Skeleton cards -->
-      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-5 lg:grid-cols-3">
-        @for (i of [1, 2, 3, 4, 5, 6]; track i) {
-          <div class="bg-surface border-border rounded-card animate-pulse overflow-hidden border">
-            <div class="bg-border h-32.5"></div>
-            <div class="space-y-3 p-5">
-              <div class="flex items-center gap-2">
-                <div class="bg-border h-6 w-6 rounded-full"></div>
-                <div class="bg-border h-3 w-24 rounded"></div>
-              </div>
-              <div class="bg-border h-5 w-3/4 rounded"></div>
-              <div class="bg-border h-4 w-1/2 rounded"></div>
-              <div class="bg-border mt-2 h-px"></div>
-              <div class="flex justify-between pt-1">
-                <div class="bg-border h-3 w-16 rounded"></div>
-                <div class="bg-border h-3 w-20 rounded"></div>
+  <div class="mx-auto max-w-7xl">
+    @if (isLoading() && totalLessons() === 0) {
+      <div
+        class="animate-pulse"
+        role="status"
+        aria-busy="true"
+      >
+        <span class="sr-only">{{ 'TEACHER.LESSONS.LOADING' | translate }}</span>
+
+        <div class="mb-8 md:mb-10">
+          <div class="bg-border mb-4 h-3 w-28 rounded"></div>
+          <div class="bg-border mb-2 h-8 w-3/4 rounded md:h-10 md:w-1/2"></div>
+          <div class="bg-border mt-3 h-3 w-48 rounded"></div>
+        </div>
+
+        <div class="bg-border mb-6 h-11 w-full max-w-sm rounded-full"></div>
+
+        <div class="border-border no-scrollbar mb-6 flex gap-2 overflow-x-auto border-b pb-4">
+          @for (i of skeletonChips; track i) {
+            <div class="bg-border h-8 w-18 shrink-0 rounded-full"></div>
+          }
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-5 lg:grid-cols-3">
+          @for (i of skeletonCards; track i) {
+            <div class="bg-surface border-border rounded-card overflow-hidden border">
+              <div class="bg-border h-32.5"></div>
+              <div class="space-y-3 p-5">
+                <div class="flex items-center gap-2">
+                  <div class="bg-border h-6 w-6 rounded-full"></div>
+                  <div class="bg-border h-3 w-24 rounded"></div>
+                </div>
+                <div class="bg-border h-5 w-3/4 rounded"></div>
+                <div class="bg-border h-4 w-1/2 rounded"></div>
+                <div class="bg-border mt-2 h-px"></div>
+                <div class="flex justify-between pt-1">
+                  <div class="bg-border h-3 w-16 rounded"></div>
+                  <div class="bg-border h-3 w-20 rounded"></div>
+                </div>
               </div>
             </div>
-          </div>
-        }
+          }
+        </div>
       </div>
-    </div>
-  } @else {
-    <div class="mx-auto max-w-7xl">
-      <!-- Header -->
+    } @else if (loadError()) {
+      <div
+        role="alert"
+        class="bg-surface border-coral rounded-card mx-auto my-12 flex max-w-xl flex-col items-center gap-4 border p-6 text-center shadow-sm md:p-8"
+        ngmMotion
+        [initial]="{ opacity: 0, scale: 0.94, y: 12 }"
+        [animate]="{ opacity: 1, scale: 1, y: 0 }"
+        [transition]="stateTransition"
+      >
+        <!-- One shake when the error appears -->
+        <ng-icon
+          ngmMotion
+          name="bootstrapExclamationTriangle"
+          class="text-coral text-4xl"
+          aria-hidden="true"
+          [initial]="{ scale: 0.4, rotate: 0 }"
+          [animate]="{ scale: 1, rotate: [0, -12, 12, -6, 6, 0] }"
+          [transition]="{ duration: 0.6, delay: 0.15 }"
+        />
+        <h2 class="text-ink text-lg font-black">{{ 'TEACHER.LESSONS.ERROR.TITLE' | translate }}</h2>
+        <p class="text-muted max-w-md text-sm leading-relaxed">
+          {{ 'TEACHER.LESSONS.ERROR.DESCRIPTION' | translate }}
+        </p>
+        <button
+          type="button"
+          ngmMotion
+          class="fp-btn w-auto! px-6 py-2"
+          [whileHover]="{ scale: 1.05 }"
+          [whileTap]="{ scale: 0.95 }"
+          [transition]="{ type: 'spring', stiffness: 400, damping: 20 }"
+          (click)="retry()"
+        >
+          {{ 'TEACHER.LESSONS.ERROR.RETRY' | translate }}
+        </button>
+      </div>
+    } @else {
+      <app-breadcrumb
+        ngmMotion
+        [initial]="{ opacity: 0, x: 12 }"
+        [animate]="{ opacity: 1, x: 0 }"
+        [transition]="{ ...pageTransition, delay: 0.04 }"
+        [items]="breadcrumbItems()"
+      />
+
       <header class="mb-8 md:mb-10">
-        <!-- Breadcrumb -->
-        <nav class="text-muted mb-4 flex items-center gap-1.5 text-xs md:mb-5">
-          <a
-            routerLink="/dashboard"
-            class="hover:text-primary-light max-w-30 truncate transition-colors duration-150"
-          >
-            الرئيسية
-          </a>
-          <span class="text-border shrink-0">›</span>
-          <a
-            routerLink="/teachers"
-            class="hover:text-primary-light max-w-30 truncate transition-colors duration-150"
-          >
-            المدرسون
-          </a>
-          <span class="text-border shrink-0">›</span>
-          <span class="text-ink-subtle truncate">دروس {{ teacherName() }}</span>
-        </nav>
-        <!-- Title row -->
         <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div class="min-w-0">
             <h1
+              ngmMotion
               class="mb-2 text-2xl leading-tight font-black tracking-tight sm:text-3xl md:text-4xl"
+              [initial]="{ opacity: 0, y: 16 }"
+              [animate]="{ opacity: 1, y: 0 }"
+              [transition]="{ ...pageTransition, delay: 0.08 }"
             >
-              دروس {{ teacherName() }}
+              {{ 'TEACHER.LESSONS.TITLE' | translate: { name: teacherName() } }}
             </h1>
-            <p class="text-muted text-xs font-(--mono) sm:text-sm">
-              تصفح مكتبة الدروس المتاحة من هذا المدرس
+            <p
+              ngmMotion
+              class="text-muted text-xs font-(--mono) sm:text-sm"
+              [initial]="{ opacity: 0, y: 10 }"
+              [animate]="{ opacity: 1, y: 0 }"
+              [transition]="{ ...pageTransition, delay: 0.14 }"
+            >
+              {{ 'TEACHER.LESSONS.SUBTITLE' | translate }}
             </p>
           </div>
-          <!-- Total badge -->
-          <span
-            class="text-primary-light border-border inline-flex shrink-0 items-center self-start rounded-full border bg-[rgba(var(--color-primary-rgb),0.12)] px-4 py-1.5 text-xs font-bold whitespace-nowrap sm:self-center sm:px-5 sm:py-2"
-          >
-            {{ counts().all }} درس
-          </span>
+
+          <!-- A new element per count, so the pop replays whenever the total changes -->
+          @for (n of [counts().all]; track n) {
+            <span
+              ngmMotion
+              class="text-primary-light border-border inline-flex shrink-0 items-center self-start rounded-full border bg-[rgba(var(--color-primary-rgb),0.12)] px-4 py-1.5 text-xs font-bold whitespace-nowrap sm:self-center sm:px-5 sm:py-2"
+              [initial]="{ opacity: 0, scale: 0.5 }"
+              [animate]="{ opacity: 1, scale: 1 }"
+              [transition]="{ type: 'spring', stiffness: 320, damping: 14, delay: 0.2 }"
+            >
+              {{
+                (n === 1 ? 'TEACHER.LESSONS.COUNT_ONE' : 'TEACHER.LESSONS.COUNT_MANY')
+                  | translate: { count: n }
+              }}
+            </span>
+          }
         </div>
       </header>
 
-      <!-- Search + filters + grid -->
       <section class="mb-10 md:mb-14">
         <div appTourStep="student-lessons-filters">
-        <!-- Keyword search (server-side) -->
-        <div class="relative mb-5 max-w-sm md:mb-6">
-          <app-search-input
-            [(content)]="searchQuery"
-            placeholder="ابحث عن درس…"
-            aria-label="ابحث عن درس"
-            className="bg-surface border-border rounded-pill text-ink placeholder:text-muted focus:border-border-focus w-full border py-3 ps-4 pe-11 text-sm transition-all focus:ring-2 focus:ring-[rgba(var(--color-primary-rgb),0.25)] focus:outline-none"
-          />
-        </div>
-
-        <!-- Filter chips — horizontally scrollable on mobile -->
-        <div class="border-border mb-5 border-b pb-4 md:mb-6">
+          <!-- Keyword search (server-side) -->
           <div
-            class="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0"
+            ngmMotion
+            class="relative mb-5 max-w-sm md:mb-6"
+            [initial]="{ opacity: 0, y: 14 }"
+            [animate]="{ opacity: 1, y: 0 }"
+            [transition]="{ ...pageTransition, delay: 0.18 }"
           >
-            @for (f of filters; track f) {
-              <button
-                (click)="setFilter(f.key)"
-                type="button"
-                class="chip shrink-0"
-                [class.active]="activeFilter() === f.key"
-              >
-                {{ f.label }}
-                <span class="">{{ counts()[f.key] }}</span>
-              </button>
-            }
+            <app-search-input
+              [(content)]="searchQuery"
+              [placeholder]="'TEACHER.LESSONS.SEARCH.PLACEHOLDER' | translate"
+              [attr.aria-label]="'TEACHER.LESSONS.SEARCH.LABEL' | translate"
+              className="bg-surface border-border rounded-pill text-ink placeholder:text-muted focus:border-border-focus w-full border py-3 ps-4 pe-11 text-sm transition-all focus:ring-2 focus:ring-[rgba(var(--color-primary-rgb),0.25)] focus:outline-none"
+            />
+          </div>
+
+          <!-- Filter chips: horizontally scrollable on mobile -->
+          <div class="border-border mb-5 border-b pb-4 md:mb-6">
+            <div
+              class="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0"
+            >
+              @for (f of filters; track f.key; let i = $index) {
+                <button
+                  type="button"
+                  ngmMotion
+                  class="chip shrink-0"
+                  [class.active]="activeFilter() === f.key"
+                  [attr.aria-pressed]="activeFilter() === f.key"
+                  [initial]="{ opacity: 0, scale: 0.8, y: 8 }"
+                  [animate]="{ opacity: 1, scale: 1, y: 0 }"
+                  [whileHover]="{ scale: 1.06 }"
+                  [whileTap]="{ scale: 0.94 }"
+                  [transition]="{
+                    type: 'spring',
+                    stiffness: 380,
+                    damping: 20,
+                    delay: 0.22 + i * 0.05,
+                  }"
+                  (click)="setFilter(f.key)"
+                >
+                  {{ f.labelKey | translate }}
+                  <span>{{ counts()[f.key] }}</span>
+                </button>
+              }
+            </div>
           </div>
         </div>
-        </div>
-        <!-- Lesson grid -->
+
         @if (filteredLessons().length > 0) {
           <div
             class="grid grid-cols-1 gap-4 transition-opacity duration-200 sm:grid-cols-2 md:gap-5 lg:grid-cols-3"
@@ -122,85 +185,71 @@
             [class.pointer-events-none]="isLoading()"
             [attr.aria-busy]="isLoading()"
           >
-            @for (lesson of filteredLessons(); track lesson) {
-              <app-lesson-card [lesson]="lesson" [tourAnchor]="$first ? 'student-lessons-card' : null" />
+            @for (lesson of filteredLessons(); track lesson; let i = $index) {
+              <div
+                ngmMotion
+                [initial]="{ opacity: 0, y: 28, scale: 0.96 }"
+                [animate]="{ opacity: 1, y: 0, scale: 1 }"
+                [whileHover]="{ y: -6 }"
+                [transition]="{
+                  type: 'spring',
+                  stiffness: 260,
+                  damping: 22,
+                  delay: cardDelay(i),
+                }"
+              >
+                <app-lesson-card
+                  [lesson]="lesson"
+                  [tourAnchor]="$first ? 'student-lessons-card' : null"
+                />
+              </div>
             }
           </div>
-        }
-
-        <!-- Empty state -->
-        @if (filteredLessons().length === 0 && !isLoading()) {
-          <div class="flex min-h-60 flex-col items-center justify-center px-5 py-16 text-center">
+        } @else if (!isLoading()) {
+          <div
+            ngmMotion
+            class="bg-surface border-border rounded-card flex flex-col items-center gap-4 border p-6 text-center shadow-sm md:p-8"
+            [initial]="{ opacity: 0, scale: 0.94, y: 12 }"
+            [animate]="{ opacity: 1, scale: 1, y: 0 }"
+            [transition]="stateTransition"
+          >
             <div
-              class="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[rgba(var(--color-primary-rgb),0.08)]"
+              ngmMotion
+              class="rounded-20 text-primary-light flex size-16 items-center justify-center bg-[rgba(var(--color-primary-rgb),0.1)]"
+              [initial]="{ scale: 0.4, rotate: -20 }"
+              [animate]="{ scale: 1, rotate: 0 }"
+              [transition]="{ type: 'spring', stiffness: 260, damping: 12, delay: 0.12 }"
             >
-              <svg
-                class="text-muted h-6 w-6"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-              >
-                <circle
-                  cx="11"
-                  cy="11"
-                  r="8"
-                />
-                <line
-                  x1="21"
-                  y1="21"
-                  x2="16.65"
-                  y2="16.65"
-                />
-              </svg>
+              <ng-icon
+                name="bootstrapInbox"
+                class="text-2xl"
+                aria-hidden="true"
+              />
             </div>
-            <div class="text-ink-subtle mb-1 text-sm font-bold sm:text-base">
-              مفيش دروس في هذا التصنيف
-            </div>
-            <p class="text-muted text-xs font-(--mono)">جرب تصنيف تاني أو كلمة بحث مختلفة</p>
+            <h2 class="text-ink text-lg font-black">
+              {{ 'TEACHER.LESSONS.EMPTY.TITLE' | translate }}
+            </h2>
+            <p class="text-muted max-w-70 text-sm leading-relaxed">
+              {{ 'TEACHER.LESSONS.EMPTY.DESCRIPTION' | translate }}
+            </p>
           </div>
         }
 
-        <!-- Pagination -->
-        @if (totalPages() > 0) {
-          <nav
-            class="border-border mt-8 flex items-center justify-between gap-3 border-t pt-5"
-            aria-label="التنقل بين الصفحات"
-          >
-            <button
-              type="button"
-              (click)="prevPage()"
-              [disabled]="!hasPrevPage()"
-              class="text-primary-light hover:text-lavender inline-flex items-center gap-1.5 text-xs font-bold transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              <ng-icon
-                name="bootstrapArrowRight"
-                class="text-sm"
-              />
-              السابق
-            </button>
-
-            <div class="text-center">
-              <span class="text-ink-subtle text-xs sm:text-xs">
-                صفحة {{ pageNumber() }} من {{ totalPages() }}
-              </span>
-            </div>
-
-            <button
-              type="button"
-              (click)="nextPage()"
-              [disabled]="!hasNextPage()"
-              class="text-primary-light hover:text-lavender inline-flex items-center gap-1.5 text-xs font-bold transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              التالي
-              <ng-icon
-                name="bootstrapArrowLeft"
-                class="text-sm"
-              />
-            </button>
-          </nav>
+        @if (totalPages() > 1) {
+          <app-paginator
+            ngmMotion
+            class="mt-8 block"
+            [initial]="{ opacity: 0, y: 12 }"
+            [animate]="{ opacity: 1, y: 0 }"
+            [transition]="{ ...pageTransition, delay: 0.4 }"
+            [pageNumber]="pageNumber()"
+            [pageSize]="pageSize()"
+            [totalCount]="totalLessons()"
+            [totalPages]="totalPages()"
+            (pageChange)="goToPage($event)"
+          />
         }
       </section>
-    </div>
-  }
+    }
+  </div>
 </main>
