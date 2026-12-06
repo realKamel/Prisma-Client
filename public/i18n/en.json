@@ -347,6 +347,67 @@
     "SAVE_PASSWORD": "Save password"
   },
   "STUDENT": {
+    "PROFILE": {
+      "BREADCRUMB": {
+        "CURRENT": "Profile"
+      },
+      "TITLE": "Profile",
+      "LOADING": "Loading your details...",
+      "ERROR": {
+        "TITLE": "We couldn't load your profile",
+        "DESCRIPTION": "Something went wrong. Please try again in a moment.",
+        "RETRY": "Try again"
+      },
+      "INFO": {
+        "TITLE": "My personal details",
+        "SUBTITLE": "The information linked to your account",
+        "EDIT": "Edit details",
+        "CANCEL": "Cancel",
+        "SAVE": "Save changes",
+        "SAVING": "Saving...",
+        "FIELDS": {
+          "FULL_NAME": {
+            "LABEL": "Full name"
+          },
+          "FIRST_NAME": {
+            "LABEL": "First name",
+            "ERROR": "Enter your first name"
+          },
+          "SECOND_NAME": {
+            "LABEL": "Father's name",
+            "ERROR": "Enter your father's name"
+          },
+          "THIRD_NAME": {
+            "LABEL": "Grandfather's name",
+            "ERROR": "Enter your grandfather's name"
+          },
+          "LAST_NAME": {
+            "LABEL": "Family name",
+            "ERROR": "Enter your family name"
+          },
+          "MOBILE": {
+            "LABEL": "Mobile number",
+            "ERROR": "Enter a valid Egyptian mobile number"
+          },
+          "EMAIL": {
+            "LABEL": "Email",
+            "ERROR": "Enter a valid email address"
+          },
+          "GRADE": {
+            "LABEL": "Grade",
+            "ERROR": "Choose your grade"
+          },
+          "PARENT_MOBILE": {
+            "LABEL": "Parent's WhatsApp",
+            "ERROR": "Enter a valid WhatsApp number"
+          }
+        },
+        "TOAST": {
+          "SAVED": "Your details were saved",
+          "FAILED": "We couldn't save your details. Please try again."
+        }
+      }
+    },
     "TEACHERS_CATALOG": {
       "LESSONS": "Lessons"
     },

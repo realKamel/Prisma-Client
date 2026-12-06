@@ -1,23 +1,26 @@
 <div
-  class="mx-auto max-w-5xl p-4 pt-20 md:p-6 lg:p-8"
+  [class]="embedded() ? '' : 'mx-auto max-w-5xl p-4 pt-20 md:p-6 lg:p-8'"
   ngmMotion
   [initial]="{ opacity: 0, y: 16 }"
   [animate]="{ opacity: 1, y: 0 }"
   [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
 >
-  <header class="mb-8">
-    <h1 class="text-ink text-2xl font-extrabold sm:text-3xl">
-      {{ 'TEACHER_PROFILE_PAGE.ACCOUNT.TITLE' | translate }}
-    </h1>
-    <p class="text-muted mt-2 text-sm sm:text-base">
-      {{ 'TEACHER_PROFILE_PAGE.ACCOUNT.SUBTITLE' | translate }}
-    </p>
-  </header>
+  @if (!embedded()) {
+    <header class="mb-8">
+      <h1 class="text-ink text-2xl font-extrabold sm:text-3xl">
+        {{ 'TEACHER_PROFILE_PAGE.ACCOUNT.TITLE' | translate }}
+      </h1>
+      <p class="text-muted mt-2 text-sm sm:text-base">
+        {{ 'TEACHER_PROFILE_PAGE.ACCOUNT.SUBTITLE' | translate }}
+      </p>
+    </header>
+  }
 
   <form
     [formGroup]="form"
     (ngSubmit)="submit()"
-    class="pf-card flex max-w-xl flex-col gap-5"
+    class="pf-card flex flex-col gap-5"
+    [class.max-w-xl]="!embedded()"
     novalidate
   >
     <div>
