@@ -2,10 +2,10 @@ import {
   ApplicationRef,
   EnvironmentInjector,
   inject,
-  Injectable,
   isDevMode,
   onIdle,
   runInInjectionContext,
+  Service,
 } from '@angular/core';
 import { PreloadingStrategy, Route } from '@angular/router';
 import {
@@ -20,9 +20,9 @@ import {
   take,
   tap,
 } from 'rxjs';
-import { ROUTE_PRELOADING_STRATEGY } from './RouteLoadingStrategy';
+import { ROUTE_PRELOADING_STRATEGY } from './route-loading-strategy';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class AppPreloadingStrategy implements PreloadingStrategy {
   private readonly applicationRef = inject(ApplicationRef);
   private readonly environmentInjector = inject(EnvironmentInjector);
