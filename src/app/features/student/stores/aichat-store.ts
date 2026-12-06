@@ -1,8 +1,9 @@
 import { computed, DestroyRef, inject, Service, signal } from '@angular/core';
-import { AIChatRequest, AIChatRole, ChatbotState, ChatMessage } from '../models/ai-models';
 import { Subscription } from 'rxjs';
+import { AIChatRequest, AIChatRole, ChatbotState, ChatMessage } from '../models/ai-models';
 import { AiChatServices } from '../services/ai-chat-services/ai-chat-services';
 
+//TODO: this should use signalR;
 @Service()
 export class AIChatStore {
   private readonly aiChatService = inject(AiChatServices);
@@ -91,55 +92,55 @@ export class AIChatStore {
       sessionId: this.currentSessionId,
     };
 
-    this.activeStreamSubscription = this.aiChatService.streamAiResponse(requestPayload).subscribe({
-      next: (sseRawData) => {
-        try {
-          const responseEnvelope = JSON.parse(sseRawData);
-          const dataPayload = responseEnvelope?.Data || responseEnvelope?.data;
+    // this.activeStreamSubscription = this.aiChatService.streamAiResponse(requestPayload).subscribe({
+    //   next: (sseRawData) => {
+    //     try {
+    //       const responseEnvelope = JSON.parse(sseRawData);
+    //       const dataPayload = responseEnvelope?.Data || responseEnvelope?.data;
 
-          if (!dataPayload) return;
+    //       if (!dataPayload) return;
 
-          const incomingSessionId = dataPayload.SessionId || dataPayload.sessionId;
-          const incomingAnswer = dataPayload.Answer || dataPayload.answer;
+    //       const incomingSessionId = dataPayload.SessionId || dataPayload.sessionId;
+    //       const incomingAnswer = dataPayload.Answer || dataPayload.answer;
 
-          if (incomingSessionId && !this.currentSessionId) {
-            this.currentSessionId = incomingSessionId;
-          }
+    //       if (incomingSessionId && !this.currentSessionId) {
+    //         this.currentSessionId = incomingSessionId;
+    //       }
 
-          if (incomingAnswer === '[DONE]') {
-            this.updateState({ isStreaming: false });
-            this.cancelActiveStream();
-            return;
-          }
+    //       if (incomingAnswer === '[DONE]') {
+    //         this.updateState({ isStreaming: false });
+    //         this.cancelActiveStream();
+    //         return;
+    //       }
 
-          if (incomingAnswer) {
-            this.mutateMessageContent(botMsgId, incomingAnswer);
-          }
-        } catch (parseError) {
-          if (sseRawData === '[DONE]') {
-            this.updateState({ isStreaming: false });
-            this.cancelActiveStream();
-            return;
-          }
+    //       if (incomingAnswer) {
+    //         this.mutateMessageContent(botMsgId, incomingAnswer);
+    //       }
+    //     } catch (parseError) {
+    //       if (sseRawData === '[DONE]') {
+    //         this.updateState({ isStreaming: false });
+    //         this.cancelActiveStream();
+    //         return;
+    //       }
 
-          if (sseRawData) {
-            this.mutateMessageContent(botMsgId, sseRawData);
-          }
-        }
-      },
-      error: (err) => {
-        console.error('SSE Stream Failure Context:', err);
-        this.updateState({
-          error: 'حدث خطأ أثناء الاتصال بالخادم.',
-          isStreaming: false,
-        });
-        this.cancelActiveStream();
-      },
-      complete: () => {
-        this.updateState({ isStreaming: false });
-        this.cancelActiveStream();
-      },
-    });
+    //       if (sseRawData) {
+    //         this.mutateMessageContent(botMsgId, sseRawData);
+    //       }
+    //     }
+    //   },
+    //   error: (err) => {
+    //     console.error('SSE Stream Failure Context:', err);
+    //     this.updateState({
+    //       error: 'حدث خطأ أثناء الاتصال بالخادم.',
+    //       isStreaming: false,
+    //     });
+    //     this.cancelActiveStream();
+    //   },
+    //   complete: () => {
+    //     this.updateState({ isStreaming: false });
+    //     this.cancelActiveStream();
+    //   },
+    // });
   }
 
   private mutateMessageContent(id: string, incomingChunk: string): void {

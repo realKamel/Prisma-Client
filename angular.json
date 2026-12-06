@@ -37,10 +37,7 @@
                 "input": "public"
               }
             ],
-            "styles": [
-              "node_modules/@angular/cdk/overlay-prebuilt.css",
-              "src/styles.css"
-            ]
+            "styles": ["node_modules/@angular/cdk/overlay-prebuilt.css", "src/styles.css"]
           },
           "configurations": {
             "production": {
@@ -57,7 +54,9 @@
                 }
               ],
               "outputHashing": "all",
-              "serviceWorker": "ngsw-config.json"
+              "serviceWorker": "ngsw-config.json",
+              "optimization": true,
+              "aot": true
             },
             "development": {
               "optimization": false,
