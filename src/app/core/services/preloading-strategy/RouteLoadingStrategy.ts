@@ -1,3 +1,1 @@
-export const ROUTE_LOADING_DATA = 'loading';
-
-export type RouteLoadingStrategy = 'preloading' | 'on-demand';
+export const ROUTE_PRELOADING_STRATEGY = 'routePreloadingStrategy';

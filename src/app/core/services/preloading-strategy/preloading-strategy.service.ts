@@ -2,10 +2,10 @@ import {
   ApplicationRef,
   EnvironmentInjector,
   inject,
+  Injectable,
   isDevMode,
   onIdle,
   runInInjectionContext,
-  Service,
 } from '@angular/core';
 import { PreloadingStrategy, Route } from '@angular/router';
 import {
@@ -20,12 +20,14 @@ import {
   take,
   tap,
 } from 'rxjs';
-import { ROUTE_LOADING_DATA, RouteLoadingStrategy } from './RouteLoadingStrategy';
+import { ROUTE_PRELOADING_STRATEGY } from './RouteLoadingStrategy';
 
-@Service()
+@Injectable({ providedIn: 'root' })
 export class AppPreloadingStrategy implements PreloadingStrategy {
   private readonly applicationRef = inject(ApplicationRef);
   private readonly environmentInjector = inject(EnvironmentInjector);
+
+  private readonly isDevelopment = isDevMode();
 
   private readonly idle$ = this.applicationRef.isStable.pipe(
     filter(Boolean),
@@ -35,49 +37,42 @@ export class AppPreloadingStrategy implements PreloadingStrategy {
   );
 
   preload(route: Route, load: () => Observable<unknown>): Observable<unknown> {
-    const strategy = route.data?.[ROUTE_LOADING_DATA];
+    const strategy = route.data?.[ROUTE_PRELOADING_STRATEGY];
 
-    // Metadata is optional; skip routes without it.
-    if (strategy === undefined) {
+    if (strategy === undefined || strategy === false) {
       return of(null);
     }
 
-    if (!this.isValidStrategy(strategy)) {
-      if (isDevMode()) {
+    if (strategy !== true) {
+      if (this.isDevelopment) {
         console.warn(
-          `Invalid loading strategy "${String(strategy)}" for route "${route.path}".`,
-          'Expected: eager, preloading, or on-demand.',
+          `[Route Preloader] Invalid configuration for "${route.path}".`,
+          'Expected true (preload) or false (on-demand).',
         );
       }
 
       return of(null);
     }
 
-    if (strategy !== 'preloading') {
-      return of(null);
-    }
-
     return this.idle$.pipe(
       switchMap(() => {
-        if (isDevMode()) {
-          console.log(`📦 Preloading: ${route.path}`);
-        }
+        this.log(`Preloading "${route.path}"`);
 
         return defer(load).pipe(
-          tap(() => {
-            if (isDevMode()) {
-              console.log(`✅ Preloaded: ${route.path}`);
-            }
-          }),
+          tap(() => this.log(`Preloaded "${route.path}"`)),
           catchError((error) => {
-            console.warn(`❌ Failed to preload: ${route.path}`, error);
+            console.error(`[Route Preloader] Failed to preload "${route.path}".`, error);
+
             return of(null);
           }),
         );
       }),
     );
   }
-  private isValidStrategy(value: unknown): value is RouteLoadingStrategy {
-    return value === 'preloading' || value === 'on-demand';
+
+  private log(message: string): void {
+    if (this.isDevelopment) {
+      console.debug(`[Route Preloader] ${message}`);
+    }
   }
 }
