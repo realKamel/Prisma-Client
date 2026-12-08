@@ -1,9 +1,9 @@
-const eslint = require('@eslint/js');
-const { defineConfig } = require('eslint/config');
-const tseslint = require('typescript-eslint');
-const angular = require('angular-eslint');
+import eslint from '@eslint/js';
+import angular from 'angular-eslint';
+import { defineConfig } from 'eslint/config';
+import tseslint from 'typescript-eslint';
 
-module.exports = defineConfig([
+export default defineConfig([
   {
     // Target source TypeScript files (excluding specs)
     files: ['src/**/*.ts'],
@@ -90,7 +90,7 @@ module.exports = defineConfig([
     languageOptions: {
       parserOptions: {
         project: ['./tsconfig.spec.json'],
-        tsconfigRootDir: __dirname,
+        tsconfigRootDir: import.meta.dirname,
       },
     },
   },
