@@ -223,7 +223,7 @@ The app is now running at `http://localhost:4200/`. It will automatically reload
 ├── tsconfig.json                # Root TypeScript config
 ├── tsconfig.app.json            # TypeScript config for the app
 ├── tsconfig.spec.json           # TypeScript config for tests
-├── eslint.config.js             # ESLint flat config
+├── eslint.config.mjs            # ESLint flat config
 ├── tailwind.config.js           # TODO: verify location (Tailwind v4 uses CSS-based config)
 ├── db.json                      # JSON Server mock data (for local dev)
 ├── vercel.json                  # Vercel deployment config
