@@ -256,21 +256,23 @@ export class AddLessonPageComponent implements OnInit, CanComponentDeactivate, O
         this.applyAssignmentValidators(!!enabled);
       });
 
-    // Mirrors the single active TUS upload into the row it belongs to.
+    // Mirrors the single active TUS upload into the row it belongs to. The row write must stay
+    // untracked: an effect that reads back the signal it writes re-triggers itself forever.
     effect(() => {
       const index = this.activeUploadIndex();
       if (index === null) return;
 
       const status = this.toChapterStatus(this.videosService.status());
       const serviceError = this.videosService.error();
-
-      this.patchUpload(index, {
+      const patch: Partial<ChapterVideoUpload> = {
         progress: this.videosService.progress(),
         bytesUploaded: this.videosService.bytesUploaded(),
         bytesTotal: this.videosService.bytesTotal(),
         status,
         error: status === 'error' ? (serviceError ?? 'تعذّر رفع الفيديو.') : null,
-      });
+      };
+
+      untracked(() => this.patchUpload(index, patch));
     });
   }
 
@@ -1124,10 +1126,14 @@ export class AddLessonPageComponent implements OnInit, CanComponentDeactivate, O
   }
 
   private patchUpload(index: number, patch: Partial<ChapterVideoUpload>): void {
-    const row = this.chapterRows()[index];
-    if (!row) return;
+    // Read inside `untracked` so callers that are themselves reactive (the upload effect) do not
+    // start depending on the rows they write.
+    untracked(() => {
+      const row = this.chapterRows()[index];
+      if (!row) return;
 
-    this.patchChapter(index, { upload: { ...row.upload, ...patch } });
+      this.patchChapter(index, { upload: { ...row.upload, ...patch } });
+    });
   }
 
   private patchChapter(index: number, patch: Partial<ChapterRow>): void {

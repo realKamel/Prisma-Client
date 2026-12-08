@@ -5,6 +5,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormArray, FormControl, FormGroup } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { of } from 'rxjs';
+import { VideosTusUploadService } from '../../../../domain/services/videos-service/video-tus-upload.service';
+import { VideoUploadState } from '../../../../domain/services/videos-service/videos.models';
 import { DeleteModalService } from '../../../../shared/components/delete-modal/delete-modal.service';
 import { AddLessonPageComponent } from './add-lesson-page.component';
 import { LessonStepperComponent } from './components/lesson-stepper/lesson-stepper';
@@ -97,6 +99,7 @@ describe('AddLessonPageComponent', () => {
     assignmentForm: FormGroup;
     lessonId: WritableSignal<string | null>;
     chapterRows: WritableSignal<ChapterRow[]>;
+    activeUploadIndex: WritableSignal<number | null>;
     cover: WritableSignal<LessonFileState>;
     assignment: WritableSignal<LessonFileState>;
     materials: WritableSignal<LessonMaterialRow[]>;
@@ -570,6 +573,41 @@ describe('AddLessonPageComponent', () => {
     httpTesting.expectNone((request) => request.method === 'DELETE');
     expect(chapterRows()).toHaveLength(1);
     expect(chapterRows()[0].name).toBe('الفصل الثاني');
+  });
+
+  it('mirrors the active TUS upload into its row with a single write per change', async () => {
+    await goToVideosStep();
+    setRow(0, {
+      name: 'الفصل الأول',
+      sectionId: 'section-guid',
+      videoId: 'video-guid',
+      upload: {
+        ...createChapterVideoUpload(),
+        file: new File(['x'], 'v.mp4', { type: 'video/mp4' }),
+      },
+    });
+
+    const service = TestBed.inject(VideosTusUploadService) as unknown as {
+      state: WritableSignal<VideoUploadState>;
+    };
+    const write = vi.spyOn(internals().chapterRows, 'update');
+
+    internals().activeUploadIndex.set(0);
+    service.state.set({
+      status: 'uploading',
+      bytesUploaded: 512,
+      bytesTotal: 1024,
+      progress: 50,
+      videoId: 'video-guid',
+      error: null,
+    });
+    fixture.detectChanges();
+
+    // One write per change: the effect reads the rows it writes, which would loop forever.
+    expect(write).toHaveBeenCalledTimes(1);
+    expect(chapterRows()[0].upload.progress).toBe(50);
+    expect(chapterRows()[0].upload.status).toBe('uploading');
+    expect(chapterRows()[0].upload.bytesTotal).toBe(1024);
   });
 
   it('keeps the upload controls disabled until the section exists', async () => {
