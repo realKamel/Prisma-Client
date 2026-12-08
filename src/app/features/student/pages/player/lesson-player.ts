@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import {
   afterNextRender,
   Component,
@@ -24,20 +25,22 @@ import {
   bootstrapTrophyFill,
   bootstrapXLg,
 } from '@ng-icons/bootstrap-icons';
-import { TOUR_KEYS, TourStep } from '../../../../core/models/tour.model';
-import { autoStartTour } from '../../../../core/services/tours/auto-start-tour';
-import { TourService } from '../../../../core/services/tours/tour.service';
-import { TourStepDirective } from '../../../../shared/directives/tour-step/tour-step.directive';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { NgmMotionDirective } from '@scripttype/ng-motion';
 import { toast } from 'ngx-sonner';
-import { switchMap } from 'rxjs';
+import { catchError, forkJoin, map, Observable, of, switchMap, throwError } from 'rxjs';
+import { TOUR_KEYS, TourStep } from '../../../../core/models/tour.model';
+import { AuthStoreService } from '../../../../core/services/auth/auth-store.service';
 import { EnrollmentService } from '../../../../core/services/enrollment/enrollment.service';
+import { autoStartTour } from '../../../../core/services/tours/auto-start-tour';
+import { TourService } from '../../../../core/services/tours/tour.service';
 import {
+  Assignment,
   AssignmentSubmission,
   LessonPlayerResult,
   Material,
+  Quiz,
   Section,
 } from '../../../../domain/lessons/models/Lesson-player.model';
 import { LessonService } from '../../../../domain/lessons/services/lesson.service';
@@ -50,6 +53,7 @@ import {
   sectionRevealEnter,
   sectionRevealTransition,
 } from '../../../../shared/animations/motion.animations';
+import { TourStepDirective } from '../../../../shared/directives/tour-step/tour-step.directive';
 import { Breadcrumb } from '../../../../shared/models/navigation.model';
 import { BookmarksState } from './bookmarks.state';
 import { AboutTabComponent } from './components/about-tab/about-tab';
@@ -60,11 +64,10 @@ import {
   LessonExtrasComponent,
 } from './components/lesson-extras/lesson-extras';
 import { MaterialsTabComponent } from './components/materials-tab/materials-tab';
+import { buildWatermarkText } from './components/player-watermark/player-watermark';
 import { QuizTab } from './components/quiz-tab/quiz-tab';
 import { SectionSidebarComponent } from './components/section-sidebar/section-sidebar';
 import { VideoJsPlayerComponent } from './components/videojs-player/videojs-player';
-import { AuthStoreService } from '../../../../core/services/auth/auth-store.service';
-import { buildWatermarkText } from './components/player-watermark/player-watermark';
 
 interface TabDef {
   id: 'about' | 'materials';
@@ -73,6 +76,14 @@ interface TabDef {
 }
 
 type StageKind = 'lecture' | ExtraKind;
+
+/** Quiz and assignment answer 404 when the lesson carries none; anything else stays a real error. */
+function orMissing<T>(fallback: T): (error: unknown) => Observable<T> {
+  return (error) =>
+    error instanceof HttpErrorResponse && error.status === 404
+      ? of(fallback)
+      : throwError(() => error);
+}
 
 @Component({
   selector: 'app-lesson-player',
@@ -88,7 +99,7 @@ type StageKind = 'lecture' | ExtraKind;
     NgIcon,
     NgmMotionDirective,
     TranslatePipe,
-    TourStepDirective
+    TourStepDirective,
   ],
   templateUrl: './lesson-player.html',
   // One bookmarks list per lesson page, shared by the player, the sidebar panel and its badge.
@@ -122,6 +133,8 @@ export class LessonPlayerPageComponent implements OnInit {
   protected readonly activeTab = signal<TabDef['id']>('about');
   protected readonly activeSection = signal<Section | null>(null);
   protected readonly lesson = signal<LessonPlayerResult | null>(null);
+  protected readonly quiz = signal<Quiz | null>(null);
+  protected readonly assignment = signal<Assignment | null>(null);
   protected readonly materials = signal<Material[]>([]);
   protected readonly breadcrumbs = signal<Breadcrumb[]>([]);
   protected readonly assignmentSubmission = signal<AssignmentSubmission | null>(null);
@@ -165,9 +178,9 @@ export class LessonPlayerPageComponent implements OnInit {
   protected readonly shownExtras = computed<LessonExtra[]>(() =>
     this.previewExtras()
       ? [
-        { kind: 'quiz', title: 'اختبر نفسك', isDone: false },
-        { kind: 'assignment', title: 'الواجب المنزلي', isDone: false },
-      ]
+          { kind: 'quiz', title: 'اختبر نفسك', isDone: false },
+          { kind: 'assignment', title: 'الواجب المنزلي', isDone: false },
+        ]
       : this.extraItems(),
   );
 
@@ -219,10 +232,9 @@ export class LessonPlayerPageComponent implements OnInit {
     const requested = this.activeStage();
     if (requested === 'lecture') return 'lecture';
 
-    const lesson = this.lesson();
     if (!this.allSectionsCompleted()) return 'lecture';
-    if (requested === 'quiz' && !lesson?.quiz) return 'lecture';
-    if (requested === 'assignment' && !lesson?.assignment) return 'lecture';
+    if (requested === 'quiz' && !this.quiz()) return 'lecture';
+    if (requested === 'assignment' && !this.assignment()) return 'lecture';
     return requested;
   });
 
@@ -237,14 +249,14 @@ export class LessonPlayerPageComponent implements OnInit {
   });
 
   protected readonly extraItems = computed<LessonExtra[]>(() => {
-    const lesson = this.lesson();
-    if (!lesson) return [];
-
     const items: LessonExtra[] = [];
-    if (lesson.quiz) {
-      items.push({ kind: 'quiz', title: 'اختبر نفسك', isDone: !!lesson.quiz.isAttempted });
+
+    const quiz = this.quiz();
+    if (quiz) {
+      items.push({ kind: 'quiz', title: 'اختبر نفسك', isDone: quiz.isAttempted });
     }
-    if (lesson.assignment) {
+
+    if (this.assignment()) {
       items.push({
         kind: 'assignment',
         title: 'الواجب المنزلي',
@@ -266,7 +278,10 @@ export class LessonPlayerPageComponent implements OnInit {
       key: TOUR_KEYS.student.player,
       steps: () => this.tourSteps,
       ready: () =>
-        !!this.lesson() && !this.loadError() && this.stage() === 'lecture' && !this.showCelebration(),
+        !!this.lesson() &&
+        !this.loadError() &&
+        this.stage() === 'lecture' &&
+        !this.showCelebration(),
       onReady: () => this.tourPreview.set(true),
       onSkip: () => this.tourPreview.set(false),
     });
@@ -287,45 +302,65 @@ export class LessonPlayerPageComponent implements OnInit {
   private loadLesson(): void {
     this.loadError.set(false);
 
-    this.lessonService.getLessonPlayerDetails(this.id() ?? '').subscribe({
-      next: (rawRes) => {
-        const res: LessonPlayerResult = {
-          ...rawRes,
-          sections: [...(rawRes.sections ?? [])].sort((a, b) => a.id - b.id),
-        };
-        this.lesson.set(res);
+    const lessonId = this.id() ?? '';
 
-        const extractedMaterials: Material[] = [...(res?.materials ?? [])];
-        this.materials.set(extractedMaterials);
+    // The player payload no longer carries the quiz, assignment or materials, so those are
+    // requested alongside it. Quiz and assignment answer 404 when the lesson has none.
+    this.lessonService
+      .getLessonPlayerDetails(lessonId)
+      .pipe(
+        switchMap((player) =>
+          forkJoin({
+            quiz: this.lessonService
+              .getLessonQuizDetails(lessonId)
+              .pipe(catchError(orMissing<Quiz | null>(null))),
+            assignment: this.lessonService
+              .getLessonAssignmentDetails(lessonId)
+              .pipe(catchError(orMissing<Assignment | null>(null))),
+            materials: this.lessonService
+              .getLessonMaterials(lessonId)
+              .pipe(catchError(orMissing<Material[]>([]))),
+          }).pipe(map((extras) => ({ player, ...extras }))),
+        ),
+      )
+      .subscribe({
+        next: ({ player, quiz, assignment, materials }) => {
+          const res: LessonPlayerResult = {
+            ...player,
+            sections: [...player.sections].sort((a, b) => a.id - b.id),
+          };
+          this.lesson.set(res);
+          this.quiz.set(quiz);
+          this.assignment.set(assignment);
+          this.materials.set(materials);
 
-        this.breadcrumbs.set([
-          { label: 'الرئيسية', url: '/home' },
-          { label: 'مكتبة الدروس', url: '/lessons' },
-          { label: res?.title ?? '' },
-        ]);
+          this.breadcrumbs.set([
+            { label: 'الرئيسية', url: '/home' },
+            { label: 'مكتبة الدروس', url: '/lessons' },
+            { label: res.title },
+          ]);
 
-        const sections = res?.sections ?? [];
-        const current = sections.find((s) => !s.isCompleted) ?? sections[0] ?? null;
-        this.activeSection.set(current);
+          const current = res.sections.find((s) => !s.isCompleted) ?? res.sections[0] ?? null;
+          this.activeSection.set(current);
 
-        this.enrollmentCompletionSent = res.isEnrollmentCompleted ?? false;
+          this.enrollmentCompletionSent = res.isEnrollmentCompleted;
 
-        if (current) this.completeIfNoVideo(current);
+          if (current) this.completeIfNoVideo(current);
 
-        if (res?.assignment) {
-          this.loadAssignmentSubmission(res.id);
-        }
+          if (assignment) {
+            this.loadAssignmentSubmission(res.id);
+          }
 
-        this.checkAndMarkEnrollmentComplete(this.returnedFromQuiz);
-      },
-      error: (err) => {
-        console.error('Failed to load lesson:', err);
-        this.loadError.set(true);
-      },
-    });
+          this.checkAndMarkEnrollmentComplete(this.returnedFromQuiz);
+        },
+        error: (err) => {
+          console.error('Failed to load lesson:', err);
+          this.loadError.set(true);
+        },
+      });
   }
 
-  private loadAssignmentSubmission(lessonId: number): void {
+  private loadAssignmentSubmission(lessonId: string): void {
     this.lessonService.getAssignmentSubmission(lessonId).subscribe({
       next: (submission) => {
         this.assignmentSubmission.set(submission);
@@ -341,8 +376,9 @@ export class LessonPlayerPageComponent implements OnInit {
     const lesson = this.lesson();
     if (!lesson || lesson.isEnrollmentCompleted) return;
 
-    const quizDone = !lesson.quiz || lesson.quiz.isAttempted;
-    const assignmentDone = !lesson.assignment || this.assignmentSubmission() !== null;
+    const quiz = this.quiz();
+    const quizDone = !quiz || quiz.isAttempted;
+    const assignmentDone = !this.assignment() || this.assignmentSubmission() !== null;
 
     if (this.allSectionsCompleted() && quizDone && assignmentDone) {
       this.markEnrollmentCompleted(celebrate);
@@ -385,21 +421,25 @@ export class LessonPlayerPageComponent implements OnInit {
     );
     this.lesson.set({ ...currentLesson, sections });
 
-    if (active && active.id === targetId) {
+    if (active?.id === targetId) {
       this.activeSection.set({ ...active, isCompleted: true });
     }
 
     this.celebrateSection(
       targetId,
       sections.every((sec) => sec.isCompleted),
-      currentLesson,
     );
     this.checkAndMarkEnrollmentComplete(true);
   }
 
+  /** Chapters stream from the signed CDN URL; early uploads only carry the legacy URL. */
+  protected videoSource(section: Section): string | null {
+    return section.playbackUrls ?? section.contentUrl;
+  }
+
   private completeIfNoVideo(section: Section): void {
     const latest = this.lesson()?.sections.find((s) => s.id === section.id);
-    if (!latest || latest.isCompleted || latest.contentUrl) return;
+    if (!latest || latest.isCompleted || this.videoSource(latest)) return;
     if (this.completingSectionIds.has(latest.id)) return;
 
     this.completingSectionIds.add(latest.id);
@@ -419,7 +459,7 @@ export class LessonPlayerPageComponent implements OnInit {
       });
   }
 
-  private celebrateSection(sectionId: number, isLast: boolean, lesson: LessonPlayerResult): void {
+  private celebrateSection(sectionId: number, isLast: boolean): void {
     this.justCompletedSectionId.set(sectionId);
     clearTimeout(this.justCompletedTimer);
     this.justCompletedTimer = setTimeout(() => this.justCompletedSectionId.set(null), 1600);
@@ -429,11 +469,14 @@ export class LessonPlayerPageComponent implements OnInit {
       return;
     }
 
-    if (lesson.quiz && lesson.assignment) {
+    const hasQuiz = !!this.quiz();
+    const hasAssignment = !!this.assignment();
+
+    if (hasQuiz && hasAssignment) {
       toast.success('أنهيت كل المحاضرات! الاختبار والواجب متاحان الآن');
-    } else if (lesson.quiz) {
+    } else if (hasQuiz) {
       toast.success('أنهيت كل المحاضرات! الاختبار متاح الآن');
-    } else if (lesson.assignment) {
+    } else if (hasAssignment) {
       toast.success('أنهيت كل المحاضرات! الواجب متاح الآن');
     } else {
       toast.success('أنهيت كل محاضرات الفصل، أحسنت');

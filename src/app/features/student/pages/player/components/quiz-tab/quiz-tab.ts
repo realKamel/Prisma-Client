@@ -32,8 +32,7 @@ export interface QuizDetails {
 })
 export class QuizTab implements OnInit {
   readonly lessonId = input<string | number>();
-  // @Input() quiz!: Quiz | null;
-  readonly quiz = input<Quiz>();
+  readonly quiz = input<Quiz | null>(null);
   private router = inject(Router);
 
   protected readonly isQuizCompleted = signal(false);

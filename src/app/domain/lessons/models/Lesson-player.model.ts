@@ -1,7 +1,8 @@
 import { TimeDuration } from '../../value-objects/time-duration.model';
 
+// Response of `GET /Lessons/{id}/watch`.
 export interface LessonPlayerResult {
-  id: number;
+  id: string; // Guid maps to string in TS
   title: string;
   category: string;
   subject: string;
@@ -9,13 +10,11 @@ export interface LessonPlayerResult {
   description: string;
   teacher: string;
   validityDays: number;
-  videoPoster: string;
-  quiz?: Quiz;
-  assignment: Assignment | null;
+  // Lesson cover thumbnail, or null when the teacher attached none.
+  videoPoster: string | null;
   sections: Section[];
   outcomes: string[];
   isEnrollmentCompleted: boolean;
-  materials: Material[];
 }
 
 export interface Material {
@@ -32,28 +31,35 @@ export interface Quiz {
   isAttempted: boolean;
 }
 
+/** Response of `GET /Lessons/{id}/assignment`; the API answers 404 when the lesson has none. */
 export interface Assignment {
   id: number;
-  contentURL?: string | null;
-  dueDate: string | Date; // DateTimeOffset
-  fileName: string;
-  submissionGrade: number|null;
-  submissionNotes: string|null;
+  contentURL: string | null;
+  dueDate: string | null; // DateTimeOffset
+  /** Title of the student's own submission, not the assignment file name. */
+  fileName: string | null;
+  submissionGrade: number | null;
+  submissionNotes: string | null;
 }
 
+/** One lecture chapter inside `LessonPlayerResult.sections`. */
 export interface Section {
+  /** Sort position of the chapter inside the lesson. */
   id: number;
+  /** Database id used by the progress endpoints. */
   sectionId: number;
-  title: string;
+  title: string | null;
+  thumbnailUrl: string | null;
   duration: TimeDuration; // Reuses TimeDurationDto
   isCompleted: boolean;
-  contentUrl?: string | null;
+  // Legacy playback URL, only set for chapters uploaded before the CDN switch.
+  contentUrl: string | null;
+  // Signed CDN playback URL, set once the chapter video finished processing.
+  playbackUrls: string | null;
   progress: number;
   watchedSeconds: number;
-  isActive?: boolean;
-  status?: 'done' | 'current' | 'upcoming';
-  isLastSection: boolean;
 }
+
 export interface AssignmentSubmission {
   title: string;
   fileUrl: string;

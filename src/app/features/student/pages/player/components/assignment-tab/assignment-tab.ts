@@ -1,3 +1,4 @@
+import { DatePipe } from '@angular/common';
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import {
   bootstrapArrowRepeat,
@@ -19,7 +20,6 @@ import {
   AssignmentSubmission,
 } from '../../../../../../domain/lessons/models/Lesson-player.model';
 import { LessonService } from '../../../../../../domain/lessons/services/lesson.service';
-import { DatePipe } from '@angular/common';
 
 const ALLOWED_EXTENSIONS = ['.pdf', '.jpg', '.jpeg', '.png'];
 const ALLOWED_MIME_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
@@ -43,7 +43,6 @@ const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
       bootstrapAwardFill,
       bootstrapChatLeftTextFill,
       bootstrapLockFill,
-
     }),
   ],
 })
@@ -54,7 +53,7 @@ export class AssignmentTab {
 
   public readonly assignment = input<Assignment | null>(null);
   public readonly submission = input<AssignmentSubmission | null>(null);
-  public readonly lessonId = input.required<number>();
+  public readonly lessonId = input.required<string>();
 
   public readonly submitted = output<AssignmentSubmission>();
   public readonly deleted = output<void>();

@@ -84,7 +84,7 @@
               [animate]="sectionRevealAnimate"
               [transition]="sectionRevealTransition"
               [lessonId]="lesson()?.id"
-              [quiz]="lesson()?.quiz"
+              [quiz]="quiz()"
             ></app-quiz-tab>
           }
           @case ('assignment') {
@@ -94,20 +94,20 @@
               [initial]="sectionRevealEnterInit"
               [animate]="sectionRevealAnimate"
               [transition]="sectionRevealTransition"
-              [assignment]="lesson()?.assignment ?? null"
+              [assignment]="assignment()"
               [submission]="assignmentSubmission()"
-              [lessonId]="lesson()?.id ?? 0"
+              [lessonId]="lesson()?.id ?? ''"
               (submitted)="onAssignmentSubmitted($event)"
               (deleted)="onAssignmentDeleted()"
             ></app-assignment-tab>
           }
           @default {
             @for (section of playerSections(); track section.sectionId) {
-              @if (section.contentUrl) {
+              @if (videoSource(section); as videoUrl) {
                 <app-videojs-player
                   [watermark]="watermarkText()"
-                  [videoUrl]="section.contentUrl"
-                  [posterUrl]="lesson()?.videoPoster"
+                  [videoUrl]="videoUrl"
+                  [posterUrl]="lesson()?.videoPoster ?? undefined"
                   [sectionId]="section.sectionId"
                   [savedProgress]="section.watchedSeconds"
                   [alreadyCompleted]="section.isCompleted"
@@ -132,13 +132,12 @@
         }
 
         @if (showCelebration()) {
-          <div
+          <output
             ngmMotion
             [initial]="fx.card.initial"
             [animate]="fx.card.animate"
             [transition]="fx.card.transition"
             class="bg-surface border-border relative mb-6 overflow-hidden rounded-3xl border p-6 text-center shadow-sm"
-            role="status"
           >
             @if (!reducedMotion) {
               <div
@@ -165,7 +164,7 @@
 
             <button
               (click)="dismissCelebration()"
-              class="text-muted hover:text-ink absolute end-3 top-3 rounded-full p-1.5 transition-colors"
+              class="text-muted hover:text-ink absolute inset-e-3 top-3 rounded-full p-1.5 transition-colors"
               aria-label="إغلاق"
             >
               <ng-icon name="bootstrapXLg"></ng-icon>
@@ -182,12 +181,15 @@
             </div>
             <h3 class="text-ink mb-1 text-lg font-black">مبروك! أنهيت هذا الدرس بالكامل</h3>
             <p class="text-muted text-sm">أكملت كل المحاضرات ومتطلبات الدرس، أحسنت</p>
-          </div>
+          </output>
         }
       </div>
 
       <!-- 2. Sidebar: chapters / bookmarks + extras (spans both rows on desktop) -->
-      <aside class="w-full lg:top-21 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-stretch">
+      <aside
+        aria-label="القائمة الجانبية"
+        class="w-full lg:top-21 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-stretch"
+      >
         <div class="sticky top-20 flex flex-col gap-4">
           <app-section-sidebar
             class="block"
@@ -216,15 +218,15 @@
       <!-- 3. Tabs (About / Materials). The spacer gives the sticky bar room above it, so it
            can ride the bottom of the screen until its real spot scrolls into view. The
            spacer's height is cancelled by the negative margin, so the layout is unchanged. -->
-      <div class="pointer-events-none -mt-[300vh] w-full min-w-0 lg:col-start-1 lg:row-start-2">
+      <div class="pointer-events-none mt-[-300vh] w-full min-w-0 lg:col-start-1 lg:row-start-2">
         <div
           class="h-[300vh]"
           aria-hidden="true"
         ></div>
 
         <nav
+          aria-label="Tabs"
           class="pointer-events-auto sticky top-20 bottom-3 z-30 mb-6"
-          role="tablist"
           appTourStep="student-player-tabs"
         >
           <div
@@ -234,7 +236,7 @@
             <!-- Sliding highlight: moves by whole tab widths, mirrored in RTL -->
             <span
               aria-hidden="true"
-              class="border-border-focus pointer-events-none absolute inset-y-1 start-1 w-[calc((100%-0.5rem)/2)] translate-x-[calc(var(--i)*100%)] rounded-xl border bg-[rgba(var(--color-primary-rgb),0.14)] transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] rtl:-translate-x-[calc(var(--i)*100%)]"
+              class="border-border-focus ease-out-custom pointer-events-none absolute inset-y-1 inset-s-1 w-[calc((100%-0.5rem)/2)] translate-x-[calc(var(--i)*100%)] rounded-xl border bg-[rgba(var(--color-primary-rgb),0.14)] transition-transform duration-300 rtl:translate-x-[calc(-100%*var(--i))]"
             ></span>
 
             @for (tab of tabs; track tab.id) {
@@ -318,7 +320,10 @@
           </div>
         </div>
 
-        <aside class="w-full space-y-4">
+        <aside
+          aria-label="Lesson navigation"
+          class="w-full space-y-4"
+        >
           <div class="bg-border h-12 w-full rounded-xl"></div>
           <div class="bg-border h-12 w-full rounded-xl"></div>
           <div class="bg-border h-12 w-full rounded-xl"></div>

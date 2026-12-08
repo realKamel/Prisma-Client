@@ -4,7 +4,13 @@ import { Observable, catchError, tap } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { PaginatedList } from '../../../shared/models/paged-result.model';
 import { IProblemDetails } from '../../../shared/models/problem-details';
-import { AssignmentSubmission, LessonPlayerResult } from '../models/Lesson-player.model';
+import {
+  Assignment,
+  AssignmentSubmission,
+  LessonPlayerResult,
+  Material,
+  Quiz,
+} from '../models/Lesson-player.model';
 import { LessonApiResponse } from '../models/lesson-expired';
 import {
   AddLessonMaterialResponse,
@@ -26,7 +32,7 @@ import {
 } from '../models/lesson.model';
 @Service()
 export class LessonService {
-  private http = inject(HttpClient);
+  private readonly http = inject(HttpClient);
 
   private readonly _currentLesson = signal<LessonResponse | null>(null);
   public readonly isLoading = signal<boolean>(false);
@@ -96,6 +102,21 @@ export class LessonService {
         }
       }),
     );
+  }
+
+  /** Response of `GET /Lessons/{id}/quiz`; the API answers 404 when the lesson has no quiz. */
+  public getLessonQuizDetails(id: string): Observable<Quiz> {
+    return this.http.get<Quiz>(`${environment.apiUrl}/Lessons/${id}/quiz`);
+  }
+
+  /** Every material attached to the lesson; an empty list when there are none. */
+  public getLessonMaterials(id: string): Observable<Material[]> {
+    return this.http.get<Material[]>(`${environment.apiUrl}/Lessons/${id}/materials`);
+  }
+
+  /** Response of `GET /Lessons/{id}/assignment`; the API answers 404 when the lesson has none. */
+  public getLessonAssignmentDetails(id: string): Observable<Assignment> {
+    return this.http.get<Assignment>(`${environment.apiUrl}/Lessons/${id}/assignment`);
   }
 
   public getLessonStatus(id: number | string): Observable<{ status: StudentEnrollmentStatus }> {
@@ -293,19 +314,19 @@ export class LessonService {
     return this.http.get<LessonFormOptionsResponse>(`${environment.apiUrl}/Lessons/options`);
   }
 
-  public getAssignmentSubmission(lessonId: number): Observable<AssignmentSubmission | null> {
+  public getAssignmentSubmission(lessonId: string): Observable<AssignmentSubmission | null> {
     return this.http.get<AssignmentSubmission | null>(
       `${environment.apiUrl}/lessons/${lessonId}/assignment-submission`,
     );
   }
 
-  public submitAssignment(lessonId: number, file: File): Observable<unknown> {
+  public submitAssignment(lessonId: string, file: File): Observable<unknown> {
     const fd = new FormData();
     fd.append('file', file, file.name);
     return this.http.post(`${environment.apiUrl}/lessons/${lessonId}/assignment-submission`, fd);
   }
 
-  public deleteAssignmentSubmission(lessonId: number): Observable<unknown> {
+  public deleteAssignmentSubmission(lessonId: string): Observable<unknown> {
     return this.http.delete(`${environment.apiUrl}/lessons/${lessonId}/assignment-submission`);
   }
 
