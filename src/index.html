@@ -32,7 +32,7 @@
             document.documentElement.setAttribute('lang', 'en');
             document.documentElement.setAttribute('dir', 'ltr');
           }
-          if (theme === 'light') document.documentElement.setAttribute('data-theme', 'light');
+          if (theme === 'light') document.documentElement.dataSet('data-theme', 'light');
         } catch (e) {}
       })();
     </script>
@@ -48,10 +48,9 @@
   </head>
   <body>
     <app-root></app-root>
-    <div
+    <output
       class="initial-loader"
       id="splash-loader"
-      role="status"
       aria-live="polite"
     >
       <wasla-logo
@@ -75,7 +74,7 @@
       >
         جاري تحميل المنصة...
       </p>
-    </div>
+    </output>
     <script>
       // Plain HTML/CSS splash: painted before Angular exists. Blur it out as soon
       // as Angular has rendered the app into <app-root>.
