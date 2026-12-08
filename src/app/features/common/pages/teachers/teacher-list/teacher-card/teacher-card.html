@@ -4,19 +4,29 @@
 >
   <!-- Featured: animated golden border + glow (sits behind the opaque panel, so only the edge shows) -->
   @if (teacher().featured) {
-    <span class="featured-glow rounded-card" aria-hidden="true"></span>
-    <span class="featured-ring rounded-card" aria-hidden="true"></span>
+    <span
+      class="featured-glow rounded-card"
+      aria-hidden="true"
+    ></span>
+    <span
+      class="featured-ring rounded-card"
+      aria-hidden="true"
+    ></span>
   }
 
   <!-- Panel: clipped backdrop (surface, picture / designed background) -->
   <div
     class="bg-surface rounded-card pointer-events-none absolute inset-0 isolate transform-gpu overflow-hidden border transition-[box-shadow,border-color] duration-300 group-hover:shadow-[0_18px_44px_rgba(0,0,0,0.3)] in-data-[theme=light]:shadow-[0_14px_36px_rgba(var(--color-primary-rgb),0.12)] in-data-[theme=light]:group-hover:shadow-[0_18px_44px_rgba(var(--color-primary-rgb),0.22)]!"
-    [class]="teacher().featured ? 'border-transparent' : 'border-border group-hover:border-border-focus'"
+    [class]="
+      teacher().featured ? 'border-transparent' : 'border-border group-hover:border-border-focus'
+    "
   >
     <div class="absolute -inset-x-px -top-px aspect-square overflow-hidden">
       <!-- Designed background: the card colour with bold brand-coloured shapes.
            Opaque photos cover it; transparent PNGs and the silhouette show it through. -->
-      <div class="absolute inset-0 bg-linear-to-b from-[rgba(var(--color-primary-rgb),0.16)] to-transparent"></div>
+      <div
+        class="absolute inset-0 bg-linear-to-b from-[rgba(var(--color-primary-rgb),0.16)] to-transparent"
+      ></div>
       <svg
         class="absolute inset-0 size-full"
         viewBox="0 0 100 100"
@@ -25,18 +35,42 @@
         aria-hidden="true"
       >
         <defs>
-          <pattern id="tc-dots" width="7" height="7" patternUnits="userSpaceOnUse">
-            <circle cx="2" cy="2" r="1.1" style="fill: rgba(var(--color-primary-rgb), 0.5)" />
+          <pattern
+            id="tc-dots"
+            width="7"
+            height="7"
+            patternUnits="userSpaceOnUse"
+          >
+            <circle
+              cx="2"
+              cy="2"
+              r="1.1"
+              style="fill: rgba(var(--color-primary-rgb), 0.5)"
+            />
           </pattern>
-          <radialGradient id="tc-disc" cx="50%" cy="35%" r="65%">
-            <stop offset="0" style="stop-color: rgba(var(--color-primary-rgb), 0.5)" />
-            <stop offset="1" style="stop-color: rgba(var(--color-primary-rgb), 0.14)" />
+          <radialGradient
+            id="tc-disc"
+            cx="50%"
+            cy="35%"
+            r="65%"
+          >
+            <stop
+              offset="0"
+              style="stop-color: rgba(var(--color-primary-rgb), 0.5)"
+            />
+            <stop
+              offset="1"
+              style="stop-color: rgba(var(--color-primary-rgb), 0.14)"
+            />
           </radialGradient>
         </defs>
 
         <!-- Big corner shape + dot grid (mirrored for about half of the teachers) -->
         <g [attr.transform]="art().flip ? 'translate(100 0) scale(-1 1)' : null">
-          <path [attr.d]="art().corner" style="fill: rgba(var(--color-primary-rgb), 0.3)" />
+          <path
+            [attr.d]="art().corner"
+            style="fill: rgba(var(--color-primary-rgb), 0.3)"
+          />
           <rect
             [attr.x]="art().dots.x"
             [attr.y]="art().dots.y"
@@ -47,7 +81,12 @@
         </g>
 
         <!-- Spotlight disc and orbit rings behind the subject -->
-        <circle [attr.cx]="art().cx" [attr.cy]="art().cy" [attr.r]="art().r" fill="url(#tc-disc)" />
+        <circle
+          [attr.cx]="art().cx"
+          [attr.cy]="art().cy"
+          [attr.r]="art().r"
+          fill="url(#tc-disc)"
+        />
         <circle
           [attr.cx]="art().cx"
           [attr.cy]="art().cy"
@@ -106,7 +145,7 @@
             [src]="teacher().imageUrl"
             alt=""
             loading="lazy"
-            class="absolute inset-0 size-full object-cover [filter:drop-shadow(0_0_2px_rgba(var(--color-primary-rgb),0.6))_drop-shadow(0_0_16px_rgba(var(--color-primary-rgb),0.45))] will-change-transform transition-transform duration-500 motion-safe:group-hover:scale-105"
+            class="absolute inset-0 size-full object-cover [filter:drop-shadow(0_0_2px_rgba(var(--color-primary-rgb),0.6))_drop-shadow(0_0_16px_rgba(var(--color-primary-rgb),0.45))] transition-transform duration-500 will-change-transform motion-safe:group-hover:scale-105"
             (error)="imageError.set(true)"
           />
         }
@@ -143,7 +182,7 @@
       [src]="teacher().imageUrl"
       alt=""
       loading="lazy"
-      class="pointer-events-none absolute inset-x-0 -top-8 aspect-square w-full [filter:drop-shadow(0_0_2px_rgba(var(--color-primary-rgb),0.6))_drop-shadow(0_0_16px_rgba(var(--color-primary-rgb),0.45))] [mask-image:linear-gradient(to_bottom,black_62%,transparent_100%)] object-cover object-bottom transition-transform duration-300 motion-safe:group-hover:-translate-y-1"
+      class="pointer-events-none absolute inset-x-0 -top-8 aspect-square w-full [mask-image:linear-gradient(to_bottom,black_62%,transparent_100%)] object-cover object-bottom [filter:drop-shadow(0_0_2px_rgba(var(--color-primary-rgb),0.6))_drop-shadow(0_0_16px_rgba(var(--color-primary-rgb),0.45))] transition-transform duration-300 motion-safe:group-hover:-translate-y-1"
       (error)="imageError.set(true)"
     />
   }
@@ -205,9 +244,11 @@
       <div class="min-w-0">
         <p class="text-ink-subtle text-sm font-bold">{{ lessonsUnitKey() | translate }}</p>
         @if (yearsCount() > 0) {
-          <p class="text-ink-subtle mt-0.5 line-clamp-2 text-[13px] leading-relaxed">
+          <p class="text-ink-subtle mt-0.5 line-clamp-2 text-sm leading-relaxed">
             @for (year of shownYears(); track year.id; let last = $last) {
-              <span [class]="year.isMine ? 'text-primary-light font-bold' : ''">{{ year.name }}</span>
+              <span [class]="year.isMine ? 'text-primary-light font-bold' : ''">{{
+                year.name
+              }}</span>
               @if (!last) {
                 <span>{{ 'TEACHER.CARD.YEARS_SEPARATOR' | translate }}</span>
               }

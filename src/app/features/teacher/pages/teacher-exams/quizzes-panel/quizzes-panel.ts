@@ -226,7 +226,7 @@ export class QuizzesPanelComponent implements OnInit {
 
   // ── display helpers ────────────────────────────────────────────
   protected scoreClass(score: number | null): string {
-    if (score === null) return 'text-muted text-[13px] font-semibold';
+    if (score === null) return 'text-muted text-sm font-semibold';
     if (score >= 80) return 'text-mint text-sm font-black';
     if (score >= 60) return 'text-star text-sm font-black';
     return 'text-coral text-sm font-black';

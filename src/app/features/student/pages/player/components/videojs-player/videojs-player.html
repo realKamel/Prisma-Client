@@ -225,7 +225,7 @@
                   [attr.aria-label]="'BOOKMARKS.QUICK_ADD' | translate"
                   (click)="addBookmark()"
                 >
-                  <span class="videojs-icon !block">
+                  <span class="videojs-icon block!">
                     <svg
                       viewBox="0 0 16 16"
                       fill="currentColor"
@@ -494,12 +494,6 @@
         region="right"
       ></media-gesture>
 
-      <!-- YouTube-like shortcuts. `target="document"` means they work as soon
-           as the page is open, without clicking the player first.
-           Space is deliberately NOT here: holding it is a press-and-hold
-           gesture, and `<media-hotkey>` only fires on keydown, so the component
-           owns Space itself (see `handleKeyDown`) — a tap still toggles, a hold
-           previews at 2x. -->
       <media-hotkey
         target="document"
         keys="k"
@@ -660,9 +654,8 @@
       </media-status-indicator>
 
       <!-- Quick-bookmark feedback, drawn inside the container so it also shows in fullscreen. -->
-      <div
-        class="videojs-glass videojs-glass-strong pointer-events-none absolute bottom-[84px] left-1/2 z-[26] inline-flex -translate-x-1/2 translate-y-[14px] scale-[0.96] items-center gap-2 rounded-full px-4 py-[9px] text-[13px] font-bold whitespace-nowrap text-white opacity-0 [--videojs-glass-drop:0_12px_30px_rgb(0_0_0_/_32%)] [transition:opacity_var(--videojs-duration-slow)_ease,translate_var(--videojs-duration-slow)_cubic-bezier(0.16,1,0.3,1),scale_var(--videojs-duration-slow)_cubic-bezier(0.16,1,0.3,1)] max-[640px]:bottom-24"
-        role="status"
+      <output
+        class="videojs-glass videojs-glass-strong pointer-events-none absolute bottom-21 left-1/2 z-26 inline-flex -translate-x-1/2 translate-y-3.5 scale-[0.97] items-center gap-2 rounded-full px-4 py-2.25 text-[13px] font-bold whitespace-nowrap text-white opacity-0 [--videojs-glass-drop:0_12px_30px_rgb(0_0_0/32%)] [transition:opacity_var(--videojs-duration-slow)_ease,translate_var(--videojs-duration-slow)_cubic-bezier(0.16,1,0.3,1),scale_var(--videojs-duration-slow)_cubic-bezier(0.16,1,0.3,1)] max-[640px]:bottom-24"
         aria-live="polite"
         [attr.data-open]="bookmarkToastOpen() ? '' : null"
         [attr.data-kind]="bookmarkToast().kind"
@@ -671,7 +664,7 @@
         [class.scale-100]="bookmarkToastOpen()"
       >
         <span
-          class="videojs-bookmark-toast-icon block size-4 text-[var(--videojs-accent)]"
+          class="videojs-bookmark-toast-icon block size-4 text-(--videojs-accent)"
           [class.text-white/75]="bookmarkToast().kind === 'info'"
           [class.text-[#ff8a80]]="bookmarkToast().kind === 'error'"
         >
@@ -689,7 +682,7 @@
         <span>
           {{ bookmarkToast().key | translate: { time: bookmarkToast().time } }}
         </span>
-      </div>
+      </output>
 
       <media-status-announcer class="videojs-status-announcer"></media-status-announcer>
     </media-container>

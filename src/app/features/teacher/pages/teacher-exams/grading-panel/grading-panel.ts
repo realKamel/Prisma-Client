@@ -159,7 +159,7 @@ export class GradingPanelComponent implements OnInit {
   protected readonly gradingContext = computed<GradingContext | null>(() => {
     const attempt = this.attemptResource.value();
     const item = this.selectedItem();
-    return attempt && item && attempt.attemptId === item.attemptId ? { item, attempt } : null;
+    return attempt && attempt.attemptId === item?.attemptId ? { item, attempt } : null;
   });
 
   protected readonly gradingSaving = signal(false);
@@ -184,7 +184,7 @@ export class GradingPanelComponent implements OnInit {
     });
   }
 
-  ngOnInit(): void {
+  public ngOnInit(): void {
     // `?quizId=` may change without recreating the component (same route), so the
     // URL stays the source of truth for the single-quiz filter.
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
@@ -286,7 +286,7 @@ export class GradingPanelComponent implements OnInit {
   }
 
   protected gradingScoreClass(item: GradingListItem): string {
-    if (item.score === null) return 'text-muted text-[13px] font-semibold';
+    if (item.score === null) return 'text-muted text-sm font-semibold';
     const pct = Math.round((item.score / item.totalDegree) * 100);
     if (pct >= 80) return 'text-mint text-sm font-black';
     if (pct >= 60) return 'text-star text-sm font-black';

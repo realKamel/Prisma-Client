@@ -6,7 +6,11 @@
 >
   @if (isLoading()) {
     <!-- ── Loading skeleton ─────────────────────────────────────────── -->
-    <div class="flex flex-col gap-7" role="status" aria-busy="true">
+    <div
+      class="flex flex-col gap-7"
+      role="status"
+      aria-busy="true"
+    >
       <span class="sr-only">{{ 'TEACHER.PROFILE.LOADING' | translate }}</span>
 
       <div class="flex animate-pulse items-center gap-2">
@@ -38,23 +42,36 @@
         class="text-coral mb-3 block text-4xl"
         aria-hidden="true"
       ></ng-icon>
-      <h3 class="text-ink mb-2 text-lg font-bold">{{ 'TEACHER.PROFILE.ERROR.TITLE' | translate }}</h3>
+      <h3 class="text-ink mb-2 text-lg font-bold">
+        {{ 'TEACHER.PROFILE.ERROR.TITLE' | translate }}
+      </h3>
       <p class="text-muted mb-4 text-sm">{{ 'TEACHER.PROFILE.ERROR.DESCRIPTION' | translate }}</p>
       <div class="flex flex-col items-center gap-3">
-        <button type="button" (click)="retry()" class="fp-btn w-auto! px-6 py-2">
+        <button
+          type="button"
+          (click)="retry()"
+          class="fp-btn w-auto! px-6 py-2"
+        >
           {{ 'TEACHER.PROFILE.ERROR.RETRY' | translate }}
         </button>
         <a
           routerLink="/teachers"
           class="text-muted hover:text-ink inline-flex items-center gap-2 text-xs font-bold transition-colors"
         >
-          <ng-icon name="bootstrapArrowLeft" class="h-4 w-4 rtl:rotate-180" aria-hidden="true"></ng-icon>
+          <ng-icon
+            name="bootstrapArrowLeft"
+            class="h-4 w-4 rtl:rotate-180"
+            aria-hidden="true"
+          ></ng-icon>
           {{ 'TEACHER.PROFILE.ERROR.BACK' | translate }}
         </a>
       </div>
     </div>
   } @else if (profile(); as p) {
-    <app-breadcrumb class="-mb-2 block" [items]="breadcrumbItems()"></app-breadcrumb>
+    <app-breadcrumb
+      class="-mb-2 block"
+      [items]="breadcrumbItems()"
+    ></app-breadcrumb>
 
     <!-- ── Hero ─────────────────────────────────────────────────────── -->
     <!--
@@ -70,7 +87,10 @@
         class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(255,255,255,0.16),transparent_60%)]"
         aria-hidden="true"
       ></div>
-      <div class="hero-grain pointer-events-none absolute inset-0" aria-hidden="true"></div>
+      <div
+        class="hero-grain pointer-events-none absolute inset-0"
+        aria-hidden="true"
+      ></div>
 
       @if (hasImage()) {
         <div
@@ -86,14 +106,20 @@
         </div>
       }
 
-      <div class="hero-shine" aria-hidden="true"></div>
+      <div
+        class="hero-shine"
+        aria-hidden="true"
+      ></div>
 
       <div
         class="relative z-10 flex flex-col justify-center gap-3.5 p-6 pb-12 sm:min-h-[22.5em] sm:gap-[0.8em] sm:p-[2.5em] sm:pb-[3em]"
         [class]="hasImage() ? '-mt-14 sm:mt-0 sm:w-[calc(100%-21em)]' : 'sm:max-w-[40em]'"
       >
         @if (p.featured) {
-          <div class="enter flex flex-wrap gap-2 sm:gap-[0.6em]" style="--d: 0">
+          <div
+            class="enter flex flex-wrap gap-2 sm:gap-[0.6em]"
+            style="--d: 0"
+          >
             <span
               class="inline-flex items-center gap-1 rounded-full bg-amber-400 px-3 py-1 text-xs font-black text-black sm:px-[1em] sm:py-[0.35em] sm:text-[0.75em]"
             >
@@ -113,7 +139,10 @@
         >
           {{ fullName() }}
         </h1>
-        <p class="enter text-lg font-bold text-white/90 sm:text-[1.5em]" style="--d: 2">
+        <p
+          class="enter text-lg font-bold text-white/90 sm:text-[1.5em]"
+          style="--d: 2"
+        >
           {{ p.subject }}
         </p>
         @if (p.bio) {
@@ -196,7 +225,11 @@
             class="grid size-9 shrink-0 place-items-center rounded-xl text-white"
             [style.background]="gradient()"
           >
-            <ng-icon name="bootstrapMegaphoneFill" class="h-4 w-4" aria-hidden="true"></ng-icon>
+            <ng-icon
+              name="bootstrapMegaphoneFill"
+              class="h-4 w-4"
+              aria-hidden="true"
+            ></ng-icon>
           </span>
           <div class="min-w-0 flex-1">
             <p class="text-ink text-sm leading-relaxed font-bold break-words">{{ a.text }}</p>
@@ -215,7 +248,11 @@
             [attr.aria-label]="'TEACHER.PROFILE.ANNOUNCEMENT.CLOSE' | translate"
             class="text-muted hover:text-ink hover:bg-surface-subtle -me-1 -mt-1 grid size-8 shrink-0 cursor-pointer place-items-center rounded-lg transition-colors"
           >
-            <ng-icon name="bootstrapX" class="h-4 w-4" aria-hidden="true"></ng-icon>
+            <ng-icon
+              name="bootstrapX"
+              class="h-4 w-4"
+              aria-hidden="true"
+            ></ng-icon>
           </button>
         </div>
       </aside>
@@ -223,15 +260,24 @@
 
     <!-- ── Academic years: a connected path ─────────────────────────── -->
     @if (p.academicYears.length > 0) {
-      <section class="flex flex-col gap-3" aria-labelledby="teacher-years-title">
-        <h2 id="teacher-years-title" class="section-title reveal text-ink text-xl font-black">
+      <section
+        class="flex flex-col gap-3"
+        aria-labelledby="teacher-years-title"
+      >
+        <h2
+          id="teacher-years-title"
+          class="section-title reveal text-ink text-xl font-black"
+        >
           {{ 'TEACHER.PROFILE.YEARS.TITLE' | translate }}
         </h2>
         <ul
           class="-mx-4 flex [scrollbar-width:none] items-center overflow-x-auto px-4 py-2 sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden"
         >
           @for (year of p.academicYears; track year.id; let i = $index; let last = $last) {
-            <li class="reveal flex shrink-0 items-center" [style.--i]="i">
+            <li
+              class="reveal flex shrink-0 items-center"
+              [style.--i]="i"
+            >
               <div
                 class="group bg-surface border-border hover:border-border-focus flex items-center gap-3 rounded-2xl border py-2.5 ps-2.5 pe-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_12px_28px_rgba(0,0,0,0.16)]"
               >
@@ -239,7 +285,11 @@
                   class="grid size-10 shrink-0 place-items-center rounded-xl text-white transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6"
                   [style.background]="gradient()"
                 >
-                  <ng-icon name="bootstrapMortarboardFill" class="h-5 w-5" aria-hidden="true"></ng-icon>
+                  <ng-icon
+                    name="bootstrapMortarboardFill"
+                    class="h-5 w-5"
+                    aria-hidden="true"
+                  ></ng-icon>
                 </span>
                 <span class="text-ink text-sm font-bold whitespace-nowrap">{{ year.name }}</span>
               </div>
@@ -259,9 +309,16 @@
 
     <!-- ── Lessons (hidden when the teacher has none) ───────────────── -->
     @if (lessons().length > 0) {
-      <section id="lessons" class="flex flex-col gap-3.5" aria-labelledby="teacher-lessons-title">
+      <section
+        id="lessons"
+        class="flex flex-col gap-3.5"
+        aria-labelledby="teacher-lessons-title"
+      >
         <div class="reveal flex items-center justify-between gap-3">
-          <h2 id="teacher-lessons-title" class="section-title text-ink text-xl font-black">
+          <h2
+            id="teacher-lessons-title"
+            class="section-title text-ink text-xl font-black"
+          >
             {{ 'TEACHER.PROFILE.LESSONS.TITLE' | translate }}
           </h2>
           <a
@@ -291,8 +348,14 @@
     }
 
     <!-- ── How to start ─────────────────────────────────────────────── -->
-    <section class="flex flex-col gap-3.5" aria-labelledby="teacher-how-title">
-      <h2 id="teacher-how-title" class="section-title reveal text-ink text-xl font-black">
+    <section
+      class="flex flex-col gap-3.5"
+      aria-labelledby="teacher-how-title"
+    >
+      <h2
+        id="teacher-how-title"
+        class="section-title reveal text-ink text-xl font-black"
+      >
         {{ 'TEACHER.PROFILE.HOW.TITLE' | translate }}
       </h2>
       <ol
@@ -314,7 +377,11 @@
               class="pop relative grid size-10 place-items-center rounded-xl text-white"
               [style.background]="gradient()"
             >
-              <ng-icon [name]="step.icon" class="h-5 w-5" aria-hidden="true"></ng-icon>
+              <ng-icon
+                [name]="step.icon"
+                class="h-5 w-5"
+                aria-hidden="true"
+              ></ng-icon>
             </span>
             <h3 class="text-ink relative mt-3 text-base font-black">
               {{ step.titleKey | translate }}
@@ -346,10 +413,15 @@
 
     <!-- ── About + contact ──────────────────────────────────────────── -->
     @if (p.bio || p.canMessage || contactLinks().length > 0) {
-      <section class="grid gap-5" [class]="p.bio ? 'lg:grid-cols-[3fr_2fr]' : ''">
+      <section
+        class="grid gap-5"
+        [class]="p.bio ? 'lg:grid-cols-[3fr_2fr]' : ''"
+      >
         @if (p.bio) {
           <div class="reveal bg-surface border-border flex flex-col gap-3 rounded-3xl border p-6">
-            <h2 class="text-ink text-xl font-black">{{ 'TEACHER.PROFILE.ABOUT.TITLE' | translate }}</h2>
+            <h2 class="text-ink text-xl font-black">
+              {{ 'TEACHER.PROFILE.ABOUT.TITLE' | translate }}
+            </h2>
             <p class="text-muted text-base leading-loose whitespace-pre-line">{{ p.bio }}</p>
           </div>
         }
@@ -360,7 +432,9 @@
             class="reveal bg-surface border-border flex flex-col gap-4 rounded-3xl border p-6"
             style="--i: 1"
           >
-            <h2 class="text-ink text-xl font-black">{{ 'TEACHER.PROFILE.CONTACT.TITLE' | translate }}</h2>
+            <h2 class="text-ink text-xl font-black">
+              {{ 'TEACHER.PROFILE.CONTACT.TITLE' | translate }}
+            </h2>
 
             @if (p.canMessage) {
               <button
@@ -369,7 +443,11 @@
                 class="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-black text-white transition-transform hover:scale-[1.02] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-border-focus)] active:scale-[0.98]"
                 [style.background]="gradient()"
               >
-                <ng-icon name="bootstrapChatDotsFill" class="h-4 w-4" aria-hidden="true"></ng-icon>
+                <ng-icon
+                  name="bootstrapChatDotsFill"
+                  class="h-4 w-4"
+                  aria-hidden="true"
+                ></ng-icon>
                 {{ 'TEACHER.PROFILE.CONTACT.START_CHAT' | translate }}
               </button>
             }
@@ -381,9 +459,13 @@
                     [href]="link.href"
                     target="_blank"
                     rel="noopener noreferrer nofollow"
-                    class="border-border bg-surface-subtle text-ink hover:border-border-focus inline-flex items-center gap-2 rounded-full border px-4 py-2 text-[13px] font-bold transition-all duration-200 hover:-translate-y-0.5"
+                    class="border-border bg-surface-subtle text-ink hover:border-border-focus inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-bold transition-all duration-200 hover:-translate-y-0.5"
                   >
-                    <ng-icon [name]="link.icon" class="h-4 w-4" aria-hidden="true"></ng-icon>
+                    <ng-icon
+                      [name]="link.icon"
+                      class="h-4 w-4"
+                      aria-hidden="true"
+                    ></ng-icon>
                     {{ link.labelKey | translate }}
                   </a>
                 }
@@ -403,9 +485,14 @@
         class="text-muted mb-3 block text-4xl"
         aria-hidden="true"
       ></ng-icon>
-      <h3 class="text-ink mb-2 text-lg font-bold">{{ 'TEACHER.PROFILE.EMPTY.TITLE' | translate }}</h3>
+      <h3 class="text-ink mb-2 text-lg font-bold">
+        {{ 'TEACHER.PROFILE.EMPTY.TITLE' | translate }}
+      </h3>
       <p class="text-muted mb-4 text-sm">{{ 'TEACHER.PROFILE.EMPTY.DESCRIPTION' | translate }}</p>
-      <a routerLink="/teachers" class="fp-btn w-auto! px-6 py-2">
+      <a
+        routerLink="/teachers"
+        class="fp-btn w-auto! px-6 py-2"
+      >
         {{ 'TEACHER.PROFILE.EMPTY.ACTION' | translate }}
       </a>
     </div>
