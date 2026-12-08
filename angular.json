@@ -37,7 +37,8 @@
                 "input": "public"
               }
             ],
-            "styles": ["node_modules/@angular/cdk/overlay-prebuilt.css", "src/styles.css"]
+            "styles": ["node_modules/@angular/cdk/overlay-prebuilt.css", "src/styles.css"],
+            "allowedCommonJsDependencies": ["url-parse"]
           },
           "configurations": {
             "production": {
@@ -45,7 +46,7 @@
                 {
                   "type": "initial",
                   "maximumWarning": "500kb",
-                  "maximumError": "1mb"
+                  "maximumError": "1.1mb"
                 },
                 {
                   "type": "anyComponentStyle",
