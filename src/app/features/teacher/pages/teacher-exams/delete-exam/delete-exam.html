@@ -1,0 +1,35 @@
+@if (show()) {
+  <button
+    class="fixed inset-0 z-200 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+    (click)="cancel.emit()"
+    tabindex="0"
+    (keydown.escape)="cancel.emit()"
+  >
+    <button
+      class="border-border bg-surface w-full max-w-sm overflow-hidden rounded-3xl border p-6 shadow-[0_24px_64px_rgba(0,0,0,0.32)]"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="text-ink mb-2 text-base font-black">تأكيد الحذف</div>
+      <p class="text-muted mb-5 text-sm leading-relaxed font-semibold">
+        هل أنت متأكد إنك عايز تحذف اختبار "<span class="text-ink font-bold">{{ examTitle() }}</span
+        >"؟ العملية دي مش هترجع.
+      </p>
+      <div class="flex justify-end gap-3">
+        <button
+          type="button"
+          (click)="cancel.emit()"
+          class="border-border text-muted hover:border-border-focus hover:text-ink rounded-full border px-5 py-2 text-sm font-bold transition-colors"
+        >
+          إلغاء
+        </button>
+        <button
+          type="button"
+          (click)="confirm.emit()"
+          class="bg-coral rounded-full px-5 py-2 text-sm font-bold text-white shadow-[0_4px_16px_rgba(240,106,106,0.28)] transition-transform hover:scale-[1.02]"
+        >
+          حذف الاختبار
+        </button>
+      </div>
+    </button>
+  </button>
+}
