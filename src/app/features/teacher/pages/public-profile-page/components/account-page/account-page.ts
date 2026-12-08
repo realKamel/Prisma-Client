@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, input, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { bootstrapEye, bootstrapEyeSlash } from '@ng-icons/bootstrap-icons';
@@ -24,11 +24,15 @@ type PasswordField = 'currentPassword' | 'newPassword' | 'confirmPassword';
   imports: [ReactiveFormsModule, NgIcon, TranslatePipe, NgmMotionDirective, FormErrorComponent],
   templateUrl: './account-page.html',
   viewProviders: [provideIcons({ bootstrapEye, bootstrapEyeSlash })],
+  host: { class: 'block' },
 })
 export class AccountPageComponent {
   private readonly fb = inject(FormBuilder);
   private readonly api = inject(MyProfileService);
   private readonly translate = inject(TranslateService);
+
+  /** True when the form sits inside another page: no outer padding, no page header. */
+  public readonly embedded = input(false);
 
   protected readonly form = this.fb.group({
     currentPassword: ['', [Validators.required]],
@@ -52,9 +56,21 @@ export class AccountPageComponent {
     labelKey: string;
     autocomplete: string;
   }[] = [
-    { name: 'currentPassword', labelKey: 'TEACHER_PROFILE_PAGE.ACCOUNT.CURRENT', autocomplete: 'current-password' },
-    { name: 'newPassword', labelKey: 'TEACHER_PROFILE_PAGE.ACCOUNT.NEW', autocomplete: 'new-password' },
-    { name: 'confirmPassword', labelKey: 'TEACHER_PROFILE_PAGE.ACCOUNT.CONFIRM', autocomplete: 'new-password' },
+    {
+      name: 'currentPassword',
+      labelKey: 'TEACHER_PROFILE_PAGE.ACCOUNT.CURRENT',
+      autocomplete: 'current-password',
+    },
+    {
+      name: 'newPassword',
+      labelKey: 'TEACHER_PROFILE_PAGE.ACCOUNT.NEW',
+      autocomplete: 'new-password',
+    },
+    {
+      name: 'confirmPassword',
+      labelKey: 'TEACHER_PROFILE_PAGE.ACCOUNT.CONFIRM',
+      autocomplete: 'new-password',
+    },
   ];
 
   constructor() {

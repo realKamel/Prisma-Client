@@ -57,32 +57,3 @@ export interface LessonCardData {
   /** Built from sections[].videos.length, lessonMaterials, duration, quizAttempt.degree */
   stats: LessonStat[];
 }
-
-export interface RenewalPlan {
-  priceLabel: string;
-  currency: string;
-  amount: string;
-  periodLabel: string;
-  features: string[];
-}
-
-export interface BreadcrumbItem {
-  label: string;
-  link?: string;
-  colorClass?: string;
-}
-
-export interface AltOption {
-  icon: string;
-  iconVariant: 'purple' | 'mint' | 'coral';
-  name: string;
-  subtitle: string;
-  link: string;
-}
-
-export interface PromoResult {
-  code: string;
-  valid: boolean;
-  message: string;
-  newPrice?: string;
-}

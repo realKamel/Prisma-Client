@@ -6,12 +6,30 @@
     </p>
   </div>
 
+  <button
+    type="button"
+    (click)="add.emit()"
+    [disabled]="!canAdd() || state.isFull() || state.loading()"
+    class="bg-star inline-flex w-full items-center justify-center gap-2 rounded-full px-5 py-2 text-xs font-bold text-black transition-transform active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100"
+  >
+    <ng-icon
+      name="bootstrapBookmarkPlus"
+      aria-hidden="true"
+    ></ng-icon>
+    {{ 'BOOKMARKS.PANEL.ADD' | translate }}
+  </button>
+
   @if (state.isFull()) {
     <p class="text-star text-xs font-semibold">{{ 'BOOKMARKS.LIMIT_REACHED' | translate }}</p>
   }
 
   @if (state.loading()) {
-    <div class="flex animate-pulse flex-col gap-2">
+    <div
+      class="flex animate-pulse flex-col gap-2"
+      role="status"
+      aria-busy="true"
+    >
+      <span class="sr-only">{{ 'BOOKMARKS.PANEL.LOADING' | translate }}</span>
       @for (i of [1, 2, 3]; track i) {
         <div class="bg-border h-11 w-full rounded-2xl"></div>
       }

@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
   afterNextRender,
@@ -13,11 +14,11 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import {
   bootstrapBookmarkFill,
-  bootstrapChevronLeft,
+  bootstrapExclamationTriangle,
   bootstrapFolder2Open,
+  bootstrapInbox,
   bootstrapInfoCircleFill,
   bootstrapJournalCheck,
   bootstrapLayersFill,
@@ -26,7 +27,7 @@ import {
   bootstrapXLg,
 } from '@ng-icons/bootstrap-icons';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { NgmMotionDirective } from '@scripttype/ng-motion';
 import { toast } from 'ngx-sonner';
 import { catchError, forkJoin, map, Observable, of, switchMap, throwError } from 'rxjs';
@@ -52,9 +53,10 @@ import {
   pageEntranceInitial,
   sectionRevealEnter,
   sectionRevealTransition,
+  stateSwapTransition,
 } from '../../../../shared/animations/motion.animations';
+import { BreadcrumbComponent } from '../../../../shared/components/breadcrumb/breadcrumb';
 import { TourStepDirective } from '../../../../shared/directives/tour-step/tour-step.directive';
-import { Breadcrumb } from '../../../../shared/models/navigation.model';
 import { BookmarksState } from './bookmarks.state';
 import { AboutTabComponent } from './components/about-tab/about-tab';
 import { AssignmentTab } from './components/assignment-tab/assignment-tab';
@@ -94,9 +96,10 @@ function orMissing<T>(fallback: T): (error: unknown) => Observable<T> {
     SectionSidebarComponent,
     LessonExtrasComponent,
     MaterialsTabComponent,
-    RouterLink,
+    BreadcrumbComponent,
     VideoJsPlayerComponent,
     NgIcon,
+    NgTemplateOutlet,
     NgmMotionDirective,
     TranslatePipe,
     TourStepDirective,
@@ -106,8 +109,9 @@ function orMissing<T>(fallback: T): (error: unknown) => Observable<T> {
   providers: [BookmarksState],
   viewProviders: [
     provideIcons({
-      bootstrapChevronLeft,
+      bootstrapExclamationTriangle,
       bootstrapFolder2Open,
+      bootstrapInbox,
       bootstrapInfoCircleFill,
       bootstrapTrophyFill,
       bootstrapXLg,
@@ -119,6 +123,7 @@ export class LessonPlayerPageComponent implements OnInit {
   private readonly enrollmentService = inject(EnrollmentService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly injector = inject(Injector);
+  private readonly translate = inject(TranslateService);
 
   protected readonly bookmarks = inject(BookmarksState);
   private readonly player = viewChild(VideoJsPlayerComponent);
@@ -136,9 +141,13 @@ export class LessonPlayerPageComponent implements OnInit {
   protected readonly quiz = signal<Quiz | null>(null);
   protected readonly assignment = signal<Assignment | null>(null);
   protected readonly materials = signal<Material[]>([]);
-  protected readonly breadcrumbs = signal<Breadcrumb[]>([]);
   protected readonly assignmentSubmission = signal<AssignmentSubmission | null>(null);
   protected readonly loadError = signal<boolean>(false);
+
+  protected readonly breadcrumbItems = computed(() => [
+    { labelKey: 'LESSON_PLAYER.BREADCRUMB.LESSONS', link: '/lessons' },
+    { label: this.lesson()?.title ?? '' },
+  ]);
 
   private readonly activeStage = signal<StageKind>('lecture');
 
@@ -157,6 +166,7 @@ export class LessonPlayerPageComponent implements OnInit {
   protected readonly sectionRevealEnterInit = pageEntranceInitial;
   protected readonly sectionRevealAnimate = sectionRevealEnter;
   protected readonly sectionRevealTransition = sectionRevealTransition;
+  protected readonly stateTransition = stateSwapTransition;
 
   protected readonly tabs: TabDef[] = [
     { id: 'about', labelKey: 'LESSON_PLAYER.TABS.ABOUT', icon: 'bootstrapInfoCircleFill' },
@@ -178,8 +188,8 @@ export class LessonPlayerPageComponent implements OnInit {
   protected readonly shownExtras = computed<LessonExtra[]>(() =>
     this.previewExtras()
       ? [
-          { kind: 'quiz', title: 'اختبر نفسك', isDone: false },
-          { kind: 'assignment', title: 'الواجب المنزلي', isDone: false },
+          { kind: 'quiz', isDone: false },
+          { kind: 'assignment', isDone: false },
         ]
       : this.extraItems(),
   );
@@ -248,20 +258,21 @@ export class LessonPlayerPageComponent implements OnInit {
     return section ? [section] : [];
   });
 
+  /** A bookmark needs a playing video, so only the lecture stage with a video allows it. */
+  protected readonly canAddBookmark = computed(
+    () => this.stage() === 'lecture' && !!this.activeSection()?.contentUrl,
+  );
+
   protected readonly extraItems = computed<LessonExtra[]>(() => {
     const items: LessonExtra[] = [];
 
     const quiz = this.quiz();
     if (quiz) {
-      items.push({ kind: 'quiz', title: 'اختبر نفسك', isDone: quiz.isAttempted });
+      items.push({ kind: 'quiz', isDone: quiz.isAttempted });
     }
 
     if (this.assignment()) {
-      items.push({
-        kind: 'assignment',
-        title: 'الواجب المنزلي',
-        isDone: this.assignmentSubmission() !== null,
-      });
+      items.push({ kind: 'assignment', isDone: this.assignmentSubmission() !== null });
     }
     return items;
   });
@@ -296,6 +307,10 @@ export class LessonPlayerPageComponent implements OnInit {
   }
 
   protected retry(): void {
+    this.lesson.set(null);
+    this.activeSection.set(null);
+    this.materials.set([]);
+    this.assignmentSubmission.set(null);
     this.loadLesson();
   }
 
@@ -333,12 +348,6 @@ export class LessonPlayerPageComponent implements OnInit {
           this.quiz.set(quiz);
           this.assignment.set(assignment);
           this.materials.set(materials);
-
-          this.breadcrumbs.set([
-            { label: 'الرئيسية', url: '/home' },
-            { label: 'مكتبة الدروس', url: '/lessons' },
-            { label: res.title },
-          ]);
 
           const current = res.sections.find((s) => !s.isCompleted) ?? res.sections[0] ?? null;
           this.activeSection.set(current);
@@ -465,7 +474,7 @@ export class LessonPlayerPageComponent implements OnInit {
     this.justCompletedTimer = setTimeout(() => this.justCompletedSectionId.set(null), 1600);
 
     if (!isLast) {
-      toast.success('أحسنت! أنهيت هذه المحاضرة');
+      toast.success(this.translate.instant('LESSON_PLAYER.TOAST.SECTION_DONE'));
       return;
     }
 
@@ -473,13 +482,13 @@ export class LessonPlayerPageComponent implements OnInit {
     const hasAssignment = !!this.assignment();
 
     if (hasQuiz && hasAssignment) {
-      toast.success('أنهيت كل المحاضرات! الاختبار والواجب متاحان الآن');
+      toast.success(this.translate.instant('LESSON_PLAYER.TOAST.ALL_DONE_QUIZ_ASSIGNMENT'));
     } else if (hasQuiz) {
-      toast.success('أنهيت كل المحاضرات! الاختبار متاح الآن');
+      toast.success(this.translate.instant('LESSON_PLAYER.TOAST.ALL_DONE_QUIZ'));
     } else if (hasAssignment) {
-      toast.success('أنهيت كل المحاضرات! الواجب متاح الآن');
+      toast.success(this.translate.instant('LESSON_PLAYER.TOAST.ALL_DONE_ASSIGNMENT'));
     } else {
-      toast.success('أنهيت كل محاضرات الفصل، أحسنت');
+      toast.success(this.translate.instant('LESSON_PLAYER.TOAST.ALL_DONE'));
     }
   }
 
@@ -503,7 +512,7 @@ export class LessonPlayerPageComponent implements OnInit {
 
     const isReachable = item.isCompleted || itemIndex === nextRequiredIndex;
     if (!isReachable) {
-      toast.warning('أكمل المحاضرة الحالية أولاً');
+      toast.warning(this.translate.instant('LESSON_PLAYER.TOAST.FINISH_CURRENT'));
       return;
     }
 
@@ -514,7 +523,7 @@ export class LessonPlayerPageComponent implements OnInit {
 
   protected onExtraSelected(kind: ExtraKind): void {
     if (!this.allSectionsCompleted()) {
-      toast.warning('أكمل جميع محاضرات الفصل أولاً لفتح هذا القسم');
+      toast.warning(this.translate.instant('LESSON_PLAYER.TOAST.FINISH_ALL_FIRST'));
       return;
     }
     this.activeStage.set(kind);
@@ -527,6 +536,15 @@ export class LessonPlayerPageComponent implements OnInit {
     const seek = () => this.player()?.seekTo(seconds);
     if (this.player()) seek();
     else afterNextRender(seek, { injector: this.injector });
+  }
+
+  protected onBookmarkAdd(): void {
+    const player = this.player();
+    if (!player || this.bookmarks.isFull()) return;
+
+    this.bookmarks.add(Math.floor(player.getCurrentTime() ?? 0)).subscribe((ok) => {
+      if (!ok) toast.error(this.translate.instant('BOOKMARKS.ERRORS.GENERIC'));
+    });
   }
 
   protected setTab(tab: TabDef): void {

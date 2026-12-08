@@ -1,24 +1,25 @@
-import { Component, computed, inject, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { bootstrapExclamationTriangle, bootstrapInbox } from '@ng-icons/bootstrap-icons';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { NgmMotionDirective } from '@scripttype/ng-motion';
 import { PaymentHistoryService } from '../../../../domain/payments/services/payment/payment-history.service';
 import {
-  cardEntranceTransition,
   pageEntranceAnimate,
   pageEntranceInitial,
   pageEntranceTransition,
   stateSwapTransition,
 } from '../../../../shared/animations/motion.animations';
+import { BreadcrumbComponent } from '../../../../shared/components/breadcrumb/breadcrumb';
 import {
   PaymentFilter,
   PaymentFilterCounts,
   PaymentHistoryStatsDto,
   PaymentRecordDto,
 } from '../../models/payment-history.model';
-import { BreadcrumbComponent } from './components/breadcrumb-component/breadcrumb-component';
 import { FilterChipsComponent } from './components/filter-chips-component/filter-chips-component';
-import { PageHeaderComponent } from './components/page-header-component/page-header-component';
-import { PaymentListComponent } from './components/payment-list-component/payment-list-component';
+import { PaymentCardComponent } from './components/payment-card-component/payment-card-component';
 import { StatsStripComponent } from './components/stats-strip-component/stats-strip-component';
 
 const EMPTY_STATS: PaymentHistoryStatsDto = {
@@ -32,37 +33,43 @@ const EMPTY_STATS: PaymentHistoryStatsDto = {
   selector: 'app-payment-history-page',
   imports: [
     BreadcrumbComponent,
-    PageHeaderComponent,
     StatsStripComponent,
     FilterChipsComponent,
-    PaymentListComponent,
+    PaymentCardComponent,
+    NgIcon,
+    TranslatePipe,
     NgmMotionDirective,
   ],
+  viewProviders: [provideIcons({ bootstrapExclamationTriangle, bootstrapInbox })],
   templateUrl: './payment-history-page-component.html',
 })
 export class PaymentHistoryPageComponent {
   private readonly paymentHistoryService = inject(PaymentHistoryService);
+  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly pageInitial = pageEntranceInitial;
   protected readonly pageAnimate = pageEntranceAnimate;
   protected readonly pageTransition = pageEntranceTransition;
-  protected readonly cardTransition = cardEntranceTransition;
   protected readonly stateTransition = stateSwapTransition;
 
-  private readonly response = toSignal(this.paymentHistoryService.getPaymentHistory());
+  protected readonly breadcrumbItems = [{ labelKey: 'PAYMENT.HISTORY.BREADCRUMB.CURRENT' }];
+  protected readonly skeletonStats = [0, 1, 2, 3];
+  protected readonly skeletonChips = [0, 1, 2, 3];
+  protected readonly skeletonRows = [0, 1, 2, 3];
 
-  readonly stats = computed<PaymentHistoryStatsDto>(() => this.response()?.stats ?? EMPTY_STATS);
-  readonly payments = computed<PaymentRecordDto[]>(() => this.response()?.payments ?? []);
+  protected readonly loading = signal(true);
+  protected readonly failed = signal(false);
+  protected readonly stats = signal<PaymentHistoryStatsDto>(EMPTY_STATS);
+  protected readonly payments = signal<PaymentRecordDto[]>([]);
+  protected readonly activeFilter = signal<PaymentFilter>('ALL');
 
-  readonly activeFilter = signal<PaymentFilter>('ALL');
-
-  readonly filteredPayments = computed<PaymentRecordDto[]>(() => {
+  protected readonly filteredPayments = computed<PaymentRecordDto[]>(() => {
     const filter = this.activeFilter();
     const all = this.payments();
     return filter === 'ALL' ? all : all.filter((p) => p.method === filter);
   });
 
-  readonly filterCounts = computed<PaymentFilterCounts>(() => {
+  protected readonly filterCounts = computed<PaymentFilterCounts>(() => {
     const all = this.payments();
     return {
       ALL: all.length,
@@ -71,4 +78,37 @@ export class PaymentHistoryPageComponent {
       TEACHER_GRANT: all.filter((p) => p.method === 'TEACHER_GRANT').length,
     };
   });
+
+  protected readonly emptyKey = computed(() =>
+    this.payments().length > 0
+      ? 'PAYMENT.HISTORY.EMPTY.FILTERED'
+      : 'PAYMENT.HISTORY.EMPTY.NONE',
+  );
+
+  constructor() {
+    this.load();
+  }
+
+  protected load(): void {
+    this.loading.set(true);
+    this.failed.set(false);
+    this.stats.set(EMPTY_STATS);
+    this.payments.set([]);
+    this.activeFilter.set('ALL');
+
+    this.paymentHistoryService
+      .getPaymentHistory()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (res) => {
+          this.stats.set(res.stats);
+          this.payments.set(res.payments);
+          this.loading.set(false);
+        },
+        error: () => {
+          this.failed.set(true);
+          this.loading.set(false);
+        },
+      });
+  }
 }

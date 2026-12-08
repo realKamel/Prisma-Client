@@ -119,8 +119,11 @@
       >
         <div class="p-5 pt-4">
           <div class="mb-2 flex items-center justify-between text-xs font-bold">
-            <span class="text-muted">تقدمك في هذا الفصل</span>
-            <span class="text-primary-light">{{ completionPercentage() | percent }} مكتمل</span>
+            <span class="text-muted">{{ 'LESSON_PLAYER.SIDEBAR.PROGRESS' | translate }}</span>
+            <span class="text-primary-light">{{
+              'LESSON_PLAYER.SIDEBAR.PERCENT_DONE'
+                | translate: { percent: (completionPercentage() | percent) }
+            }}</span>
           </div>
           <div class="bg-surface-subtle h-1 overflow-hidden rounded-full">
             <div
@@ -233,14 +236,10 @@
                           [class.text-mint]="item.status === 'done'"
                         >
                         </ng-icon>
-                        <span>محاضرة فيديو </span>
+                        <span>{{ 'LESSON_PLAYER.SIDEBAR.VIDEO_LECTURE' | translate }}</span>
                         · {{ item.duration.seconds | duration: 'human' }}
                       </div>
                     </div>
-                  </div>
-                } @empty {
-                  <div class="text-muted py-8 text-center text-sm">
-                    لا توجد فصول في هذا الدرس حالياً.
                   </div>
                 }
               </div>
@@ -263,7 +262,9 @@
         <app-bookmarks-panel
           class="block"
           [sectionTitle]="activeTitle()"
+          [canAdd]="canAddBookmark()"
           (seek)="bookmarkSeek.emit($event)"
+          (add)="bookmarkAdd.emit()"
         ></app-bookmarks-panel>
       </div>
     </div>

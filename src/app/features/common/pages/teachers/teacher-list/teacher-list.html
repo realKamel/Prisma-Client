@@ -2,34 +2,28 @@
   <div class="mx-auto max-w-7xl">
     <!-- Header -->
     <header class="mb-8 md:mb-10">
-      <nav
-        class="text-muted mb-4 flex items-center gap-1.5 text-sm"
-        aria-label="مسار التنقل"
-      >
-        <a
-          routerLink="/dashboard"
-          class="hover:text-primary-light transition-colors duration-150"
-        >
-          الرئيسية
-        </a>
-        <span
-          class="text-border"
-          aria-hidden="true"
-          >›</span
-        >
-        <span class="text-ink-subtle">المدرسون</span>
-      </nav>
+      <app-breadcrumb
+        class="block"
+        ngmMotion
+        [initial]="{ opacity: 0, x: 12 }"
+        [animate]="{ opacity: 1, x: 0 }"
+        [transition]="{ ...pageTransition, delay: 0.04 }"
+        [items]="breadcrumbItems"
+      ></app-breadcrumb>
 
       <h1 class="text-3xl leading-tight font-black tracking-tight sm:text-4xl md:text-5xl">
-        نخبة من المدرسين
+        {{ 'TEACHER.LIST.TITLE' | translate }}
       </h1>
       @if (teachers().length > 0) {
-        <p class="text-muted mt-2 text-sm sm:text-base">{{ teachers().length }} مدرس على المنصة</p>
+        <p class="text-muted mt-2 text-sm sm:text-base">
+          {{ 'TEACHER.LIST.COUNT' | translate: { count: teachers().length } }}
+        </p>
       }
     </header>
 
     <!-- Toolbar: stays mounted while loading/searching so the input never loses focus -->
-    <section appTourStep="student-teachers-toolbar"
+    <section
+      appTourStep="student-teachers-toolbar"
       #listTop
       class="mb-4 flex scroll-mt-6 flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
     >
@@ -37,12 +31,13 @@
         <ng-icon
           name="bootstrapSearch"
           class="text-muted pointer-events-none absolute inset-e-4 top-1/2 -translate-y-1/2"
+          aria-hidden="true"
         />
         <input
           type="search"
           [(ngModel)]="searchQuery"
-          placeholder="ابحث عن مدرس أو مادة"
-          aria-label="ابحث عن مدرس أو مادة"
+          [placeholder]="'TEACHER.LIST.SEARCH.PLACEHOLDER' | translate"
+          [attr.aria-label]="'TEACHER.LIST.SEARCH.PLACEHOLDER' | translate"
           class="bg-surface border-border rounded-pill text-ink placeholder:text-muted focus:border-border-focus w-full border py-3 ps-4 pe-11 text-sm transition-colors focus:ring-2 focus:ring-[rgba(var(--color-primary-rgb),0.25)] focus:outline-none"
         />
       </div>
@@ -51,7 +46,7 @@
       <div
         class="bg-surface border-border inline-flex max-w-full self-start overflow-x-auto rounded-full border p-1 sm:self-auto"
         role="group"
-        aria-label="تصفية المدرسين"
+        [attr.aria-label]="'TEACHER.LIST.FILTERS.LABEL' | translate"
       >
         @for (f of filters(); track f.key) {
           <button
@@ -65,7 +60,7 @@
                 : 'text-muted hover:text-ink'
             "
           >
-            {{ f.label }}
+            {{ f.labelKey | translate }}
             <span
               class="text-xs font-semibold"
               [class]="activeFilter() === f.key ? 'text-white/80' : 'text-primary-light'"
@@ -77,11 +72,8 @@
       </div>
     </section>
 
-    <p
-      class="sr-only"
-      aria-live="polite"
-    >
-      {{ filteredTeachers().length }} نتيجة
+    <p class="sr-only" aria-live="polite">
+      {{ 'TEACHER.LIST.RESULTS' | translate: { count: filteredTeachers().length } }}
     </p>
 
     <!-- Content -->
@@ -89,8 +81,10 @@
       <!-- Skeleton grid -->
       <div
         class="grid grid-cols-1 gap-x-5 gap-y-12 pt-8 sm:grid-cols-2 lg:grid-cols-3"
+        role="status"
         aria-busy="true"
       >
+        <span class="sr-only">{{ 'TEACHER.LIST.LOADING' | translate }}</span>
         @for (i of [1, 2, 3, 4, 5, 6]; track i) {
           <div class="bg-surface border-border rounded-card animate-pulse overflow-hidden border">
             <div class="bg-border aspect-[4/3]"></div>
@@ -101,6 +95,48 @@
             </div>
           </div>
         }
+      </div>
+    } @else if (error() && teachers().length === 0) {
+      <!-- Error -->
+      <div
+        class="bg-surface border-coral/20 rounded-card mx-auto mt-12 max-w-md border p-8 text-center"
+        role="alert"
+        ngmMotion
+        [initial]="pageInitial"
+        [animate]="pageAnimate"
+        [transition]="pageTransition"
+      >
+        <ng-icon
+          name="bootstrapExclamationTriangle"
+          class="text-coral mb-3 block text-4xl"
+          aria-hidden="true"
+        ></ng-icon>
+        <h2 class="text-ink mb-2 text-lg font-bold">
+          {{ 'TEACHER.LIST.ERROR.TITLE' | translate }}
+        </h2>
+        <p class="text-muted mb-4 text-sm">{{ 'TEACHER.LIST.ERROR.DESCRIPTION' | translate }}</p>
+        <button type="button" (click)="retry()" class="fp-btn w-auto! px-6 py-2">
+          {{ 'TEACHER.LIST.ERROR.RETRY' | translate }}
+        </button>
+      </div>
+    } @else if (teachers().length === 0) {
+      <!-- Empty: no teachers at all -->
+      <div
+        class="bg-surface border-border rounded-card mx-auto mt-12 max-w-md border p-8 text-center"
+        ngmMotion
+        [initial]="pageInitial"
+        [animate]="pageAnimate"
+        [transition]="pageTransition"
+      >
+        <ng-icon
+          name="bootstrapInbox"
+          class="text-muted mb-3 block text-4xl"
+          aria-hidden="true"
+        ></ng-icon>
+        <h2 class="text-ink mb-2 text-lg font-bold">
+          {{ 'TEACHER.LIST.EMPTY.TITLE' | translate }}
+        </h2>
+        <p class="text-muted text-sm">{{ 'TEACHER.LIST.EMPTY.DESCRIPTION' | translate }}</p>
       </div>
     } @else if (filteredTeachers().length > 0) {
       <!-- pt-8 / gap-y-12 leave room for cutout teachers poking out above their cards -->
@@ -119,7 +155,8 @@
             [animate]="{ opacity: 1, y: 0 }"
             [transition]="{ type: 'spring', stiffness: 320, damping: 28, delay: i * 0.03 }"
           >
-            <app-teacher-card [tourAnchor]="$first ? 'student-teachers-card' : null"
+            <app-teacher-card
+              [tourAnchor]="$first ? 'student-teachers-card' : null"
               [teacher]="teacher"
               [isLoggedIn]="auth.isLoggedIn()"
               [studentCurrentYear]="studentCurrentYear()"
@@ -130,52 +167,43 @@
         }
       </div>
 
-      <!-- The component renders nothing when there's only one page -->
-      <div class="mt-10">
-        <app-pagination
-          [currentPage]="currentPage()"
-          [totalPages]="totalPages()"
-          [pagesArray]="pagesArray()"
-          (pageChange)="goToPage($event)"
-        />
-      </div>
+      @if (totalPages() > 1) {
+        <div class="mt-10">
+          <app-paginator
+            [pageNumber]="currentPage()"
+            [pageSize]="pageSize"
+            [totalCount]="filteredTeachers().length"
+            [totalPages]="totalPages()"
+            (pageChange)="goToPage($event)"
+          />
+        </div>
+      }
     } @else {
-      <!-- Empty state: say what happened and offer the way out -->
-      <div class="flex min-h-60 flex-col items-center justify-center px-5 py-16 text-center">
+      <!-- Empty: nothing matches the search / filter -->
+      <div
+        class="flex min-h-60 flex-col items-center justify-center px-5 py-16 text-center"
+        ngmMotion
+        [initial]="pageInitial"
+        [animate]="pageAnimate"
+        [transition]="pageTransition"
+      >
         <div
           class="mb-4 flex size-14 items-center justify-center rounded-full bg-[rgba(var(--color-primary-rgb),0.08)]"
         >
           <ng-icon
             name="bootstrapSearch"
             class="text-muted text-2xl"
+            aria-hidden="true"
           />
         </div>
-
-        @if (error()) {
-          <h2 class="text-ink-subtle mb-1 text-base font-bold">تعذّر تحميل المدرسين</h2>
-          <p class="text-muted mb-5 text-sm">تحقق من الاتصال بالإنترنت ثم حاول مرة أخرى.</p>
-          <button
-            type="button"
-            (click)="retry()"
-            class="border-border text-ink hover:border-border-focus cursor-pointer rounded-full border px-5 py-2 text-sm font-bold transition-colors duration-200 hover:bg-[rgba(var(--color-primary-rgb),0.08)]"
-          >
-            إعادة المحاولة
+        <h2 class="text-ink-subtle mb-1 text-base font-bold">
+          {{ 'TEACHER.LIST.NO_MATCH.TITLE' | translate }}
+        </h2>
+        <p class="text-muted mb-5 text-sm">{{ 'TEACHER.LIST.NO_MATCH.DESCRIPTION' | translate }}</p>
+        @if (hasActiveFilters()) {
+          <button type="button" (click)="resetFilters()" class="fp-btn w-auto! px-6 py-2">
+            {{ 'TEACHER.LIST.NO_MATCH.ACTION' | translate }}
           </button>
-        } @else if (teachers().length === 0) {
-          <h2 class="text-ink-subtle mb-1 text-base font-bold">لا يوجد مدرسون حاليًا</h2>
-          <p class="text-muted text-sm">سيظهر المدرسون هنا فور إضافتهم.</p>
-        } @else {
-          <h2 class="text-ink-subtle mb-1 text-base font-bold">لا يوجد مدرسون مطابقون</h2>
-          <p class="text-muted mb-5 text-sm">جرّب كلمة بحث أخرى أو أزل التصفية.</p>
-          @if (hasActiveFilters()) {
-            <button
-              type="button"
-              (click)="resetFilters()"
-              class="border-border text-ink hover:border-border-focus cursor-pointer rounded-full border px-5 py-2 text-sm font-bold transition-colors duration-200 hover:bg-[rgba(var(--color-primary-rgb),0.08)]"
-            >
-              مسح البحث والتصفية
-            </button>
-          }
         }
       </div>
     }

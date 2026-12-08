@@ -347,6 +347,67 @@
     "SAVE_PASSWORD": "Save password"
   },
   "STUDENT": {
+    "PROFILE": {
+      "BREADCRUMB": {
+        "CURRENT": "Profile"
+      },
+      "TITLE": "Profile",
+      "LOADING": "Loading your details...",
+      "ERROR": {
+        "TITLE": "We couldn't load your profile",
+        "DESCRIPTION": "Something went wrong. Please try again in a moment.",
+        "RETRY": "Try again"
+      },
+      "INFO": {
+        "TITLE": "My personal details",
+        "SUBTITLE": "The information linked to your account",
+        "EDIT": "Edit details",
+        "CANCEL": "Cancel",
+        "SAVE": "Save changes",
+        "SAVING": "Saving...",
+        "FIELDS": {
+          "FULL_NAME": {
+            "LABEL": "Full name"
+          },
+          "FIRST_NAME": {
+            "LABEL": "First name",
+            "ERROR": "Enter your first name"
+          },
+          "SECOND_NAME": {
+            "LABEL": "Father's name",
+            "ERROR": "Enter your father's name"
+          },
+          "THIRD_NAME": {
+            "LABEL": "Grandfather's name",
+            "ERROR": "Enter your grandfather's name"
+          },
+          "LAST_NAME": {
+            "LABEL": "Family name",
+            "ERROR": "Enter your family name"
+          },
+          "MOBILE": {
+            "LABEL": "Mobile number",
+            "ERROR": "Enter a valid Egyptian mobile number"
+          },
+          "EMAIL": {
+            "LABEL": "Email",
+            "ERROR": "Enter a valid email address"
+          },
+          "GRADE": {
+            "LABEL": "Grade",
+            "ERROR": "Choose your grade"
+          },
+          "PARENT_MOBILE": {
+            "LABEL": "Parent's WhatsApp",
+            "ERROR": "Enter a valid WhatsApp number"
+          }
+        },
+        "TOAST": {
+          "SAVED": "Your details were saved",
+          "FAILED": "We couldn't save your details. Please try again."
+        }
+      }
+    },
     "TEACHERS_CATALOG": {
       "LESSONS": "Lessons"
     },
@@ -1003,7 +1064,108 @@
       "CONTENTS": "Lesson contents",
       "BOOKMARKS": "My bookmarks",
       "SHOW_BOOKMARKS": "Show my bookmarks",
-      "SHOW_SECTIONS": "Show lesson contents"
+      "SHOW_SECTIONS": "Show lesson contents",
+      "PROGRESS": "Your progress in this lesson",
+      "PERCENT_DONE": "{{percent}} complete",
+      "VIDEO_LECTURE": "Video lecture"
+    },
+    "BREADCRUMB": {
+      "LESSONS": "Lessons library"
+    },
+    "LOADING": "Loading lesson...",
+    "ERROR": {
+      "TITLE": "We couldn't load this lesson",
+      "DESCRIPTION": "Check your internet connection and try again",
+      "RETRY": "Try again"
+    },
+    "HEADER": {
+      "VALIDITY": "Lesson validity: {{days}} days",
+      "COMPLETED": "You've completed this lesson"
+    },
+    "EMPTY": {
+      "NO_SECTIONS": {
+        "TITLE": "No lectures in this lesson yet",
+        "DESCRIPTION": "They'll show up here once the teacher adds them"
+      },
+      "NO_VIDEO": {
+        "TITLE": "No video for this lecture",
+        "DESCRIPTION": "Check the attached materials"
+      },
+      "MATERIALS": {
+        "TITLE": "No materials attached",
+        "DESCRIPTION": "Learning materials will show up here once they're added to the lesson"
+      }
+    },
+    "CELEBRATION": {
+      "CLOSE": "Close",
+      "TITLE": "Congratulations! You finished the whole lesson",
+      "DESCRIPTION": "You completed every lecture and requirement. Well done!"
+    },
+    "TOAST": {
+      "SECTION_DONE": "Well done! You finished this lecture",
+      "ALL_DONE_QUIZ_ASSIGNMENT": "You finished all lectures! The quiz and assignment are now open",
+      "ALL_DONE_QUIZ": "You finished all lectures! The quiz is now open",
+      "ALL_DONE_ASSIGNMENT": "You finished all lectures! The assignment is now open",
+      "ALL_DONE": "You finished all the lectures. Well done!",
+      "FINISH_CURRENT": "Finish the current lecture first",
+      "FINISH_ALL_FIRST": "Finish all lectures first to unlock this section"
+    },
+    "EXTRAS": {
+      "QUIZ": {
+        "TITLE": "Test yourself",
+        "LABEL": "Assessment quiz"
+      },
+      "ASSIGNMENT": {
+        "TITLE": "Homework",
+        "LABEL": "Homework assignment"
+      }
+    },
+    "MATERIALS": {
+      "DOWNLOAD": "Download"
+    },
+    "QUIZ": {
+      "TITLE": "Lecture assessment quiz",
+      "DESCRIPTION": "This quiz measures how well you understood the lesson",
+      "QUESTIONS": "Questions",
+      "TIME": "Time allowed",
+      "MINUTES_SHORT": "{{count}} min",
+      "PASSING_SCORE": "Exam score",
+      "START": "Start the quiz now",
+      "LOADING": "Loading...",
+      "ATTEMPTS": "Attempts allowed: one attempt per student",
+      "COMPLETED_BADGE": "Quiz completed",
+      "ALREADY_SOLVED": "You've already taken this exam",
+      "REVIEW": "Review the model answers"
+    },
+    "ASSIGNMENT": {
+      "TITLE": "Lesson assignment",
+      "INSTRUCTIONS": "Solve the problems in the lecture file on paper, then take a clear photo of your solution and upload it as a PDF or clear images for the teacher to review and grade.",
+      "DEADLINE": "Deadline: {{date}}",
+      "FILE": {
+        "TITLE": "Assignment file",
+        "HINT": "Click to open the file in a new window"
+      },
+      "UPLOAD": {
+        "TITLE": "Drag and drop your solution file here",
+        "BROWSE_HINT": "or click to pick a file from your device using the",
+        "BROWSE_LINK": "file browser",
+        "MAX_SIZE": "Maximum file size: {{size}} MB",
+        "CHANGE_HINT": "Click or drag a new file to change your selection"
+      },
+      "SUBMIT": "Submit the assignment for review",
+      "SUBMITTING": "Submitting...",
+      "SUBMITTED": "File submitted successfully",
+      "GRADE": "Assignment grade",
+      "EDIT": "Edit",
+      "LOCKED": "The deadline has passed, so the uploaded file can't be changed",
+      "NOTES": "Teacher's notes",
+      "TOAST": {
+        "FILE_UNAVAILABLE": "The assignment file isn't available right now",
+        "UNSUPPORTED_TYPE": "Unsupported file type. Allowed: PDF, JPG or PNG",
+        "TOO_LARGE": "The file is too large. Maximum is {{size}} MB",
+        "SUBMIT_FAILED": "Something went wrong while submitting. Please try again",
+        "DELETE_FAILED": "We couldn't delete the uploaded file. Please try again"
+      }
     }
   },
   "BOOKMARKS": {
@@ -1017,7 +1179,9 @@
     "PANEL": {
       "FOR_LECTURE": "Bookmarks in this lecture",
       "EMPTY": "No bookmarks in this lecture yet.",
-      "EMPTY_HINT": "Press the bookmark icon in the player bar to save a moment."
+      "EMPTY_HINT": "Press the bookmark icon in the player bar to save a moment.",
+      "ADD": "Add bookmark here",
+      "LOADING": "Loading bookmarks..."
     },
     "NOTE_PLACEHOLDER": "Optional note",
     "NO_NOTE": "No note",
@@ -1505,6 +1669,252 @@
           "QUIZ": "Interactive quiz with instant results",
           "PROGRESS": "Your previous progress is saved"
         }
+      }
+    },
+    "LIST": {
+      "LOADING": "Loading lessons",
+      "TITLE": "Lessons Library",
+      "TOTAL": "{{count}} lessons",
+      "BREADCRUMB": {
+        "HOME": "Home",
+        "LESSONS": "Lessons Library"
+      },
+      "FILTERS": {
+        "ALL": "All",
+        "ACTIVE": "Available",
+        "PURCHASED": "Purchased",
+        "LOCKED": "Locked",
+        "EXPIRED": "Expired",
+        "DONE": "Completed",
+        "SUSPENDED": "Suspended"
+      },
+      "ERROR": {
+        "TITLE": "Something went wrong",
+        "DESCRIPTION": "We couldn't load the lessons right now. Please try again.",
+        "RETRY": "Try again"
+      },
+      "EMPTY": {
+        "TITLE": "No lessons yet",
+        "DESCRIPTION": "Lessons will show up here once they're added."
+      },
+      "FILTER_EMPTY": {
+        "TITLE": "No lessons in this category",
+        "DESCRIPTION": "Try another category",
+        "ACTION": "Show all"
+      }
+    }
+  },
+  "TEACHER": {
+    "LESSONS": {
+      "BREADCRUMB": {
+        "TEACHERS": "Teachers"
+      },
+      "TITLE": "{{name}}'s lessons",
+      "SUBTITLE": "Browse the lessons available from this teacher",
+      "FALLBACK_NAME": "Teacher",
+      "COUNT_ONE": "{{count}} lesson",
+      "COUNT_MANY": "{{count}} lessons",
+      "LOADING": "Loading lessons...",
+      "SEARCH": {
+        "PLACEHOLDER": "Search for a lesson…",
+        "LABEL": "Search for a lesson"
+      },
+      "FILTERS": {
+        "ALL": "All",
+        "AVAILABLE": "Available",
+        "ACTIVE": "Active",
+        "LOCKED": "Locked",
+        "EXPIRED": "Expired"
+      },
+      "EMPTY": {
+        "TITLE": "No lessons in this category",
+        "DESCRIPTION": "Try another category or a different search term"
+      },
+      "ERROR": {
+        "TITLE": "We couldn't load the lessons",
+        "DESCRIPTION": "Something went wrong. Please try again in a moment.",
+        "RETRY": "Try again"
+      }
+    },
+    "LIST": {
+      "LOADING": "Loading teachers",
+      "BREADCRUMB": {
+        "HOME": "Home",
+        "TEACHERS": "Teachers"
+      },
+      "TITLE": "Our top teachers",
+      "COUNT": "{{count}} teachers on the platform",
+      "RESULTS": "{{count}} results",
+      "SEARCH": {
+        "PLACEHOLDER": "Search for a teacher or subject"
+      },
+      "FILTERS": {
+        "LABEL": "Filter teachers",
+        "ALL": "All",
+        "FEATURED": "Featured",
+        "MY_YEAR": "Teaches my year"
+      },
+      "ERROR": {
+        "TITLE": "Something went wrong",
+        "DESCRIPTION": "Check your internet connection and try again.",
+        "RETRY": "Try again"
+      },
+      "EMPTY": {
+        "TITLE": "No teachers yet",
+        "DESCRIPTION": "Teachers will show up here once they're added."
+      },
+      "NO_MATCH": {
+        "TITLE": "No matching teachers",
+        "DESCRIPTION": "Try a different search or remove the filter.",
+        "ACTION": "Clear search and filter"
+      }
+    },
+    "CARD": {
+      "TEACHES_MY_YEAR": "Teaches your year",
+      "FEATURED": "Featured",
+      "LESSON_ONE": "lesson",
+      "LESSON_MANY": "lessons",
+      "YEARS_SEPARATOR": ", ",
+      "YEARS_MORE": "and {{count}} more",
+      "VIEW_PROFILE": "View profile",
+      "VIEW_PROFILE_OF": "View the profile of {{name}}"
+    },
+    "PROFILE": {
+      "LOADING": "Loading profile",
+      "LESSON_CARD": {
+        "SECTIONS": "{{count}} sections",
+        "STUDENTS": "{{count}} students",
+        "FREE": "Free",
+        "VIEW": "View lesson"
+      },
+      "BREADCRUMB": {
+        "HOME": "Home",
+        "TEACHERS": "Teachers"
+      },
+      "ERROR": {
+        "TITLE": "Something went wrong",
+        "DESCRIPTION": "We couldn't load this profile right now. Please try again.",
+        "RETRY": "Try again",
+        "BACK": "Back to teachers"
+      },
+      "EMPTY": {
+        "TITLE": "We couldn't find this teacher",
+        "DESCRIPTION": "The profile may be unavailable or may have been removed.",
+        "ACTION": "Browse teachers"
+      },
+      "HERO": {
+        "FEATURED": "Featured",
+        "BROWSE": "Browse lessons",
+        "CONTACT": "Contact the teacher"
+      },
+      "STATS": {
+        "LABEL": "Statistics",
+        "STUDENTS": "Students",
+        "LESSONS": "Lessons",
+        "EXPERIENCE": "Years of experience",
+        "YEARS": "Academic years"
+      },
+      "ANNOUNCEMENT": {
+        "UNTIL": "Available until {{date}}",
+        "CLOSE": "Close announcement"
+      },
+      "YEARS": {
+        "TITLE": "Academic years"
+      },
+      "LESSONS": {
+        "TITLE": "Latest lessons",
+        "VIEW_ALL": "View all lessons"
+      },
+      "HOW": {
+        "TITLE": "How to start"
+      },
+      "STEPS": {
+        "AUTH": {
+          "TITLE": "Create your account",
+          "TEXT": "Sign in or create a new account to subscribe to lessons and contact the teacher.",
+          "LOGIN": "Sign in",
+          "REGISTER": "Create account"
+        },
+        "CHOOSE": {
+          "TITLE": "Choose a lesson",
+          "TEXT": "Browse the teacher's lessons and pick the one that fits your school year."
+        },
+        "SUBSCRIBE": {
+          "TITLE": "Subscribe to the lesson",
+          "TEXT": "Pay online or redeem a lesson code."
+        },
+        "START": {
+          "TITLE": "Start learning",
+          "TEXT": "Watch the sections in order, take the quiz and track your progress."
+        }
+      },
+      "ABOUT": {
+        "TITLE": "About the teacher"
+      },
+      "CONTACT": {
+        "TITLE": "Get in touch",
+        "START_CHAT": "Start a chat with the teacher",
+        "PLATFORMS": {
+          "WHATSAPP": "WhatsApp",
+          "TELEGRAM": "Telegram",
+          "YOUTUBE": "YouTube",
+          "FACEBOOK": "Facebook",
+          "INSTAGRAM": "Instagram",
+          "TIKTOK": "TikTok",
+          "WEBSITE": "Website"
+        }
+      }
+    }
+  },
+  "PAYMENT": {
+    "HISTORY": {
+      "BREADCRUMB": {
+        "CURRENT": "Payment history"
+      },
+      "TITLE": "Payment history",
+      "SUBTITLE": "All the purchases you've made",
+      "LOADING": "Loading payments...",
+      "STATS": {
+        "TOTAL": "Total paid (EGP)",
+        "PURCHASED": "Lessons purchased",
+        "ACTIVE": "Active lessons",
+        "EXPIRED": "Expired lessons"
+      },
+      "FILTERS": {
+        "LABEL": "Filter payments",
+        "ALL": "All",
+        "ONLINE": "Online",
+        "CODE": "Code",
+        "TEACHER_GRANT": "Teacher grant"
+      },
+      "CARD": {
+        "CURRENCY": "EGP",
+        "RENEW": "Renew lesson",
+        "ENTER": "Open lesson",
+        "STATUS": {
+          "PAID": "Paid",
+          "EXPIRED": "Expired"
+        },
+        "METHOD": {
+          "CODE": "Code",
+          "ONLINE": "Online",
+          "TEACHER_GRANT": "Teacher grant"
+        }
+      },
+      "EMPTY": {
+        "NONE": {
+          "TITLE": "No payments yet",
+          "DESCRIPTION": "Lessons you buy will show up here"
+        },
+        "FILTERED": {
+          "TITLE": "No payments with this method",
+          "DESCRIPTION": "Try another filter"
+        }
+      },
+      "ERROR": {
+        "TITLE": "We couldn't load your payments",
+        "DESCRIPTION": "Something went wrong. Please try again in a moment.",
+        "RETRY": "Try again"
       }
     }
   }

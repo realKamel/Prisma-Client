@@ -35,8 +35,4 @@ export class ProfileService {
       .put<StudentProfile>(`${this.baseUrl}/Students/profile`, profile)
       .pipe(tap((updated) => this._profile.set(updated)));
   }
-
-  public changePassword(payload: ChangePasswordPayload): Observable<void> {
-    return this.http.post<void>(`${this.baseUrl}/Students/change-password`, payload);
-  }
 }

@@ -1,5 +1,5 @@
 <div
-  class="rounded-20 border-border bg-surface hover:border-border-focus relative flex flex-wrap items-center gap-4 border p-5 shadow-[0_4px_16px_rgba(0,0,0,0.08)] transition-[border-color,transform] duration-200 hover:-translate-y-0.5"
+  class="rounded-20 border-border bg-surface hover:border-border-focus relative flex flex-wrap items-center gap-4 border p-5 shadow-[0_4px_16px_rgba(0,0,0,0.08)] transition-colors duration-200"
   [class.opacity-[0.72]]="payment().status === 'expired'"
   ngmMotion
   [initial]="{ opacity: 0, x: 18, scale: 0.98 }"
@@ -10,7 +10,7 @@
 >
   <!-- Monogram tile -->
   <div
-    class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br text-xl font-black text-ink/90"
+    class="text-ink/90 flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br text-xl font-black"
     [class]="[tileGradient(), payment().status === 'expired' ? 'grayscale-[0.6]' : '']"
     aria-hidden="true"
   >
@@ -29,7 +29,7 @@
         [class]="statusPill().classes"
       >
         <span class="size-1.5 rounded-full bg-current" aria-hidden="true"></span>
-        {{ statusPill().label }}
+        {{ statusPill().labelKey | translate }}
       </span>
     </div>
   </div>
@@ -39,14 +39,13 @@
     @if (payment().amount) {
       <div class="text-star text-xl font-black">
         {{ payment().amount | number }}
-        <span class="ms-0.5 text-xs font-bold opacity-70">جنيه</span>
+        <span class="ms-0.5 text-xs font-bold opacity-70">{{
+          'PAYMENT.HISTORY.CARD.CURRENCY' | translate
+        }}</span>
       </div>
     }
-    <span
-      class="rounded-full px-3 py-1 text-xs font-bold"
-      [class]="methodPill().classes"
-    >
-      {{ methodPill().label }}
+    <span class="rounded-full px-3 py-1 text-xs font-bold" [class]="methodPill().classes">
+      {{ methodPill().labelKey | translate }}
     </span>
   </div>
 
@@ -57,16 +56,16 @@
         [routerLink]="['/lessons', payment().lessonId, 'expired']"
         class="text-star inline-flex items-center gap-1.5 rounded-full border border-[rgba(247,201,72,0.3)] bg-[rgba(247,201,72,0.15)] px-4 py-2 text-xs font-bold transition-[opacity,transform] duration-150 hover:scale-[1.03] hover:opacity-85"
       >
-        جدد الدرس
-        <span aria-hidden="true">↻</span>
+        {{ 'PAYMENT.HISTORY.CARD.RENEW' | translate }}
+        <ng-icon name="bootstrapArrowClockwise" aria-hidden="true" />
       </a>
     } @else {
       <a
         [routerLink]="['/lessons', payment().lessonId, 'watch']"
         class="bg-primary inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold text-white transition-[opacity,transform] duration-150 hover:scale-[1.03] hover:opacity-85"
       >
-        ادخل الدرس
-        <span aria-hidden="true">←</span>
+        {{ 'PAYMENT.HISTORY.CARD.ENTER' | translate }}
+        <ng-icon name="bootstrapArrowLeft" class="ltr:rotate-180" aria-hidden="true" />
       </a>
     }
   </div>

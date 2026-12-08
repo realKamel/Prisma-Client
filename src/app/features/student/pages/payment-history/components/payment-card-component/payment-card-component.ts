@@ -1,6 +1,9 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { bootstrapArrowClockwise, bootstrapArrowLeft } from '@ng-icons/bootstrap-icons';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { NgmMotionDirective } from '@scripttype/ng-motion';
 import {
   PaymentMethod,
@@ -9,7 +12,7 @@ import {
 } from '../../../../models/payment-history.model';
 
 interface PillConfig {
-  label: string;
+  labelKey: string;
   classes: string;
 }
 
@@ -33,32 +36,47 @@ function hashString(value: string): number {
 }
 
 const METHOD_PILL: Record<PaymentMethod, PillConfig> = {
-  CODE: { label: 'كود', classes: 'bg-[rgba(var(--color-primary-rgb),0.14)] text-primary-light' },
-  ONLINE: { label: 'أونلاين', classes: 'bg-[rgba(78,203,141,0.14)] text-mint' },
+  CODE: {
+    labelKey: 'PAYMENT.HISTORY.CARD.METHOD.CODE',
+    classes: 'bg-[rgba(var(--color-primary-rgb),0.14)] text-primary-light',
+  },
+  ONLINE: {
+    labelKey: 'PAYMENT.HISTORY.CARD.METHOD.ONLINE',
+    classes: 'bg-[rgba(78,203,141,0.14)] text-mint',
+  },
   TEACHER_GRANT: {
-    label: 'منح معلم',
+    labelKey: 'PAYMENT.HISTORY.CARD.METHOD.TEACHER_GRANT',
     classes: 'bg-[rgba(240,106,106,0.12)] text-coral',
   },
 };
 
 const STATUS_PILL: Record<PaymentStatus, PillConfig> = {
-  paid: { label: 'مدفوع', classes: 'bg-[rgba(78,203,141,0.14)] text-mint' },
-  expired: { label: 'منتهية الصلاحية', classes: 'bg-[rgba(240,106,106,0.12)] text-coral' },
+  paid: {
+    labelKey: 'PAYMENT.HISTORY.CARD.STATUS.PAID',
+    classes: 'bg-[rgba(78,203,141,0.14)] text-mint',
+  },
+  expired: {
+    labelKey: 'PAYMENT.HISTORY.CARD.STATUS.EXPIRED',
+    classes: 'bg-[rgba(240,106,106,0.12)] text-coral',
+  },
 };
 
 @Component({
   selector: 'app-payment-card',
-  imports: [DatePipe, DecimalPipe, RouterLink, NgmMotionDirective],
+  imports: [DatePipe, DecimalPipe, RouterLink, NgIcon, TranslatePipe, NgmMotionDirective],
+  viewProviders: [provideIcons({ bootstrapArrowLeft, bootstrapArrowClockwise })],
   templateUrl: './payment-card-component.html',
 })
 export class PaymentCardComponent {
   readonly payment = input.required<PaymentRecordDto>();
   readonly animationDelay = input(0);
 
-  readonly tileGradient = computed(
+  protected readonly tileGradient = computed(
     () => TILE_GRADIENTS[hashString(this.payment().lessonId) % TILE_GRADIENTS.length],
   );
-  readonly monogram = computed(() => Array.from(this.payment().lessonTitle.trim())[0] ?? '•');
-  readonly methodPill = computed(() => METHOD_PILL[this.payment().method]);
-  readonly statusPill = computed(() => STATUS_PILL[this.payment().status]);
+  protected readonly monogram = computed(
+    () => Array.from(this.payment().lessonTitle.trim())[0] ?? '•',
+  );
+  protected readonly methodPill = computed(() => METHOD_PILL[this.payment().method]);
+  protected readonly statusPill = computed(() => STATUS_PILL[this.payment().status]);
 }

@@ -6,17 +6,18 @@ import {
   bootstrapLockFill,
 } from '@ng-icons/bootstrap-icons';
 import { NgIcon, provideIcons } from '@ng-icons/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 export type ExtraKind = 'quiz' | 'assignment';
 
 export interface LessonExtra {
   kind: ExtraKind;
-  title: string;
   isDone: boolean;
 }
 
 interface DisplayExtra extends LessonExtra {
-  label: string;
+  titleKey: string;
+  labelKey: string;
   icon: string;
   status: 'done' | 'current' | 'locked';
   isActive: boolean;
@@ -27,14 +28,19 @@ const ICONS: Record<ExtraKind, string> = {
   assignment: 'bootstrapFileEarmarkText',
 };
 
-const LABELS: Record<ExtraKind, string> = {
-  quiz: 'اختبار تقييمي',
-  assignment: 'واجب منزلي',
+const TITLE_KEYS: Record<ExtraKind, string> = {
+  quiz: 'LESSON_PLAYER.EXTRAS.QUIZ.TITLE',
+  assignment: 'LESSON_PLAYER.EXTRAS.ASSIGNMENT.TITLE',
+};
+
+const LABEL_KEYS: Record<ExtraKind, string> = {
+  quiz: 'LESSON_PLAYER.EXTRAS.QUIZ.LABEL',
+  assignment: 'LESSON_PLAYER.EXTRAS.ASSIGNMENT.LABEL',
 };
 
 @Component({
   selector: 'app-lesson-extras',
-  imports: [NgIcon],
+  imports: [NgIcon, TranslatePipe],
   templateUrl: './lesson-extras.html',
   viewProviders: [
     provideIcons({
@@ -66,7 +72,8 @@ export class LessonExtrasComponent {
 
       return {
         ...extra,
-        label: LABELS[extra.kind],
+        titleKey: TITLE_KEYS[extra.kind],
+        labelKey: LABEL_KEYS[extra.kind],
         icon: ICONS[extra.kind],
         status,
         isActive: active === extra.kind,

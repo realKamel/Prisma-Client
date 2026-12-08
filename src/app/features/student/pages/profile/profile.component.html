@@ -6,26 +6,13 @@
     [animate]="pageAnimate"
     [transition]="pageTransition"
   >
-    <nav
-      class="text-muted mb-7 flex items-center gap-2 text-xs"
-      aria-label="مسار التنقل"
+    <app-breadcrumb
       ngmMotion
       [initial]="{ opacity: 0, x: 12 }"
       [animate]="{ opacity: 1, x: 0 }"
       [transition]="{ ...pageTransition, delay: 0.04 }"
-    >
-      <a
-        routerLink="/home"
-        class="hover:text-ink transition-colors"
-        >الرئيسية</a
-      >
-      <span
-        class="opacity-40"
-        aria-hidden="true"
-        >/</span
-      >
-      <span aria-current="page">الملف الشخصي</span>
-    </nav>
+      [items]="breadcrumbItems"
+    />
 
     <h1
       class="text-ink mb-8 text-[clamp(28px,4vw,40px)] leading-tight font-black tracking-tight"
@@ -34,37 +21,85 @@
       [animate]="{ opacity: 1, y: 0 }"
       [transition]="{ ...pageTransition, delay: 0.08 }"
     >
-      الملف الشخصي
+      {{ 'STUDENT.PROFILE.TITLE' | translate }}
     </h1>
 
-    @if (isLoading()) {
+    @if (loading()) {
       <div
-        class="rounded-card border-border bg-surface text-muted flex items-center justify-center border p-16"
+        class="animate-pulse"
+        role="status"
+        aria-busy="true"
+      >
+        <span class="sr-only">{{ 'STUDENT.PROFILE.LOADING' | translate }}</span>
+
+        <div class="rounded-card border-border bg-surface mb-6 border p-8">
+          <div class="border-border mb-7 flex flex-col items-center gap-3 border-b pb-7">
+            <div class="bg-border h-20 w-20 rounded-full"></div>
+            <div class="bg-border h-5 w-48 rounded"></div>
+            <div class="bg-border h-6 w-28 rounded-full"></div>
+          </div>
+          @for (i of [1, 2, 3, 4, 5]; track i) {
+            <div class="flex items-center gap-4 py-4">
+              <div class="bg-border h-9 w-9 shrink-0 rounded-xl"></div>
+              <div class="flex flex-1 flex-col gap-2">
+                <div class="bg-border h-3 w-24 rounded"></div>
+                <div class="bg-border h-4 w-48 rounded"></div>
+              </div>
+            </div>
+          }
+        </div>
+
+        <div class="rounded-card border-border bg-surface border p-8">
+          <div class="bg-border mb-6 h-6 w-40 rounded"></div>
+          <div class="flex flex-col gap-5">
+            @for (i of [1, 2, 3]; track i) {
+              <div class="bg-border h-12 w-full rounded-2xl"></div>
+            }
+          </div>
+        </div>
+      </div>
+    } @else if (failed()) {
+      <div
+        role="alert"
+        class="bg-surface border-coral rounded-card flex flex-col items-center gap-4 border p-6 text-center shadow-sm md:p-8"
         ngmMotion
         [initial]="{ opacity: 0, scale: 0.96 }"
         [animate]="{ opacity: 1, scale: 1 }"
         [transition]="stateTransition"
       >
         <ng-icon
-          name="bootstrapArrowRepeat"
-          class="animate-spin text-2xl"
-        ></ng-icon>
+          name="bootstrapExclamationTriangle"
+          class="text-coral text-4xl"
+          aria-hidden="true"
+        />
+        <h2 class="text-ink text-lg font-black">{{ 'STUDENT.PROFILE.ERROR.TITLE' | translate }}</h2>
+        <p class="text-muted max-w-md text-sm leading-relaxed">
+          {{ 'STUDENT.PROFILE.ERROR.DESCRIPTION' | translate }}
+        </p>
+        <button
+          type="button"
+          class="fp-btn w-auto! px-6 py-2"
+          (click)="load()"
+        >
+          {{ 'STUDENT.PROFILE.ERROR.RETRY' | translate }}
+        </button>
       </div>
-    } @else if (profile()) {
+    } @else if (profile(); as p) {
       <app-personal-info-card
         ngmMotion
-        [initial]="{ opacity: 0, y: 18 }"
-        [animate]="{ opacity: 1, y: 0 }"
+        [initial]="{ opacity: 0, y: 24, scale: 0.97 }"
+        [animate]="{ opacity: 1, y: 0, scale: 1 }"
         [transition]="cardTransition"
-        [profile]="profile()!"
+        [profile]="p"
         [gradeOptions]="gradeOptions()"
         (profileUpdated)="onProfileUpdated($event)"
       />
-      <app-change-password-card
+      <app-account-page
         ngmMotion
-        [initial]="{ opacity: 0, y: 18 }"
-        [animate]="{ opacity: 1, y: 0 }"
-        [transition]="{ ...cardTransition, delay: 0.1 }"
+        [initial]="{ opacity: 0, y: 24, scale: 0.97 }"
+        [animate]="{ opacity: 1, y: 0, scale: 1 }"
+        [transition]="{ ...cardTransition, delay: 0.15 }"
+        [embedded]="true"
       />
     }
   </div>

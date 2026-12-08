@@ -1,5 +1,5 @@
 <div class="block animate-[panelIn_350ms_cubic-bezier(0.16,1,0.3,1)_both]">
-  @if (quiz()) {
+  @if (quiz(); as q) {
     @if (!isQuizCompleted()) {
       <div
         class="bg-surface border-border relative overflow-hidden rounded-3xl border p-8 text-center md:px-8 md:py-10"
@@ -14,33 +14,36 @@
           ></ng-icon>
         </div>
 
-        <h3 class="text-ink mb-2 text-xl font-black">الاختبار التقييمي للمحاضرة</h3>
+        <h3 class="text-ink mb-2 text-xl font-black">{{ 'LESSON_PLAYER.QUIZ.TITLE' | translate }}</h3>
         <p class="text-muted mx-auto mb-7 max-w-md text-base leading-relaxed">
-          يقيس هذا الاختبار مدى استيعابك للمفاهيم المعروضة في شرح هذا الفصل.
+          {{ 'LESSON_PLAYER.QUIZ.DESCRIPTION' | translate }}
         </p>
 
         <div class="mb-7 flex flex-wrap justify-center gap-8">
           <div class="text-center">
             <div class="text-ink text-2xl leading-none font-black sm:text-3xl">
-              {{ quiz()?.questionsCount }}
+              {{ q.questionsCount }}
             </div>
-            <div class="text-muted mt-1 text-xs">عدد الأسئلة</div>
+            <div class="text-muted mt-1 text-xs">{{ 'LESSON_PLAYER.QUIZ.QUESTIONS' | translate }}</div>
           </div>
           <div class="text-center">
             <div class="text-ink text-2xl leading-none font-black sm:text-3xl">
-              {{ quiz()?.durationMinutes }} د
+              {{ 'LESSON_PLAYER.QUIZ.MINUTES_SHORT' | translate: { count: q.durationMinutes } }}
             </div>
-            <div class="text-muted mt-1 text-xs">الوقت المتاح</div>
+            <div class="text-muted mt-1 text-xs">{{ 'LESSON_PLAYER.QUIZ.TIME' | translate }}</div>
           </div>
           <div class="text-center">
             <div class="text-ink text-2xl leading-none font-black sm:text-3xl">
-              {{ quiz()?.passingScore }}
+              {{ q.passingScore }}
             </div>
-            <div class="text-muted mt-1 text-xs">درجة الامتحان</div>
+            <div class="text-muted mt-1 text-xs">
+              {{ 'LESSON_PLAYER.QUIZ.PASSING_SCORE' | translate }}
+            </div>
           </div>
         </div>
 
         <button
+          type="button"
           (click)="startQuiz()"
           [disabled]="isLoading()"
           class="bg-primary inline-flex transform items-center justify-center gap-2 rounded-full border-none px-12 py-3 text-base font-black text-white transition-all duration-200 hover:scale-104 hover:shadow-[0_8px_36px_rgba(247,201,72,0.38)] active:scale-97 disabled:cursor-not-allowed disabled:opacity-60"
@@ -52,9 +55,11 @@
               aria-hidden="true"
             ></ng-icon>
           }
-          <span>{{ btnText() }}</span>
+          <span>{{
+            (isLoading() ? 'LESSON_PLAYER.QUIZ.LOADING' : 'LESSON_PLAYER.QUIZ.START') | translate
+          }}</span>
         </button>
-        <div class="text-muted mt-4 text-xs">المحاولات المتاحة: محاولة واحدة فقط لكل طالب.</div>
+        <div class="text-muted mt-4 text-xs">{{ 'LESSON_PLAYER.QUIZ.ATTEMPTS' | translate }}</div>
       </div>
     } @else {
       <div
@@ -63,7 +68,7 @@
         <div
           class="text-mint before:bg-mint mb-4 inline-flex items-center gap-1.5 rounded-full border border-[rgba(78,203,141,0.24)] bg-[rgba(78,203,141,0.12)] px-3 py-1 text-xs font-bold before:h-2 before:w-2 before:rounded-full before:content-['']"
         >
-          تم إكمال الاختبار
+          {{ 'LESSON_PLAYER.QUIZ.COMPLETED_BADGE' | translate }}
         </div>
 
         <div
@@ -76,7 +81,9 @@
           ></ng-icon>
         </div>
 
-        <h3 class="text-ink mb-2 text-xl font-black">حليت الامتحان قبل كدا</h3>
+        <h3 class="text-ink mb-2 text-xl font-black">
+          {{ 'LESSON_PLAYER.QUIZ.ALREADY_SOLVED' | translate }}
+        </h3>
 
         <a
           routerLink="/quizzes"
@@ -87,13 +94,9 @@
             class="flex items-center text-lg"
             aria-hidden="true"
           ></ng-icon>
-          مراجعة نموذج الإجابة
+          {{ 'LESSON_PLAYER.QUIZ.REVIEW' | translate }}
         </a>
       </div>
     }
-  } @else {
-    <div class="bg-surface border-border mb-5 rounded-3xl border p-6 shadow-sm md:p-8">
-      <span>لا يوجد امتحان لهذا الدرس</span>
-    </div>
   }
 </div>

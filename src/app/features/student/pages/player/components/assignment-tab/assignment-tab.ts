@@ -14,6 +14,7 @@ import {
   bootstrapShieldFillCheck,
 } from '@ng-icons/bootstrap-icons';
 import { NgIcon, provideIcons } from '@ng-icons/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { toast } from 'ngx-sonner';
 import {
   Assignment,
@@ -28,7 +29,7 @@ const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
 
 @Component({
   selector: 'app-assignment-tab',
-  imports: [NgIcon, DatePipe],
+  imports: [NgIcon, DatePipe, TranslatePipe],
   templateUrl: './assignment-tab.html',
   viewProviders: [
     provideIcons({
@@ -48,8 +49,10 @@ const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
 })
 export class AssignmentTab {
   private readonly lessonService = inject(LessonService);
+  private readonly translate = inject(TranslateService);
 
   protected readonly acceptAttr = [...ALLOWED_EXTENSIONS, ...ALLOWED_MIME_TYPES].join(',');
+  protected readonly maxSizeMb = MAX_FILE_SIZE_MB;
 
   public readonly assignment = input<Assignment | null>(null);
   public readonly submission = input<AssignmentSubmission | null>(null);
@@ -92,7 +95,7 @@ export class AssignmentTab {
   protected openAssignmentFile(): void {
     const url = this.assignment()?.contentURL;
     if (!url) {
-      toast.error('ملف الواجب غير متاح حالياً');
+      toast.error(this.translate.instant('LESSON_PLAYER.ASSIGNMENT.TOAST.FILE_UNAVAILABLE'));
       return;
     }
     window.open(url, '_blank', 'noopener,noreferrer');
@@ -118,6 +121,7 @@ export class AssignmentTab {
     this.trySelect(input.files?.[0]);
     input.value = '';
   }
+
   private isAllowed(file: File): boolean {
     const name = file.name.toLowerCase();
     const extensionOk = ALLOWED_EXTENSIONS.some((ext) => name.endsWith(ext));
@@ -129,12 +133,16 @@ export class AssignmentTab {
     if (!file || this.isLocked()) return;
 
     if (!this.isAllowed(file)) {
-      toast.error('نوع الملف غير مدعوم. الصيغ المسموحة: PDF أو JPG أو PNG');
+      toast.error(this.translate.instant('LESSON_PLAYER.ASSIGNMENT.TOAST.UNSUPPORTED_TYPE'));
       return;
     }
 
     if (file.size > MAX_FILE_SIZE_BYTES) {
-      toast.error(`حجم الملف كبير جداً. الحد الأقصى ${MAX_FILE_SIZE_MB} ميجابايت`);
+      toast.error(
+        this.translate.instant('LESSON_PLAYER.ASSIGNMENT.TOAST.TOO_LARGE', {
+          size: MAX_FILE_SIZE_MB,
+        }),
+      );
       return;
     }
 
@@ -161,7 +169,7 @@ export class AssignmentTab {
       error: (err) => {
         this.isSubmitting.set(false);
         console.error('Failed to submit assignment:', err);
-        toast.error('حدث خطأ أثناء إرسال الواجب، حاول مرة أخرى');
+        toast.error(this.translate.instant('LESSON_PLAYER.ASSIGNMENT.TOAST.SUBMIT_FAILED'));
       },
     });
   }
@@ -177,7 +185,7 @@ export class AssignmentTab {
         },
         error: (err) => {
           console.error('Failed to delete submission:', err);
-          toast.error('تعذر حذف الملف المرفوع، حاول مرة أخرى');
+          toast.error(this.translate.instant('LESSON_PLAYER.ASSIGNMENT.TOAST.DELETE_FAILED'));
         },
       });
       return;

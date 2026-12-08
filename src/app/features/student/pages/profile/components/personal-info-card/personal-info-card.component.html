@@ -2,513 +2,248 @@
   class="rounded-card border-border bg-surface mb-6 border p-8 shadow-[0_4px_24px_rgba(0,0,0,0.12)]"
 >
   <div class="border-border mb-7 flex flex-col items-center gap-3 border-b pb-7">
-    <div
-      class="bg-primary flex h-20 w-20 items-center justify-center rounded-full text-[28px] font-black tracking-tight text-white shadow-[0_0_0_4px_var(--color-surface),0_0_0_6px_rgba(var(--color-primary-rgb),0.28)]"
-    >
-      {{ initials }}
+    <!-- Avatar with a slowly spinning gradient ring -->
+    <div class="relative">
+      <div
+        ngmMotion
+        class="bg-primary relative flex h-20 w-20 cursor-default items-center justify-center rounded-full text-[28px] font-black tracking-tight text-white shadow-[0_0_0_4px_var(--color-surface)]"
+        [initial]="{ opacity: 0, scale: 0.5, rotate: -15 }"
+        [animate]="{ opacity: 1, scale: 1, rotate: 0 }"
+        [transition]="{ type: 'spring', stiffness: 220, damping: 14, delay: 0.1 }"
+        [whileHover]="{ scale: 1.08, rotate: 4 }"
+        aria-hidden="true"
+      >
+        {{ initials() }}
+      </div>
     </div>
-    <div class="text-ink text-xl font-black">{{ fullName() }}</div>
     <div
-      class="text-primary-light rounded-full bg-[rgba(var(--color-primary-rgb),0.12)] px-4 py-1 text-xs font-bold"
+      ngmMotion
+      class="text-ink text-xl font-black"
+      [initial]="{ opacity: 0, y: 10 }"
+      [animate]="{ opacity: 1, y: 0 }"
+      [transition]="{ type: 'spring', stiffness: 260, damping: 24, delay: 0.2 }"
     >
-      {{ grade }}
+      {{ fullName() }}
     </div>
+    @if (grade()) {
+      <div
+        ngmMotion
+        class="text-primary-light rounded-full bg-[rgba(var(--color-primary-rgb),0.12)] px-4 py-1 text-xs font-bold"
+        [initial]="{ opacity: 0, scale: 0.6 }"
+        [animate]="{ opacity: 1, scale: 1 }"
+        [transition]="{ type: 'spring', stiffness: 300, damping: 16, delay: 0.3 }"
+      >
+        {{ grade() }}
+      </div>
+    }
   </div>
 
   <div class="mb-6 flex flex-wrap items-start justify-between gap-4">
     <div>
-      <h2 class="text-ink mb-1 text-xl font-black">بياناتي الشخصية</h2>
-      <p class="text-muted text-xs leading-relaxed">المعلومات المرتبطة بحسابك</p>
+      <h2 class="text-ink mb-1 text-xl font-black">{{ 'STUDENT.PROFILE.INFO.TITLE' | translate }}</h2>
+      <p class="text-muted text-xs leading-relaxed">
+        {{ 'STUDENT.PROFILE.INFO.SUBTITLE' | translate }}
+      </p>
     </div>
     @if (!isEditing()) {
       <button
         type="button"
+        ngmMotion
         (click)="startEditing()"
         class="text-primary-light hover:text-ink flex shrink-0 items-center gap-2 rounded-full border border-[rgba(var(--color-primary-rgb),0.2)] bg-[rgba(var(--color-primary-rgb),0.1)] px-4 py-2 text-xs font-bold whitespace-nowrap transition-colors hover:bg-[rgba(var(--color-primary-rgb),0.2)]"
+        [initial]="{ opacity: 0, scale: 0.9 }"
+        [animate]="{ opacity: 1, scale: 1 }"
+        [whileHover]="{ scale: 1.05 }"
+        [whileTap]="{ scale: 0.95 }"
+        [transition]="{ type: 'spring', stiffness: 400, damping: 20 }"
       >
         <ng-icon
           name="bootstrapPencilSquare"
           class="text-sm"
+          aria-hidden="true"
         ></ng-icon>
-        تعديل البيانات
+        {{ 'STUDENT.PROFILE.INFO.EDIT' | translate }}
       </button>
     }
   </div>
 
   @if (!isEditing()) {
     <div class="flex flex-col">
-      <div class="border-border flex items-center gap-4 border-b py-4">
+      @for (row of rows(); track row.labelKey; let last = $last; let i = $index) {
         <div
-          class="rounded-10 text-primary-light flex h-9 w-9 shrink-0 items-center justify-center bg-[rgba(var(--color-primary-rgb),0.1)]"
+          ngmMotion
+          class="border-border -mx-3 flex items-center gap-4 rounded-2xl px-3 py-4 transition-colors duration-200 hover:bg-[rgba(var(--color-primary-rgb),0.05)]"
+          [class.border-b]="!last"
+          [initial]="{ opacity: 0, x: 18 }"
+          [animate]="{ opacity: 1, x: 0 }"
+          [transition]="{ type: 'spring', stiffness: 300, damping: 26, delay: 0.15 + i * 0.07 }"
         >
-          <ng-icon
-            name="bootstrapPerson"
-            class="text-base"
-          ></ng-icon>
-        </div>
-        <div class="min-w-0 flex-1">
-          <div class="text-muted mb-0.5 text-xs">الاسم بالكامل</div>
-          <div class="text-ink text-base font-bold">{{ fullName() }}</div>
-        </div>
-      </div>
-
-      <div class="border-border flex items-center gap-4 border-b py-4">
-        <div
-          class="rounded-10 text-primary-light flex h-9 w-9 shrink-0 items-center justify-center bg-[rgba(var(--color-primary-rgb),0.1)]"
-        >
-          <ng-icon
-            name="bootstrapTelephone"
-            class="text-base"
-          ></ng-icon>
-        </div>
-        <div class="min-w-0 flex-1">
-          <div class="text-muted mb-0.5 text-xs">رقم الموبايل</div>
           <div
-            class="text-ink text-end text-base font-bold"
-            dir="ltr"
+            ngmMotion
+            class="rounded-10 text-primary-light flex h-9 w-9 shrink-0 items-center justify-center bg-[rgba(var(--color-primary-rgb),0.1)]"
+            [whileHover]="{ scale: 1.15, rotate: -8 }"
+            [transition]="{ type: 'spring', stiffness: 400, damping: 14 }"
           >
-            +2{{ profile().mobile }}
+            <ng-icon
+              [name]="row.icon"
+              class="text-base"
+              aria-hidden="true"
+            ></ng-icon>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="text-muted mb-0.5 text-xs">{{ row.labelKey | translate }}</div>
+            <div
+              class="text-ink text-base font-bold"
+              [class.text-end]="row.ltr"
+              [attr.dir]="row.ltr ? 'ltr' : null"
+            >
+              {{ row.value }}
+            </div>
           </div>
         </div>
-      </div>
-
-      <div class="border-border flex items-center gap-4 border-b py-4">
-        <div
-          class="rounded-10 text-primary-light flex h-9 w-9 shrink-0 items-center justify-center bg-[rgba(var(--color-primary-rgb),0.1)]"
-        >
-          <ng-icon
-            name="bootstrapEnvelope"
-            class="text-base"
-          ></ng-icon>
-        </div>
-        <div class="min-w-0 flex-1">
-          <div class="text-muted mb-0.5 text-xs">البريد الإلكتروني</div>
-          <div
-            class="text-ink text-end text-base font-bold"
-            dir="ltr"
-          >
-            {{ profile().email }}
-          </div>
-        </div>
-      </div>
-
-      <div class="border-border flex items-center gap-4 border-b py-4">
-        <div
-          class="rounded-10 text-primary-light flex h-9 w-9 shrink-0 items-center justify-center bg-[rgba(var(--color-primary-rgb),0.1)]"
-        >
-          <ng-icon
-            name="bootstrapMortarboard"
-            class="text-base"
-          ></ng-icon>
-        </div>
-        <div class="min-w-0 flex-1">
-          <div class="text-muted mb-0.5 text-xs">الصف الدراسي</div>
-          <div class="text-ink text-base font-bold">{{ grade }}</div>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-4 py-4">
-        <div
-          class="rounded-10 text-primary-light flex h-9 w-9 shrink-0 items-center justify-center bg-[rgba(var(--color-primary-rgb),0.1)]"
-        >
-          <ng-icon
-            name="bootstrapWhatsapp"
-            class="text-base"
-          ></ng-icon>
-        </div>
-        <div class="min-w-0 flex-1">
-          <div class="text-muted mb-0.5 text-xs">واتساب ولي الأمر</div>
-          <div
-            class="text-ink text-end text-base font-bold"
-            dir="ltr"
-          >
-            +2{{ profile().parentMobile }}
-          </div>
-        </div>
-      </div>
+      }
     </div>
-  }
-
-  @if (isEditing()) {
-    <div class="border-border mt-1 border-t pt-7">
+  } @else {
+    <div
+      ngmMotion
+      class="border-border mt-1 border-t pt-7"
+      [initial]="{ opacity: 0, y: 14 }"
+      [animate]="{ opacity: 1, y: 0 }"
+      [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
+    >
       <div class="mb-6 grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2">
-        <div class="flex flex-col gap-2">
-          <label
-            for="edit-firstName"
-            class="text-ink-subtle flex items-center gap-2 text-xs font-bold"
+        @for (f of fields; track f.key; let i = $index) {
+          <div
+            ngmMotion
+            class="flex flex-col gap-2"
+            [class.sm:col-span-2]="f.fullWidth"
+            [initial]="{ opacity: 0, y: 16 }"
+            [animate]="{ opacity: 1, y: 0 }"
+            [transition]="{ type: 'spring', stiffness: 300, damping: 26, delay: i * 0.05 }"
           >
-            <span>الاسم الأول</span><span class="text-coral text-xs">*</span>
-          </label>
-          <div class="relative">
-            <span
-              class="text-muted pointer-events-none absolute inset-e-3.5 top-1/2 z-10 -translate-y-1/2"
+            <label
+              [for]="f.id"
+              class="text-ink-subtle flex items-center gap-2 text-xs font-bold"
             >
-              <ng-icon
-                name="bootstrapPerson"
-                class="text-base"
-              ></ng-icon>
-            </span>
-            <input
-              id="edit-firstName"
-              type="text"
-              name="firstName"
-              autocomplete="given-name"
-              required
-              [(ngModel)]="form.firstName"
-              (blur)="validateField('firstName')"
-              class="rounded-14 bg-surface-subtle text-ink focus:border-border-focus h-12.5 w-full border-2 px-11 text-base font-semibold transition-colors outline-none focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)]"
-              [class]="{
-                'border-coral': touched().firstName && errors().firstName,
-                'border-mint': touched().firstName && !errors().firstName,
-                'border-border': !touched().firstName,
-              }"
-            />
-          </div>
-          @if (touched().firstName && errors().firstName) {
-            <span class="text-coral flex items-center gap-1 text-xs">
-              <ng-icon
-                name="bootstrapExclamationTriangle"
-                class="text-xs"
-              ></ng-icon>
-              اكتب الاسم الأول
-            </span>
-          }
-        </div>
+              <span>{{ f.labelKey | translate }}</span
+              ><span
+                class="text-coral text-xs"
+                aria-hidden="true"
+                >*</span
+              >
+            </label>
+            <div class="relative">
+              <span
+                class="text-muted pointer-events-none absolute inset-e-3.5 top-1/2 z-10 -translate-y-1/2"
+              >
+                <ng-icon
+                  [name]="f.icon"
+                  class="text-base"
+                  aria-hidden="true"
+                ></ng-icon>
+              </span>
 
-        <div class="flex flex-col gap-2">
-          <label
-            for="edit-secondname"
-            class="text-ink-subtle flex items-center gap-2 text-xs font-bold"
-          >
-            <span>اسم الأب</span><span class="text-coral text-xs">*</span>
-          </label>
-          <div class="relative">
-            <span
-              class="text-muted pointer-events-none absolute inset-e-3.5 top-1/2 z-10 -translate-y-1/2"
-            >
-              <ng-icon
-                name="bootstrapPerson"
-                class="text-base"
-              ></ng-icon>
-            </span>
-            <input
-              id="edit-secondname"
-              type="text"
-              name="secondName"
-              required
-              [(ngModel)]="form.secondName"
-              (blur)="validateField('secondName')"
-              class="rounded-14 bg-surface-subtle text-ink focus:border-border-focus h-12.5 w-full border-2 px-11 text-base font-semibold transition-colors outline-none focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)]"
-              [class]="{
-                'border-coral': touched().secondName && errors().secondName,
-                'border-mint': touched().secondName && !errors().secondName,
-                'border-border': !touched().secondName,
-              }"
-            />
-          </div>
-          @if (touched().secondName && errors().secondName) {
-            <span class="text-coral flex items-center gap-1 text-xs">
-              <ng-icon
-                name="bootstrapExclamationTriangle"
-                class="text-xs"
-              ></ng-icon>
-              اكتب اسم الأب
-            </span>
-          }
-        </div>
-
-        <div class="flex flex-col gap-2">
-          <label
-            for="edit-thirdname"
-            class="text-ink-subtle flex items-center gap-2 text-xs font-bold"
-          >
-            <span>اسم الجد</span><span class="text-coral text-xs">*</span>
-          </label>
-          <div class="relative">
-            <span
-              class="text-muted pointer-events-none absolute inset-e-3.5 top-1/2 z-10 -translate-y-1/2"
-            >
-              <ng-icon
-                name="bootstrapPerson"
-                class="text-base"
-              ></ng-icon>
-            </span>
-            <input
-              id="edit-thirdname"
-              type="text"
-              name="thirdName"
-              required
-              [(ngModel)]="form.thirdName"
-              (blur)="validateField('thirdName')"
-              class="rounded-14 bg-surface-subtle text-ink focus:border-border-focus h-12.5 w-full border-2 px-11 text-base font-semibold transition-colors outline-none focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)]"
-              [class]="{
-                'border-coral': touched().thirdName && errors().thirdName,
-                'border-mint': touched().thirdName && !errors().thirdName,
-                'border-border': !touched().thirdName,
-              }"
-            />
-          </div>
-          @if (touched().thirdName && errors().thirdName) {
-            <span class="text-coral flex items-center gap-1 text-xs">
-              <ng-icon
-                name="bootstrapExclamationTriangle"
-                class="text-xs"
-              ></ng-icon>
-              اكتب اسم الجد
-            </span>
-          }
-        </div>
-
-        <div class="flex flex-col gap-2">
-          <label
-            for="edit-lastName"
-            class="text-ink-subtle flex items-center gap-2 text-xs font-bold"
-          >
-            <span>اسم العائلة</span><span class="text-coral text-xs">*</span>
-          </label>
-          <div class="relative">
-            <span
-              class="text-muted pointer-events-none absolute inset-e-3.5 top-1/2 z-10 -translate-y-1/2"
-            >
-              <ng-icon
-                name="bootstrapPerson"
-                class="text-base"
-              ></ng-icon>
-            </span>
-            <input
-              id="edit-lastName"
-              type="text"
-              name="lastName"
-              autocomplete="family-name"
-              required
-              [(ngModel)]="form.lastName"
-              (blur)="validateField('lastName')"
-              class="rounded-14 bg-surface-subtle text-ink focus:border-border-focus h-12.5 w-full border-2 px-11 text-base font-semibold transition-colors outline-none focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)]"
-              [class]="{
-                'border-coral': touched().lastName && errors().lastName,
-                'border-mint': touched().lastName && !errors().lastName,
-                'border-border': !touched().lastName,
-              }"
-            />
-          </div>
-          @if (touched().lastName && errors().lastName) {
-            <span class="text-coral flex items-center gap-1 text-xs">
-              <ng-icon
-                name="bootstrapExclamationTriangle"
-                class="text-xs"
-              ></ng-icon>
-              اكتب اسم العائلة
-            </span>
-          }
-        </div>
-
-        <div class="flex flex-col gap-2">
-          <label
-            for="edit-mobile"
-            class="text-ink-subtle flex items-center gap-2 text-xs font-bold"
-          >
-            <span>رقم الموبايل</span><span class="text-coral text-xs">*</span>
-          </label>
-          <div class="relative">
-            <span
-              class="text-muted pointer-events-none absolute inset-e-3.5 top-1/2 z-10 -translate-y-1/2"
-            >
-              <ng-icon
-                name="bootstrapTelephone"
-                class="text-base"
-              ></ng-icon>
-            </span>
-            <input
-              id="edit-mobile"
-              type="tel"
-              name="mobile"
-              dir="ltr"
-              autocomplete="tel"
-              required
-              [(ngModel)]="form.mobile"
-              (blur)="validateField('mobile')"
-              class="rounded-14 bg-surface-subtle text-ink focus:border-border-focus h-12.5 w-full border-2 px-11 text-end text-base font-semibold transition-colors outline-none focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)]"
-              [class]="{
-                'border-coral': touched().mobile && errors().mobile,
-                'border-mint': touched().mobile && !errors().mobile,
-                'border-border': !touched().mobile,
-              }"
-            />
-          </div>
-          @if (touched().mobile && errors().mobile) {
-            <span class="text-coral flex items-center gap-1 text-xs">
-              <ng-icon
-                name="bootstrapExclamationTriangle"
-                class="text-xs"
-              ></ng-icon>
-              اكتب رقم موبايل مصري صحيح
-            </span>
-          }
-        </div>
-
-        <div class="flex flex-col gap-2">
-          <label
-            for="edit-email"
-            class="text-ink-subtle flex items-center gap-2 text-xs font-bold"
-          >
-            <span>البريد الإلكتروني</span><span class="text-coral text-xs">*</span>
-          </label>
-          <div class="relative">
-            <span
-              class="text-muted pointer-events-none absolute inset-e-3.5 top-1/2 z-10 -translate-y-1/2"
-            >
-              <ng-icon
-                name="bootstrapEnvelope"
-                class="text-base"
-              ></ng-icon>
-            </span>
-            <input
-              id="edit-email"
-              type="email"
-              name="email"
-              dir="ltr"
-              autocomplete="email"
-              required
-              [(ngModel)]="form.email"
-              (blur)="validateField('email')"
-              class="rounded-14 bg-surface-subtle text-ink focus:border-border-focus h-12.5 w-full border-2 px-11 text-start text-base font-semibold transition-colors outline-none focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)]"
-              [class]="{
-                'border-coral': touched().email && errors().email,
-                'border-mint': touched().email && !errors().email,
-                'border-border': !touched().email,
-              }"
-            />
-          </div>
-          @if (touched().email && errors().email) {
-            <span class="text-coral flex items-center gap-1 text-xs">
-              <ng-icon
-                name="bootstrapExclamationTriangle"
-                class="text-xs"
-              ></ng-icon>
-              اكتب بريد إلكتروني صحيح
-            </span>
-          }
-        </div>
-
-        <div class="flex flex-col gap-2">
-          <label
-            for="edit-grade"
-            class="text-ink-subtle flex items-center gap-2 text-xs font-bold"
-          >
-            <span>الصف الدراسي</span><span class="text-coral text-xs">*</span>
-          </label>
-          <div class="relative">
-            <span
-              class="text-muted pointer-events-none absolute inset-e-3.5 top-1/2 z-10 -translate-y-1/2"
-            >
-              <ng-icon
-                name="bootstrapMortarboard"
-                class="text-base"
-              ></ng-icon>
-            </span>
-            <select
-              id="edit-grade"
-              name="grade"
-              required
-              [(ngModel)]="form.grade"
-              (change)="validateField('grade')"
-              class="rounded-14 bg-surface-subtle text-ink focus:border-border-focus h-12.5 w-full appearance-none border-2 px-11 text-base font-semibold transition-colors outline-none focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)]"
-              [class]="{
-                'border-coral': touched().grade && errors().grade,
-                'border-mint': touched().grade && !errors().grade,
-                'border-border': !touched().grade,
-              }"
-            >
-              @for (option of gradeOptions(); track option.id) {
-                <option [ngValue]="option.id">{{ option.name }}</option>
+              @if (f.kind === 'select') {
+                <select
+                  [id]="f.id"
+                  [name]="f.key"
+                  required
+                  [(ngModel)]="form[f.key]"
+                  (change)="validateField(f.key)"
+                  class="rounded-14 bg-surface-subtle text-ink focus:border-border-focus h-12.5 w-full appearance-none border-2 px-11 text-base font-semibold transition-colors outline-none focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)]"
+                  [class]="{
+                    'border-coral': touched()[f.key] && errors()[f.key],
+                    'border-mint': touched()[f.key] && !errors()[f.key],
+                    'border-border': !touched()[f.key],
+                  }"
+                >
+                  @for (option of gradeOptions(); track option.id) {
+                    <option [ngValue]="option.id">{{ option.name }}</option>
+                  }
+                </select>
+                <span
+                  class="text-muted pointer-events-none absolute inset-s-3.5 top-1/2 z-10 -translate-y-1/2"
+                >
+                  <ng-icon
+                    name="bootstrapChevronDown"
+                    class="text-xs"
+                    aria-hidden="true"
+                  ></ng-icon>
+                </span>
+              } @else {
+                <input
+                  [id]="f.id"
+                  [name]="f.key"
+                  [type]="f.type ?? 'text'"
+                  [attr.autocomplete]="f.autocomplete ?? null"
+                  [attr.dir]="f.ltr ? 'ltr' : null"
+                  required
+                  [(ngModel)]="form[f.key]"
+                  (blur)="validateField(f.key)"
+                  class="rounded-14 bg-surface-subtle text-ink focus:border-border-focus h-12.5 w-full border-2 px-11 text-base font-semibold transition-colors outline-none focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)]"
+                  [class.text-end]="f.align === 'end'"
+                  [class.text-start]="f.align === 'start'"
+                  [class]="{
+                    'border-coral': touched()[f.key] && errors()[f.key],
+                    'border-mint': touched()[f.key] && !errors()[f.key],
+                    'border-border': !touched()[f.key],
+                  }"
+                />
               }
-            </select>
-            <span
-              class="text-muted pointer-events-none absolute inset-s-3.5 top-1/2 z-10 -translate-y-1/2"
-            >
-              <ng-icon
-                name="bootstrapChevronDown"
-                class="text-xs"
-              ></ng-icon>
-            </span>
+            </div>
+            @if (touched()[f.key] && errors()[f.key]) {
+              <!-- Shakes once when it appears -->
+              <span
+                ngmMotion
+                class="text-coral flex items-center gap-1 text-xs"
+                role="alert"
+                [initial]="{ opacity: 0, x: 0 }"
+                [animate]="{ opacity: 1, x: [-6, 6, -4, 4, 0] }"
+                [transition]="{ duration: 0.4 }"
+              >
+                <ng-icon
+                  name="bootstrapExclamationTriangle"
+                  class="text-xs"
+                  aria-hidden="true"
+                ></ng-icon>
+                {{ f.errorKey | translate }}
+              </span>
+            }
           </div>
-          @if (touched().grade && errors().grade) {
-            <span class="text-coral flex items-center gap-1 text-xs">
-              <ng-icon
-                name="bootstrapExclamationTriangle"
-                class="text-xs"
-              ></ng-icon>
-              اختار صفك الدراسي
-            </span>
-          }
-        </div>
-
-        <div class="flex flex-col gap-2 sm:col-span-2">
-          <label
-            for="edit-parentMobile"
-            class="text-ink-subtle flex items-center gap-2 text-xs font-bold"
-          >
-            <span>واتساب ولي الأمر</span><span class="text-coral text-xs">*</span>
-          </label>
-          <div class="relative">
-            <span
-              class="text-muted pointer-events-none absolute inset-e-3.5 top-1/2 z-10 -translate-y-1/2"
-            >
-              <ng-icon
-                name="bootstrapWhatsapp"
-                class="text-base"
-              ></ng-icon>
-            </span>
-            <input
-              id="edit-parentMobile"
-              type="tel"
-              name="parentMobile"
-              dir="ltr"
-              autocomplete="tel"
-              required
-              [(ngModel)]="form.parentMobile"
-              (blur)="validateField('parentMobile')"
-              class="rounded-14 bg-surface-subtle text-ink focus:border-border-focus h-12.5 w-full border-2 px-11 text-end text-base font-semibold transition-colors outline-none focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)]"
-              [class]="{
-                'border-coral': touched().parentMobile && errors().parentMobile,
-                'border-mint': touched().parentMobile && !errors().parentMobile,
-                'border-border': !touched().parentMobile,
-              }"
-            />
-          </div>
-          @if (touched().parentMobile && errors().parentMobile) {
-            <span class="text-coral flex items-center gap-1 text-xs">
-              <ng-icon
-                name="bootstrapExclamationTriangle"
-                class="text-xs"
-              ></ng-icon>
-              اكتب رقم واتساب صحيح
-            </span>
-          }
-        </div>
+        }
       </div>
 
       <div class="border-border flex flex-col-reverse justify-end gap-3 border-t pt-5 sm:flex-row">
         <button
           type="button"
+          ngmMotion
           (click)="cancelEditing()"
           class="border-border text-muted hover:border-ink hover:text-ink rounded-full border px-6 py-3 text-sm font-bold transition-colors"
+          [whileHover]="{ scale: 1.04 }"
+          [whileTap]="{ scale: 0.96 }"
+          [transition]="{ type: 'spring', stiffness: 400, damping: 20 }"
         >
-          إلغاء
+          {{ 'STUDENT.PROFILE.INFO.CANCEL' | translate }}
         </button>
         <button
           type="button"
+          ngmMotion
           [disabled]="isSaving()"
           (click)="save()"
-          class="bg-primary relative flex items-center justify-center gap-2 overflow-hidden rounded-full px-7 py-3 text-sm font-bold text-white shadow-[0_4px_16px_var(--color-primary-glow)] transition-transform hover:scale-[1.03] active:scale-[0.97] disabled:opacity-60"
+          class="bg-primary relative flex items-center justify-center gap-2 overflow-hidden rounded-full px-7 py-3 text-sm font-bold text-white shadow-[0_4px_16px_var(--color-primary-glow)] disabled:opacity-60"
+          [whileHover]="{ scale: 1.05 }"
+          [whileTap]="{ scale: 0.95 }"
+          [transition]="{ type: 'spring', stiffness: 400, damping: 20 }"
         >
           @if (!isSaving()) {
-            <span>حفظ التغييرات</span>
+            <span>{{ 'STUDENT.PROFILE.INFO.SAVE' | translate }}</span>
           } @else {
             <ng-icon
               name="bootstrapArrowRepeat"
               class="animate-spin text-lg"
+              aria-hidden="true"
             ></ng-icon>
+            <span class="sr-only">{{ 'STUDENT.PROFILE.INFO.SAVING' | translate }}</span>
           }
         </button>
       </div>
