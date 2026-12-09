@@ -1,240 +1,315 @@
 import { DecimalPipe } from '@angular/common';
-import { Component, computed, effect, inject, input, OnInit, signal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  OnInit,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { RouterModule } from '@angular/router';
+import { RouterLink } from '@angular/router';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import {
+  bootstrapArrowRight,
+  bootstrapBook,
+  bootstrapCheckLg,
+  bootstrapExclamationTriangle,
+  bootstrapInbox,
+  bootstrapPerson,
+  bootstrapSliders,
+  bootstrapXLg,
+} from '@ng-icons/bootstrap-icons';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { NgmMotionDirective } from '@scripttype/ng-motion';
-import { first } from 'rxjs';
-import { GrantLessonRequest, Lesson, Student, StudentLesson } from '../../../models/student.model';
+import { toast } from 'ngx-sonner';
+import { Subscription, forkJoin } from 'rxjs';
+import { SearchInputComponent } from '../../../../../shared/components/search-input/search-input.component';
+import { GrantLessonRequest, Lesson, Student } from '../../../models/student.model';
 import { TeacherStudentsService } from '../../../services/teacher-students.service';
+
+const K = 'TEACHER.GRANT_LESSON';
 
 @Component({
   selector: 'app-grant-lesson',
-  imports: [FormsModule, RouterModule, DecimalPipe, NgmMotionDirective],
+  imports: [
+    FormsModule,
+    RouterLink,
+    DecimalPipe,
+    NgmMotionDirective,
+    SearchInputComponent,
+    TranslatePipe,
+    NgIcon,
+  ],
   templateUrl: './grant-lesson.html',
+  viewProviders: [
+    provideIcons({
+      bootstrapArrowRight,
+      bootstrapBook,
+      bootstrapCheckLg,
+      bootstrapExclamationTriangle,
+      bootstrapInbox,
+      bootstrapPerson,
+      bootstrapSliders,
+      bootstrapXLg,
+    }),
+  ],
 })
 export class GrantLesson implements OnInit {
   private readonly service = inject(TeacherStudentsService);
+  private readonly translate = inject(TranslateService);
+  private readonly destroyRef = inject(DestroyRef);
+  private loadSub?: Subscription;
+  private enrolledSub?: Subscription;
+  private preselectedId: string | null = null;
 
-  // Router Query Parameters mapped directly to Input Signals
-  // Requires 'withComponentInputBinding()' configured in your Application Routing providers
-  readonly student = input<string | null>(null);
+  // Query param (?student=<id>) bound via withComponentInputBinding()
+  public readonly student = input<string | null>(null);
 
-  // Core Collection Signals
-  readonly students = signal<Student[]>([]);
-  readonly lessons = signal<Lesson[]>([]);
-  readonly enrolledLessonIds = signal<Set<number>>(new Set());
-  readonly searchResults = signal<Student[]>([]);
+  protected readonly students = signal<Student[]>([]);
+  protected readonly lessons = signal<Lesson[]>([]);
+  protected readonly enrolledLessonIds = signal<Set<number>>(new Set());
 
-  // Loading & View Control Signals
-  readonly loadingStudents = signal(true);
-  readonly loadingLessons = signal(true);
-  readonly loading = signal(false);
-  readonly showSuccess = signal(false);
+  protected readonly loading = signal(true);
+  protected readonly failed = signal(false);
+  protected readonly enrolledLoading = signal(false);
+  protected readonly saving = signal(false);
+  protected readonly showSuccess = signal(false);
+  protected readonly lastAction = signal<'grant' | 'revoke'>('grant');
 
-  // Form Field State Signals
-  readonly searchQuery = signal('');
-  readonly selectedStudent = signal<Student | null>(null);
-  readonly selectedLesson = signal<Lesson | null>(null);
-  readonly actionType = signal<'grant' | 'revoke'>('grant');
-  readonly validityDays = signal(30);
-  readonly grantNote = signal('');
+  protected readonly searchQuery = signal('');
+  protected readonly selectedStudent = signal<Student | null>(null);
+  protected readonly selectedLesson = signal<Lesson | null>(null);
+  protected readonly validityDays = signal<number | null>(30);
+  protected readonly grantNote = signal('');
 
-  readonly avatarColors = [
-    'var(--color-primary)',
-    '#2a6a5a',
-    '#6a2a4a',
-    '#2a4a6a',
-    '#5a4a2a',
-    '#4a2a6a',
-  ];
-
-  // Pure Computed Selectors (Replaces old overhead getters)
-  readonly isLessonEnrolled = computed(() => {
-    const lesson = this.selectedLesson();
-    return lesson !== null && this.enrolledLessonIds().has(lesson.id);
-  });
-
-  readonly canGrant = computed(() => {
-    const lesson = this.selectedLesson();
-    return lesson !== null && !this.enrolledLessonIds().has(lesson.id);
-  });
-
-  readonly canRevoke = computed(() => {
-    const lesson = this.selectedLesson();
-    return lesson !== null && this.enrolledLessonIds().has(lesson.id);
-  });
-
-  readonly summaryLabel = computed(() => {
-    const s = this.selectedStudent();
-    const l = this.selectedLesson();
-
-    if (!s && !l) return 'اختار طالباً ودرساً أولاً';
-    if (s && !l) return `${s.name} — اختار الدرس اللي عايز تمنحه`;
-    if (s && l) {
-      return this.enrolledLessonIds().has(l.id)
-        ? `إلغاء منح "${l.title}" لـ ${s.name}`
-        : `منح "${l.title}" لـ ${s.name}`;
-    }
-    return '';
-  });
-
-  readonly summaryMeta = computed(() => {
-    const s = this.selectedStudent();
-    const l = this.selectedLesson();
-    if (s && l) {
-      return this.enrolledLessonIds().has(l.id)
-        ? 'سيتم إلغاء الوصول فوراً'
-        : `صلاحية ${this.validityDays()} يوم`;
-    }
-    return '';
-  });
-
-  readonly submitLabel = computed(() => {
-    const l = this.selectedLesson();
-    if (!l) return 'منح الدرس';
-    return this.enrolledLessonIds().has(l.id) ? 'إلغاء المنح' : 'منح الدرس';
-  });
+  protected readonly skeletonCards = [1, 2, 3, 4, 5, 6];
 
   constructor() {
-    // Replaces the old setInterval poll by running reactively when parameters or lists change
+    // Pre-selects the student from ?student=<id> once the list has loaded.
     effect(() => {
-      const targetId = this.student();
-      const studentList = this.students();
-      const isLoading = this.loadingStudents();
-
-      if (targetId && !isLoading && studentList.length > 0) {
-        const foundStudent = studentList.find((s) => s.id === targetId);
-        if (foundStudent && this.selectedStudent()?.id !== foundStudent.id) {
-          this.selectStudent(foundStudent);
+      const id = this.student();
+      const list = this.students();
+      if (!id || this.loading() || !list.length) return;
+      untracked(() => {
+        if (this.preselectedId === id) return;
+        const found = list.find((s) => String(s.id) === String(id));
+        if (found) {
+          this.preselectedId = id;
+          this.selectStudent(found);
         }
-      }
+      });
+    });
+
+    this.destroyRef.onDestroy(() => {
+      this.loadSub?.unsubscribe();
+      this.enrolledSub?.unsubscribe();
     });
   }
 
-  ngOnInit(): void {
-    this.loadStudents();
-    this.loadLessons();
+  public ngOnInit() {
+    this.load();
   }
 
-  private loadStudents(): void {
-    this.service
-      .getStudents()
-      .pipe(first())
-      .subscribe({
-        next: (res) => {
-          this.students.set(res);
-          this.loadingStudents.set(false);
-        },
-        error: () => this.loadingStudents.set(false),
-      });
+  protected retry() {
+    this.load();
   }
 
-  private loadLessons(): void {
-    this.service
-      .getAllLessons()
-      .pipe(first())
-      .subscribe({
-        next: (res) => {
-          this.lessons.set(res);
-          this.loadingLessons.set(false);
-        },
-        error: () => this.loadingLessons.set(false),
-      });
+  private load() {
+    this.loadSub?.unsubscribe();
+    this.preselectedId = null;
+    this.resetSelection();
+    this.students.set([]);
+    this.lessons.set([]);
+    this.failed.set(false);
+    this.loading.set(true);
+
+    this.loadSub = forkJoin({
+      students: this.service.getStudents(),
+      lessons: this.service.getAllLessons(),
+    }).subscribe({
+      next: ({ students, lessons }) => {
+        this.students.set(students);
+        this.lessons.set(lessons);
+        this.loading.set(false);
+      },
+      error: () => {
+        this.failed.set(true);
+        this.loading.set(false);
+      },
+    });
   }
 
-  onSearch(): void {
-    const q = this.searchQuery().trim();
-    if (!q) {
-      this.searchResults.set([]);
-      return;
-    }
-    this.searchResults.set(
-      this.students().filter((s) => s.name.includes(q) || (s.phone || '').includes(q)),
+  // ── Derived state ──────────────────────────────────────────────────────────
+
+  protected readonly searchResults = computed(() => {
+    const q = this.searchQuery().trim().toLowerCase();
+    if (!q) return [];
+    return this.students().filter(
+      (s) => (s.name ?? '').toLowerCase().includes(q) || (s.phone ?? '').includes(q),
     );
+  });
+
+  /** What submitting would do, derived from live enrollment state. */
+  protected readonly mode = computed<'grant' | 'revoke' | null>(() => {
+    const l = this.selectedLesson();
+    if (!l) return null;
+    return this.enrolledLessonIds().has(l.id) ? 'revoke' : 'grant';
+  });
+
+  protected readonly lessonsLocked = computed(
+    () => !this.selectedStudent() || this.enrolledLoading(),
+  );
+  protected readonly settingsLocked = computed(() => !this.selectedLesson());
+
+  protected readonly daysValid = computed(() => {
+    const d = this.validityDays();
+    return d !== null && Number.isInteger(d) && d >= 1 && d <= 365;
+  });
+  protected readonly showDaysError = computed(() => this.mode() === 'grant' && !this.daysValid());
+
+  protected readonly canSubmit = computed(
+    () =>
+      !!this.selectedStudent() &&
+      !!this.mode() &&
+      !this.saving() &&
+      !this.enrolledLoading() &&
+      (this.mode() === 'revoke' || this.daysValid()),
+  );
+
+  protected readonly summary = computed(() => {
+    const s = this.selectedStudent();
+    const l = this.selectedLesson();
+    const mode = this.mode();
+    const name = s?.name ?? '';
+    if (!s) return { key: `${K}.SUMMARY.EMPTY`, params: {} as Record<string, string> };
+    if (!l || !mode) return { key: `${K}.SUMMARY.PICK_LESSON`, params: { name } };
+    return {
+      key: mode === 'revoke' ? `${K}.SUMMARY.REVOKE` : `${K}.SUMMARY.GRANT`,
+      params: { lesson: l.title, name },
+    };
+  });
+
+  protected readonly metaKey = computed(() => {
+    const mode = this.mode();
+    if (!mode) return null;
+    return mode === 'revoke' ? `${K}.SUMMARY.META_REVOKE` : `${K}.SUMMARY.META_GRANT`;
+  });
+
+  // ── Student ────────────────────────────────────────────────────────────────
+
+  protected onSearch(value: string | undefined) {
+    this.searchQuery.set(value ?? '');
   }
 
-  selectStudent(s: Student): void {
+  protected selectStudent(s: Student) {
     this.selectedStudent.set(s);
-    this.searchQuery.set('');
-    this.searchResults.set([]);
     this.selectedLesson.set(null);
-    this.actionType.set('grant');
+    this.searchQuery.set('');
+    this.enrolledLessonIds.set(new Set());
+    this.enrolledSub?.unsubscribe();
+    this.enrolledLoading.set(true);
 
-    this.service
-      .getStudentLessons(s.id)
-      .pipe(first())
-      .subscribe({
-        next: (lessons: StudentLesson[]) => {
-          this.enrolledLessonIds.set(new Set(lessons.map((l) => l.id)));
-        },
-        error: () => this.enrolledLessonIds.set(new Set()),
-      });
+    this.enrolledSub = this.service.getStudentLessons(s.id).subscribe({
+      next: (lessons) => {
+        this.enrolledLessonIds.set(new Set(lessons.map((l) => l.id)));
+        this.enrolledLoading.set(false);
+      },
+      error: () => {
+        // Without the real enrollment state a grant/revoke could hit the wrong action.
+        this.resetSelection();
+        toast.error(this.translate.instant(`${K}.TOAST.ENROLLED_FAILED`));
+      },
+    });
   }
 
-  clearStudent(): void {
+  protected clearStudent() {
+    this.resetSelection();
+  }
+
+  private resetSelection() {
+    this.enrolledSub?.unsubscribe();
     this.selectedStudent.set(null);
     this.selectedLesson.set(null);
     this.enrolledLessonIds.set(new Set());
-    this.actionType.set('grant');
+    this.enrolledLoading.set(false);
+    this.searchQuery.set('');
   }
 
-  selectLesson(l: Lesson): void {
+  // ── Lesson + settings ──────────────────────────────────────────────────────
+
+  protected selectLesson(l: Lesson) {
     this.selectedLesson.set(l);
-    this.actionType.set(this.enrolledLessonIds().has(l.id) ? 'revoke' : 'grant');
   }
 
-  submit(): void {
+  protected onDays(value: number | null) {
+    this.validityDays.set(value);
+  }
+
+  // ── Submit ─────────────────────────────────────────────────────────────────
+
+  protected submit() {
     const student = this.selectedStudent();
     const lesson = this.selectedLesson();
-    if (!student || !lesson) return;
+    if (!student || !lesson || !this.canSubmit()) return;
 
-    this.loading.set(true);
-
-    // Grant vs revoke is derived from live enrollment state so the request
-    // always matches what's rendered on screen.
-    const revoking = this.enrolledLessonIds().has(lesson.id);
-
+    const revoking = this.mode() === 'revoke';
     const request$ = revoking
       ? this.service.revokeLessonAccess(student.id, lesson.id)
       : this.service.grantLesson({
           studentId: student.id,
           lessonId: lesson.id,
-          validityDays: this.validityDays(),
-          note: this.grantNote() || undefined,
+          validityDays: this.validityDays()!,
+          note: this.grantNote().trim() || undefined,
         } satisfies GrantLessonRequest);
 
-    request$.pipe(first()).subscribe({
-      next: () => this.onSubmitSuccess(lesson.id, revoking),
-      error: () => this.loading.set(false),
+    this.saving.set(true);
+    request$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: () => {
+        this.enrolledLessonIds.update((ids) => {
+          const next = new Set(ids);
+          if (revoking) next.delete(lesson.id);
+          else next.add(lesson.id);
+          return next;
+        });
+        this.lastAction.set(revoking ? 'revoke' : 'grant');
+        this.saving.set(false);
+        this.showSuccess.set(true);
+      },
+      error: () => {
+        this.saving.set(false);
+        toast.error(
+          this.translate.instant(revoking ? `${K}.TOAST.REVOKE_FAILED` : `${K}.TOAST.GRANT_FAILED`),
+        );
+      },
     });
   }
 
-  private onSubmitSuccess(lessonId: number, granted: boolean): void {
-    this.loading.set(false);
-    this.showSuccess.set(true);
-    this.updateEnrollment(lessonId, granted);
-    this.actionType.set('grant');
-  }
-
-  private updateEnrollment(lessonId: number, granted: boolean): void {
-    this.enrolledLessonIds.update((ids) => {
-      const next = new Set(ids);
-      if (granted) {
-        next.add(lessonId);
-      } else {
-        next.delete(lessonId);
-      }
-      return next;
-    });
-  }
-
-  reset(): void {
+  protected reset() {
+    this.resetSelection();
     this.showSuccess.set(false);
-    this.selectedStudent.set(null);
-    this.selectedLesson.set(null);
-    this.actionType.set('grant');
+    this.saving.set(false);
     this.validityDays.set(30);
     this.grantNote.set('');
-    this.enrolledLessonIds.set(new Set());
+  }
+
+  // ── Helpers ────────────────────────────────────────────────────────────────
+
+  protected getInitials(name: string | undefined): string {
+    const parts = (name ?? '').trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return '?';
+    return parts.length >= 2 ? parts[0][0] + parts[1][0] : parts[0][0];
+  }
+
+  protected chaptersKey(n: string): string {
+    return Number(n) === 1 ? `${K}.LESSONS.CHAPTERS_ONE` : `${K}.LESSONS.CHAPTERS_MANY`;
+  }
+
+  protected delay(i: number): number {
+    return Math.min(i, 10) * 0.03;
   }
 }

@@ -1,532 +1,552 @@
-<div
-  class="text-ink relative overflow-hidden p-4 pt-20 md:p-6 lg:p-8"
-  ngmMotion
-  [initial]="{ opacity: 0, y: 16 }"
-  [animate]="{ opacity: 1, y: 0 }"
-  [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
->
-  <!-- Ambient blobs -->
-  <!-- <div
-    class="absolute -top-30 -inset-e-20 w-140 h-140 bg-[radial-gradient(ellipse,rgba(139,92,246,0.28)_0%,transparent_70%)] rounded-full pointer-events-none blur-3xl"
-  ></div>
-  <div
-    class="absolute -bottom-25 -inset-s-15 w-110 h-110 bg-[radial-gradient(ellipse,rgba(78,203,141,0.09)_0%,transparent_68%)] rounded-full pointer-events-none blur-2xl"
-  ></div> -->
+<div class="text-ink mx-auto max-w-6xl p-4 pt-20 font-['Cairo'] md:p-6 lg:p-8">
+  <!-- Back -->
+  <a
+    routerLink="/dashboard/mystudents"
+    class="text-primary-light hover:text-lavender mb-5 inline-flex min-h-10 items-center gap-2 text-sm font-bold transition-colors"
+  >
+    <ng-icon
+      name="bootstrapArrowRight"
+      class="ltr:rotate-180"
+    />
+    {{ 'TEACHER.SEND_REPORT.NAV.BACK' | translate }}
+  </a>
 
-  <!-- Success Overlay -->
-  @if (showSuccess()) {
-    <div
-      class="fixed inset-0 z-9000 flex items-center justify-center bg-black/50 backdrop-blur-xs"
-      ngmMotion
-      [initial]="{ opacity: 0 }"
-      [animate]="{ opacity: 1 }"
-      [exit]="{ opacity: 0 }"
-      [transition]="{ duration: 0.2 }"
-    >
-      <div
-        class="bg-surface border-border w-[90%] max-w-100 animate-[popIn_350ms_var(--ease-spring)] rounded-3xl border p-10 text-center"
-        ngmMotion
-        [initial]="{ opacity: 0, scale: 0.92, y: 12 }"
-        [animate]="{ opacity: 1, scale: 1, y: 0 }"
-        [exit]="{ opacity: 0, scale: 0.92, y: 12 }"
-        [transition]="{ type: 'spring', stiffness: 320, damping: 26 }"
-      >
-        <div
-          class="bg-mint/30 mx-auto mb-5 flex h-18 w-18 items-center justify-center rounded-full"
-        >
-          <svg
-            class="text-mint h-8 w-8"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            stroke-width="2.5"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <polyline points="20 6 9 17 4 12" />
-          </svg>
-        </div>
-        <div class="text-ink mb-2 text-[22px] font-extrabold">تم الإرسال!</div>
-        <div class="text-muted mb-6 text-sm leading-relaxed">
-          تم إرسال {{ selectedIds().size | number }}
-          {{ selectedIds().size === 1 ? 'تقرير' : 'تقارير' }} لأولياء الأمور عبر واتساب بنجاح
-        </div>
-        <button
-          (click)="closeSuccess()"
-          class="bg-primary flex h-12 w-full items-center justify-center rounded-xl text-sm font-bold text-white transition-all hover:scale-[1.02] hover:shadow-[0_10px_36px_rgba(var(--color-primary-rgb),0.5)] active:scale-[0.97]"
-        >
-          تمام
-        </button>
-      </div>
-    </div>
-  }
-
-  <div
-    class="relative z-10 mx-auto max-w-7xl"
+  <!-- Header -->
+  <header
+    class="mb-6"
     ngmMotion
-    [initial]="{ opacity: 0, y: 16 }"
+    [initial]="{ opacity: 0, y: -8 }"
     [animate]="{ opacity: 1, y: 0 }"
     [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
   >
-    <!-- Back -->
-    <!-- <a
-      routerLink="/dashboard/mystudents"
-      class="inline-flex items-center gap-2 text-sm font-bold text-primary-light mb-6 hover:text-lavender transition-colors"
-    >
-      <svg
-        class="w-4 h-4 rotate-180"
-        fill="none"
-        viewBox="0 0 24 24"
-        stroke="currentColor"
-        stroke-width="2.5"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      >
-        <line x1="5" y1="12" x2="19" y2="12" />
-        <polyline points="12 5 19 12 12 19" />
-      </svg>
-      قائمة الطلاب
-    </a> -->
+    <h1 class="text-ink mb-2 text-2xl font-extrabold md:text-3xl">
+      {{ 'TEACHER.SEND_REPORT.HEADER.TITLE' | translate }}
+    </h1>
+    <p class="text-muted text-sm">{{ 'TEACHER.SEND_REPORT.HEADER.SUBTITLE' | translate }}</p>
+  </header>
 
-    <!-- Header -->
+  @if (loading()) {
+    <!-- Skeleton -->
     <div
-      class="mb-8"
-      ngmMotion
-      [initial]="{ opacity: 0, y: -10 }"
-      [animate]="{ opacity: 1, y: 0 }"
-      [transition]="{ type: 'spring', stiffness: 280, damping: 26, delay: 0.05 }"
+      role="status"
+      aria-busy="true"
+      class="grid animate-pulse grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]"
     >
-      <!-- <div class="text-xs font-bold text-primary-light mb-2 tracking-wide">// إدارة الطلاب</div> -->
-      <h1 class="text-ink mb-2 text-2xl font-extrabold md:text-3xl">إرسال التقارير</h1>
-      <p class="text-muted text-sm">اختر الطلاب ونوع التقرير وأرسله لأولياء الأمور عبر واتساب</p>
-    </div>
-
-    <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_360px]">
-      <!-- Right Column -->
-      <div
-        class="flex flex-col gap-6"
-        ngmMotion
-        [initial]="{ opacity: 0, x: 16 }"
-        [animate]="{ opacity: 1, x: 0 }"
-        [transition]="{ type: 'spring', stiffness: 280, damping: 26, delay: 0.12 }"
-      >
-        <!-- Student Selection -->
-        <div class="bg-surface border-border rounded-3xl border p-6">
-          <div class="text-ink mb-4 flex items-center gap-2 text-base font-bold">
-            <svg
-              class="text-primary-light h-4.5 w-4.5"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              stroke-width="2.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-              <circle
-                cx="9"
-                cy="7"
-                r="4"
-              />
-              <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
-              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-            </svg>
-            اختار الطلاب
-          </div>
-          <div class="relative mb-3">
-            <span class="text-muted absolute inset-e-3.5 top-1/2 -translate-y-1/2">
-              <svg
-                class="h-4.5 w-4.5"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                stroke-width="2.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <circle
-                  cx="11"
-                  cy="11"
-                  r="8"
-                />
-                <line
-                  x1="21"
-                  y1="21"
-                  x2="16.65"
-                  y2="16.65"
-                />
-              </svg>
-            </span>
-            <input
-              [(ngModel)]="searchQuery"
-              (input)="onSearch()"
-              type="text"
-              placeholder="ابحث باسم الطالب..."
-              autocomplete="off"
-              class="bg-surface-subtle border-border text-ink placeholder-muted focus:border-border-focus h-11 w-full rounded-xl border-[1.5px] ps-4 pe-11 text-base font-semibold transition-all focus:shadow-[0_0_0_3px_rgba(var(--color-primary-rgb),0.14)] focus:outline-none"
-            />
-          </div>
-          <div class="mb-1 flex items-center justify-between px-1">
-            <label
-              (click)="toggleSelectAll()"
-              class="text-muted flex cursor-pointer items-center gap-2 text-xs font-bold"
-            >
-              <div
-                class="flex h-5 w-5 items-center justify-center rounded-md border-2 transition-all"
-                [class]="allSelected() ? 'bg-primary border-primary' : 'border-border'"
-              >
-                <svg
-                  class="h-3 w-3"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="#fff"
-                  stroke-width="3"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  [class.hidden]="!allSelected()"
-                >
-                  <polyline points="20 6 9 17 4 12" />
-                </svg>
-              </div>
-              تحديد الكل
-            </label>
-            <span class="text-primary-light text-xs font-bold"
-              >{{ selectedIds().size | number }} محدد</span
-            >
-          </div>
-          <div class="flex max-h-70 flex-col gap-1 overflow-y-auto pe-1">
-            @for (s of filteredList(); track s; let i = $index) {
-              <div
-                (click)="toggleStudent(s.id)"
-                class="flex cursor-pointer items-center gap-3 rounded-xl border p-2.5 transition-all"
-                ngmMotion
-                [initial]="{ opacity: 0, x: 10 }"
-                [animate]="{ opacity: 1, x: 0 }"
-                [transition]="{ type: 'spring', stiffness: 300, damping: 28, delay: i * 0.03 }"
-                [class]="
-                  selectedIds().has(s.id)
-                    ? 'border-[rgba(var(--color-primary-rgb),0.20)] bg-[rgba(var(--color-primary-rgb),0.08)]'
-                    : 'border-transparent hover:bg-[rgba(var(--color-primary-rgb),0.06)]'
-                "
-              >
-                <div
-                  class="flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 transition-all"
-                  [class]="selectedIds().has(s.id) ? 'bg-primary border-primary' : 'border-border'"
-                >
-                  <svg
-                    class="h-3 w-3"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="#fff"
-                    stroke-width="3"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    [class.hidden]="!selectedIds().has(s.id)"
-                  >
-                    <polyline points="20 6 9 17 4 12" />
-                  </svg>
-                </div>
-                <div
-                  class="bg-primary flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white"
-                >
-                  {{ getInitials(s.name) }}
-                </div>
-                <div class="min-w-0 flex-1">
-                  <div class="text-ink truncate text-sm font-bold">{{ s.name }}</div>
-                  <div class="text-muted text-xs">{{ s.grade }}</div>
-                </div>
-              </div>
+      <span class="sr-only">{{ 'TEACHER.SEND_REPORT.LOADING.LABEL' | translate }}</span>
+      <div class="flex flex-col gap-6">
+        <div class="bg-surface border-border rounded-card border p-6 shadow-sm md:p-8">
+          <div class="bg-surface-subtle mb-4 h-5 w-32 rounded"></div>
+          <div class="bg-surface-subtle mb-3 h-12 rounded-xl"></div>
+          <div class="flex flex-col gap-2">
+            @for (n of skeletonRows; track n) {
+              <div class="bg-surface-subtle h-14 rounded-xl"></div>
             }
           </div>
         </div>
-
-        <!-- Report Type -->
-        <div class="bg-surface border-border rounded-3xl border p-6">
-          <div class="text-ink mb-4 flex items-center gap-2 text-base font-bold">
-            <svg
-              class="text-primary-light h-4.5 w-4.5"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              stroke-width="2.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-              <polyline points="14 2 14 8 20 8" />
-            </svg>
-            نوع التقرير
-          </div>
-          <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <!-- Attendance Report - Disabled -->
-            <button
-              disabled
-              title="غير متاح حالياً"
-              class="cursor-not-allowed rounded-xl border-2 p-4 text-center opacity-40 transition-all"
-              [class]="
-                reportType() === 'attendance'
-                  ? 'border-primary bg-[rgba(var(--color-primary-rgb),0.10)]'
-                  : 'border-border bg-surface-subtle'
-              "
-            >
-              <div
-                class="rounded-10 mx-auto mb-2.5 flex h-11 w-11 items-center justify-center transition-all"
-                [class]="
-                  reportType() === 'attendance'
-                    ? 'bg-primary text-white'
-                    : 'text-primary-light bg-[rgba(var(--color-primary-rgb),0.12)]'
-                "
-              >
-                <svg
-                  class="h-5 w-5"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  stroke-width="2.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                >
-                  <rect
-                    x="3"
-                    y="4"
-                    width="18"
-                    height="18"
-                    rx="2"
-                    ry="2"
-                  />
-                  <line
-                    x1="16"
-                    y1="2"
-                    x2="16"
-                    y2="6"
-                  />
-                  <line
-                    x1="8"
-                    y1="2"
-                    x2="8"
-                    y2="6"
-                  />
-                  <line
-                    x1="3"
-                    y1="10"
-                    x2="21"
-                    y2="10"
-                  />
-                </svg>
-              </div>
-              <div class="text-ink mb-1 text-sm font-bold">تقرير حضور</div>
-              <div class="text-muted text-xs leading-relaxed">نسبة الحضور والغياب</div>
-              <div class="text-coral mt-1 text-xs font-bold">غير متاح</div>
-            </button>
-            <button
-              (click)="selectType('grades')"
-              class="cursor-pointer rounded-xl border-2 p-4 text-center transition-all"
-              [class]="
-                reportType() === 'grades'
-                  ? 'border-primary bg-[rgba(var(--color-primary-rgb),0.10)]'
-                  : 'border-border hover:border-primary hover:bg-[rgba(var(--color-primary-rgb),0.04)]'
-              "
-            >
-              <div
-                class="rounded-10 mx-auto mb-2.5 flex h-11 w-11 items-center justify-center transition-all"
-                [class]="
-                  reportType() === 'grades'
-                    ? 'bg-primary text-white'
-                    : 'text-primary-light bg-[rgba(var(--color-primary-rgb),0.12)]'
-                "
-              >
-                <svg
-                  class="h-5 w-5"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  stroke-width="2.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                >
-                  <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
-                </svg>
-              </div>
-              <div class="text-ink mb-1 text-sm font-bold">تقرير درجات</div>
-              <div class="text-muted text-xs leading-relaxed">متوسط الكويزات والأداء</div>
-            </button>
-            <button
-              (click)="selectType('progress')"
-              class="cursor-pointer rounded-xl border-2 p-4 text-center transition-all"
-              [class]="
-                reportType() === 'progress'
-                  ? 'border-primary bg-[rgba(var(--color-primary-rgb),0.10)]'
-                  : 'border-border hover:border-primary hover:bg-[rgba(var(--color-primary-rgb),0.04)]'
-              "
-            >
-              <div
-                class="rounded-10 mx-auto mb-2.5 flex h-11 w-11 items-center justify-center transition-all"
-                [class]="
-                  reportType() === 'progress'
-                    ? 'bg-primary text-white'
-                    : 'text-primary-light bg-[rgba(var(--color-primary-rgb),0.12)]'
-                "
-              >
-                <svg
-                  class="h-5 w-5"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  stroke-width="2.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                >
-                  <line
-                    x1="18"
-                    y1="20"
-                    x2="18"
-                    y2="10"
-                  />
-                  <line
-                    x1="12"
-                    y1="20"
-                    x2="12"
-                    y2="4"
-                  />
-                  <line
-                    x1="6"
-                    y1="20"
-                    x2="6"
-                    y2="14"
-                  />
-                </svg>
-              </div>
-              <div class="text-ink mb-1 text-sm font-bold">تقدم عام</div>
-              <div class="text-muted text-xs leading-relaxed">الحضور + الدرجات + الدروس</div>
-            </button>
-          </div>
-        </div>
-
-        <!-- Date Range -->
-        <div class="bg-surface border-border rounded-3xl border p-6">
-          <div class="text-ink mb-4 flex items-center gap-2 text-base font-bold">
-            <svg
-              class="text-primary-light h-4.5 w-4.5"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              stroke-width="2.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <circle
-                cx="12"
-                cy="12"
-                r="10"
-              />
-              <polyline points="12 6 12 12 16 14" />
-            </svg>
-            الفترة الزمنية
-          </div>
-          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
-              <label class="text-muted mb-1.5 block text-xs font-bold">من تاريخ</label>
-              <input
-                type="date"
-                [(ngModel)]="dateFrom"
-                class="bg-surface-subtle border-border text-ink focus:border-border-focus h-11 w-full rounded-xl border-[1.5px] px-3 text-sm font-semibold transition-all focus:shadow-[0_0_0_3px_rgba(var(--color-primary-rgb),0.14)] focus:outline-none"
-              />
-            </div>
-            <div>
-              <label class="text-muted mb-1.5 block text-xs font-bold">إلى تاريخ</label>
-              <input
-                type="date"
-                [(ngModel)]="dateTo"
-                class="bg-surface-subtle border-border text-ink focus:border-border-focus h-11 w-full rounded-xl border-[1.5px] px-3 text-sm font-semibold transition-all focus:shadow-[0_0_0_3px_rgba(var(--color-primary-rgb),0.14)] focus:outline-none"
-              />
-            </div>
+        <div class="bg-surface border-border rounded-card border p-6 shadow-sm md:p-8">
+          <div class="bg-surface-subtle mb-4 h-5 w-32 rounded"></div>
+          <div class="grid gap-3 sm:grid-cols-2">
+            <div class="bg-surface-subtle h-20 rounded-xl"></div>
+            <div class="bg-surface-subtle h-20 rounded-xl"></div>
           </div>
         </div>
       </div>
-
-      <!-- Left Column (Sticky Preview) -->
+      <div class="flex flex-col gap-4">
+        <div class="bg-surface border-border rounded-card h-56 border shadow-sm"></div>
+        <div class="bg-surface-subtle h-12 rounded-xl"></div>
+      </div>
+    </div>
+  } @else if (failed()) {
+    <!-- Failed -->
+    <div
+      role="alert"
+      class="bg-surface border-coral rounded-card border p-6 text-center shadow-sm md:p-8"
+      ngmMotion
+      [initial]="{ opacity: 0, scale: 0.95 }"
+      [animate]="{ opacity: 1, scale: 1 }"
+      [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
+    >
       <div
-        class="flex flex-col gap-4 lg:sticky lg:top-6"
+        class="bg-surface-subtle text-coral rounded-20 mx-auto mb-4 flex h-16 w-16 items-center justify-center"
         ngmMotion
-        [initial]="{ opacity: 0, x: -16 }"
-        [animate]="{ opacity: 1, x: 0 }"
-        [transition]="{ type: 'spring', stiffness: 280, damping: 26, delay: 0.18 }"
+        [initial]="{ opacity: 0, scale: 0.4, rotate: -15 }"
+        [animate]="{ opacity: 1, scale: 1, rotate: 0 }"
+        [transition]="{ type: 'spring', stiffness: 260, damping: 16, delay: 0.1 }"
       >
-        <div class="bg-surface border-border overflow-hidden rounded-3xl border">
-          <div class="bg-surface-subtle border-border border-b">
-            @if (selectedIds().size === 0) {
-              <div class="text-muted p-6 text-center text-sm">
-                اختار الطلاب ونوع التقرير للمعاينة
-              </div>
-            }
-            @if (selectedIds().size > 0) {
-              <div class="p-5">
-                <div class="mb-4 flex items-center gap-2.5">
-                  <div
-                    class="bg-primary flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-white"
+        <ng-icon
+          name="bootstrapExclamationTriangle"
+          class="text-3xl"
+        />
+      </div>
+      <h2 class="text-ink text-lg font-black">{{ 'TEACHER.SEND_REPORT.ERROR.TITLE' | translate }}</h2>
+      <p class="text-muted mt-1 mb-5 text-sm">
+        {{ 'TEACHER.SEND_REPORT.ERROR.MESSAGE' | translate }}
+      </p>
+      <button
+        type="button"
+        class="fp-btn w-auto! px-6 py-2"
+        (click)="retry()"
+      >
+        {{ 'TEACHER.SEND_REPORT.ERROR.RETRY' | translate }}
+      </button>
+    </div>
+  } @else if (showSuccess()) {
+    <!-- Success -->
+    <section
+      role="status"
+      class="bg-surface border-border rounded-card flex flex-col items-center gap-4 border p-8 text-center shadow-sm md:p-12"
+      ngmMotion
+      [initial]="{ opacity: 0, scale: 0.95 }"
+      [animate]="{ opacity: 1, scale: 1 }"
+      [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
+    >
+      <div
+        class="bg-mint/15 text-mint rounded-20 flex h-16 w-16 items-center justify-center"
+        ngmMotion
+        [initial]="{ opacity: 0, scale: 0.4, rotate: -20 }"
+        [animate]="{ opacity: 1, scale: 1, rotate: 0 }"
+        [transition]="{ type: 'spring', stiffness: 260, damping: 16, delay: 0.1 }"
+      >
+        <ng-icon
+          name="bootstrapCheckLg"
+          class="text-3xl"
+        />
+      </div>
+      <h2 class="text-ink text-2xl font-extrabold">
+        {{ 'TEACHER.SEND_REPORT.SUCCESS.TITLE' | translate }}
+      </h2>
+      <p class="text-muted max-w-md text-base leading-relaxed font-semibold">
+        {{
+          (sentCount() === 1
+            ? 'TEACHER.SEND_REPORT.SUCCESS.MESSAGE_ONE'
+            : 'TEACHER.SEND_REPORT.SUCCESS.MESSAGE_MANY'
+          ) | translate: { count: (sentCount() | number) }
+        }}
+      </p>
+      <div class="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+        <button
+          type="button"
+          (click)="sendAnother()"
+          class="bg-primary flex h-12 items-center justify-center rounded-xl px-6 text-sm font-bold text-white shadow-[0_6px_18px_rgba(var(--color-primary-rgb),0.30)] transition-opacity hover:opacity-90 active:scale-95"
+        >
+          {{ 'TEACHER.SEND_REPORT.SUCCESS.AGAIN' | translate }}
+        </button>
+        <a
+          routerLink="/dashboard/mystudents"
+          class="border-border bg-surface-subtle text-ink hover:border-border-focus flex h-12 items-center justify-center rounded-xl border-2 px-6 text-sm font-bold transition-colors active:scale-95"
+        >
+          {{ 'TEACHER.SEND_REPORT.SUCCESS.BACK' | translate }}
+        </a>
+      </div>
+    </section>
+  } @else if (students().length === 0) {
+    <!-- Empty (no students at all) -->
+    <div
+      class="bg-surface border-border rounded-card border p-6 text-center shadow-sm md:p-8"
+      ngmMotion
+      [initial]="{ opacity: 0, scale: 0.95 }"
+      [animate]="{ opacity: 1, scale: 1 }"
+      [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
+    >
+      <div
+        class="bg-surface-subtle text-muted rounded-20 mx-auto mb-4 flex h-16 w-16 items-center justify-center"
+        ngmMotion
+        [initial]="{ opacity: 0, scale: 0.4, rotate: -15 }"
+        [animate]="{ opacity: 1, scale: 1, rotate: 0 }"
+        [transition]="{ type: 'spring', stiffness: 260, damping: 16, delay: 0.1 }"
+      >
+        <ng-icon
+          name="bootstrapInbox"
+          class="text-3xl"
+        />
+      </div>
+      <h2 class="text-ink text-lg font-black">
+        {{ 'TEACHER.SEND_REPORT.STUDENTS.EMPTY.TITLE' | translate }}
+      </h2>
+      <p class="text-muted mt-1 mb-4 text-sm">
+        {{ 'TEACHER.SEND_REPORT.STUDENTS.EMPTY.MESSAGE' | translate }}
+      </p>
+      <a
+        routerLink="/dashboard/mystudents/add"
+        class="bg-primary inline-flex h-11 items-center justify-center rounded-xl px-5 text-sm font-bold text-white transition-opacity hover:opacity-90 active:scale-95"
+      >
+        {{ 'TEACHER.SEND_REPORT.STUDENTS.EMPTY.ADD' | translate }}
+      </a>
+    </div>
+  } @else {
+    <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <!-- Form column -->
+      <div class="flex min-w-0 flex-col gap-6">
+        <!-- Students -->
+        <section
+          class="bg-surface border-border rounded-card border p-6 shadow-sm md:p-8"
+          ngmMotion
+          [initial]="{ opacity: 0, y: 16 }"
+          [animate]="{ opacity: 1, y: 0 }"
+          [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
+        >
+          <h2 class="text-ink mb-4 flex items-center gap-2 text-lg font-black">
+            <ng-icon
+              name="bootstrapPeople"
+              class="text-primary-light"
+            />
+            {{ 'TEACHER.SEND_REPORT.STUDENTS.TITLE' | translate }}
+          </h2>
+
+          <app-search-input
+            [placeholder]="'TEACHER.SEND_REPORT.STUDENTS.SEARCH_PLACEHOLDER' | translate"
+            [content]="searchQuery()"
+            (contentChange)="onSearch($event)"
+            className="bg-surface-subtle border-border text-ink placeholder-muted focus:border-border-focus h-12 w-full rounded-xl border-2 ps-4 pe-10 text-base font-semibold transition-all focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)] focus:outline-none"
+          ></app-search-input>
+
+          <div class="mt-3 mb-1 flex items-center justify-between gap-3 px-1">
+            <button
+              type="button"
+              role="checkbox"
+              [attr.aria-checked]="allSelected()"
+              [disabled]="filteredList().length === 0"
+              (click)="toggleSelectAll()"
+              class="text-muted flex min-h-10 items-center gap-2 text-xs font-bold disabled:opacity-40"
+            >
+              <span
+                class="flex h-5 w-5 items-center justify-center rounded-md border-2 text-xs transition-colors"
+                [class]="allSelected() ? 'bg-primary border-primary text-white' : 'border-border'"
+                aria-hidden="true"
+              >
+                @if (allSelected()) {
+                  <ng-icon name="bootstrapCheckLg" />
+                }
+              </span>
+              {{ 'TEACHER.SEND_REPORT.STUDENTS.SELECT_ALL' | translate }}
+            </button>
+            <span class="text-primary-light text-xs font-bold">
+              {{
+                'TEACHER.SEND_REPORT.STUDENTS.SELECTED'
+                  | translate: { count: (selectedIds().size | number) }
+              }}
+            </span>
+          </div>
+
+          @if (filteredList().length === 0) {
+            <p class="text-muted p-6 text-center text-sm">
+              {{ 'TEACHER.SEND_REPORT.STUDENTS.NO_RESULTS' | translate }}
+            </p>
+          } @else {
+            <ul class="flex max-h-80 flex-col gap-1 overflow-y-auto pe-1">
+              @for (s of filteredList(); track s.id; let i = $index) {
+                <li
+                  ngmMotion
+                  [initial]="{ opacity: 0, y: 8 }"
+                  [animate]="{ opacity: 1, y: 0 }"
+                  [transition]="{ type: 'spring', stiffness: 300, damping: 28, delay: delay(i) }"
+                >
+                  <button
+                    type="button"
+                    role="checkbox"
+                    [attr.aria-checked]="selectedIds().has(s.id)"
+                    (click)="toggleStudent(s.id)"
+                    class="flex min-h-14 w-full items-center gap-3 rounded-xl border p-2.5 text-start transition-colors"
+                    [class]="
+                      selectedIds().has(s.id)
+                        ? 'border-[rgba(var(--color-primary-rgb),0.20)] bg-[rgba(var(--color-primary-rgb),0.08)]'
+                        : 'border-transparent hover:bg-[rgba(var(--color-primary-rgb),0.06)]'
+                    "
                   >
-                    <ng-icon name="phosphorNewspaperClippingDuotone" />
-                  </div>
-                  <div>
-                    <div class="text-ink text-sm font-bold">
-                      {{ typeLabels[reportType()] }}
-                    </div>
-                    <div class="text-muted text-xs">معاينة التقرير</div>
-                  </div>
-                </div>
-                <div class="flex flex-col gap-2">
-                  <div class="flex items-center justify-between text-sm">
-                    <span class="text-muted">الطلاب</span>
-                    <span class="text-ink font-bold">{{ previewNameStr() }}</span>
-                  </div>
-                  <div class="flex items-center justify-between text-sm">
-                    <span class="text-muted">عدد التقارير</span>
-                    <span class="text-ink font-bold">{{ selectedIds().size | number }} تقرير</span>
-                  </div>
-                  <div class="flex items-center justify-between text-sm">
-                    <span class="text-muted">الفترة</span>
-                    <span class="text-ink flex items-center gap-2 text-xs font-bold"
-                      >{{ dateFrom() || '—' }}
-                      <ng-icon
-                        name="bootstrapArrowLeft"
-                        class="text-xl font-extrabold"
-                      />
-                      {{ dateTo() || '—' }}</span
+                    <span
+                      class="flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 text-xs transition-colors"
+                      [class]="
+                        selectedIds().has(s.id)
+                          ? 'bg-primary border-primary text-white'
+                          : 'border-border'
+                      "
+                      aria-hidden="true"
                     >
-                  </div>
-                  <div class="flex items-center justify-between text-sm">
-                    <span class="text-muted">الإرسال</span>
-                    <span class="text-ink font-bold">واتساب ولي الأمر</span>
-                  </div>
-                </div>
-                <div class="border-border mt-3 border-t pt-3">
-                  <div class="text-ink mb-1 text-xs font-bold">يتضمن التقرير:</div>
-                  <ul class="flex flex-col gap-1 pe-4">
-                    @for (item of typeIncludes[reportType()]; track item) {
-                      <li class="text-ink text-xs font-semibold">{{ item }}</li>
-                    }
-                  </ul>
-                </div>
-              </div>
+                      @if (selectedIds().has(s.id)) {
+                        <ng-icon name="bootstrapCheckLg" />
+                      }
+                    </span>
+                    <span
+                      class="from-primary to-primary/60 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-linear-to-br text-xs font-bold text-white"
+                    >
+                      {{ getInitials(s.name) }}
+                    </span>
+                    <span class="min-w-0 flex-1">
+                      <span class="text-ink block text-sm leading-snug font-bold break-words">
+                        {{ s.name }}
+                      </span>
+                      <span class="text-muted block text-xs break-words">{{ s.grade }}</span>
+                    </span>
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        </section>
+
+        <!-- Report type -->
+        <section
+          class="bg-surface border-border rounded-card border p-6 shadow-sm md:p-8"
+          ngmMotion
+          [initial]="{ opacity: 0, y: 16 }"
+          [animate]="{ opacity: 1, y: 0 }"
+          [transition]="{ type: 'spring', stiffness: 280, damping: 26, delay: 0.05 }"
+        >
+          <h2 class="text-ink mb-4 flex items-center gap-2 text-lg font-black">
+            <ng-icon
+              name="bootstrapFileEarmarkText"
+              class="text-primary-light"
+            />
+            {{ 'TEACHER.SEND_REPORT.TYPES.TITLE' | translate }}
+          </h2>
+          <div
+            role="radiogroup"
+            [attr.aria-label]="'TEACHER.SEND_REPORT.TYPES.TITLE' | translate"
+            class="grid grid-cols-1 gap-3 sm:grid-cols-2"
+          >
+            @for (t of reportTypes; track t.id) {
+              <button
+                type="button"
+                role="radio"
+                [attr.aria-checked]="reportType() === t.id"
+                (click)="selectType(t.id)"
+                class="flex min-h-20 items-center gap-3 rounded-xl border-2 p-4 text-start transition-colors"
+                [class]="
+                  reportType() === t.id
+                    ? 'border-primary bg-[rgba(var(--color-primary-rgb),0.10)]'
+                    : 'border-border hover:border-primary hover:bg-[rgba(var(--color-primary-rgb),0.04)]'
+                "
+                ngmMotion
+                [whileHover]="{ scale: 1.02 }"
+                [transition]="{ type: 'spring', stiffness: 400, damping: 22 }"
+              >
+                <span
+                  class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-xl transition-colors"
+                  [class]="
+                    reportType() === t.id
+                      ? 'bg-primary text-white'
+                      : 'text-primary-light bg-[rgba(var(--color-primary-rgb),0.12)]'
+                  "
+                >
+                  <ng-icon [name]="t.icon" />
+                </span>
+                <span class="min-w-0 flex-1">
+                  <span class="text-ink block text-sm font-bold">
+                    {{ 'TEACHER.SEND_REPORT.TYPES.' + t.key + '.LABEL' | translate }}
+                  </span>
+                  <span class="text-muted block text-xs leading-relaxed">
+                    {{ 'TEACHER.SEND_REPORT.TYPES.' + t.key + '.DESC' | translate }}
+                  </span>
+                </span>
+              </button>
             }
           </div>
-        </div>
+        </section>
+
+        <!-- Period -->
+        <section
+          class="bg-surface border-border rounded-card border p-6 shadow-sm md:p-8"
+          ngmMotion
+          [initial]="{ opacity: 0, y: 16 }"
+          [animate]="{ opacity: 1, y: 0 }"
+          [transition]="{ type: 'spring', stiffness: 280, damping: 26, delay: 0.1 }"
+        >
+          <h2 class="text-ink mb-4 flex items-center gap-2 text-lg font-black">
+            <ng-icon
+              name="bootstrapClock"
+              class="text-primary-light"
+            />
+            {{ 'TEACHER.SEND_REPORT.PERIOD.TITLE' | translate }}
+          </h2>
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label
+                for="report-from"
+                class="text-ink-subtle mb-2 block text-xs font-bold"
+              >
+                {{ 'TEACHER.SEND_REPORT.PERIOD.FROM' | translate }}
+              </label>
+              <input
+                id="report-from"
+                type="date"
+                [ngModel]="dateFrom()"
+                (ngModelChange)="dateFrom.set($event)"
+                [max]="dateTo() || today"
+                class="bg-surface-subtle text-ink focus:border-border-focus h-12 w-full rounded-xl border-2 px-4 text-base font-semibold transition-colors focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)] focus:outline-none"
+                [class]="datesValid() ? 'border-border' : 'border-coral'"
+              />
+            </div>
+            <div>
+              <label
+                for="report-to"
+                class="text-ink-subtle mb-2 block text-xs font-bold"
+              >
+                {{ 'TEACHER.SEND_REPORT.PERIOD.TO' | translate }}
+              </label>
+              <input
+                id="report-to"
+                type="date"
+                [ngModel]="dateTo()"
+                (ngModelChange)="dateTo.set($event)"
+                [min]="dateFrom()"
+                [max]="today"
+                class="bg-surface-subtle text-ink focus:border-border-focus h-12 w-full rounded-xl border-2 px-4 text-base font-semibold transition-colors focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)] focus:outline-none"
+                [class]="datesValid() ? 'border-border' : 'border-coral'"
+              />
+            </div>
+          </div>
+          @if (!datesValid()) {
+            <p
+              class="text-coral mt-3 text-xs"
+              role="alert"
+            >
+              {{ 'TEACHER.SEND_REPORT.PERIOD.ERROR' | translate }}
+            </p>
+          }
+        </section>
+      </div>
+
+      <!-- Preview + send -->
+      <aside
+        class="flex flex-col gap-4 lg:sticky lg:top-24"
+        ngmMotion
+        [initial]="{ opacity: 0, y: 16 }"
+        [animate]="{ opacity: 1, y: 0 }"
+        [transition]="{ type: 'spring', stiffness: 280, damping: 26, delay: 0.15 }"
+      >
+        <section class="bg-surface border-border rounded-card overflow-hidden border shadow-sm">
+          @if (selectedIds().size === 0) {
+            <div class="flex flex-col items-center gap-3 p-6 text-center">
+              <div
+                class="bg-surface-subtle text-muted rounded-20 flex h-12 w-12 items-center justify-center text-2xl"
+              >
+                <ng-icon name="bootstrapInbox" />
+              </div>
+              <p class="text-muted text-sm">{{ 'TEACHER.SEND_REPORT.PREVIEW.EMPTY' | translate }}</p>
+            </div>
+          } @else {
+            <div class="p-5">
+              <div class="mb-4 flex items-center gap-3">
+                <div
+                  class="bg-primary flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-lg text-white"
+                >
+                  <ng-icon [name]="selectedType().icon" />
+                </div>
+                <div class="min-w-0">
+                  <div class="text-ink text-sm font-bold">
+                    {{ 'TEACHER.SEND_REPORT.TYPES.' + selectedType().key + '.LABEL' | translate }}
+                  </div>
+                  <div class="text-muted text-xs">
+                    {{ 'TEACHER.SEND_REPORT.PREVIEW.TITLE' | translate }}
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-3">
+                <div class="flex items-start justify-between gap-3 text-sm">
+                  <span class="text-muted shrink-0">
+                    {{ 'TEACHER.SEND_REPORT.PREVIEW.STUDENTS' | translate }}
+                  </span>
+                  <span class="flex min-w-0 flex-wrap justify-end gap-1">
+                    @for (n of previewNames(); track $index) {
+                      <span
+                        class="bg-surface-subtle border-border text-ink rounded-full border px-2 py-0.5 text-xs font-bold"
+                      >
+                        {{ n }}
+                      </span>
+                    }
+                    @if (previewMore() > 0) {
+                      <span
+                        class="bg-primary/10 text-primary-light rounded-full px-2 py-0.5 text-xs font-bold"
+                      >
+                        {{
+                          'TEACHER.SEND_REPORT.PREVIEW.MORE'
+                            | translate: { count: (previewMore() | number) }
+                        }}
+                      </span>
+                    }
+                  </span>
+                </div>
+                <div class="flex items-start justify-between gap-3 text-sm">
+                  <span class="text-muted shrink-0">
+                    {{ 'TEACHER.SEND_REPORT.PREVIEW.COUNT' | translate }}
+                  </span>
+                  <span class="text-ink text-end font-bold">
+                    {{
+                      (selectedIds().size === 1
+                        ? 'TEACHER.SEND_REPORT.PREVIEW.COUNT_ONE'
+                        : 'TEACHER.SEND_REPORT.PREVIEW.COUNT_MANY'
+                      ) | translate: { count: (selectedIds().size | number) }
+                    }}
+                  </span>
+                </div>
+                <div class="flex items-start justify-between gap-3 text-sm">
+                  <span class="text-muted shrink-0">
+                    {{ 'TEACHER.SEND_REPORT.PREVIEW.PERIOD' | translate }}
+                  </span>
+                  <span
+                    dir="ltr"
+                    class="text-ink inline-flex items-center gap-1.5 text-xs font-bold"
+                  >
+                    {{ dateFrom() || '—' }}
+                    <ng-icon
+                      name="bootstrapArrowLeft"
+                      class="ltr:rotate-180"
+                    />
+                    {{ dateTo() || '—' }}
+                  </span>
+                </div>
+                <div class="flex items-start justify-between gap-3 text-sm">
+                  <span class="text-muted shrink-0">
+                    {{ 'TEACHER.SEND_REPORT.PREVIEW.CHANNEL' | translate }}
+                  </span>
+                  <span class="text-ink text-end font-bold">
+                    {{ 'TEACHER.SEND_REPORT.PREVIEW.CHANNEL_VALUE' | translate }}
+                  </span>
+                </div>
+              </div>
+
+              <div class="border-border mt-4 border-t pt-4">
+                <div class="text-ink mb-2 text-xs font-bold">
+                  {{ 'TEACHER.SEND_REPORT.PREVIEW.INCLUDES' | translate }}
+                </div>
+                <ul class="flex flex-col gap-1.5">
+                  @for (item of selectedType().includes; track item) {
+                    <li class="text-ink flex items-center gap-2 text-xs font-semibold">
+                      <ng-icon
+                        name="bootstrapCheckLg"
+                        class="text-mint shrink-0"
+                      />
+                      {{ 'TEACHER.SEND_REPORT.INCLUDES.' + item | translate }}
+                    </li>
+                  }
+                </ul>
+              </div>
+            </div>
+          }
+        </section>
 
         <button
-          (click)="sendReport()"
-          [disabled]="selectedIds().size === 0 || sending() || reportType() === 'attendance'"
-          class="bg-mint flex h-13 w-full cursor-pointer items-center justify-center gap-2.5 rounded-xl border-none text-base font-black text-white transition-opacity hover:opacity-[0.88] disabled:cursor-not-allowed disabled:opacity-[0.38]"
+          type="button"
+          (click)="send()"
+          [disabled]="!canSend()"
+          class="bg-mint flex h-12 w-full items-center justify-center gap-2.5 rounded-xl text-base font-black text-white shadow-[0_6px_18px_rgba(78,203,141,0.28)] transition-opacity hover:opacity-90 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
+          ngmMotion
+          [whileHover]="{ scale: 1.02 }"
+          [transition]="{ type: 'spring', stiffness: 400, damping: 22 }"
         >
-          @if (!sending()) {
-            <ng-icon name="bootstrapWhatsapp" />
-          } @else {
-            <span
-              class="h-5 w-5 animate-spin rounded-full border-2 border-[rgba(0,0,0,0.2)] border-t-[#1a2e22]"
-            ></span>
-          }
-          <span>{{ sending() ? 'جاري الإرسال...' : 'إرسال عبر واتساب' }}</span>
+          <ng-icon
+            name="bootstrapWhatsapp"
+            class="text-xl"
+          />
+          {{
+            (sending()
+              ? 'TEACHER.SEND_REPORT.ACTIONS.SENDING'
+              : 'TEACHER.SEND_REPORT.ACTIONS.SEND'
+            ) | translate
+          }}
         </button>
-      </div>
+      </aside>
     </div>
-  </div>
+  }
 </div>
