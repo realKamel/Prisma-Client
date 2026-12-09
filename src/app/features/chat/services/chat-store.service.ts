@@ -6,6 +6,7 @@ import { firstValueFrom } from 'rxjs';
 import { AuthStoreService } from '../../../core/services/auth/auth-store.service';
 import { LanguageService } from '../../../core/services/language/language';
 import { HubOfflineError } from '../../../core/services/realtime/signalr-hub';
+import { createUuid } from '../../../shared/utils/uuid';
 import {
   ChatMessage,
   ConversationSummary,
@@ -420,13 +421,13 @@ export class ChatStoreService {
 
   private addPending(conversationId: string, senderId: string, content: string): PendingMessage {
     const pending: PendingMessage = {
-      id: `local-${crypto.randomUUID()}`,
+      id: `local-${createUuid()}`,
       conversationId,
       senderId,
       content,
       sentAt: new Date().toISOString(),
       delivery: 'sending',
-      clientMessageId: crypto.randomUUID(),
+      clientMessageId: createUuid(),
     };
 
     this.pendingState.update((current) => [...current, pending]);

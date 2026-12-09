@@ -1,21 +1,10 @@
 .chat-thread-viewport {
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--color-primary-light) 25%, transparent) transparent;
   /*
     Anchoring is restored by hand below: the browser only anchors when a node
     sits above the scrollport, which is not the case at `scrollTop: 0` — the
     exact position where a "load earlier" is triggered.
   */
   overflow-anchor: none;
-}
-
-.chat-thread-viewport::-webkit-scrollbar {
-  width: 6px;
-}
-
-.chat-thread-viewport::-webkit-scrollbar-thumb {
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--color-primary-light) 25%, transparent);
 }
 
 /*

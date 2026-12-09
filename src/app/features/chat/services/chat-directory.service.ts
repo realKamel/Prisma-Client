@@ -6,7 +6,7 @@ import { environment } from '../../../../environments/environment';
 import { AuthStoreService } from '../../../core/services/auth/auth-store.service';
 import { TeacherCatalogService } from '../../teacher/services/teacher-catalog.service';
 import { ChatContact } from '../models/chat.models';
-import { filterContactable, normalizeForSearch } from './chat-policy';
+import { filterContactable, isStaffRole, normalizeForSearch } from './chat-policy';
 
 /** `StudentListItemDto` from `/teacherstudents` (only the fields the directory needs). */
 interface StudentDirectoryEntry {
@@ -41,7 +41,8 @@ interface UserDirectoryEntry {
  *   student          → teacher catalog (searchable server-side)
  *   teacher/assistant→ own students (+ assistants for a teacher)
  *   admin            → every user
- * Unknown teacher ids are resolved through the public teacher profile endpoint.
+ * Unknown ids are looked up in the student directory first, then fall back to
+ * the public teacher profile.
  */
 @Service()
 export class ChatDirectoryService {
@@ -56,6 +57,8 @@ export class ChatDirectoryService {
   private loadedForRole: string | null = null;
   private loadPromise: Promise<void> | null = null;
   private readonly resolving = new Set<string>();
+  /** Ids no directory could resolve; skipped so every refresh does not replay 404s. */
+  private readonly unresolvable = new Set<string>();
   /** Bumped by `reset()` so a load started for the previous session is discarded. */
   private generation = 0;
 
@@ -76,6 +79,7 @@ export class ChatDirectoryService {
     this.loadPromise = null;
     this.isLoading.set(false);
     this.resolving.clear();
+    this.unresolvable.clear();
   }
 
   /** Loads the role directory once per session (and again after switching accounts). */
@@ -112,27 +116,49 @@ export class ChatDirectoryService {
    * conversation members that fall outside the paged contact list.
    */
   public async resolve(ids: readonly string[]): Promise<void> {
-    const pending = new Set(ids.filter((id) => !!id && !this.contactsSignal().has(id)));
+    const role = (this.auth.role() ?? '').toLowerCase();
+    const pending = [...new Set(ids)].filter(
+      (id) =>
+        !!id &&
+        !this.contactsSignal().has(id) &&
+        !this.unresolvable.has(id) &&
+        !this.resolving.has(id),
+    );
+    if (pending.length === 0) return;
+
     const generation = this.generation;
-    let rounds = 0;
+    pending.forEach((id) => this.resolving.add(id));
 
-    // Teacher profiles are fetched in small parallel batches to stay gentle on the API.
-    while (pending.size > 0 && rounds < 5) {
-      const batch = [...pending].filter((id) => !this.resolving.has(id)).slice(0, 6);
+    // Six at a time keeps a burst of profile reads gentle on the API.
+    for (let start = 0; start < pending.length; start += 6) {
+      const batch = pending.slice(start, start + 6);
+      const contacts = await Promise.all(batch.map((id) => this.fetchProfile(id, role)));
 
-      if (batch.length === 0) return;
-
-      batch.forEach((id) => {
-        this.resolving.add(id);
-        pending.delete(id);
-      });
-
-      const resolved = await Promise.all(batch.map((id) => this.fetchTeacherProfile(id)));
       if (generation !== this.generation) return;
-      this.merge(resolved.filter((contact): contact is ChatContact => !!contact));
-      batch.forEach((id) => this.resolving.delete(id));
-      rounds += 1;
+
+      this.merge(contacts.filter((contact): contact is ChatContact => !!contact));
+      contacts.forEach((contact, index) => {
+        if (!contact) this.unresolvable.add(batch[index]);
+      });
     }
+
+    pending.forEach((id) => this.resolving.delete(id));
+  }
+
+  /**
+   * Looks a conversation partner up in the directory the viewer's role can read.
+   *
+   * Staff talk to students as well as teachers, so a student id must go to the
+   * student endpoint — sending it to the teacher-profile endpoint (the old
+   * behaviour) always answered 404 and left the name as "Unknown contact".
+   */
+  private async fetchProfile(userId: string, viewerRole: string): Promise<ChatContact | null> {
+    if (isStaffRole(viewerRole)) {
+      const student = await this.fetchStudentById(userId);
+      if (student) return student;
+    }
+
+    return this.fetchTeacherProfile(userId);
   }
 
   /**
@@ -195,15 +221,26 @@ export class ChatDirectoryService {
       this.http
         .get<StudentDirectoryEntry[]>(`${environment.apiUrl}/teacherstudents`)
         .pipe(catchError(() => of([]))),
-    ).then((students) =>
-      (students ?? []).map((student) => ({
-        userId: student.id,
-        name: student.name,
-        role: 'student',
-        subtitle: student.grade,
-        avatarUrl: null,
-      })),
-    );
+    ).then((students) => students.map((student) => this.toStudentContact(student)));
+  }
+
+  /** `GET /teacherstudents/{id}` — the student profile staff are allowed to read. */
+  private fetchStudentById(userId: string): Promise<ChatContact | null> {
+    return firstValueFrom(
+      this.http
+        .get<StudentDirectoryEntry>(`${environment.apiUrl}/teacherstudents/${userId}`)
+        .pipe(catchError(() => of(null))),
+    ).then((student) => (student ? this.toStudentContact(student) : null));
+  }
+
+  private toStudentContact(student: StudentDirectoryEntry): ChatContact {
+    return {
+      userId: student.id,
+      name: student.name,
+      role: 'student',
+      subtitle: student.grade,
+      avatarUrl: null,
+    };
   }
 
   private fetchAssistants(): Promise<ChatContact[]> {
@@ -212,7 +249,7 @@ export class ChatDirectoryService {
         .get<AssistantDirectoryEntry[]>(`${environment.apiUrl}/assistants`)
         .pipe(catchError(() => of([]))),
     ).then((assistants) =>
-      (assistants ?? [])
+      assistants
         .filter((assistant) => !!assistant.id)
         .map((assistant) => ({
           userId: assistant.id as string,
@@ -230,7 +267,7 @@ export class ChatDirectoryService {
         .get<UserDirectoryEntry[]>(`${environment.apiUrl}/users`)
         .pipe(catchError(() => of([]))),
     ).then((users) =>
-      (users ?? [])
+      users
         .filter((user) => user.active)
         .map((user) => ({
           userId: user.id,
@@ -245,19 +282,7 @@ export class ChatDirectoryService {
   private fetchTeacherProfile(userId: string): Promise<ChatContact | null> {
     return firstValueFrom(
       this.teacherCatalog.getTeacherProfile(userId).pipe(catchError(() => of(null))),
-    )
-      .then((profile) =>
-        profile
-          ? {
-              userId: profile.id,
-              name: [profile.firstName, profile.secondName].filter(Boolean).join(' ').trim(),
-              role: 'teacher',
-              subtitle: profile.subject,
-              avatarUrl: profile.imageUrl ?? null,
-            }
-          : null,
-      )
-      .catch(() => null);
+    ).then((profile) => (profile ? this.toTeacherContact(profile) : null));
   }
 
   private toTeacherContact(teacher: {

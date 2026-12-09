@@ -1,47 +1,69 @@
-<section class="bg-main text-ink mx-auto w-full max-w-7xl px-0 py-0">
+<section
+  class="bg-main text-ink mx-auto h-[calc(100dvh-var(--app-shell-top-offset,0rem))] w-full max-w-7xl overflow-hidden overscroll-contain pt-(--app-shell-inset-top,0rem) md:p-4 lg:p-5"
+>
   <div
-    class="rounded-card border-primary flex h-[calc(100dvh-8.5rem)] min-h-112 flex-col overflow-hidden border-0 sm:h-[calc(100dvh-0rem)] md:flex-row"
+    class="border-border bg-surface/40 md:rounded-card relative flex h-full min-h-0 flex-col overflow-hidden border-0 md:flex-row md:border md:shadow-[0_20px_60px_-30px_rgba(0,0,0,0.65)]"
   >
-    <!-- Conversation rail -->
-    <aside
-      [class]="isThreadOpen() ? 'hidden md:flex md:flex-col' : 'flex flex-1 flex-col'"
-      class="border-border min-h-0 w-full md:w-84 md:shrink-0 md:border-e lg:w-92"
-      [attr.aria-label]="'CHAT.TITLE' | translate"
-    >
-      <app-conversation-list
-        class="min-h-0 flex-1"
-        [conversations]="conversations()"
-        [activeId]="activeConversationId()"
-        [isLoading]="isLoadingConversations()"
-        [hasLoaded]="hasLoadedConversations()"
-        [totalUnread]="totalUnread()"
-        (selectConversation)="selectConversation($event)"
-        (composeConversation)="openNewChat()"
-      />
-    </aside>
+    <!--
+      Conversation rail: the phone "home" screen, a permanent pane from `md` up.
+      Below `md` the two panes swap with Angular's `animate.enter` / `animate.leave`.
+    -->
+    @if (!isSinglePane() || !isThreadOpen()) {
+      <aside
+        class="border-border flex min-h-0 w-full flex-col md:w-84 md:shrink-0 md:border-e lg:w-92"
+        [animate.enter]="
+          isSinglePane() ? 'animate-in fade-in slide-in-from-start duration-200' : ''
+        "
+        [animate.leave]="
+          isSinglePane()
+            ? 'animate-out fade-out slide-out-to-start fill-mode-forwards absolute inset-0 z-10 bg-surface duration-200'
+            : ''
+        "
+        [attr.aria-label]="'CHAT.TITLE' | translate"
+      >
+        <app-conversation-list
+          class="min-h-0 flex-1"
+          [conversations]="conversations()"
+          [activeId]="activeConversationId()"
+          [isLoading]="isLoadingConversations()"
+          [hasLoaded]="hasLoadedConversations()"
+          [totalUnread]="totalUnread()"
+          (selectConversation)="selectConversation($event)"
+          (composeConversation)="openNewChat()"
+        />
+      </aside>
+    }
 
-    <!-- Thread -->
-    <div
-      class="min-h-0 flex-1"
-      [class]="isThreadOpen() ? 'flex' : 'hidden md:flex'"
-    >
-      <app-chat-thread
-        class="min-h-0 flex-1"
-        [conversation]="activeConversation()"
-        [items]="threadItems()"
-        [isLoading]="isLoadingMessages()"
-        [hasOlder]="hasOlderMessages()"
-        [isLoadingOlder]="isLoadingOlder()"
-        [typingNames]="typingNames()"
-        [connectionState]="connectionState()"
-        (back)="closeThread()"
-        (loadOlder)="loadOlderMessages()"
-        (messageSent)="sendMessage($event)"
-        (typingChange)="onTyping($event)"
-        (retryMessage)="retryMessage($event)"
-        (reconnect)="reconnect()"
-      />
-    </div>
+    <!-- Thread: replaces the rail on phones, shares the frame from `md` up. -->
+    @if (!isSinglePane() || isThreadOpen()) {
+      <div
+        class="flex min-h-0 min-w-0 flex-1"
+        [animate.enter]="isSinglePane() ? 'animate-in fade-in slide-in-from-end duration-200' : ''"
+        [animate.leave]="
+          isSinglePane()
+            ? 'animate-out fade-out slide-out-to-end fill-mode-forwards absolute inset-0 z-10 bg-surface duration-200'
+            : ''
+        "
+      >
+        <app-chat-thread
+          class="min-h-0 flex-1"
+          [conversation]="activeConversation()"
+          [items]="threadItems()"
+          [isLoading]="isLoadingMessages()"
+          [hasOlder]="hasOlderMessages()"
+          [isLoadingOlder]="isLoadingOlder()"
+          [typingNames]="typingNames()"
+          [connectionState]="connectionState()"
+          (back)="closeThread()"
+          (close)="closeThread()"
+          (loadOlder)="loadOlderMessages()"
+          (messageSent)="sendMessage($event)"
+          (typingChange)="onTyping($event)"
+          (retryMessage)="retryMessage($event)"
+          (reconnect)="reconnect()"
+        />
+      </div>
+    }
   </div>
 </section>
 

@@ -14,12 +14,14 @@
 
   <app-navbar></app-navbar>
 
-  <main class="mt-16.25">
+  <main class="mt-(--app-navbar-height)">
     <router-outlet />
   </main>
   <!-- @if (isAuthenticated()) {
     <app-ai-chat-component
     ></app-ai-chat-component>
   } -->
-  <app-footer></app-footer>
+  @if (!isFullHeightRoute()) {
+    <app-footer></app-footer>
+  }
 }

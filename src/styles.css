@@ -14,23 +14,23 @@
     */
 
 @theme {
-/* Primary: Midnight Blue */
-  --color-primary: #343B91;
-  --color-primary-light: #626BC0;
+  /* Primary: Midnight Blue */
+  --color-primary: #343b91;
+  --color-primary-light: #626bc0;
   --color-primary-glow: rgba(52, 59, 145, 0.18);
-  
+
   /* Backgrounds */
-  --color-main: #08090D;
-  --color-main-subtle: #0B0D15;
+  --color-main: #08090d;
+  --color-main-subtle: #0b0d15;
   --color-nav: rgba(8, 9, 13, 0.96);
 
   /* Surfaces */
-  --color-surface: #0E111B;
+  --color-surface: #0e111b;
   --color-surface-subtle: #121625;
 
   /* Typography */
-  --color-ink: #F0F0F5;
-  --color-ink-subtle: #BFC1D0;
+  --color-ink: #f0f0f5;
+  --color-ink-subtle: #bfc1d0;
   --color-muted: #818496;
 
   /* Semantic accents -> text-lavender, text-star, text-mint, text-coral */
@@ -39,7 +39,7 @@
   --color-mint: #4ecb8d;
   --color-coral: #f06a6a;
   --color-purple: #8b5cf6;
-  
+
   /* Borders */
   --color-border: rgba(98, 107, 192, 0.12);
   --color-border-focus: rgba(98, 107, 192, 0.55);
@@ -65,7 +65,7 @@
   --animate-fade-slide-up: fadeSlideUp 350ms var(--ease-out-custom) forwards;
   --animate-pop-in: popIn 250ms var(--ease-spring) forwards;
   --animate-shake: shake 400ms ease-in-out;
-    --animate-streak-pop: popIn 400ms var(--ease-spring) both;
+  --animate-streak-pop: popIn 400ms var(--ease-spring) both;
   --animate-ring: ring 2s ease-out infinite;
   --animate-sheen: sheen 1.4s ease-out 0.4s both;
   --animate-ember: ember 2.6s ease-in infinite;
@@ -137,23 +137,23 @@
 /* ── THEME: LIGHT (overrides the semantic tokens) ── */
 [data-theme='light'] {
   /* Backgrounds */
-  --color-main: #FAF8FC;
-  --color-main-subtle: #F0EEF7;
+  --color-main: #faf8fc;
+  --color-main-subtle: #f0eef7;
   --color-nav: rgba(250, 248, 252, 0.92);
 
   /* Surfaces */
-  --color-surface: #FFFFFF;
-  --color-surface-subtle: #F4F2F9;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #f4f2f9;
 
   /* Primary: Midnight Blue */
-  --color-primary: #343B91;
+  --color-primary: #343b91;
   --color-primary-glow: rgba(52, 59, 145, 0.14);
-  --color-primary-light: #626BC0;
-  --color-lavender: #B9BCE5;
+  --color-primary-light: #626bc0;
+  --color-lavender: #b9bce5;
 
   /* Typography */
   --color-ink: #191827;
-  --color-ink-subtle: #49475B;
+  --color-ink-subtle: #49475b;
   --color-muted: #858397;
 
   /* Borders */
@@ -438,6 +438,11 @@ html {
   scrollbar-color: color-mix(in srgb, var(--color-primary-light) 30%, transparent) transparent;
 }
 
+/* Layout tokens: the fixed navbar is 4rem of bar plus its 1px bottom border. */
+:root {
+  --app-navbar-height: 4.0625rem;
+}
+
 body {
   font-family: var(--font-cairo);
   background: var(--bg);
@@ -452,6 +457,7 @@ body {
 button:hover:not(:disabled) {
   cursor: pointer;
 }
+
 /* Keyframe Definitions */
 @keyframes cardIn {
   from {
@@ -559,6 +565,9 @@ button:hover:not(:disabled) {
 @media (prefers-reduced-motion: no-preference) {
   .bar-pulse {
     animation: barPulse 2s ease-in-out infinite;
+  }
+  html {
+    scroll-behavior: auto;
   }
 }
 
@@ -916,7 +925,7 @@ button:hover:not(:disabled) {
   .segmented-option:active {
     transform: scale(0.97);
   }
-  
+
   /* Section card */
   .pf-card {
     @apply rounded-card border-border bg-surface border p-5 sm:p-7;
@@ -1176,14 +1185,28 @@ button:hover:not(:disabled) {
 }
 
 /* Arrow: Driver hard-codes white per side */
-.tour-popover .driver-popover-arrow-side-left   { border-left-color:   var(--tour-bg); }
-.tour-popover .driver-popover-arrow-side-right  { border-right-color:  var(--tour-bg); }
-.tour-popover .driver-popover-arrow-side-top    { border-top-color:    var(--tour-bg); }
-.tour-popover .driver-popover-arrow-side-bottom { border-bottom-color: var(--tour-bg); }
+.tour-popover .driver-popover-arrow-side-left {
+  border-left-color: var(--tour-bg);
+}
+.tour-popover .driver-popover-arrow-side-right {
+  border-right-color: var(--tour-bg);
+}
+.tour-popover .driver-popover-arrow-side-top {
+  border-top-color: var(--tour-bg);
+}
+.tour-popover .driver-popover-arrow-side-bottom {
+  border-bottom-color: var(--tour-bg);
+}
 
 @keyframes tour-rise {
-  from { opacity: 0; transform: translateY(6px); }
-  to   { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 @media (max-width: 480px) {
@@ -1208,14 +1231,28 @@ button:hover:not(:disabled) {
 .driver-popover.tour-popover[data-phase='next'] {
   animation: tour-arrive 260ms var(--ease-out-custom) 260ms both;
 }
-.driver-popover.tour-popover[data-phase='next'] .tour-badge { animation-delay: 320ms; }
-.driver-popover.tour-popover[data-phase='next'] .driver-popover-title { animation-delay: 350ms; }
-.driver-popover.tour-popover[data-phase='next'] .driver-popover-description { animation-delay: 400ms; }
-.driver-popover.tour-popover[data-phase='next'] .driver-popover-footer { animation-delay: 450ms; }
+.driver-popover.tour-popover[data-phase='next'] .tour-badge {
+  animation-delay: 320ms;
+}
+.driver-popover.tour-popover[data-phase='next'] .driver-popover-title {
+  animation-delay: 350ms;
+}
+.driver-popover.tour-popover[data-phase='next'] .driver-popover-description {
+  animation-delay: 400ms;
+}
+.driver-popover.tour-popover[data-phase='next'] .driver-popover-footer {
+  animation-delay: 450ms;
+}
 
 @keyframes tour-arrive {
-  from { opacity: 0; transform: translateY(8px); }
-  to   { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 @keyframes tour-slide {
   from {
@@ -1240,12 +1277,22 @@ button:hover:not(:disabled) {
   animation: flicker 1.8s ease-in-out infinite; /* reuses the streak card's keyframe */
 }
 @keyframes tour-float {
-  0%, 100% { transform: translateY(0); }
-  50%      { transform: translateY(-2.5px); }
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2.5px);
+  }
 }
 @keyframes tour-pulse {
-  0%, 100% { transform: scale(1); }
-  50%      { transform: scale(1.12); }
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.12);
+  }
 }
 
 /* ── 3. Overlay fade-in + sheen on the primary button ── */
@@ -1269,8 +1316,13 @@ button:hover:not(:disabled) {
   pointer-events: none;
 }
 @keyframes tour-sheen {
-  0%, 60% { transform: translateX(-120%) skewX(-20deg); }
-  100%    { transform: translateX(420%) skewX(-20deg); }
+  0%,
+  60% {
+    transform: translateX(-120%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(420%) skewX(-20deg);
+  }
 }
 
 /* ── 4. Finish sparkles (reuses `ember`) ── */
@@ -1291,8 +1343,14 @@ button:hover:not(:disabled) {
   background: var(--color-star);
   animation: ember 900ms ease-out var(--d, 0ms) both;
 }
-.tour-burst i:nth-child(3n)     { background: var(--color-primary-light); }
-.tour-burst i:nth-child(3n + 1) { background: var(--color-mint); width: 5px; height: 5px; }
+.tour-burst i:nth-child(3n) {
+  background: var(--color-primary-light);
+}
+.tour-burst i:nth-child(3n + 1) {
+  background: var(--color-mint);
+  width: 5px;
+  height: 5px;
+}
 
 /* ── 5. Connected progress dots ── */
 .tour-popover .driver-popover-progress-text {
@@ -1334,8 +1392,12 @@ button:hover:not(:disabled) {
   animation: tour-link-fill 360ms var(--ease-out-custom) 80ms both;
 }
 @keyframes tour-link-fill {
-  from { transform: scaleX(0); }
-  to   { transform: scaleX(1); }
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
 }
 
 /* Global styles for ImagePlaceholderDirective (appImagePlaceholder).*/
@@ -1346,7 +1408,10 @@ button:hover:not(:disabled) {
   background-image: var(--ph-logo), var(--ph-grain), var(--ph-gradient);
   background-repeat: no-repeat, repeat, no-repeat;
   background-position: center;
-  background-size: min(46%, 110px) auto, 160px 160px, cover;
+  background-size:
+    min(46%, 110px) auto,
+    160px 160px,
+    cover;
 }
 
 :root:not([data-theme='light']) .app-img-ph {
@@ -1375,6 +1440,12 @@ button:hover:not(:disabled) {
   transform: rotate(-8deg) scale(1.08);
 }
 
-.logo-for-light { display: none; }
-:root[data-theme='light'] .logo-for-light { display: block; }
-:root[data-theme='light'] .logo-for-dark { display: none; }
+.logo-for-light {
+  display: none;
+}
+:root[data-theme='light'] .logo-for-light {
+  display: block;
+}
+:root[data-theme='light'] .logo-for-dark {
+  display: none;
+}

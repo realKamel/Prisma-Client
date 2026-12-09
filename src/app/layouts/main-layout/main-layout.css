@@ -1,0 +1,8 @@
+/*
+ * The navbar is this shell's only vertical chrome. `main`, the mobile drawer
+ * and full-bleed pages measure against its one token instead of repeating
+ * `4.0625rem`; pages in a shell without chrome fall back to 0.
+ */
+:host {
+  --app-shell-top-offset: var(--app-navbar-height);
+}

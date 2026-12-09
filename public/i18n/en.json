@@ -677,7 +677,8 @@
       "TITLE": "No conversations yet",
       "DESCRIPTION": "Start a conversation and it will show up here.",
       "NO_RESULTS": "Nothing matches your search",
-      "NO_RESULTS_HINT": "Try a different name or clear the filters."
+      "NO_RESULTS_HINT": "Try a different name or clear the filters.",
+      "RESET": "Show all conversations"
     },
     "NEW_CHAT": {
       "TITLE": "New message",
@@ -694,6 +695,7 @@
       "START_TITLE": "Say hello",
       "START_DESCRIPTION": "This is the beginning of your conversation.",
       "BACK": "Back to conversations",
+      "CLOSE": "Close conversation",
       "JUMP_TO_LATEST": "Latest messages",
       "LOADING_OLDER": "Loading earlier messages…",
       "START_OF_CONVERSATION": "This is the beginning of the conversation"

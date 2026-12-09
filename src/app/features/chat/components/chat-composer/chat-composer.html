@@ -1,10 +1,13 @@
-<div class="border-border bg-surface/40 border-t px-3 py-3 sm:px-4">
+<div
+  class="border-border bg-surface/70 border-t px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:px-4"
+>
   <div
-    class="border-border bg-surface-subtle focus-within:border-primary flex items-end gap-2 rounded-2xl border p-1.5 transition-colors duration-150 sm:p-2"
+    class="border-border bg-surface-subtle focus-within:border-primary flex items-end gap-1.5 rounded-2xl border p-1.5 transition-colors duration-150 sm:p-2"
   >
     <textarea
       #textarea
       rows="1"
+      enterkeyhint="send"
       [value]="text()"
       [attr.maxlength]="maxLength"
       [disabled]="disabled()"
@@ -12,26 +15,26 @@
       [attr.aria-label]="placeholder()"
       (input)="onInput($event)"
       (keydown)="onKeydown($event)"
-      class="text-ink placeholder:text-muted max-h-36 min-h-9 w-full resize-none bg-transparent px-2 py-1.5 text-sm leading-relaxed outline-none disabled:cursor-not-allowed disabled:opacity-60"
+      class="text-ink placeholder:text-muted max-h-36 min-h-10 w-full resize-none bg-transparent px-2 py-2 text-sm leading-relaxed outline-none disabled:cursor-not-allowed disabled:opacity-60"
     ></textarea>
 
     <button
       type="button"
       (click)="submit()"
       [disabled]="!canSend()"
-      class="bg-primary focus-visible:outline-border-focus flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl text-white shadow-[0_4px_14px_var(--color-primary-glow)] transition-transform duration-150 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:scale-100"
+      class="bg-primary focus-visible:outline-border-focus flex h-11 w-11 shrink-0 cursor-pointer touch-manipulation items-center justify-center rounded-xl text-white shadow-[0_4px_14px_var(--color-primary-glow)] transition-transform duration-150 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:scale-100"
       [attr.aria-label]="'CHAT.COMPOSER.SEND' | translate"
       [attr.title]="'CHAT.COMPOSER.SEND' | translate"
     >
       <ng-icon
         name="bootstrapSendFill"
-        class="text-sm"
+        class="text-base"
         aria-hidden="true"
       />
     </button>
   </div>
 
-  <div class="mt-1.5 flex items-center justify-between gap-3 px-1">
+  <div class="mt-1 hidden items-center justify-between gap-3 px-1 sm:flex">
     <p class="text-muted text-[0.65rem]">{{ 'CHAT.COMPOSER.HINT' | translate }}</p>
 
     @if (showCounter()) {

@@ -63,8 +63,8 @@ export class ConversationListComponent {
 
   protected rowClasses(conversationId: string): string {
     return this.activeId() === conversationId
-      ? 'bg-primary/15 ring-1 ring-[var(--color-border-focus)]'
-      : 'hover:bg-surface-subtle';
+      ? 'bg-primary/15 ring-1 ring-[var(--color-border-focus)] active:bg-primary/20'
+      : 'hover:bg-surface-subtle active:bg-surface-subtle';
   }
 
   protected onSearchInput(event: Event): void {
@@ -73,6 +73,11 @@ export class ConversationListComponent {
 
   protected clearSearch(): void {
     this.searchTerm.set('');
+  }
+
+  protected resetFilters(): void {
+    this.searchTerm.set('');
+    this.filter.set('all');
   }
 
   protected selectFilter(filter: ConversationFilter): void {

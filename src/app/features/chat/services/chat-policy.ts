@@ -1,10 +1,11 @@
 import { ChatContact } from '../models/chat.models';
 
-/** Roles allowed to open a conversation with anybody. */
-const UNRESTRICTED_ROLES = new Set(['teacher', 'assistant', 'admin']);
+/** Roles that can message anybody and may read the staff directories. */
+const STAFF_ROLES = new Set(['teacher', 'assistant', 'admin']);
 
-/** Roles a student is allowed to reach. */
-const STUDENT_CONTACTABLE_ROLES = new Set(['teacher', 'assistant', 'admin']);
+export function isStaffRole(role: string | null | undefined): boolean {
+  return !!role && STAFF_ROLES.has(role.toLowerCase());
+}
 
 /**
  * Who may start a conversation with whom.
@@ -18,13 +19,9 @@ export function canStartConversationWith(
   viewerRole: string | null | undefined,
   targetRole: string | null | undefined,
 ): boolean {
-  const viewer = viewerRole?.toLowerCase();
+  if (!viewerRole) return false;
 
-  if (!viewer) return false;
-  if (UNRESTRICTED_ROLES.has(viewer)) return true;
-
-  const target = targetRole?.toLowerCase();
-  return !!target && STUDENT_CONTACTABLE_ROLES.has(target);
+  return isStaffRole(viewerRole) || isStaffRole(targetRole);
 }
 
 /** Filters a directory down to the contacts the viewer is allowed to message. */
@@ -42,8 +39,8 @@ export function normalizeForSearch(value: string): string {
     .normalize('NFKD')
     .replace(/[\u0300-\u036f\u064B-\u0652\u0670\u0640]/g, '')
     .replace(/[أإآٱ]/g, 'ا')
-    .replace(/ى/g, 'ي')
-    .replace(/ة/g, 'ه')
+    .replaceAll('ى', 'ي')
+    .replaceAll('ة', 'ه')
     .replace(/[^\p{L}\p{N}\s]/gu, ' ')
     .replace(/\s+/g, ' ')
     .trim();

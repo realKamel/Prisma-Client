@@ -15,7 +15,6 @@ import { ChatAvatarComponent } from '../chat-avatar/chat-avatar';
   selector: 'app-new-chat-dialog',
   imports: [CdkTrapFocus, ChatAvatarComponent, NgIcon, TranslatePipe],
   templateUrl: './new-chat-dialog.html',
-  styleUrl: './new-chat-dialog.css',
   viewProviders: [
     provideIcons({ bootstrapSearch, bootstrapX, lucideMessageSquarePlus, lucideUsers }),
   ],

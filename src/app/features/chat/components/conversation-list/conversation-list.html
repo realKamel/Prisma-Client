@@ -1,11 +1,16 @@
 <div class="flex min-h-0 flex-1 flex-col">
   <!-- Header -->
-  <header class="border-border flex h-20 items-start justify-between gap-3 border-b px-4 pt-4">
+  <header
+    class="border-border flex h-[4.25rem] shrink-0 items-center justify-between gap-3 border-b px-3 sm:px-4"
+  >
     <div class="min-w-0">
       <h2 class="text-ink truncate text-lg font-extrabold tracking-tight">
         {{ 'CHAT.TITLE' | translate }}
       </h2>
-      <p class="text-muted mt-0.5 truncate text-xs">
+      <p
+        class="text-muted mt-0.5 truncate text-xs"
+        aria-live="polite"
+      >
         @if (totalUnread() > 0) {
           {{ totalUnread() }} {{ 'CHAT.NEW_MESSAGES' | translate }}
         } @else {
@@ -17,7 +22,7 @@
     <button
       type="button"
       (click)="composeConversation.emit()"
-      class="bg-primary focus-visible:outline-border-focus flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl text-white shadow-[0_4px_14px_var(--color-primary-glow)] transition-transform duration-150 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-95"
+      class="bg-primary focus-visible:outline-border-focus flex h-11 w-11 shrink-0 cursor-pointer touch-manipulation items-center justify-center rounded-xl text-white shadow-[0_4px_14px_var(--color-primary-glow)] transition-transform duration-150 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-95"
       [attr.aria-label]="'CHAT.NEW_MESSAGE' | translate"
       [attr.title]="'CHAT.NEW_MESSAGE' | translate"
     >
@@ -39,17 +44,19 @@
       />
       <input
         type="search"
+        enterkeyhint="search"
+        autocomplete="off"
         [value]="searchTerm()"
         (input)="onSearchInput($event)"
         [placeholder]="'CHAT.SEARCH_PLACEHOLDER' | translate"
         [attr.aria-label]="'CHAT.SEARCH_PLACEHOLDER' | translate"
-        class="border-border bg-surface-subtle text-ink placeholder:text-muted focus:border-primary h-10 w-full rounded-xl border ps-9 pe-9 text-sm transition-colors outline-none"
+        class="border-border bg-surface-subtle text-ink placeholder:text-muted focus:border-primary h-11 w-full rounded-xl border ps-9 pe-10 text-sm transition-colors outline-none"
       />
       @if (searchTerm()) {
         <button
           type="button"
           (click)="clearSearch()"
-          class="text-muted hover:text-ink absolute inset-e-2.5 top-1/2 flex h-6 w-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full transition-colors"
+          class="text-muted hover:text-ink hover:bg-surface absolute inset-e-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 cursor-pointer touch-manipulation items-center justify-center rounded-full transition-colors"
           [attr.aria-label]="'CHAT.CLEAR_SEARCH' | translate"
         >
           <ng-icon
@@ -62,41 +69,40 @@
     </div>
   </div>
 
-  <!-- Filters -->
+  <!-- Filters: toggles, not tabs — there is no tabpanel to point at. -->
   <div
     class="flex items-center gap-1.5 px-3 pb-2"
-    role="tablist"
+    role="group"
   >
     <button
       type="button"
-      role="tab"
       (click)="selectFilter('all')"
-      [attr.aria-selected]="filter() === 'all'"
+      [attr.aria-pressed]="filter() === 'all'"
       [class]="
         filter() === 'all'
           ? 'bg-primary/15 text-ink'
           : 'text-muted hover:bg-surface-subtle hover:text-ink'
       "
-      class="cursor-pointer rounded-full px-3 py-1.5 text-xs font-semibold transition-colors duration-150"
+      class="focus-visible:outline-border-focus min-h-9 cursor-pointer touch-manipulation rounded-full px-3 py-1.5 text-xs font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
     >
       {{ 'CHAT.FILTERS.ALL' | translate }}
     </button>
     <button
       type="button"
-      role="tab"
       (click)="selectFilter('unread')"
-      [attr.aria-selected]="filter() === 'unread'"
+      [attr.aria-pressed]="filter() === 'unread'"
       [class]="
         filter() === 'unread'
           ? 'bg-primary/15 text-ink'
           : 'text-muted hover:bg-surface-subtle hover:text-ink'
       "
-      class="flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors duration-150"
+      class="focus-visible:outline-border-focus flex min-h-9 cursor-pointer touch-manipulation items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
     >
       {{ 'CHAT.FILTERS.UNREAD' | translate }}
       @if (unreadConversations() > 0) {
         <span
           class="bg-primary inline-flex min-w-4 items-center justify-center rounded-full px-1 text-[0.6rem] font-bold text-white"
+          aria-hidden="true"
         >
           {{ unreadConversations() }}
         </span>
@@ -105,14 +111,17 @@
   </div>
 
   <!-- Conversation list -->
-  <div class="flex min-h-0 flex-1 flex-col">
+  <div
+    class="flex min-h-0 flex-1 flex-col"
+    [attr.aria-busy]="isLoading()"
+  >
     @if (isLoading() && !hasLoaded()) {
       <div
         class="flex flex-1 flex-col gap-1 overflow-hidden px-3 py-2"
         aria-hidden="true"
       >
         @for (row of [1, 2, 3, 4, 5, 6]; track row) {
-          <div class="flex h-18 items-center gap-3 px-2.5">
+          <div class="flex h-[4.5rem] items-center gap-3 px-2.5">
             <div class="bg-surface-subtle h-10 w-10 shrink-0 animate-pulse rounded-full"></div>
             <div class="min-w-0 flex-1">
               <div class="bg-surface-subtle h-3 w-1/2 animate-pulse rounded-full"></div>
@@ -141,7 +150,7 @@
         <button
           type="button"
           (click)="composeConversation.emit()"
-          class="bg-primary mt-1 cursor-pointer rounded-xl px-4 py-2 text-xs font-bold text-white transition-transform duration-150 hover:scale-[1.03] active:scale-95"
+          class="bg-primary focus-visible:outline-border-focus mt-1 min-h-10 cursor-pointer touch-manipulation rounded-xl px-4 py-2 text-xs font-bold text-white transition-transform duration-150 hover:scale-[1.03] focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-95"
         >
           {{ 'CHAT.NEW_MESSAGE' | translate }}
         </button>
@@ -155,17 +164,26 @@
         />
         <p class="text-ink text-sm font-bold">{{ 'CHAT.EMPTY.NO_RESULTS' | translate }}</p>
         <p class="text-muted text-xs">{{ 'CHAT.EMPTY.NO_RESULTS_HINT' | translate }}</p>
+        @if (searchTerm() || filter() !== 'all') {
+          <button
+            type="button"
+            (click)="resetFilters()"
+            class="text-primary-light hover:text-ink focus-visible:outline-border-focus mt-1 min-h-9 cursor-pointer touch-manipulation rounded-lg px-3 py-1.5 text-xs font-bold underline-offset-4 transition-colors hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+          >
+            {{ 'CHAT.EMPTY.RESET' | translate }}
+          </button>
+        }
       </div>
     } @else {
-      <div class="chat-list-viewport min-h-0 flex-1 overflow-y-auto px-2">
+      <ul class="min-h-0 flex-1 overflow-y-auto px-2">
         @for (conversation of filtered(); track conversation.id) {
-          <div class="chat-list-row">
+          <li class="chat-list-row my-0.5 px-1">
             <button
               type="button"
               (click)="selectConversation.emit(conversation.id)"
               [class]="rowClasses(conversation.id)"
               [attr.aria-current]="activeId() === conversation.id ? 'true' : null"
-              class="flex h-20 w-full cursor-pointer items-center gap-3 rounded-2xl px-2.5 text-start transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-blue-500/50 focus-visible:outline-none"
+              class="flex h-[4.5rem] w-full cursor-pointer touch-manipulation items-center gap-3 rounded-2xl px-2.5 text-start transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-blue-500/50 focus-visible:outline-none"
             >
               <app-chat-avatar
                 [name]="conversation.title"
@@ -202,8 +220,12 @@
                   </span>
 
                   @if (conversation.unreadCount > 0) {
+                    <span class="sr-only">
+                      {{ conversation.unreadCount }} {{ 'CHAT.NEW_MESSAGES' | translate }}
+                    </span>
                     <span
                       class="bg-primary inline-flex min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 py-0.5 text-[0.6rem] font-bold text-white"
+                      aria-hidden="true"
                     >
                       {{ conversation.unreadCount }}
                     </span>
@@ -211,9 +233,9 @@
                 </span>
               </span>
             </button>
-          </div>
+          </li>
         }
-      </div>
+      </ul>
     }
   </div>
 </div>

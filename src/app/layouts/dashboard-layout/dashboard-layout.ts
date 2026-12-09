@@ -9,19 +9,28 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { phosphorSidebarSimple } from '@ng-icons/phosphor-icons/regular';
 import { TranslatePipe } from '@ngx-translate/core';
 import { map } from 'rxjs';
-import { LanguageService } from '../../core/services/language/language';
-import { StaffSideBarComponent } from '../../features/common/components/staff-side-bar/staff-side-bar';
-import { TourStepDirective } from '../../shared/directives/tour-step/tour-step.directive';
 import { AppRole } from '../../core/enums/role-enum';
+import { LanguageService } from '../../core/services/language/language';
 import { AuthStore } from '../../core/stores/auth.store';
+import { StaffSideBarComponent } from '../../features/common/components/staff-side-bar/staff-side-bar';
 import { NotificationStore } from '../../features/notification/notification-store/notification.store';
+import { BELOW_MD_QUERY } from '../../shared/breakpoints';
+import { TourStepDirective } from '../../shared/directives/tour-step/tour-step.directive';
 
 /** Tailwind's `md` breakpoint, the width where the rail becomes permanent. */
-const MOBILE_BREAKPOINT = '(max-width: 47.99rem)';
+const MOBILE_BREAKPOINT = BELOW_MD_QUERY;
 
 @Component({
   selector: 'app-dashboard-layout',
-  imports: [RouterOutlet, StaffSideBarComponent, NgIcon, CdkTrapFocus, Dir, TourStepDirective, TranslatePipe],
+  imports: [
+    RouterOutlet,
+    StaffSideBarComponent,
+    NgIcon,
+    CdkTrapFocus,
+    Dir,
+    TourStepDirective,
+    TranslatePipe,
+  ],
   templateUrl: './dashboard-layout.html',
   styleUrl: './dashboard-layout.css',
   host: {

@@ -1,7 +1,11 @@
-import { Component, computed, inject, OnInit, signal, viewChild } from '@angular/core';
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { Component, computed, DestroyRef, inject, OnInit, signal, viewChild } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { map } from 'rxjs';
 
 import { LanguageService } from '../../../../core/services/language/language';
+import { BELOW_MD_QUERY } from '../../../../shared/breakpoints';
 import { ChatThreadComponent } from '../../components/chat-thread/chat-thread';
 import { ConversationListComponent } from '../../components/conversation-list/conversation-list';
 import { NewChatDialogComponent } from '../../components/new-chat-dialog/new-chat-dialog';
@@ -9,6 +13,9 @@ import { ChatContact, ChatMessage, MessageDelivery, ThreadItem } from '../../mod
 import { dayKey, isToday, isYesterday } from '../../services/chat-day';
 import { ChatDirectoryService } from '../../services/chat-directory.service';
 import { ChatStoreService } from '../../services/chat-store.service';
+
+/** The pane's leave runs for `duration-200`; the extra margin covers the frame. */
+const PANE_LEAVE_MS = 260;
 
 @Component({
   selector: 'app-messages-page',
@@ -21,6 +28,8 @@ export class MessagesPageComponent implements OnInit {
   private readonly directory = inject(ChatDirectoryService);
   private readonly language = inject(LanguageService);
   private readonly translate = inject(TranslateService);
+  private readonly breakpoints = inject(BreakpointObserver);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly thread = viewChild(ChatThreadComponent);
 
   protected readonly conversations = this.store.conversations;
@@ -35,7 +44,33 @@ export class MessagesPageComponent implements OnInit {
   protected readonly connectionState = this.store.connectionState;
 
   protected readonly isNewChatOpen = signal(false);
-  protected readonly isThreadOpen = computed(() => !!this.activeConversation());
+
+  /**
+   * Below Tailwind's `md` the messenger shows one pane at a time (list or open
+   * thread); from `md` up the two panes share the frame. The template renders the
+   * panes with `@if` so `animate.enter` / `animate.leave` can run the swap.
+   */
+  protected readonly isSinglePane = toSignal(
+    this.breakpoints.observe(BELOW_MD_QUERY).pipe(map((state) => state.matches)),
+    {
+      initialValue:
+        typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+          ? window.matchMedia(BELOW_MD_QUERY).matches
+          : false,
+    },
+  );
+
+  /**
+   * Phone pane state. It leads the store on close on purpose: the thread pane
+   * keeps its content while `animate.leave` slides it out, and the store drops
+   * the conversation only once the animation has finished.
+   */
+  private readonly isPhoneThreadOpen = signal(false);
+  private closeTimer: ReturnType<typeof setTimeout> | null = null;
+
+  protected readonly isThreadOpen = computed(
+    () => !!this.activeConversation() && (!this.isSinglePane() || this.isPhoneThreadOpen()),
+  );
 
   /** Messages flattened into virtual-scroll rows (day dividers + bubbles). */
   protected readonly threadItems = computed<ThreadItem[]>(() => this.buildThreadItems());
@@ -54,16 +89,47 @@ export class MessagesPageComponent implements OnInit {
     if (this.store.connectionState() !== 'connected') {
       void this.store.ensureConnected();
     }
+
+    this.destroyRef.onDestroy(() => {
+      this.clearCloseTimer();
+
+      // Leaving the page must not leave a thread open: the store would keep
+      // marking incoming messages as read while nobody is looking at them.
+      this.store.closeConversation();
+    });
   }
 
   protected async selectConversation(conversationId: string): Promise<void> {
     if (this.store.activeConversationId() === conversationId) return;
 
+    this.clearCloseTimer();
+    this.isPhoneThreadOpen.set(true);
     await this.store.openConversation(conversationId);
   }
 
   protected closeThread(): void {
-    this.store.closeConversation();
+    this.clearCloseTimer();
+    this.isPhoneThreadOpen.set(false);
+
+    if (!this.isSinglePane()) {
+      this.store.closeConversation();
+      return;
+    }
+
+    // Let the pane finish its leave animation with the conversation still open,
+    // then drop it. Closing immediately would swap the thread for the empty
+    // state halfway through the slide.
+    this.closeTimer = setTimeout(() => {
+      this.closeTimer = null;
+      this.store.closeConversation();
+    }, PANE_LEAVE_MS);
+  }
+
+  private clearCloseTimer(): void {
+    if (this.closeTimer === null) return;
+
+    clearTimeout(this.closeTimer);
+    this.closeTimer = null;
   }
 
   protected async loadOlderMessages(): Promise<void> {
@@ -106,6 +172,8 @@ export class MessagesPageComponent implements OnInit {
 
   protected async startConversation(userId: string): Promise<void> {
     this.isNewChatOpen.set(false);
+    this.clearCloseTimer();
+    this.isPhoneThreadOpen.set(true);
     await this.store.startDirectConversation(userId);
   }
 

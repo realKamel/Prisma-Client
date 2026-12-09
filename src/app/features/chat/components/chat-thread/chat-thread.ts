@@ -24,6 +24,7 @@ import {
   lucideMessagesSquare,
   lucideRefreshCw,
   lucideWifiOff,
+  lucideX,
 } from '@ng-icons/lucide';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
@@ -72,6 +73,7 @@ export interface ChatScrollAnchor {
       lucideMessagesSquare,
       lucideRefreshCw,
       lucideWifiOff,
+      lucideX,
     }),
   ],
 })
@@ -90,6 +92,7 @@ export class ChatThreadComponent {
   public readonly connectionState = input<ChatConnectionState>('connected');
 
   public readonly back = output<void>();
+  public readonly close = output<void>();
   public readonly loadOlder = output<void>();
   public readonly messageSent = output<string>();
   public readonly typingChange = output<boolean>();
@@ -172,11 +175,14 @@ export class ChatThreadComponent {
   }
 
   protected bubbleClasses(item: Extract<ThreadItem, { kind: 'message' }>): string {
-    if (!item.isMine) return 'bg-surface-subtle text-ink border border-border';
+    // Tail corner on the sender's side only: the bubbles of one author read as a stack.
+    const corner = item.isMine ? 'rounded-ee-md' : 'rounded-es-md';
+
+    if (!item.isMine) return `bg-surface-subtle text-ink border border-border ${corner}`;
 
     return item.delivery === 'failed'
-      ? 'bg-primary/70 text-white ring-1 ring-[var(--color-danger)] shadow-[0_2px_10px_var(--color-primary-glow)]'
-      : 'bg-primary text-white shadow-[0_2px_10px_var(--color-primary-glow)]';
+      ? `bg-primary/70 text-white ring-1 ring-[var(--color-danger)] ${corner}`
+      : `bg-primary text-white shadow-[0_2px_10px_var(--color-primary-glow)] ${corner}`;
   }
 
   /** Tracks the reader's position and pulls the previous page when they reach the top. */
