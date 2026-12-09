@@ -1,177 +1,284 @@
 import { DecimalPipe } from '@angular/common';
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import {
+  Component,
+  DestroyRef,
+  OnInit,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import {
+  bootstrapArrowRight,
+  bootstrapCheckLg,
+  bootstrapDashLg,
+  bootstrapExclamationTriangle,
+  bootstrapInbox,
+  bootstrapPlusLg,
+} from '@ng-icons/bootstrap-icons';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { NgmMotionDirective } from '@scripttype/ng-motion';
-import { Lesson } from '../../../models/teacher-codes.module';
-import { AcademicYear } from '../../../models/teacher-exams-model';
+import { toast } from 'ngx-sonner';
+import { Subscription, forkJoin } from 'rxjs';
+import {
+  SelectComponent,
+  SelectOption,
+} from '../../../../../shared/components/select/select';
+import { AcademicYear, Lesson } from '../../../models/teacher-codes.module';
 import { CodesService } from '../services/codes.service';
+
+const K = 'TEACHER.CODES_GENERATE';
 
 @Component({
   selector: 'app-generate-codes',
-  imports: [RouterLink, DecimalPipe, NgmMotionDirective],
+  imports: [
+    FormsModule,
+    RouterLink,
+    DecimalPipe,
+    NgmMotionDirective,
+    SelectComponent,
+    TranslatePipe,
+    NgIcon,
+  ],
   templateUrl: './generate-codes.html',
+  viewProviders: [
+    provideIcons({
+      bootstrapArrowRight,
+      bootstrapCheckLg,
+      bootstrapDashLg,
+      bootstrapExclamationTriangle,
+      bootstrapInbox,
+      bootstrapPlusLg,
+    }),
+  ],
 })
 export class GenerateCodesComponent implements OnInit {
-  private codesService = inject(CodesService);
-  private route = inject(ActivatedRoute);
+  private readonly codesService = inject(CodesService);
+  private readonly translate = inject(TranslateService);
+  private readonly destroyRef = inject(DestroyRef);
+  private loadSub?: Subscription;
+  private queryApplied = false;
 
-  // ── Raw data ──
-  academicYears = signal<AcademicYear[]>([]);
-  lessons = signal<Lesson[]>([]);
-  error = signal(false);
+  // Query params (?academicYearId=&lessonId=) bound via withComponentInputBinding()
+  public readonly academicYearId = input<string | null>(null);
+  public readonly lessonId = input<string | null>(null);
 
-  // ── Form state ──
-  selectedAcademicYearId = signal<number | ''>('');
-  selectedLessonId = signal<number | ''>('');
-  count = signal(10);
-  prefix = signal('');
+  protected readonly academicYears = signal<AcademicYear[]>([]);
+  protected readonly lessons = signal<Lesson[]>([]);
 
-  // ── UI state ──
-  showSuccess = signal(false);
-  generatedCodes = signal<string[]>([]);
-  submitting = signal(false);
+  protected readonly loading = signal(true);
+  protected readonly failed = signal(false);
+  protected readonly submitted = signal(false);
+  protected readonly saving = signal(false);
+  protected readonly showSuccess = signal(false);
 
-  // ── Validation errors ──
-  lessonError = signal(false);
-  countError = signal(false);
-  prefixError = signal(false);
+  protected readonly selectedYear = signal<string | null>(null);
+  protected readonly selectedLesson = signal<string | null>(null);
+  protected readonly count = signal<number | null>(10);
+  protected readonly prefix = signal('');
 
-  // ── Derived: lessons filtered by academic year, deduplicated ──
-  availableLessons = computed(() => {
-    const ayId = this.selectedAcademicYearId();
-    if (ayId === '') return [];
+  protected readonly generatedCodes = signal<string[]>([]);
+  protected readonly successLesson = signal('');
 
+  protected readonly skeletonFields = [1, 2, 3, 4];
+
+  constructor() {
+    // Applies the query params once the lists have loaded.
+    effect(() => {
+      const ay = this.academicYearId();
+      const ls = this.lessonId();
+      if (this.loading() || this.failed()) return;
+      untracked(() => this.applyQuery(ay, ls));
+    });
+
+    this.destroyRef.onDestroy(() => this.loadSub?.unsubscribe());
+  }
+
+  public ngOnInit() {
+    this.load();
+  }
+
+  protected retry() {
+    this.load();
+  }
+
+  private load() {
+    this.loadSub?.unsubscribe();
+    this.queryApplied = false;
+    this.failed.set(false);
+    this.loading.set(true);
+
+    this.loadSub = forkJoin({
+      years: this.codesService.getAcademicYears(),
+      lessons: this.codesService.getLessons(),
+    }).subscribe({
+      next: ({ years, lessons }) => {
+        // The service falls back to mock data when the server is unreachable. Treat that as a failure.
+        if (years.fromFallback || lessons.fromFallback) {
+          this.failed.set(true);
+          this.loading.set(false);
+          return;
+        }
+        this.academicYears.set(years.data);
+        this.lessons.set(lessons.data);
+        this.loading.set(false);
+      },
+      error: () => {
+        this.failed.set(true);
+        this.loading.set(false);
+      },
+    });
+  }
+
+  private applyQuery(ay: string | null, ls: string | null) {
+    if (this.queryApplied) return;
+    this.queryApplied = true;
+
+    const lesson = ls ? this.lessons().find((l) => String(l.id) === String(ls)) : undefined;
+    const yearId = ay ?? (lesson ? String(lesson.academicYearId) : null);
+    if (!yearId || !this.academicYears().some((y) => String(y.id) === String(yearId))) return;
+
+    this.selectedYear.set(String(yearId));
+    if (lesson && String(lesson.academicYearId) === String(yearId)) {
+      this.selectedLesson.set(String(lesson.id));
+    }
+  }
+
+  // ── Derived state ──────────────────────────────────────────────────────────
+
+  protected readonly yearOptions = computed<SelectOption[]>(() =>
+    this.academicYears().map((y) => ({ value: String(y.id), label: y.name })),
+  );
+
+  // Lessons for the chosen year, deduplicated by id.
+  protected readonly lessonOptions = computed<SelectOption[]>(() => {
+    const year = this.selectedYear();
+    if (!year) return [];
     const seen = new Set<number>();
     return this.lessons()
-      .filter((l) => l.academicYearId === Number(ayId))
+      .filter((l) => l.academicYearId === Number(year))
       .filter((l) => {
         if (seen.has(l.id)) return false;
         seen.add(l.id);
         return true;
-      });
+      })
+      .map((l) => ({ value: String(l.id), label: l.name }));
   });
 
-  // ── Derived: selected lesson name ──
-  selectedLessonName = computed(() => {
-    const lessonId = this.selectedLessonId();
-    if (lessonId === '') return '';
-    const lesson = this.lessons().find((l) => l.id === Number(lessonId));
-    return lesson ? lesson.name : '';
+  protected readonly lessonPlaceholderKey = computed(() => {
+    if (!this.selectedYear()) return `${K}.FIELDS.LESSON_PICK_YEAR`;
+    return this.lessonOptions().length ? `${K}.FIELDS.LESSON_PLACEHOLDER` : `${K}.FIELDS.LESSON_NONE`;
   });
 
-  ngOnInit() {
-    this.loadAcademicYears();
-    this.loadLessons();
-
-    this.route.queryParams.subscribe((params) => {
-      if (params['academicYearId']) {
-        this.selectedAcademicYearId.set(Number(params['academicYearId']));
-      }
-      if (params['lessonId']) {
-        this.selectedLessonId.set(Number(params['lessonId']));
-      }
-    });
-  }
-
-  onAcademicYearChange() {
-    this.selectedLessonId.set('');
-  }
-
-  // ── Number controls ──
-  increment() {
-    const v = this.count();
-    if (v < 100) this.count.set(v + 1);
-  }
-
-  decrement() {
-    const v = this.count();
-    if (v > 1) this.count.set(v - 1);
-  }
-
-  onCountBlur() {
-    let v = this.count();
-    if (isNaN(v) || v < 1) v = 1;
-    if (v > 100) v = 100;
-    this.count.set(v);
-  }
-
-  // ── Validation ──
-  validate(): boolean {
-    let valid = true;
-
-    if (this.selectedLessonId() === '') {
-      this.lessonError.set(true);
-      valid = false;
-    } else {
-      this.lessonError.set(false);
-    }
-
+  protected readonly countValid = computed(() => {
     const c = this.count();
-    if (isNaN(c) || c < 1 || c > 100) {
-      this.countError.set(true);
-      valid = false;
-    } else {
-      this.countError.set(false);
-    }
+    return c !== null && Number.isInteger(c) && c >= 1 && c <= 100;
+  });
 
+  protected readonly prefixValid = computed(() => {
     const p = this.prefix().trim();
-    if (p && !/^[A-Za-z]{3,6}$/.test(p)) {
-      this.prefixError.set(true);
-      valid = false;
-    } else {
-      this.prefixError.set(false);
-    }
+    return p === '' || /^[A-Za-z]{3,6}$/.test(p);
+  });
 
-    return valid;
+  protected readonly formValid = computed(
+    () => !!this.selectedYear() && !!this.selectedLesson() && this.countValid() && this.prefixValid(),
+  );
+
+  protected readonly showYearError = computed(() => this.submitted() && !this.selectedYear());
+  protected readonly showLessonError = computed(
+    () => this.submitted() && !!this.selectedYear() && !this.selectedLesson(),
+  );
+  protected readonly showCountError = computed(() => this.submitted() && !this.countValid());
+  protected readonly showPrefixError = computed(() => this.submitted() && !this.prefixValid());
+
+  // ── Inputs ─────────────────────────────────────────────────────────────────
+
+  protected onYear(value: string | null) {
+    this.selectedYear.set(value);
+    this.selectedLesson.set(null);
   }
 
-  clearErrors() {
-    this.lessonError.set(false);
-    this.countError.set(false);
-    this.prefixError.set(false);
+  protected onLesson(value: string | null) {
+    this.selectedLesson.set(value);
   }
 
-  // ── Submit ──
-  submit() {
-    if (!this.validate()) return;
-
-    this.submitting.set(true);
-
-    const payload = {
-      academicYearId: Number(this.selectedAcademicYearId()),
-      lessonId: Number(this.selectedLessonId()),
-      count: this.count(),
-      prefix: this.prefix().trim().toUpperCase() || undefined,
-    };
-
-    this.codesService.createBatch(payload).subscribe((res) => {
-      this.generatedCodes.set(res.data.codes);
-      if (res.fromFallback) this.error.set(true);
-      this.submitting.set(false);
-      this.showSuccess.set(true);
-    });
+  protected onCount(event: Event) {
+    const raw = (event.target as HTMLInputElement).value;
+    this.count.set(raw === '' ? null : Number(raw));
   }
 
-  reset() {
-    this.selectedLessonId.set('');
+  protected onCountBlur() {
+    const c = this.count();
+    if (c === null || Number.isNaN(c)) return;
+    this.count.set(Math.min(100, Math.max(1, Math.round(c))));
+  }
+
+  protected increment() {
+    this.count.set(Math.min(100, (this.count() ?? 0) + 1));
+  }
+
+  protected decrement() {
+    this.count.set(Math.max(1, (this.count() ?? 2) - 1));
+  }
+
+  protected onPrefix(event: Event) {
+    const el = event.target as HTMLInputElement;
+    const clean = el.value.replace(/[^A-Za-z]/g, '').toUpperCase();
+    if (clean !== el.value) el.value = clean;
+    this.prefix.set(clean);
+  }
+
+  // ── Submit ─────────────────────────────────────────────────────────────────
+
+  protected submit() {
+    if (this.saving()) return;
+    this.submitted.set(true);
+    if (!this.formValid()) return;
+
+    const lessonId = Number(this.selectedLesson());
+    const lessonName =
+      this.lessons().find((l) => l.id === lessonId)?.name ?? '';
+
+    this.saving.set(true);
+    this.codesService
+      .createBatch({
+        academicYearId: Number(this.selectedYear()),
+        lessonId,
+        count: this.count()!,
+        prefix: this.prefix().trim().toUpperCase() || undefined,
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (res) => {
+          this.saving.set(false);
+          // A fallback response carries fake codes, so it is never shown as a success.
+          if (res.fromFallback) {
+            toast.error(this.translate.instant(`${K}.TOAST.CREATE_FAILED`));
+            return;
+          }
+          this.generatedCodes.set(res.data.codes);
+          this.successLesson.set(lessonName);
+          this.showSuccess.set(true);
+        },
+        error: () => {
+          this.saving.set(false);
+          toast.error(this.translate.instant(`${K}.TOAST.CREATE_FAILED`));
+        },
+      });
+  }
+
+  protected reset() {
+    this.selectedLesson.set(null);
     this.count.set(10);
     this.prefix.set('');
-    this.showSuccess.set(false);
+    this.submitted.set(false);
     this.generatedCodes.set([]);
-    this.clearErrors();
-  }
-
-  private loadAcademicYears() {
-    this.codesService.getAcademicYears().subscribe((res) => {
-      this.academicYears.set(res.data);
-      if (res.fromFallback) this.error.set(true);
-    });
-  }
-
-  private loadLessons() {
-    this.codesService.getLessons().subscribe((res) => {
-      this.lessons.set(res.data);
-      if (res.fromFallback) this.error.set(true);
-    });
+    this.showSuccess.set(false);
   }
 }
