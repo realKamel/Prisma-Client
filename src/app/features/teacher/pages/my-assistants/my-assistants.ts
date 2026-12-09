@@ -1,52 +1,96 @@
-import { Component, ElementRef, inject, OnInit, signal, viewChild } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { CdkTrapFocus } from '@angular/cdk/a11y';
+import { Component, HostListener, OnInit, inject, signal } from '@angular/core';
+import {
+  AbstractControl,
+  FormBuilder,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
+import {
+  bootstrapCheckLg,
+  bootstrapExclamationCircle,
+  bootstrapExclamationTriangle,
+  bootstrapEye,
+  bootstrapEyeSlash,
+  bootstrapInbox,
+  bootstrapPencilSquare,
+  bootstrapPeople,
+  bootstrapPersonPlus,
+  bootstrapPlusLg,
+} from '@ng-icons/bootstrap-icons';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideCheck, lucidePlus, lucideUserPlus } from '@ng-icons/lucide';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { NgmMotionDirective } from '@scripttype/ng-motion';
 import { toast } from 'ngx-sonner';
 
 import { AppValidators } from '../../../../shared/validators/phone-number-validator';
 import { applyServerErrors, serverErrorOf } from '../../../../shared/validators/server-errors';
 import {
-  AssistantPermissions,
   CreateAssistantCommand,
   CreateOrUpdateAssistantCommandResponse,
   PolicyEnum,
   UpdateAssistantCommand,
 } from './assistants.model';
-import { AssistantCardComponent } from './components/assistant-card/assistant-card';
+import { ASSISTANT_PERMISSIONS, AssistantCardComponent } from './components/assistant-card/assistant-card';
 import { AssistantsStore } from './stores/my-assistants.store';
+
+const K = 'TEACHER.ASSISTANTS';
+const ERR = `${K}.ERRORS`;
+const VISIBLE_POLICIES: PolicyEnum[] = ASSISTANT_PERMISSIONS.map((p) => p.key);
 
 @Component({
   selector: 'app-my-assistants',
-  imports: [NgIcon, AssistantCardComponent, ReactiveFormsModule, NgmMotionDirective],
+  imports: [
+    ReactiveFormsModule,
+    NgmMotionDirective,
+    CdkTrapFocus,
+    AssistantCardComponent,
+    TranslatePipe,
+    NgIcon,
+  ],
   templateUrl: './my-assistants.html',
   styleUrl: './my-assistants.css',
-  viewProviders: provideIcons({ lucidePlus, lucideCheck, lucideUserPlus }),
+  viewProviders: [
+    provideIcons({
+      bootstrapCheckLg,
+      bootstrapExclamationCircle,
+      bootstrapExclamationTriangle,
+      bootstrapEye,
+      bootstrapEyeSlash,
+      bootstrapInbox,
+      bootstrapPencilSquare,
+      bootstrapPeople,
+      bootstrapPersonPlus,
+      bootstrapPlusLg,
+    }),
+  ],
 })
 export class MyAssistantsPageComponent implements OnInit {
   protected readonly store = inject(AssistantsStore);
   private readonly fb = inject(FormBuilder);
+  private readonly translate = inject(TranslateService);
 
   protected readonly assistants = this.store.assistants;
   protected readonly isLoading = this.store.isLoading;
+  protected readonly loadError = this.store.error;
   protected readonly isSubmitting = this.store.isSubmitting;
   protected readonly isUpdating = this.store.isUpdating;
   protected readonly updatingAssistantId = this.store.updatingAssistantId;
   protected readonly updatingPolicy = this.store.updatingPolicy;
-  protected readonly error = this.store.error;
 
-  protected readonly isAddFormOpen = signal(false);
+  protected readonly permissions = ASSISTANT_PERMISSIONS;
+  protected readonly skeletonCards = [1, 2];
+  protected readonly skeletonRows = [1, 2, 3, 4];
+
+  protected readonly formOpen = signal(false);
+  protected readonly editTarget = signal<CreateOrUpdateAssistantCommandResponse | null>(null);
+  protected readonly pendingDelete = signal<CreateOrUpdateAssistantCommandResponse | null>(null);
+  protected readonly submitted = signal(false);
   protected readonly showPassword = signal(false);
   protected readonly showConfirmPassword = signal(false);
-  /** General error surfaced when the API returned errors with no matching field. */
+  /** General error shown when the API returned errors with no matching field. */
   protected readonly formError = signal<string | null>(null);
-
-  protected readonly pendingDeleteAssistant = signal<CreateOrUpdateAssistantCommandResponse | null>(
-    null,
-  );
-
-  protected readonly editTarget = signal<CreateOrUpdateAssistantCommandResponse | null>(null);
 
   protected readonly form: FormGroup = this.fb.group(
     {
@@ -54,226 +98,244 @@ export class MyAssistantsPageComponent implements OnInit {
       secondName: ['', [AppValidators.nameValidator]],
       phone: ['', [AppValidators.e164PhoneNumber]],
       email: ['', [Validators.required, Validators.email]],
-      password: ['', [AppValidators.optionalPasswordValidator]],
-      confirmPassword: ['', AppValidators.optionalPasswordValidator],
-      permissions: this.fb.group({
-        CanEvaluateStudents: [false],
-        CanManageContent: [false],
-        CanViewReports: [false],
-        CanManageAssessments: [false],
-        CanManageEnrollments: [false],
-      }),
+      password: ['', [Validators.required, AppValidators.optionalPasswordValidator]],
+      confirmPassword: ['', [Validators.required]],
+      permissions: this.fb.group(
+        Object.fromEntries(ASSISTANT_PERMISSIONS.map((p) => [p.key, [false]])),
+      ),
     },
     { validators: [AppValidators.passwordMatchValidator] },
   );
-
-  /** Stable reference to the form controls, used by the template. */
-  protected readonly f = this.form.controls;
-
-  /** Template helper: reads the API validation message set on a control. */
-  protected readonly serverErrorOf = serverErrorOf;
-
-  protected readonly removeModal = viewChild<ElementRef<HTMLDialogElement>>('removeModal');
 
   public ngOnInit() {
     void this.store.loadAssistants();
   }
 
-  protected async togglePermission(id: string, permKey: keyof AssistantPermissions): Promise<void> {
+  protected retry() {
+    void this.store.loadAssistants();
+  }
+
+  // ── Form open / close ──────────────────────────────────────────────────────
+
+  protected openAdd() {
+    this.applyMode(false);
+    this.resetForm();
+    this.editTarget.set(null);
+    this.formOpen.set(true);
+  }
+
+  protected openEdit(assistant: CreateOrUpdateAssistantCommandResponse) {
+    this.applyMode(true);
+    this.resetForm(assistant);
+    this.editTarget.set(assistant);
+    this.formOpen.set(true);
+  }
+
+  protected closeForm() {
+    if (this.isSubmitting()) return;
+    this.dismissForm();
+  }
+
+  private dismissForm() {
+    this.formOpen.set(false);
+    this.editTarget.set(null);
+  }
+
+  // Password is required when adding, optional when editing.
+  private applyMode(isEdit: boolean) {
+    const pw = this.form.get('password')!;
+    const cpw = this.form.get('confirmPassword')!;
+    pw.setValidators(
+      isEdit
+        ? [AppValidators.optionalPasswordValidator]
+        : [Validators.required, AppValidators.optionalPasswordValidator],
+    );
+    cpw.setValidators(isEdit ? [] : [Validators.required]);
+    pw.updateValueAndValidity({ emitEvent: false });
+    cpw.updateValueAndValidity({ emitEvent: false });
+  }
+
+  private resetForm(assistant?: CreateOrUpdateAssistantCommandResponse) {
+    const policies = new Set<string>(assistant?.policies ?? []);
+    this.form.reset({
+      firstName: assistant?.firstName ?? '',
+      secondName: assistant?.secondName ?? '',
+      phone: assistant?.phoneNumber ?? '',
+      email: assistant?.email ?? '',
+      password: '',
+      confirmPassword: '',
+      permissions: Object.fromEntries(ASSISTANT_PERMISSIONS.map((p) => [p.key, policies.has(p.key)])),
+    });
+    this.submitted.set(false);
+    this.formError.set(null);
+    this.showPassword.set(false);
+    this.showConfirmPassword.set(false);
+  }
+
+  @HostListener('document:keydown.escape')
+  protected onEscape() {
+    if (this.pendingDelete()) this.closeDelete();
+    else if (this.formOpen()) this.closeForm();
+  }
+
+  // ── Submit ─────────────────────────────────────────────────────────────────
+
+  protected async submit() {
+    if (this.isSubmitting()) return;
+    this.submitted.set(true);
+
+    if (this.form.invalid || this.confirmMissing()) {
+      this.form.markAllAsTouched();
+      toast.error(this.translate.instant(`${K}.TOAST.FIX_ERRORS`));
+      return;
+    }
+
+    const v = this.form.getRawValue();
+    const checked = ASSISTANT_PERMISSIONS.filter((p) => v.permissions[p.key]).map((p) => p.key);
+    const base = {
+      firstName: (v.firstName ?? '').trim(),
+      secondName: (v.secondName ?? '').trim(),
+      email: (v.email ?? '').trim(),
+      phoneNumber: v.phone,
+    };
+
+    const target = this.editTarget();
+    let ok: boolean;
+
+    if (target) {
+      // Policies the form doesn't show are kept as they are, so editing never revokes them.
+      const hidden = ((target.policies ?? []) as PolicyEnum[]).filter(
+        (p) => !VISIBLE_POLICIES.includes(p),
+      );
+      const command: UpdateAssistantCommand = {
+        ...base,
+        password: v.password?.trim() ? v.password : undefined,
+        policies: [...checked, ...hidden],
+      };
+      ok = await this.store.updateAssistant(target.id, command);
+    } else {
+      const command: CreateAssistantCommand = { ...base, password: v.password, policies: checked };
+      ok = await this.store.addAssistant(command);
+    }
+
+    if (ok) {
+      this.dismissForm();
+      toast.success(this.translate.instant(target ? `${K}.TOAST.UPDATED` : `${K}.TOAST.ADDED`));
+    } else {
+      this.applyServerErrors();
+      toast.error(this.translate.instant(`${K}.TOAST.SAVE_FAILED`));
+    }
+  }
+
+  /**
+   * Maps the API's ProblemDetails field errors onto the form controls so they render
+   * inline under each field. Errors with no matching control become a general banner.
+   */
+  private applyServerErrors() {
+    const problem = this.store.lastProblem();
+    const unmapped = applyServerErrors(this.form, problem);
+    if (unmapped.length) {
+      this.formError.set(problem?.detail ?? problem?.title ?? null);
+    } else if (!problem) {
+      // No field errors and no ProblemDetails: a network or unexpected failure.
+      this.formError.set(this.store.error() || this.translate.instant(`${K}.TOAST.SAVE_FAILED`));
+    } else {
+      this.formError.set(null);
+    }
+  }
+
+  // ── Permissions toggle ─────────────────────────────────────────────────────
+
+  protected async togglePermission(id: string, key: PolicyEnum) {
     const assistant = this.assistants().find((a) => a.id === id);
     if (!assistant) return;
 
     const current = new Set<string>(assistant.policies ?? []);
-    if (current.has(permKey)) {
-      current.delete(permKey);
+    if (current.has(key)) current.delete(key);
+    else current.add(key);
+
+    const ok: unknown = await this.store.updatePolicies(id, [...current] as PolicyEnum[], key);
+    if (ok === false) toast.error(this.translate.instant(`${K}.TOAST.PERMISSIONS_FAILED`));
+    else toast.success(this.translate.instant(`${K}.TOAST.PERMISSIONS_UPDATED`));
+  }
+
+  // ── Delete ─────────────────────────────────────────────────────────────────
+
+  protected requestDelete(assistant: CreateOrUpdateAssistantCommandResponse) {
+    this.pendingDelete.set(assistant);
+  }
+
+  protected closeDelete() {
+    if (this.isSubmitting()) return;
+    this.pendingDelete.set(null);
+  }
+
+  protected async confirmDelete() {
+    const target = this.pendingDelete();
+    if (!target || this.isSubmitting()) return;
+
+    const ok = await this.store.deleteAssistant(target.id);
+    if (ok) {
+      this.pendingDelete.set(null);
+      toast.success(this.translate.instant(`${K}.TOAST.DELETED`));
     } else {
-      current.add(permKey);
-    }
-
-    await this.store.updatePolicies(id, [...current] as PolicyEnum[], permKey as PolicyEnum);
-    toast.success('الصلاحيات اتعدلت');
-  }
-  openAddForm(): void {
-    this.editTarget.set(null);
-    this.isAddFormOpen.set(true);
-  }
-
-  closeAddForm(): void {
-    this.isAddFormOpen.set(false);
-    this.resetForm();
-  }
-
-  resetForm(): void {
-    this.form.reset({
-      firstName: '',
-      secondName: '',
-      phone: '',
-      password: '',
-      confirmPassword: '',
-      email: '',
-      permissions: {
-        CanEvaluateStudents: false,
-        CanManageContent: false,
-        CanViewReports: false,
-        CanManageAssessments: false,
-        CanManageEnrollments: false,
-      },
-    });
-    this.formError.set(null);
-    this.showPassword.set(false);
-    this.showConfirmPassword.set(false);
-  }
-
-  public async submitForm(): Promise<void> {
-    const data = this.form.getRawValue();
-
-    // Map permissions object → PolicyEnum[]
-    const policies = (Object.keys(data.permissions) as (keyof AssistantPermissions)[])
-      .filter((key) => data.permissions[key])
-      .map((key) => key as PolicyEnum);
-
-    const command: CreateAssistantCommand = {
-      firstName: data.firstName,
-      secondName: data.secondName,
-      email: data.email,
-      password: data.password,
-      phoneNumber: data.phone,
-      policies,
-    };
-
-    const success = await this.store.addAssistant(command);
-    if (success) {
-      this.closeAddForm();
-      toast.success('تم الإضافة بنجاح');
-    } else {
-      this.applyServerErrors();
+      toast.error(this.translate.instant(`${K}.TOAST.DELETE_FAILED`));
     }
   }
 
-  openEditForm(assistant: CreateOrUpdateAssistantCommandResponse): void {
-    const policies = new Set<string>(assistant.policies ?? []);
-    this.form.reset({
-      firstName: assistant.firstName ?? '',
-      secondName: assistant.secondName ?? '',
-      phone: assistant.phoneNumber ?? '',
-      email: assistant.email ?? '',
-      password: '',
-      confirmPassword: '',
-      permissions: {
-        CanEvaluateStudents: policies.has(PolicyEnum.CanEvaluateStudents),
-        CanManageContent: policies.has(PolicyEnum.CanManageContent),
-        CanViewReports: policies.has(PolicyEnum.CanViewReports),
-        CanManageAssessments: policies.has(PolicyEnum.CanManageAssessments),
-        CanManageEnrollments: policies.has(PolicyEnum.CanManageEnrollments),
-      },
-    });
-    this.formError.set(null);
-    this.showPassword.set(false);
-    this.showConfirmPassword.set(false);
-    this.isAddFormOpen.set(false);
-    this.editTarget.set(assistant);
+  protected displayName(a: CreateOrUpdateAssistantCommandResponse | null): string {
+    return `${a?.firstName ?? ''} ${a?.secondName ?? ''}`.trim();
   }
 
-  closeEditForm(): void {
-    this.editTarget.set(null);
-    this.resetForm();
-  }
+  // ── Error display ──────────────────────────────────────────────────────────
 
-  async submitEditForm(): Promise<void> {
-    const target = this.editTarget();
-    if (!target) return;
+  protected errorOf(name: string): string | null {
+    const ctrl = this.form.get(name);
+    if (!ctrl) return null;
 
-    const data = this.form.getRawValue();
-
-    const policies = (Object.keys(data.permissions) as (keyof AssistantPermissions)[])
-      .filter((key) => data.permissions[key])
-      .map((key) => key as PolicyEnum);
-
-    const command: UpdateAssistantCommand = {
-      firstName: data.firstName,
-      secondName: data.secondName,
-      email: data.email,
-      phoneNumber: data.phone,
-      password: data.password?.trim() ? data.password : undefined,
-      policies,
-    };
-
-    const success = await this.store.updateAssistant(target.id, command);
-    if (success) {
-      this.closeEditForm();
-      toast.success('تم تحديث بيانات المساعد');
-    } else {
-      this.applyServerErrors();
-    }
-  }
-
-  /**
-   * Maps the API's ProblemDetails field errors onto the form controls so they
-   * render inline under each field (via serverErrorOf / fieldError). Errors with
-   * no matching control are surfaced as a general banner.
-   */
-  private applyServerErrors(): void {
-    const problem = this.store.lastProblem();
-    const unmapped = applyServerErrors(this.form, problem);
-    this.formError.set(unmapped.length ? (problem?.detail ?? problem?.title ?? null) : null);
-  }
-
-  /**
-   * Returns the inline error message for a field: the server message first
-   * (from ProblemDetails), otherwise the first client-side validation error.
-   */
-  protected fieldError(field: string): string | null {
-    const server = serverErrorOf(this.form.get(field));
+    const server = serverErrorOf(ctrl);
     if (server) return server;
 
-    const control = this.form.get(field);
-    if (!control || !control.touched) return null;
-    const errors = control.errors;
-    if (!errors) return null;
-
-    if (errors['required']) return 'هذا الحقل مطلوب';
-    if (errors['email']) return 'أدخل بريداً إلكترونياً صحيحاً';
-    if (errors['invalidName']) return 'الاسم يجب أن يحتوي على حروف فقط';
-    if (errors['strongPassword']) return 'أدخل رقم موبايل مصري صحيح';
-    if (
-      errors['minlength'] ||
-      errors['missingUppercase'] ||
-      errors['missingLowercase'] ||
-      errors['missingDigit'] ||
-      errors['missingSpecial']
-    ) {
-      return 'كلمة المرور ضعيفة (8+ أحرف، حروف كبيرة وصغيرة، رقم، رمز)';
-    }
-    return null;
-  }
-  getAvatarColor(index: number): { bg: string; text: string } {
-    const colors = [
-      { bg: 'bg-primary', text: 'text-white' },
-      { bg: 'bg-mint', text: 'text-slate-900' },
-      { bg: 'bg-star', text: 'text-slate-900' },
-      { bg: 'bg-coral', text: 'text-white' },
-    ];
-    return colors[index % colors.length];
+    if (!(ctrl.touched || this.submitted())) return null;
+    const key = this.clientErrorKey(name, ctrl);
+    return key ? this.translate.instant(key) : null;
   }
 
-  requestDelete(assistant: CreateOrUpdateAssistantCommandResponse): void {
-    this.pendingDeleteAssistant.set(assistant);
-    this.removeModal()?.nativeElement.showModal();
+  protected borderClass(name: string): string {
+    const ctrl = this.form.get(name);
+    if (!ctrl || !(ctrl.touched || this.submitted())) return 'border-border';
+    if (this.errorOf(name)) return 'border-coral';
+    return ctrl.value ? 'border-mint' : 'border-border';
   }
 
-  closeDeleteModal(): void {
-    this.removeModal()?.nativeElement.close();
-    this.pendingDeleteAssistant.set(null);
+  private confirmMissing(): boolean {
+    const v = this.form.getRawValue();
+    return !!v.password?.trim() && !v.confirmPassword;
   }
 
-  async confirmDelete(): Promise<void> {
-    const target = this.pendingDeleteAssistant();
-    if (!target) return;
-
-    const success = await this.store.deleteAssistant(target.id);
-    if (success) {
-      this.closeDeleteModal();
-      toast.success('تم الحذف');
+  private clientErrorKey(name: string, ctrl: AbstractControl): string | null {
+    const errors = ctrl.errors;
+    switch (name) {
+      case 'firstName':
+      case 'secondName':
+        if (errors?.['required']) return `${ERR}.NAME_REQUIRED`;
+        return ctrl.invalid ? `${ERR}.NAME_INVALID` : null;
+      case 'phone':
+        return ctrl.invalid ? `${ERR}.PHONE` : null;
+      case 'email':
+        if (errors?.['required']) return `${ERR}.EMAIL_REQUIRED`;
+        return ctrl.invalid ? `${ERR}.EMAIL_INVALID` : null;
+      case 'password':
+        if (errors?.['required']) return `${ERR}.PASSWORD_REQUIRED`;
+        return ctrl.invalid ? `${ERR}.PASSWORD_WEAK` : null;
+      case 'confirmPassword': {
+        const pw = this.form.get('password')?.value ?? '';
+        const cpw = ctrl.value ?? '';
+        if (!cpw) return pw || !this.editTarget() ? `${ERR}.CONFIRM_REQUIRED` : null;
+        return this.form.errors?.['passwordMismatch'] ? `${ERR}.MISMATCH` : null;
+      }
+      default:
+        return null;
     }
   }
 }

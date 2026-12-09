@@ -1,18 +1,43 @@
 import { Component, computed, input, output } from '@angular/core';
+import {
+  bootstrapEnvelope,
+  bootstrapPencilSquare,
+  bootstrapTelephone,
+  bootstrapTrash,
+} from '@ng-icons/bootstrap-icons';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { CreateOrUpdateAssistantCommandResponse, PolicyEnum } from '../../assistants.model';
 
-interface PolicyDisplay {
+export interface AssistantPermission {
   key: PolicyEnum;
-  title: string;
+  labelKey: string;
 }
+
+/** The permissions shown on the card and in the form. */
+export const ASSISTANT_PERMISSIONS: AssistantPermission[] = [
+  { key: PolicyEnum.CanManageContent, labelKey: 'TEACHER.ASSISTANTS.PERMISSIONS.MANAGE_CONTENT' },
+  {
+    key: PolicyEnum.CanEvaluateStudents,
+    labelKey: 'TEACHER.ASSISTANTS.PERMISSIONS.EVALUATE_STUDENTS',
+  },
+  {
+    key: PolicyEnum.CanManageEnrollments,
+    labelKey: 'TEACHER.ASSISTANTS.PERMISSIONS.MANAGE_ENROLLMENTS',
+  },
+  { key: PolicyEnum.CanViewReports, labelKey: 'TEACHER.ASSISTANTS.PERMISSIONS.VIEW_REPORTS' },
+];
 
 @Component({
   selector: 'app-assistant-card',
+  imports: [NgIcon, TranslatePipe],
   templateUrl: './assistant-card.html',
+  viewProviders: [
+    provideIcons({ bootstrapEnvelope, bootstrapPencilSquare, bootstrapTelephone, bootstrapTrash }),
+  ],
 })
 export class AssistantCardComponent {
   public readonly assistantInfo = input.required<CreateOrUpdateAssistantCommandResponse>();
-  public readonly theme = input<{ bg: string; text: string }>();
   public readonly isUpdating = input(false);
   public readonly updatingPolicy = input<PolicyEnum | null>(null);
 
@@ -20,23 +45,18 @@ export class AssistantCardComponent {
   public readonly editRequest = output<void>();
   public readonly togglePermission = output<PolicyEnum>();
 
-  protected readonly fullName = computed(
-    () => `${this.assistantInfo().firstName} ${this.assistantInfo()?.secondName ?? ''}`,
-  );
+  protected readonly permissions = ASSISTANT_PERMISSIONS;
 
-  protected readonly initials = computed(() => {
-    const f = this.assistantInfo().firstName?.[0] ?? '';
-    const s = this.assistantInfo().secondName?.[0] ?? '';
-    return (f + s).toUpperCase();
+  protected readonly fullName = computed(() => {
+    const a = this.assistantInfo();
+    return `${a.firstName ?? ''} ${a.secondName ?? ''}`.trim();
   });
 
-  protected readonly permissionList: PolicyDisplay[] = [
-    { key: PolicyEnum.CanManageContent, title: 'إدارة محتوي الدروس' },
-    { key: PolicyEnum.CanManageAssessments, title: 'إدارة الاختبارات' },
-    { key: PolicyEnum.CanEvaluateStudents, title: 'التصحيح والتقييم' },
-    { key: PolicyEnum.CanManageEnrollments, title: 'إدارة الطلاب' },
-    { key: PolicyEnum.CanViewReports, title: 'ادارة التقارير' },
-  ];
+  protected readonly initials = computed(() => {
+    const a = this.assistantInfo();
+    const letters = `${a.firstName?.[0] ?? ''}${a.secondName?.[0] ?? ''}`.toUpperCase();
+    return letters || '?';
+  });
 
   protected hasPermission(key: PolicyEnum): boolean {
     return this.assistantInfo().policies?.includes(key) ?? false;
@@ -44,16 +64,5 @@ export class AssistantCardComponent {
 
   protected isPolicyUpdating(key: PolicyEnum): boolean {
     return this.isUpdating() && this.updatingPolicy() === key;
-  }
-  protected onToggle(key: PolicyEnum): void {
-    this.togglePermission.emit(key);
-  }
-
-  protected onDelete(): void {
-    this.deleteRequest.emit();
-  }
-
-  protected onEdit(): void {
-    this.editRequest.emit();
   }
 }
