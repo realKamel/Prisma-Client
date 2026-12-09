@@ -1,14 +1,20 @@
-<div class="bg-surface border border-border rounded-20 p-6 flex flex-col min-h-95">
+<section
+  class="bg-surface border-border rounded-card min-w-0 border p-6 shadow-sm md:p-8"
+  ngmMotion
+  [initial]="{ opacity: 0, y: 16 }"
+  [animate]="{ opacity: 1, y: 0 }"
+  [transition]="{ type: 'spring', stiffness: 280, damping: 26, delay: 0.15 }"
+>
   <div class="mb-5">
-    <div class="text-base font-bold text-ink">الإيرادات الشهرية</div>
-    <div class="text-xs text-muted mt-1">إجمالي إيراداتك بعد خصم رسوم المنصة</div>
+    <h2 class="text-ink text-lg font-black">{{ 'TEACHER.FINANCES.CHART.TITLE' | translate }}</h2>
+    <p class="text-muted mt-1 text-xs">{{ 'TEACHER.FINANCES.CHART.SUBTITLE' | translate }}</p>
   </div>
 
-  @if (loading()) {
-    <div class="flex-1 flex items-center justify-center">
-      <span class="text-xs text-muted animate-pulse">جارٍ تحميل البيانات...</span>
-    </div>
-  } @else {
+  <div
+    role="img"
+    [attr.aria-label]="'TEACHER.FINANCES.CHART.ARIA' | translate"
+    class="min-h-60"
+  >
     @defer (on viewport) {
       <apx-chart
         [series]="chartOptions().series"
@@ -17,31 +23,25 @@
         [yaxis]="chartOptions().yaxis"
         [dataLabels]="chartOptions().dataLabels"
         [grid]="chartOptions().grid"
-        [fill]="chartOptions().fill"
         [stroke]="chartOptions().stroke"
         [tooltip]="chartOptions().tooltip"
         [plotOptions]="chartOptions().plotOptions"
         [states]="chartOptions().states"
+        [legend]="chartOptions().legend"
+        [responsive]="chartOptions().responsive"
         [colors]="chartOptions().colors"
       />
     } @placeholder {
       <div
-        class="h-87.5 w-full bg-slate-100 animate-pulse rounded-xl flex flex-col justify-between p-6"
+        class="flex h-60 animate-pulse items-end gap-3"
+        aria-hidden="true"
       >
-        <!-- Simulated Chart Header Bars -->
-        <div class="flex justify-between items-center w-full">
-          <div class="h-4 w-32 bg-slate-200 rounded-md"></div>
-          <div class="h-4 w-20 bg-slate-200 rounded-md"></div>
-        </div>
-        <!-- Simulated Chart Bars Grid -->
-        <div class="flex items-end justify-between h-55 pt-4 gap-4">
-          <div class="h-[40%] w-full bg-slate-200 rounded-t-md"></div>
-          <div class="h-[75%] w-full bg-slate-200 rounded-t-md"></div>
-          <div class="h-[55%] w-full bg-slate-200 rounded-t-md"></div>
-          <div class="h-[90%] w-full bg-slate-200 rounded-t-md"></div>
-          <div class="h-[30%] w-full bg-slate-200 rounded-t-md"></div>
-        </div>
+        <div class="bg-surface-subtle h-[40%] flex-1 rounded-t-md"></div>
+        <div class="bg-surface-subtle h-[75%] flex-1 rounded-t-md"></div>
+        <div class="bg-surface-subtle h-[55%] flex-1 rounded-t-md"></div>
+        <div class="bg-surface-subtle h-[90%] flex-1 rounded-t-md"></div>
+        <div class="bg-surface-subtle h-[30%] flex-1 rounded-t-md"></div>
       </div>
     }
-  }
-</div>
+  </div>
+</section>

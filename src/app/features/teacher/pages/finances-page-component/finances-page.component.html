@@ -1,38 +1,172 @@
-<main
-  class="mx-auto flex max-w-7xl flex-col gap-6 p-4 pt-20 md:p-6 lg:p-8"
-  ngmMotion
-  [initial]="{ opacity: 0, y: 16 }"
-  [animate]="{ opacity: 1, y: 0 }"
-  [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
->
-  <app-finances-header
+<main class="text-ink mx-auto flex max-w-7xl flex-col gap-6 p-4 pt-20 md:p-6 lg:p-8">
+  <!-- Header -->
+  <header
+    class="border-border from-primary/10 via-surface to-surface rounded-card relative flex items-center gap-4 overflow-hidden border bg-linear-to-br p-4 shadow-sm md:p-6"
     ngmMotion
     [initial]="{ opacity: 0, y: -8 }"
     [animate]="{ opacity: 1, y: 0 }"
-    [transition]="{ type: 'spring', stiffness: 280, damping: 26, delay: 0.05 }"
-  />
-  <app-finances-summary
-    [summary]="summary()"
-    [loading]="loading()"
-    ngmMotion
-    [initial]="{ opacity: 0, y: 16 }"
-    [animate]="{ opacity: 1, y: 0 }"
-    [transition]="{ type: 'spring', stiffness: 280, damping: 26, delay: 0.1 }"
-  />
-  <app-finances-chart
-    [data]="monthlyRevenue()"
-    [loading]="loading()"
-    ngmMotion
-    [initial]="{ opacity: 0, y: 16 }"
-    [animate]="{ opacity: 1, y: 0 }"
-    [transition]="{ type: 'spring', stiffness: 280, damping: 26, delay: 0.18 }"
-  />
-  <app-finances-transactions
-    [transactions]="transactions()"
-    [loading]="loading()"
-    ngmMotion
-    [initial]="{ opacity: 0, y: 16 }"
-    [animate]="{ opacity: 1, y: 0 }"
-    [transition]="{ type: 'spring', stiffness: 280, damping: 26, delay: 0.26 }"
-  />
+    [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
+  >
+    <div
+      class="bg-primary flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-xl text-white shadow-[0_6px_18px_rgba(var(--color-primary-rgb),0.30)] md:h-14 md:w-14 md:text-2xl"
+      ngmMotion
+      [initial]="{ opacity: 0, scale: 0.4, rotate: -20 }"
+      [animate]="{ opacity: 1, scale: 1, rotate: 0 }"
+      [transition]="{ type: 'spring', stiffness: 260, damping: 16, delay: 0.1 }"
+    >
+      <ng-icon name="bootstrapCashStack" />
+    </div>
+    <div class="min-w-0 flex-1">
+      <h1 class="text-ink mb-1 text-xl font-extrabold md:text-3xl">
+        {{ 'TEACHER.FINANCES.HEADER.TITLE' | translate }}
+      </h1>
+      <p class="text-muted text-xs md:text-sm">
+        {{ 'TEACHER.FINANCES.HEADER.SUBTITLE' | translate }}
+      </p>
+    </div>
+  </header>
+
+  @if (loading()) {
+    <!-- Skeleton -->
+    <div
+      role="status"
+      aria-busy="true"
+      class="flex animate-pulse flex-col gap-6"
+    >
+      <span class="sr-only">{{ 'TEACHER.FINANCES.LOADING.LABEL' | translate }}</span>
+
+      <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        @for (n of skeletonTiles; track n) {
+          <div class="bg-surface border-border rounded-card h-32 border shadow-sm"></div>
+        }
+      </div>
+
+      <div class="bg-surface border-border rounded-card border p-6 shadow-sm md:p-8">
+        <div class="bg-surface-subtle mb-2 h-5 w-40 rounded"></div>
+        <div class="bg-surface-subtle mb-5 h-3 w-56 max-w-full rounded"></div>
+        <div class="flex h-56 items-end gap-3">
+          <div class="bg-surface-subtle h-[40%] flex-1 rounded-t-md"></div>
+          <div class="bg-surface-subtle h-[75%] flex-1 rounded-t-md"></div>
+          <div class="bg-surface-subtle h-[55%] flex-1 rounded-t-md"></div>
+          <div class="bg-surface-subtle h-[90%] flex-1 rounded-t-md"></div>
+          <div class="bg-surface-subtle h-[30%] flex-1 rounded-t-md"></div>
+        </div>
+      </div>
+
+      <div class="bg-surface border-border rounded-card border p-6 shadow-sm md:p-8">
+        <div class="bg-surface-subtle mb-5 h-5 w-40 rounded"></div>
+        <div class="flex flex-col gap-3">
+          @for (n of skeletonRows; track n) {
+            <div class="bg-surface-subtle h-32 rounded-2xl xl:h-14"></div>
+          }
+        </div>
+      </div>
+    </div>
+  } @else if (failed()) {
+    <!-- Failed -->
+    <div
+      role="alert"
+      class="bg-surface border-coral rounded-card border p-6 text-center shadow-sm md:p-8"
+      ngmMotion
+      [initial]="{ opacity: 0, scale: 0.95 }"
+      [animate]="{ opacity: 1, scale: 1 }"
+      [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
+    >
+      <div
+        class="bg-surface-subtle text-coral rounded-20 mx-auto mb-4 flex h-16 w-16 items-center justify-center"
+        ngmMotion
+        [initial]="{ opacity: 0, scale: 0.4, rotate: -15 }"
+        [animate]="{ opacity: 1, scale: 1, rotate: 0 }"
+        [transition]="{ type: 'spring', stiffness: 260, damping: 16, delay: 0.1 }"
+      >
+        <ng-icon
+          name="bootstrapExclamationTriangle"
+          class="text-3xl"
+        />
+      </div>
+      <h2 class="text-ink text-lg font-black">{{ 'TEACHER.FINANCES.ERROR.TITLE' | translate }}</h2>
+      <p class="text-muted mt-1 mb-5 text-sm">{{ 'TEACHER.FINANCES.ERROR.MESSAGE' | translate }}</p>
+      <button
+        type="button"
+        class="fp-btn w-auto! px-6 py-2"
+        (click)="retry()"
+      >
+        {{ 'TEACHER.FINANCES.ERROR.RETRY' | translate }}
+      </button>
+    </div>
+  } @else if (summary(); as s) {
+    <app-finances-summary [summary]="s" />
+
+    @if (hasRevenue()) {
+      <app-finances-chart [data]="monthlyRevenue()" />
+    } @else {
+      <!-- Chart empty -->
+      <div
+        class="bg-surface border-border rounded-card border p-6 text-center shadow-sm md:p-8"
+        ngmMotion
+        [initial]="{ opacity: 0, scale: 0.95 }"
+        [animate]="{ opacity: 1, scale: 1 }"
+        [transition]="{ type: 'spring', stiffness: 280, damping: 26, delay: 0.1 }"
+      >
+        <div
+          class="bg-surface-subtle text-muted rounded-20 mx-auto mb-4 flex h-16 w-16 items-center justify-center"
+          ngmMotion
+          [initial]="{ opacity: 0, scale: 0.4, rotate: -15 }"
+          [animate]="{ opacity: 1, scale: 1, rotate: 0 }"
+          [transition]="{ type: 'spring', stiffness: 260, damping: 16, delay: 0.2 }"
+        >
+          <ng-icon
+            name="bootstrapInbox"
+            class="text-3xl"
+          />
+        </div>
+        <h2 class="text-ink text-lg font-black">
+          {{ 'TEACHER.FINANCES.CHART.EMPTY.TITLE' | translate }}
+        </h2>
+        <p class="text-muted mt-1 text-sm">
+          {{ 'TEACHER.FINANCES.CHART.EMPTY.MESSAGE' | translate }}
+        </p>
+      </div>
+    }
+
+    @if (transactions(); as t) {
+      @if (t.totalCount > 0) {
+        <app-finances-transactions
+          [page]="t"
+          [loading]="pageLoading()"
+          [failed]="pageFailed()"
+          (pageChange)="changePage($event)"
+          (retry)="retryPage()"
+        />
+      } @else {
+        <!-- Transactions empty -->
+        <div
+          class="bg-surface border-border rounded-card border p-6 text-center shadow-sm md:p-8"
+          ngmMotion
+          [initial]="{ opacity: 0, scale: 0.95 }"
+          [animate]="{ opacity: 1, scale: 1 }"
+          [transition]="{ type: 'spring', stiffness: 280, damping: 26, delay: 0.15 }"
+        >
+          <div
+            class="bg-surface-subtle text-muted rounded-20 mx-auto mb-4 flex h-16 w-16 items-center justify-center"
+            ngmMotion
+            [initial]="{ opacity: 0, scale: 0.4, rotate: -15 }"
+            [animate]="{ opacity: 1, scale: 1, rotate: 0 }"
+            [transition]="{ type: 'spring', stiffness: 260, damping: 16, delay: 0.25 }"
+          >
+            <ng-icon
+              name="bootstrapInbox"
+              class="text-3xl"
+            />
+          </div>
+          <h2 class="text-ink text-lg font-black">
+            {{ 'TEACHER.FINANCES.TRANSACTIONS.EMPTY.TITLE' | translate }}
+          </h2>
+          <p class="text-muted mt-1 text-sm">
+            {{ 'TEACHER.FINANCES.TRANSACTIONS.EMPTY.MESSAGE' | translate }}
+          </p>
+        </div>
+      }
+    }
+  }
 </main>

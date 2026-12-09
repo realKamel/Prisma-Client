@@ -13,99 +13,48 @@
     ></app-search-input>
 
     <!-- Sort -->
-    <button
-      type="button"
-      [cdkMenuTriggerFor]="sortMenu"
-      (cdkMenuOpened)="sortOpen.set(true)"
-      (cdkMenuClosed)="sortOpen.set(false)"
-      [attr.aria-label]="'TEACHER_LESSONS_PAGE.LESSONS_TOOLBAR.SORT_ARIA_LABEL' | translate: { value: (currentSortLabelKey() | translate) }"
-      class="text-ink bg-surface-subtle border-border hover:border-primary-light flex h-10.5 cursor-pointer items-center gap-2 rounded-3xl border-[1.5px] px-4 text-xs whitespace-nowrap transition-colors duration-200"
-      style="font-family: var(--font)"
-    >
-      <span class="text-muted">{{ 'TEACHER_LESSONS_PAGE.LESSONS_TOOLBAR.SORT_LABEL' | translate }}</span>
-      <span class="font-bold">{{ currentSortLabelKey() | translate }}</span>
-      <ng-icon
-        name="bootstrapChevronDown"
-        class="text-ink-subtle flex items-center text-xs transition-transform duration-150"
-        [class.rotate-180]="sortOpen()"
-      ></ng-icon>
-    </button>
-
-    <ng-template #sortMenu>
-      <div
-        cdkMenu
-        class="bg-surface border-border flex min-w-48 flex-col gap-0.5 rounded-xl border p-1 shadow-lg"
+    <div class="flex min-w-0 flex-1 items-center gap-2 sm:flex-none">
+      <label
+        for="lessons-sort"
+        class="text-muted text-xs whitespace-nowrap"
       >
-        @for (option of sortOptions; track option.value) {
-          <button
-            cdkMenuItemRadio
-            type="button"
-            [cdkMenuItemChecked]="sort() === option.value"
-            (cdkMenuItemTriggered)="sort.set(option.value)"
-            class="hover:bg-surface-subtle flex h-9 cursor-pointer items-center justify-between gap-3 rounded-lg border-0 bg-transparent px-3 text-start text-xs font-bold"
-            [class.text-primary-light]="sort() === option.value"
-            [class.text-ink]="sort() !== option.value"
-            style="font-family: var(--font)"
-          >
-            {{ option.labelKey | translate }}
-            @if (sort() === option.value) {
-              <ng-icon
-                name="bootstrapCheck2"
-                class="flex items-center text-sm"
-              ></ng-icon>
-            }
-          </button>
-        }
-      </div>
-    </ng-template>
+        {{ 'TEACHER_LESSONS_PAGE.LESSONS_TOOLBAR.SORT_LABEL' | translate }}
+      </label>
+      <app-select
+        inputId="lessons-sort"
+        class="min-w-0 flex-1 sm:w-44 sm:flex-none"
+        [options]="sortSelectOptions()"
+        [ngModel]="sort()"
+        (ngModelChange)="sort.set($event)"
+        [ariaLabel]="
+          'TEACHER_LESSONS_PAGE.LESSONS_TOOLBAR.SORT_ARIA_LABEL'
+            | translate: { value: (currentSortLabelKey() | translate) }
+        "
+        triggerClass="h-10.5! rounded-3xl! border-[1.5px]! border-border text-xs! hover:border-primary-light"
+      />
+    </div>
 
     <!-- Status filter -->
-    <button
-      type="button"
-      [cdkMenuTriggerFor]="filterMenu"
-      (cdkMenuOpened)="filterOpen.set(true)"
-      (cdkMenuClosed)="filterOpen.set(false)"
-      [attr.aria-label]="'TEACHER_LESSONS_PAGE.LESSONS_TOOLBAR.FILTER_ARIA_LABEL' | translate: { value: (currentFilterLabelKey() | translate) }"
-      class="text-ink bg-surface-subtle border-border hover:border-primary-light flex h-10.5 cursor-pointer items-center gap-2 rounded-3xl border-[1.5px] px-4 text-xs whitespace-nowrap transition-colors duration-200"
-      style="font-family: var(--font)"
-    >
-      <span class="text-muted">{{ 'TEACHER_LESSONS_PAGE.LESSONS_TOOLBAR.FILTER_LABEL' | translate }}</span>
-      <span class="font-bold">{{ currentFilterLabelKey() | translate }}</span>
-      <ng-icon
-        name="bootstrapChevronDown"
-        class="text-ink-subtle flex items-center text-xs transition-transform duration-150"
-        [class.rotate-180]="filterOpen()"
-      ></ng-icon>
-    </button>
-
-    <ng-template #filterMenu>
-      <div
-        cdkMenu
-        class="bg-surface border-border flex min-w-48 flex-col gap-0.5 rounded-xl border p-1 shadow-lg"
+    <div class="flex min-w-0 flex-1 items-center gap-2 sm:flex-none">
+      <label
+        for="lessons-filter"
+        class="text-muted text-xs whitespace-nowrap"
       >
-        @for (option of filterOptions; track option.value) {
-          <button
-            cdkMenuItemRadio
-            type="button"
-            [cdkMenuItemChecked]="statusFilter() === option.value"
-            (cdkMenuItemTriggered)="statusFilter.set(option.value)"
-            class="hover:bg-surface-subtle flex h-9 cursor-pointer items-center justify-between gap-3 rounded-lg border-0 bg-transparent px-3 text-start text-xs font-bold"
-            [class.text-primary-light]="statusFilter() === option.value"
-            [class.text-ink]="statusFilter() !== option.value"
-            style="font-family: var(--font)"
-          >
-            <span>{{ option.labelKey | translate }}</span>
-            <span class="ms-auto opacity-70">{{ counts()[option.value] }}</span>
-            @if (statusFilter() === option.value) {
-              <ng-icon
-                name="bootstrapCheck2"
-                class="flex items-center text-sm"
-              ></ng-icon>
-            }
-          </button>
-        }
-      </div>
-    </ng-template>
+        {{ 'TEACHER_LESSONS_PAGE.LESSONS_TOOLBAR.FILTER_LABEL' | translate }}
+      </label>
+      <app-select
+        inputId="lessons-filter"
+        class="min-w-0 flex-1 sm:w-44 sm:flex-none"
+        [options]="filterSelectOptions()"
+        [ngModel]="statusFilter()"
+        (ngModelChange)="statusFilter.set($event)"
+        [ariaLabel]="
+          'TEACHER_LESSONS_PAGE.LESSONS_TOOLBAR.FILTER_ARIA_LABEL'
+            | translate: { value: (currentFilterLabelKey() | translate) }
+        "
+        triggerClass="h-10.5! rounded-3xl! border-[1.5px]! border-border text-xs! hover:border-primary-light"
+      />
+    </div>
 
     <a
       routerLink="add"

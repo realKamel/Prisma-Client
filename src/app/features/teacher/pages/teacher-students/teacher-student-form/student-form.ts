@@ -1,4 +1,5 @@
-import { Component, computed, effect, inject, input, OnInit, signal } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   AbstractControl,
   FormBuilder,
@@ -7,77 +8,142 @@ import {
   ValidationErrors,
   Validators,
 } from '@angular/forms';
-import { Router, RouterModule } from '@angular/router';
+import { RouterLink } from '@angular/router';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import {
+  bootstrapArrowRight,
+  bootstrapCheckLg,
+  bootstrapEnvelope,
+  bootstrapExclamationCircle,
+  bootstrapExclamationTriangle,
+  bootstrapEye,
+  bootstrapEyeSlash,
+  bootstrapLock,
+  bootstrapPhone,
+  bootstrapShieldCheck,
+  bootstrapWhatsapp,
+} from '@ng-icons/bootstrap-icons';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { NgmMotionDirective } from '@scripttype/ng-motion';
+import { toast } from 'ngx-sonner';
+import { Observable, Subscription, forkJoin, of } from 'rxjs';
+import {
+  SelectComponent,
+  SelectOption,
+} from '../../../../../shared/components/select/select';
 import { IProblemDetails } from '../../../../../shared/models/problem-details';
 import { AppValidators } from '../../../../../shared/validators/phone-number-validator';
 import { applyServerErrors, serverErrorOf } from '../../../../../shared/validators/server-errors';
-import { ACADEMIC_YEARS, AcademicYear } from '../../../models/student.model';
+import { AcademicYear } from '../../../models/student.model';
 import { TeacherStudentsService } from '../../../services/teacher-students.service';
+
+const K = 'TEACHER.STUDENT_FORM';
+const ERR = `${K}.ERRORS`;
+const SPECIAL_CHAR = /[!@#$%^&*()\-_+=[\]{};'":\\|,.<>\/?]/;
+
+const NAME_FIELDS = [
+  { key: 'firstName', placeholder: `${K}.FIELDS.FIRST_NAME` },
+  { key: 'secondName', placeholder: `${K}.FIELDS.SECOND_NAME` },
+  { key: 'thirdName', placeholder: `${K}.FIELDS.THIRD_NAME` },
+  { key: 'lastName', placeholder: `${K}.FIELDS.LAST_NAME` },
+] as const;
+const NAME_KEYS: string[] = NAME_FIELDS.map((f) => f.key);
+
+const PASSWORD_ERRORS: [string, string][] = [
+  ['required', `${ERR}.PASSWORD_REQUIRED`],
+  ['minlength', `${ERR}.PASSWORD_MIN`],
+  ['maxlength', `${ERR}.PASSWORD_MAX`],
+  ['hasSpaces', `${ERR}.PASSWORD_SPACES`],
+  ['missingUppercase', `${ERR}.PASSWORD_UPPER`],
+  ['missingLowercase', `${ERR}.PASSWORD_LOWER`],
+  ['missingDigit', `${ERR}.PASSWORD_DIGIT`],
+  ['missingSpecial', `${ERR}.PASSWORD_SPECIAL`],
+];
+
+type StrengthLevel = 'weak' | 'medium' | 'strong';
+const STRENGTH_META: Record<StrengthLevel, { key: string; ratio: number; bg: string; text: string }> = {
+  weak: { key: 'WEAK', ratio: 1 / 3, bg: 'bg-coral', text: 'text-coral' },
+  medium: { key: 'MEDIUM', ratio: 2 / 3, bg: 'bg-star', text: 'text-star' },
+  strong: { key: 'STRONG', ratio: 1, bg: 'bg-mint', text: 'text-mint' },
+};
 
 @Component({
   selector: 'app-student-form',
-  imports: [ReactiveFormsModule, RouterModule, NgmMotionDirective],
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    NgmMotionDirective,
+    SelectComponent,
+    TranslatePipe,
+    NgIcon,
+  ],
   templateUrl: './student-form.html',
+  viewProviders: [
+    provideIcons({
+      bootstrapArrowRight,
+      bootstrapCheckLg,
+      bootstrapEnvelope,
+      bootstrapExclamationCircle,
+      bootstrapExclamationTriangle,
+      bootstrapEye,
+      bootstrapEyeSlash,
+      bootstrapLock,
+      bootstrapPhone,
+      bootstrapShieldCheck,
+      bootstrapWhatsapp,
+    }),
+  ],
 })
-export class StudentFormComponent implements OnInit {
+export class StudentFormComponent {
   private readonly fb = inject(FormBuilder);
-  private readonly router = inject(Router);
   private readonly service = inject(TeacherStudentsService);
+  private readonly translate = inject(TranslateService);
+  private readonly destroyRef = inject(DestroyRef);
+  private loadSub?: Subscription;
 
-  // Directly intercepts route parameters (e.g., /edit/:id) via withComponentInputBinding()
-  readonly id = input<string | null>(null);
+  // Bound from the route (/edit/:id) via withComponentInputBinding()
+  public readonly id = input<string | null>(null);
 
-  // Core Reactive Collections
-  readonly gradeOptions = signal<AcademicYear[]>([]);
+  protected readonly isEditMode = computed(() => !!this.id());
+  protected readonly gradeOptions = signal<AcademicYear[]>([]);
+  protected readonly gradeSelectOptions = computed<SelectOption[]>(() =>
+    this.gradeOptions().map((g) => ({ value: g.id, label: g.name })),
+  );
 
-  // View & Feedback Status Signals
-  readonly isEditMode = computed(() => !!this.id());
-  readonly loadingStudent = signal(false);
-  readonly submitted = signal(false);
-  readonly loading = signal(false);
-  readonly showSuccess = signal(false);
+  protected readonly loading = signal(true);
+  protected readonly failed = signal(false);
+  protected readonly submitted = signal(false);
+  protected readonly saving = signal(false);
+  protected readonly showSuccess = signal(false);
 
-  // Toast Notification Signals
-  readonly showErrorToast = signal(false);
-  readonly errorToastMessage = signal('');
-
-  // Password Utility Signals
-  readonly showPassword = signal(false);
-  readonly showConfirmPassword = signal(false);
-  readonly passwordStrength = signal<'weak' | 'medium' | 'strong' | null>(null);
-
-  readonly form: FormGroup;
-
-  // Computed Selector: Replaces old getter to verify mismatch logic cleanly
-  readonly showPasswordMismatch = computed(() => {
-    const isEdit = this.isEditMode();
-    const isMismatch = !!this.form.errors?.['passwordMismatch'];
-    if (!isEdit) return isMismatch;
-
-    const pw = this.form.get('password')?.value;
-    return !!pw && isMismatch;
+  protected readonly showPassword = signal(false);
+  protected readonly showConfirmPassword = signal(false);
+  protected readonly passwordValue = signal('');
+  protected readonly strength = computed(() => {
+    const pw = this.passwordValue();
+    return pw ? STRENGTH_META[getPasswordStrength(pw)] : null;
   });
 
+  protected readonly nameFields = NAME_FIELDS;
+  protected readonly skeletonNames = [1, 2, 3, 4];
+  protected readonly skeletonFields = [1, 2, 3, 4, 5, 6];
+
+  protected readonly form: FormGroup;
+
   constructor() {
+    const nameRules = [
+      Validators.required,
+      Validators.minLength(2),
+      Validators.maxLength(20),
+      nameValidator,
+    ];
+
     this.form = this.fb.group(
       {
-        firstName: [
-          '',
-          [Validators.required, Validators.minLength(2), Validators.maxLength(20), nameValidator],
-        ],
-        secondName: [
-          '',
-          [Validators.required, Validators.minLength(2), Validators.maxLength(20), nameValidator],
-        ],
-        thirdName: [
-          '',
-          [Validators.required, Validators.minLength(2), Validators.maxLength(20), nameValidator],
-        ],
-        lastName: [
-          '',
-          [Validators.required, Validators.minLength(2), Validators.maxLength(20), nameValidator],
-        ],
+        firstName: ['', nameRules],
+        secondName: ['', nameRules],
+        thirdName: ['', nameRules],
+        lastName: ['', nameRules],
         mobile: ['', [Validators.required, AppValidators.egyptianPhoneNumber]],
         email: ['', [Validators.required, Validators.maxLength(254), AppValidators.gmailValidator]],
         password: ['', [Validators.required, passwordValidator]],
@@ -85,197 +151,142 @@ export class StudentFormComponent implements OnInit {
         grade: [null, Validators.required],
         parentMobile: ['', [Validators.required, AppValidators.egyptianPhoneNumber]],
       },
-      {
-        validators: [passwordMatchValidator, phoneNumbersNotEqualValidator],
-      },
+      { validators: [passwordMatchValidator, phoneNumbersNotEqualValidator] },
     );
 
-    // Reactive Effect to handle self-dismissing error toast safely
-    effect((onCleanup) => {
-      if (this.showErrorToast()) {
-        const timer = setTimeout(() => {
-          this.showErrorToast.set(false);
-        }, 7000);
-
-        onCleanup(() => clearTimeout(timer));
-      }
-    });
-
-    // Reactive Effect to watch change modes from URL binding input tokens
+    // Re-runs when the route param changes (same instance is reused between /add and /edit/:id)
     effect(() => {
-      const studentId = this.id();
-      if (studentId) {
-        this.switchToEditValidators();
-        this.loadStudentForEdit(studentId);
-      }
+      const id = this.id();
+      untracked(() => this.init(id));
     });
+
+    this.destroyRef.onDestroy(() => this.loadSub?.unsubscribe());
   }
 
-  ngOnInit(): void {
-    this.service.getAcademicYears().subscribe({
-      next: (years) => this.gradeOptions.set(years),
-      error: () => this.gradeOptions.set(ACADEMIC_YEARS),
-    });
+  // ── Loading ────────────────────────────────────────────────────────────────
+
+  protected retry() {
+    this.init(this.id());
   }
 
-  private switchToEditValidators(): void {
-    const pw = this.form.get('password');
-    const cpw = this.form.get('confirmPassword');
+  private init(id: string | null) {
+    this.loadSub?.unsubscribe();
+    this.applyMode(!!id);
+    this.showSuccess.set(false);
+    this.saving.set(false);
+    this.failed.set(false);
+    this.loading.set(true);
 
-    pw?.clearValidators();
-    pw?.addValidators(optionalPasswordValidator);
-    pw?.updateValueAndValidity();
-
-    cpw?.clearValidators();
-    cpw?.updateValueAndValidity();
-  }
-
-  private loadStudentForEdit(studentId: string): void {
-    this.loadingStudent.set(true);
-
-    this.service.getStudentForEdit(studentId).subscribe({
-      next: (data) => {
-        this.form.patchValue({
-          firstName: data.firstName,
-          secondName: data.secondName,
-          thirdName: data.thirdName,
-          lastName: data.lastName,
-          mobile: data.mobile,
-          email: data.email,
-          grade: data.grade,
-          parentMobile: data.parentMobile,
-        });
-        this.loadingStudent.set(false);
+    this.loadSub = forkJoin({
+      grades: this.service.getAcademicYears(),
+      student: id ? this.service.getStudentForEdit(id) : of(null),
+    }).subscribe({
+      next: ({ grades, student }) => {
+        this.gradeOptions.set(grades);
+        if (student) {
+          this.submitted.set(false);
+          this.form.patchValue({
+            firstName: student.firstName,
+            secondName: student.secondName,
+            thirdName: student.thirdName,
+            lastName: student.lastName,
+            mobile: student.mobile,
+            email: student.email,
+            grade: student.grade,
+            parentMobile: student.parentMobile,
+          });
+        } else {
+          this.resetForm();
+        }
+        this.loading.set(false);
       },
       error: () => {
-        this.loadingStudent.set(false);
-        this.showToast('تعذّر تحميل بيانات الطالب');
+        this.failed.set(true);
+        this.loading.set(false);
       },
     });
   }
 
-  get f() {
-    return this.form.controls;
+  private applyMode(isEdit: boolean) {
+    const pw = this.form.get('password')!;
+    const cpw = this.form.get('confirmPassword')!;
+    pw.setValidators(isEdit ? [optionalPasswordValidator] : [Validators.required, passwordValidator]);
+    cpw.setValidators(isEdit ? [] : [Validators.required]);
+    pw.updateValueAndValidity({ emitEvent: false });
+    cpw.updateValueAndValidity({ emitEvent: false });
   }
 
-  /** Template helper: reads the API validation message set on a control. */
-  readonly serverErrorOf = serverErrorOf;
-
-  onPhoneInput(event: Event, controlName: string): void {
-    const inputElement = event.target as HTMLInputElement;
-    const numeric = inputElement.value.replace(/[^0-9]/g, '');
-    this.form.get(controlName)?.setValue(numeric, { emitEvent: false });
-
-    if (controlName === 'mobile' && this.form.get('parentMobile')?.touched) {
-      this.form.get('parentMobile')?.updateValueAndValidity();
-    }
-    if (controlName === 'parentMobile' && this.form.get('mobile')?.touched) {
-      this.form.get('mobile')?.updateValueAndValidity();
-    }
+  private resetForm() {
+    this.form.reset();
+    this.submitted.set(false);
+    this.passwordValue.set('');
+    this.showPassword.set(false);
+    this.showConfirmPassword.set(false);
   }
 
-  onEmailInput(): void {
-    this.form.get('email')?.updateValueAndValidity();
+  // ── Inputs ─────────────────────────────────────────────────────────────────
+
+  protected onPhoneInput(event: Event, controlName: string) {
+    const el = event.target as HTMLInputElement;
+    const digits = el.value
+      .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+      .replace(/\D/g, '')
+      .slice(0, 11);
+    if (digits !== el.value) this.form.get(controlName)?.setValue(digits);
   }
 
-  onPasswordInput(): void {
-    const pw = this.form.get('password')?.value || '';
-    this.passwordStrength.set(pw ? this.getPasswordStrength(pw) : null);
-
-    if (this.isEditMode()) {
-      this.form.get('confirmPassword')?.updateValueAndValidity();
-    }
+  protected onPasswordInput(event: Event) {
+    this.passwordValue.set((event.target as HTMLInputElement).value);
   }
 
-  getPasswordStrength(password: string): 'weak' | 'medium' | 'strong' {
-    let score = 0;
-    if (password.length >= 8) score++;
-    if (password.length >= 12) score++;
-    if (/[A-Z]/.test(password) && /[a-z]/.test(password)) score++;
-    if (/\d/.test(password)) score++;
-    if (/[!@#$%^&*()\-_+=\[\]{};\'":"\\|,.<>/?]/.test(password)) score++;
+  // ── Submit ─────────────────────────────────────────────────────────────────
 
-    if (score <= 2) return 'weak';
-    if (score <= 3) return 'medium';
-    return 'strong';
-  }
-
-  onSubmit(): void {
+  protected onSubmit() {
+    if (this.saving()) return;
     this.submitted.set(true);
-    this.showErrorToast.set(false);
 
     if (this.form.invalid) {
-      this.showToast('يرجى تصحيح الأخطاء في النموذج');
+      this.form.markAllAsTouched();
+      toast.error(this.translate.instant(`${K}.TOAST.FIX_ERRORS`));
       return;
     }
 
-    this.loading.set(true);
-    if (this.isEditMode()) {
-      this.submitUpdate();
-    } else {
-      this.submitCreate();
-    }
-  }
-
-  private submitCreate(): void {
-    const data = {
-      firstName: this.form.get('firstName')?.value,
-      secondName: this.form.get('secondName')?.value,
-      thirdName: this.form.get('thirdName')?.value,
-      lastName: this.form.get('lastName')?.value,
-      mobile: this.form.get('mobile')?.value,
-      email: this.form.get('email')?.value,
-      password: this.form.get('password')?.value,
-      grade: this.form.get('grade')?.value,
-      parentMobile: this.form.get('parentMobile')?.value || '',
+    const v = this.form.getRawValue();
+    const base = {
+      firstName: v.firstName.trim(),
+      secondName: v.secondName.trim(),
+      thirdName: v.thirdName.trim(),
+      lastName: v.lastName.trim(),
+      mobile: v.mobile,
+      email: v.email.trim(),
+      grade: v.grade,
+      parentMobile: v.parentMobile || '',
     };
 
-    this.service.addStudent(data).subscribe({
+    const id = this.id();
+    const request$: Observable<unknown> = id
+      ? this.service.updateStudent(id, { ...base, newPassword: v.password?.trim() || undefined })
+      : this.service.addStudent({ ...base, password: v.password });
+
+    this.saving.set(true);
+    request$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
-        this.loading.set(false);
+        this.saving.set(false);
         this.showSuccess.set(true);
       },
       error: (err) => {
-        this.loading.set(false);
-        this.showToast(
-          this.validationFallback(err) ?? 'حدث خطأ أثناء الحفظ، يرجى المحاولة مرة أخرى',
-        );
-      },
-    });
-  }
-
-  private submitUpdate(): void {
-    const newPassword = this.form.get('password')?.value?.trim() || undefined;
-    const data = {
-      firstName: this.form.get('firstName')?.value,
-      secondName: this.form.get('secondName')?.value,
-      thirdName: this.form.get('thirdName')?.value,
-      lastName: this.form.get('lastName')?.value,
-      mobile: this.form.get('mobile')?.value,
-      email: this.form.get('email')?.value,
-      newPassword,
-      grade: this.form.get('grade')?.value,
-      parentMobile: this.form.get('parentMobile')?.value || '',
-    };
-
-    this.service.updateStudent(this.id()!, data).subscribe({
-      next: () => {
-        this.loading.set(false);
-        this.showSuccess.set(true);
-      },
-      error: (err) => {
-        this.loading.set(false);
-        this.showToast(
-          this.validationFallback(err) ?? 'حدث خطأ أثناء التعديل، يرجى المحاولة مرة أخرى',
+        this.saving.set(false);
+        toast.error(
+          this.validationFallback(err) ??
+            this.translate.instant(id ? `${K}.TOAST.UPDATE_FAILED` : `${K}.TOAST.CREATE_FAILED`),
         );
       },
     });
   }
 
   /**
-   * Maps ASP.NET ProblemDetails field errors onto the form controls so they render
-   * inline under each field, and returns a fallback message ONLY for the errors
-   * that had no matching control (or null when there's nothing extra to surface).
+   * Maps ASP.NET ProblemDetails field errors onto the form controls and returns a
+   * fallback message only for errors that had no matching control.
    */
   private validationFallback(err: unknown): string | null {
     const problem = (err as { error?: IProblemDetails })?.error;
@@ -284,75 +295,104 @@ export class StudentFormComponent implements OnInit {
     return problem?.detail ?? problem?.title ?? null;
   }
 
-  addAnother(): void {
-    this.form.reset();
-    this.submitted.set(false);
+  protected addAnother() {
+    this.resetForm();
     this.showSuccess.set(false);
-    this.passwordStrength.set(null);
-    this.router.navigate(['/dashboard/mystudents/add']);
   }
 
-  backToList(): void {
-    this.router.navigate(['/dashboard/mystudents']);
+  // ── Error display ──────────────────────────────────────────────────────────
+
+  /** Translated error for a single (non-name) field, or null. */
+  protected errorOf(name: string): string | null {
+    const ctrl = this.form.get(name);
+    if (!ctrl || !(ctrl.touched || this.submitted())) return null;
+
+    const server = serverErrorOf(ctrl);
+    if (server) return server;
+
+    const key = this.clientErrorKey(name, ctrl);
+    return key ? this.translate.instant(key) : null;
   }
 
-  private showToast(msg: string): void {
-    this.errorToastMessage.set(msg);
-    this.showErrorToast.set(true);
-  }
+  /** One combined message for the four name fields. */
+  protected nameError(): string | null {
+    const ctrls = NAME_KEYS.map((k) => this.form.get(k)!);
+    if (!this.submitted() && !ctrls.some((c) => c.touched)) return null;
 
-  dismissToast(): void {
-    this.showErrorToast.set(false);
-  }
-
-  getPasswordError(): string {
-    const errors = this.form.get('password')?.errors;
-    if (!errors) return '';
-    if (errors['required']) return 'كلمة المرور مطلوبة';
-    if (errors['minlength']) return 'كلمة المرور لازم تكون 8 حروف على الأقل';
-    if (errors['maxlength']) return 'كلمة المرور لا يمكن أن تتجاوز 128 حرفاً';
-    if (errors['hasSpaces']) return 'كلمة المرور لا يجب أن تحتوي على مسافات';
-    if (errors['missingUppercase']) return 'كلمة المرور لازم تحتوي على حرف كبير واحد على الأقل';
-    if (errors['missingLowercase']) return 'كلمة المرور لازم تحتوي على حرف صغير واحد على الأقل';
-    if (errors['missingDigit']) return 'كلمة المرور لازم تحتوي على رقم واحد على الأقل';
-    if (errors['missingSpecial']) return 'كلمة المرور لازم تحتوي على رمز خاص (مثل: @، #، !)';
-    return '';
-  }
-
-  getFullNameError(): string {
-    const names = ['firstName', 'secondName', 'thirdName', 'lastName'];
-    for (const n of names) {
-      const ctrl = this.form.get(n);
-      if (ctrl?.errors?.['invalidName']) return 'الاسم يجب أن يحتوي على حروف فقط';
-      if (ctrl?.errors?.['maxlength']) return 'كل جزء من الاسم لا يتجاوز 20 حرفاً';
+    for (const c of ctrls) {
+      const server = serverErrorOf(c);
+      if (server) return server;
     }
-    for (const n of names) {
-      if (this.form.get(n)?.errors?.['required'] || this.form.get(n)?.errors?.['minlength']) {
-        return 'جميع أجزاء الاسم مطلوبة (حرفين على الأقل لكل جزء)';
+    if (ctrls.some((c) => c.errors?.['invalidName'])) {
+      return this.translate.instant(`${ERR}.NAME_INVALID`);
+    }
+    if (ctrls.some((c) => c.errors?.['maxlength'])) {
+      return this.translate.instant(`${ERR}.NAME_MAX`);
+    }
+    if (ctrls.some((c) => c.errors?.['required'] || c.errors?.['minlength'])) {
+      return this.translate.instant(`${ERR}.NAME_REQUIRED`);
+    }
+    return null;
+  }
+
+  protected borderClass(name: string): string {
+    const ctrl = this.form.get(name);
+    if (!ctrl || !(ctrl.touched || this.submitted())) return 'border-border';
+    const bad = NAME_KEYS.includes(name)
+      ? ctrl.invalid || !!serverErrorOf(ctrl)
+      : !!this.errorOf(name);
+    return bad ? 'border-coral' : 'border-mint';
+  }
+
+  private clientErrorKey(name: string, ctrl: AbstractControl): string | null {
+    switch (name) {
+      case 'mobile':
+        return ctrl.invalid ? `${ERR}.MOBILE` : null;
+      case 'parentMobile':
+        if (ctrl.invalid) return `${ERR}.PARENT_MOBILE`;
+        return this.form.errors?.['samePhoneNumbers'] ? `${ERR}.SAME_PHONES` : null;
+      case 'email':
+        if (ctrl.errors?.['required']) return `${ERR}.EMAIL_REQUIRED`;
+        if (ctrl.errors?.['maxlength']) return `${ERR}.EMAIL_MAX`;
+        return ctrl.invalid ? `${ERR}.EMAIL_GMAIL` : null;
+      case 'grade':
+        return ctrl.invalid ? `${ERR}.GRADE_REQUIRED` : null;
+      case 'password': {
+        const errors = ctrl.errors;
+        if (!errors) return null;
+        return PASSWORD_ERRORS.find(([k]) => errors[k])?.[1] ?? null;
       }
+      case 'confirmPassword': {
+        const pw = this.form.get('password')?.value ?? '';
+        const cpw = ctrl.value ?? '';
+        if (!cpw) return pw || !this.isEditMode() ? `${ERR}.CONFIRM_REQUIRED` : null;
+        return this.form.errors?.['passwordMismatch'] ? `${ERR}.MISMATCH` : null;
+      }
+      default:
+        return null;
     }
-    return '';
   }
 }
 
-// ── Custom Pure Validators (Unchanged logic, globally safe) ─────────────────
+// ── Pure validators / helpers ────────────────────────────────────────────────
+
+function getPasswordStrength(password: string): StrengthLevel {
+  let score = 0;
+  if (password.length >= 8) score++;
+  if (password.length >= 12) score++;
+  if (/[A-Z]/.test(password) && /[a-z]/.test(password)) score++;
+  if (/\d/.test(password)) score++;
+  if (SPECIAL_CHAR.test(password)) score++;
+
+  if (score <= 2) return 'weak';
+  if (score <= 3) return 'medium';
+  return 'strong';
+}
 
 function nameValidator(control: AbstractControl): ValidationErrors | null {
   const value = control.value;
   if (!value) return null;
-  return /^[\u0600-\u06FFa-zA-Z\s\'\-.]+$/.test(value) ? null : { invalidName: true };
-}
-
-function gmailValidator(control: AbstractControl): ValidationErrors | null {
-  const raw = control.value;
-  if (!raw) return null;
-  const email = raw.trim().toLowerCase();
-  if (!email.endsWith('@gmail.com')) return { invalidGmail: true };
-  if (!/^[^\s@]+@gmail\.com$/.test(email)) return { invalidGmail: true };
-  const local = email.split('@')[0];
-  if (local.startsWith('.') || local.endsWith('.') || local.includes('..'))
-    return { invalidGmail: true };
-  return null;
+  return /^[\u0600-\u06FFa-zA-Z\s'\-.]+$/.test(value) ? null : { invalidName: true };
 }
 
 function passwordValidator(control: AbstractControl): ValidationErrors | null {
@@ -364,7 +404,7 @@ function passwordValidator(control: AbstractControl): ValidationErrors | null {
   if (!/[A-Z]/.test(value)) errors['missingUppercase'] = true;
   if (!/[a-z]/.test(value)) errors['missingLowercase'] = true;
   if (!/\d/.test(value)) errors['missingDigit'] = true;
-  if (!/[!@#$%^&*()\-_+=\[\]{};\'":"\\|,.<>/?]/.test(value)) errors['missingSpecial'] = true;
+  if (!SPECIAL_CHAR.test(value)) errors['missingSpecial'] = true;
   if (value.includes(' ')) errors['hasSpaces'] = true;
   return Object.keys(errors).length ? errors : null;
 }
@@ -374,14 +414,14 @@ function optionalPasswordValidator(control: AbstractControl): ValidationErrors |
   return passwordValidator(control);
 }
 
+// An entered password needs a matching confirmation, in both create and edit mode.
 function passwordMatchValidator(form: AbstractControl): ValidationErrors | null {
-  const pw = form.get('password')?.value;
-  const cpw = form.get('confirmPassword')?.value;
+  const pw = form.get('password')?.value ?? '';
+  const cpw = form.get('confirmPassword')?.value ?? '';
   if (!pw && !cpw) return null;
-  return pw && cpw && pw !== cpw ? { passwordMismatch: true } : null;
+  return pw !== cpw ? { passwordMismatch: true } : null;
 }
 
-// Key fix: handles safe syntax check outside string parsing blocks for XML compilation
 function phoneNumbersNotEqualValidator(form: AbstractControl): ValidationErrors | null {
   const m = form.get('mobile')?.value;
   const p = form.get('parentMobile')?.value;

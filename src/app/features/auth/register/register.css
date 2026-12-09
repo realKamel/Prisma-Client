@@ -1,60 +1,177 @@
-.glow-orb-top {
-  position: absolute;
-  top: -120px;
-  right: -80px;
-  width: 560px;
-  height: 560px;
-  background-image: radial-gradient(ellipse, rgba(var(--accent-rgb), 0.28) 0%, transparent 70%);
-  border-radius: 9999px;
-  pointer-events: none;
-  filter: blur(64px); /* Equivalent to Tailwind's blur-3xl */
+/*
+ * Step change: the new pane slides in from the "next" side.
+ * --d is 1 going forward and -1 going back (set on the wrapper by the component).
+ * --shift flips the axis in RTL, so "next" always moves the way the language reads.
+ */
+.step-pane {
+  --shift: 1;
+  animation: step-in 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-@keyframes modalIn {
+.step-pane:dir(rtl) {
+  --shift: -1;
+}
+
+@keyframes step-in {
   from {
     opacity: 0;
-    transform: scale(0.88) translateY(16px);
+    transform: translateX(calc(var(--shift) * var(--d, 1) * 32px)) scale(0.985);
+    filter: blur(4px);
   }
-
   to {
     opacity: 1;
-    transform: scale(1) translateY(0);
+    transform: none;
+    filter: blur(0);
   }
 }
 
-@keyframes popIn {
+/* The picked grade turning into the summary bar */
+.chip-in {
+  animation: chip-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: top;
+}
+@keyframes chip-in {
   from {
     opacity: 0;
-    transform: scale(0.5);
+    transform: translateY(-10px) scaleY(0.7);
   }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
 
+.pop {
+  animation: pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
   to {
     opacity: 1;
     transform: scale(1);
   }
 }
 
-@keyframes fadeIn {
+.err-in {
+  animation: err-in 0.25s ease-out both;
+}
+@keyframes err-in {
   from {
     opacity: 0;
+    transform: translateY(-4px);
   }
-
   to {
     opacity: 1;
+    transform: none;
   }
 }
 
-/* Add to your styles.css */
-/* Add to your styles.css */
-@keyframes errorPop {
-  0% {
+/* Button label swaps (next → create account → verify) */
+/* "backwards", not "both": a forwards fill would pin opacity at 1 and override the hide-while-loading class */
+.label-in {
+  animation: label-in 0.3s ease-out backwards;
+}
+@keyframes label-in {
+  from {
     opacity: 0;
-    transform: scale(0.92) translateY(10px);
-    /* Starts slightly smaller and lower */
+    transform: translateY(6px);
   }
-
-  100% {
+  to {
     opacity: 1;
-    transform: scale(1) translateY(0);
-    /* Pops up into final position */
+    transform: none;
+  }
+}
+
+/* Wrong code */
+.shake-x {
+  animation: shake-x 0.45s ease-in-out;
+}
+@keyframes shake-x {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-8px);
+  }
+  40% {
+    transform: translateX(8px);
+  }
+  60% {
+    transform: translateX(-5px);
+  }
+  80% {
+    transform: translateX(5px);
+  }
+}
+
+/* Right code: a green wave across the boxes (delay is set per box in the template) */
+.box-ok {
+  animation: box-ok 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes box-ok {
+  50% {
+    transform: translateY(-6px) scale(1.06);
+  }
+}
+
+/* Strong password: the rocket idles with a small hover */
+.rocket-fly {
+  animation: rocket-fly 1.4s ease-in-out infinite;
+}
+@keyframes rocket-fly {
+  50% {
+    translate: 0 -3px;
+  }
+}
+
+/* Success: the rocket leaves up and away, then the check takes its place */
+.launch {
+  animation: launch 1.1s 0.35s cubic-bezier(0.55, 0, 0.9, 0.4) forwards;
+}
+@keyframes launch {
+  0% {
+    transform: translate(0, 0) scale(1);
+    opacity: 1;
+  }
+  18% {
+    transform: translate(0, 6px) scale(0.94);
+  }
+  100% {
+    transform: translate(70px, -260px) scale(1.15);
+    opacity: 0;
+  }
+}
+
+.check-late {
+  opacity: 0;
+  animation: pop 0.45s 1.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+.fade-late {
+  opacity: 0;
+  animation: err-in 0.5s 1.5s ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step-pane,
+  .chip-in,
+  .pop,
+  .err-in,
+  .label-in,
+  .shake-x,
+  .box-ok,
+  .rocket-fly {
+    animation: none;
+  }
+  /* Skip the flight, show the end state */
+  .launch {
+    display: none;
+  }
+  .check-late,
+  .fade-late {
+    animation: none;
+    opacity: 1;
   }
 }

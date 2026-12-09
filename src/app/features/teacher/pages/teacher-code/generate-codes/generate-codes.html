@@ -1,438 +1,410 @@
-<div
-  class="mx-auto min-h-dvh max-w-7xl p-4 pt-20 md:p-6 lg:p-8"
-  ngmMotion
-  [initial]="{ opacity: 0, y: 16 }"
-  [animate]="{ opacity: 1, y: 0 }"
-  [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
->
-  <!-- Back link -->
+<div class="text-ink mx-auto max-w-3xl p-4 pt-20 font-['Cairo'] md:p-6 lg:p-8">
+  <!-- Back -->
   <a
     routerLink="/dashboard/mycodes"
-    class="group mb-6 inline-flex items-center gap-2 text-sm font-bold transition-colors duration-200 hover:opacity-80"
-    style="color: var(--color-muted)"
+    class="text-primary-light hover:text-lavender mb-5 inline-flex min-h-10 items-center gap-2 text-sm font-bold transition-colors"
   >
-    <svg
-      class="transition-transform duration-200 group-hover:-translate-x-1"
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2.5"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    >
-      <line
-        x1="19"
-        y1="12"
-        x2="5"
-        y2="12"
-      />
-      <polyline points="12 19 5 12 12 5" />
-    </svg>
-    قائمة الأكواد
+    <ng-icon
+      name="bootstrapArrowRight"
+      class="ltr:rotate-180"
+    />
+    {{ 'TEACHER.CODES_GENERATE.NAV.BACK' | translate }}
   </a>
 
-  <!-- Page header -->
-  <div class="mb-8">
-    <h1 class="text-ink mb-2 text-2xl leading-tight font-black sm:text-3xl">إنشاء أكواد جديدة</h1>
-    <p class="text-muted max-w-2xl text-sm font-semibold">
-      اختار السنة الدراسية والدرس وحدد عدد الأكواد المطلوبة
-    </p>
-  </div>
-
-  <!-- Form Card -->
-  <div
-    class="rounded-2xl border p-5 transition-shadow duration-300 sm:p-6 lg:p-8"
-    style="
-      background: var(--color-surface);
-      border-color: var(--color-border);
-      box-shadow: 0 0 0 transparent;
-    "
+  <!-- Header -->
+  <header
+    class="mb-6"
+    ngmMotion
+    [initial]="{ opacity: 0, y: -8 }"
+    [animate]="{ opacity: 1, y: 0 }"
+    [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
   >
-    @if (!showSuccess()) {
-      <!-- Form -->
+    <h1 class="text-ink mb-2 text-2xl font-extrabold md:text-3xl">
+      {{ 'TEACHER.CODES_GENERATE.HEADER.TITLE' | translate }}
+    </h1>
+    <p class="text-muted text-sm">{{ 'TEACHER.CODES_GENERATE.HEADER.SUBTITLE' | translate }}</p>
+  </header>
+
+  @if (loading()) {
+    <!-- Skeleton -->
+    <div
+      role="status"
+      aria-busy="true"
+      class="bg-surface border-border rounded-card animate-pulse border p-6 shadow-sm md:p-8"
+    >
+      <span class="sr-only">{{ 'TEACHER.CODES_GENERATE.LOADING.LABEL' | translate }}</span>
+      <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+        @for (n of skeletonFields; track n) {
+          <div [class.sm:col-span-2]="n <= 2">
+            <div class="bg-surface-subtle mb-2 h-3 w-24 rounded"></div>
+            <div class="bg-surface-subtle h-12 rounded-xl"></div>
+          </div>
+        }
+        <div class="bg-surface-subtle h-12 rounded-xl sm:col-span-2"></div>
+      </div>
+    </div>
+  } @else if (failed()) {
+    <!-- Failed -->
+    <div
+      role="alert"
+      class="bg-surface border-coral rounded-card border p-6 text-center shadow-sm md:p-8"
+      ngmMotion
+      [initial]="{ opacity: 0, scale: 0.95 }"
+      [animate]="{ opacity: 1, scale: 1 }"
+      [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
+    >
+      <div
+        class="bg-surface-subtle text-coral rounded-20 mx-auto mb-4 flex h-16 w-16 items-center justify-center"
+        ngmMotion
+        [initial]="{ opacity: 0, scale: 0.4, rotate: -15 }"
+        [animate]="{ opacity: 1, scale: 1, rotate: 0 }"
+        [transition]="{ type: 'spring', stiffness: 260, damping: 16, delay: 0.1 }"
+      >
+        <ng-icon
+          name="bootstrapExclamationTriangle"
+          class="text-3xl"
+        />
+      </div>
+      <h2 class="text-ink text-lg font-black">
+        {{ 'TEACHER.CODES_GENERATE.ERROR.TITLE' | translate }}
+      </h2>
+      <p class="text-muted mt-1 mb-5 text-sm">
+        {{ 'TEACHER.CODES_GENERATE.ERROR.MESSAGE' | translate }}
+      </p>
+      <button
+        type="button"
+        class="fp-btn w-auto! px-6 py-2"
+        (click)="retry()"
+      >
+        {{ 'TEACHER.CODES_GENERATE.ERROR.RETRY' | translate }}
+      </button>
+    </div>
+  } @else if (academicYears().length === 0 || lessons().length === 0) {
+    <!-- Empty -->
+    <div
+      class="bg-surface border-border rounded-card border p-6 text-center shadow-sm md:p-8"
+      ngmMotion
+      [initial]="{ opacity: 0, scale: 0.95 }"
+      [animate]="{ opacity: 1, scale: 1 }"
+      [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
+    >
+      <div
+        class="bg-surface-subtle text-muted rounded-20 mx-auto mb-4 flex h-16 w-16 items-center justify-center"
+        ngmMotion
+        [initial]="{ opacity: 0, scale: 0.4, rotate: -15 }"
+        [animate]="{ opacity: 1, scale: 1, rotate: 0 }"
+        [transition]="{ type: 'spring', stiffness: 260, damping: 16, delay: 0.1 }"
+      >
+        <ng-icon
+          name="bootstrapInbox"
+          class="text-3xl"
+        />
+      </div>
+      <h2 class="text-ink text-lg font-black">
+        {{ 'TEACHER.CODES_GENERATE.EMPTY.TITLE' | translate }}
+      </h2>
+      <p class="text-muted mt-1 text-sm">
+        {{ 'TEACHER.CODES_GENERATE.EMPTY.MESSAGE' | translate }}
+      </p>
+    </div>
+  } @else if (showSuccess()) {
+    <!-- Success -->
+    <section
+      role="status"
+      class="bg-surface border-border rounded-card flex flex-col items-center gap-4 border p-6 text-center shadow-sm md:p-10"
+      ngmMotion
+      [initial]="{ opacity: 0, scale: 0.95 }"
+      [animate]="{ opacity: 1, scale: 1 }"
+      [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
+    >
+      <div
+        class="bg-mint/15 text-mint rounded-20 flex h-16 w-16 items-center justify-center"
+        ngmMotion
+        [initial]="{ opacity: 0, scale: 0.4, rotate: -20 }"
+        [animate]="{ opacity: 1, scale: 1, rotate: 0 }"
+        [transition]="{ type: 'spring', stiffness: 260, damping: 16, delay: 0.1 }"
+      >
+        <ng-icon
+          name="bootstrapCheckLg"
+          class="text-3xl"
+        />
+      </div>
+      <h2 class="text-ink text-2xl font-extrabold">
+        {{ 'TEACHER.CODES_GENERATE.SUCCESS.TITLE' | translate }}
+      </h2>
+      <p class="text-muted max-w-md text-base leading-relaxed font-semibold break-words">
+        {{
+          (generatedCodes().length === 1
+            ? 'TEACHER.CODES_GENERATE.SUCCESS.MESSAGE_ONE'
+            : 'TEACHER.CODES_GENERATE.SUCCESS.MESSAGE_MANY'
+          )
+            | translate: { count: (generatedCodes().length | number), lesson: successLesson() }
+        }}
+      </p>
+
+      <ul
+        class="grid max-h-72 w-full max-w-2xl grid-cols-2 gap-2 overflow-y-auto sm:grid-cols-3 md:grid-cols-4"
+      >
+        @for (code of generatedCodes(); track code; let i = $index) {
+          <li
+            dir="ltr"
+            class="bg-surface-subtle border-border text-ink rounded-lg border px-3 py-2 text-center text-xs font-bold tracking-wider break-all"
+            ngmMotion
+            [initial]="{ opacity: 0, scale: 0.9 }"
+            [animate]="{ opacity: 1, scale: 1 }"
+            [transition]="{
+              type: 'spring',
+              stiffness: 300,
+              damping: 26,
+              delay: (i < 20 ? i : 20) * 0.02,
+            }"
+          >
+            {{ code }}
+          </li>
+        }
+      </ul>
+
+      <div class="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+        <a
+          routerLink="/dashboard/mycodes"
+          class="bg-primary flex h-12 items-center justify-center rounded-xl px-6 text-sm font-bold text-white shadow-[0_6px_18px_rgba(var(--color-primary-rgb),0.30)] transition-opacity hover:opacity-90 active:scale-95"
+        >
+          {{ 'TEACHER.CODES_GENERATE.SUCCESS.VIEW_LIST' | translate }}
+        </a>
+        <button
+          type="button"
+          (click)="reset()"
+          class="border-border bg-surface-subtle text-ink hover:border-border-focus flex h-12 items-center justify-center rounded-xl border-2 px-6 text-sm font-bold transition-colors active:scale-95"
+        >
+          {{ 'TEACHER.CODES_GENERATE.SUCCESS.AGAIN' | translate }}
+        </button>
+      </div>
+    </section>
+  } @else {
+    <!-- Form -->
+    <section
+      class="bg-surface border-border rounded-card border p-6 shadow-sm md:p-8"
+      ngmMotion
+      [initial]="{ opacity: 0, y: 16 }"
+      [animate]="{ opacity: 1, y: 0 }"
+      [transition]="{ type: 'spring', stiffness: 280, damping: 26, delay: 0.05 }"
+    >
       <form
-        (submit)="$event.preventDefault(); submit()"
+        (ngSubmit)="submit()"
+        class="grid grid-cols-1 gap-5 sm:grid-cols-2"
         novalidate
       >
-        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:gap-6">
-          <!-- Academic Year -->
-          <div class="flex flex-col gap-2 sm:col-span-2">
-            <label
-              class="text-sm font-bold"
-              style="color: var(--color-ink-subtle)"
+        <!-- Academic year -->
+        <div
+          class="sm:col-span-2"
+          ngmMotion
+          [initial]="{ opacity: 0, y: 10 }"
+          [animate]="{ opacity: 1, y: 0 }"
+          [transition]="{ type: 'spring', stiffness: 300, damping: 28, delay: 0.05 }"
+        >
+          <label
+            for="gen-year"
+            class="text-ink-subtle mb-2 flex items-center gap-2 text-xs font-bold"
+          >
+            {{ 'TEACHER.CODES_GENERATE.FIELDS.YEAR' | translate }}
+            <span
+              class="text-coral"
+              aria-hidden="true"
+              >*</span
             >
-              السنة الدراسية <span class="me-1 text-red-500">*</span>
-            </label>
-            <select
-              [value]="selectedAcademicYearId()"
-              (change)="
-                selectedAcademicYearId.set(
-                  $any($event.target).value === '' ? '' : +$any($event.target).value
-                );
-                onAcademicYearChange()
-              "
-              name="academicYearId"
-              class="h-12 w-full cursor-pointer rounded-xl border px-4 text-base font-semibold transition-all duration-200 outline-none focus:ring-2 focus:ring-offset-0"
-              style="
-                border-color: var(--color-border);
-                background: var(--color-surface-subtle);
-                color: var(--color-ink);
-                --tw-ring-color: var(--color-primary);
-                background-image: url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239190a8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E&quot;);
-                background-repeat: no-repeat;
-                background-position: left 14px center;
-                padding-start: 40px;
-                -webkit-appearance: none;
-                -moz-appearance: none;
-                appearance: none;
-              "
+          </label>
+          <app-select
+            inputId="gen-year"
+            [ngModel]="selectedYear()"
+            (ngModelChange)="onYear($event)"
+            [ngModelOptions]="{ standalone: true }"
+            [options]="yearOptions()"
+            [placeholder]="'TEACHER.CODES_GENERATE.FIELDS.YEAR_PLACEHOLDER' | translate"
+            [triggerClass]="'rounded-xl ' + (showYearError() ? 'border-coral' : 'border-border')"
+          />
+          @if (showYearError()) {
+            <p
+              class="text-coral mt-2 text-xs"
+              role="alert"
             >
-              <option value="">اختار السنة الدراسية...</option>
-              @for (ay of academicYears(); track ay.id) {
-                <option [value]="ay.id">{{ ay.name }}</option>
-              }
-            </select>
-          </div>
-
-          <!-- Lesson -->
-          <div class="flex flex-col gap-2 sm:col-span-2">
-            <label
-              class="text-sm font-bold"
-              style="color: var(--color-ink-subtle)"
-            >
-              الدرس <span class="me-1 text-red-500">*</span>
-            </label>
-            <select
-              [value]="selectedLessonId()"
-              (change)="
-                selectedLessonId.set(
-                  $any($event.target).value === '' ? '' : +$any($event.target).value
-                );
-                lessonError.set(false)
-              "
-              name="lessonId"
-              class="h-12 w-full cursor-pointer rounded-xl border px-4 text-base font-semibold transition-all duration-200 outline-none focus:ring-2 focus:ring-offset-0"
-              [class.border-red-400]="lessonError()"
-              style="
-                border-color: var(--color-border);
-                background: var(--color-surface-subtle);
-                color: var(--color-ink);
-                --tw-ring-color: var(--color-primary);
-                background-image: url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239190a8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E&quot;);
-                background-repeat: no-repeat;
-                background-position: left 14px center;
-                padding-start: 40px;
-                -webkit-appearance: none;
-                -moz-appearance: none;
-                appearance: none;
-              "
-            >
-              <option value="">اختار الدرس...</option>
-              @for (lesson of availableLessons(); track lesson.id) {
-                <option [value]="lesson.id">{{ lesson.name }}</option>
-              }
-            </select>
-            @if (lessonError()) {
-              <span
-                class="animate-pulse text-xs font-semibold"
-                style="color: var(--color-coral)"
-                >اختار الدرس أولاً</span
-              >
-            }
-          </div>
-
-          <!-- Number of codes -->
-          <div class="flex flex-col gap-2">
-            <label
-              class="text-sm font-bold"
-              style="color: var(--color-ink-subtle)"
-            >
-              عدد الأكواد <span class="me-1 text-red-500">*</span>
-            </label>
-            <div
-              class="flex items-center overflow-hidden rounded-xl border transition-all duration-200 focus-within:ring-2"
-              [class.border-red-400]="countError()"
-              style="
-                border-color: var(--color-border);
-                background: var(--color-surface-subtle);
-                --tw-ring-color: var(--color-primary);
-              "
-            >
-              <button
-                type="button"
-                (click)="decrement()"
-                [disabled]="count() <= 1"
-                class="flex h-11 w-11 shrink-0 items-center justify-center text-lg font-bold transition-colors duration-150 hover:bg-[rgba(var(--color-primary-rgb),0.08)] disabled:cursor-not-allowed disabled:opacity-40"
-                style="color: var(--color-ink)"
-              >
-                −
-              </button>
-              <input
-                [value]="count()"
-                (change)="count.set(+$any($event.target).value || 10)"
-                name="count"
-                type="number"
-                min="1"
-                max="100"
-                (blur)="onCountBlur()"
-                class="h-11 flex-1 border-none bg-transparent text-center text-lg font-black outline-none"
-                style="
-                  color: var(--color-ink);
-                  -webkit-appearance: none;
-                  -moz-appearance: textfield;
-                "
-              />
-              <button
-                type="button"
-                (click)="increment()"
-                [disabled]="count() >= 100"
-                class="flex h-11 w-11 shrink-0 items-center justify-center text-lg font-bold transition-colors duration-150 hover:bg-[rgba(var(--color-primary-rgb),0.08)] disabled:cursor-not-allowed disabled:opacity-40"
-                style="color: var(--color-ink)"
-              >
-                +
-              </button>
-            </div>
-            @if (countError()) {
-              <span
-                class="text-xs font-semibold"
-                style="color: var(--color-coral)"
-                >العدد لازم يكون بين ١ و ١٠٠</span
-              >
-            }
-          </div>
-
-          <!-- Prefix -->
-          <div class="flex flex-col gap-2">
-            <label
-              class="text-sm font-bold"
-              style="color: var(--color-ink-subtle)"
-            >
-              بادئة الكود
-              <span
-                class="me-1 text-xs font-normal"
-                style="color: var(--color-muted)"
-                >(اختياري)</span
-              >
-            </label>
-            <input
-              [value]="prefix()"
-              (input)="prefix.set($any($event.target).value); prefixError.set(false)"
-              name="prefix"
-              type="text"
-              maxlength="6"
-              placeholder="مثال: STAT"
-              class="h-12 w-full rounded-xl border px-4 text-base font-semibold transition-all duration-200 outline-none focus:ring-2 focus:ring-offset-0"
-              [class.border-red-400]="prefixError()"
-              style="
-                border-color: var(--color-border);
-                background: var(--color-surface-subtle);
-                color: var(--color-ink);
-                text-align: right;
-                direction: ltr;
-                --tw-ring-color: var(--color-primary);
-              "
-            />
-            @if (prefixError()) {
-              <span
-                class="text-xs font-semibold"
-                style="color: var(--color-coral)"
-                >البادئة لازم تكون ٣-٦ حروف إنجليزي</span
-              >
-            }
-          </div>
+              {{ 'TEACHER.CODES_GENERATE.ERRORS.YEAR' | translate }}
+            </p>
+          }
         </div>
 
-        <!-- Submit bar -->
+        <!-- Lesson -->
         <div
-          class="mt-8 flex flex-col items-stretch justify-end gap-3 pt-6 sm:flex-row sm:items-center"
-          style="border-top: 1px solid var(--color-border)"
+          class="sm:col-span-2"
+          ngmMotion
+          [initial]="{ opacity: 0, y: 10 }"
+          [animate]="{ opacity: 1, y: 0 }"
+          [transition]="{ type: 'spring', stiffness: 300, damping: 28, delay: 0.1 }"
+        >
+          <label
+            for="gen-lesson"
+            class="text-ink-subtle mb-2 flex items-center gap-2 text-xs font-bold"
+          >
+            {{ 'TEACHER.CODES_GENERATE.FIELDS.LESSON' | translate }}
+            <span
+              class="text-coral"
+              aria-hidden="true"
+              >*</span
+            >
+          </label>
+          <app-select
+            inputId="gen-lesson"
+            [ngModel]="selectedLesson()"
+            (ngModelChange)="onLesson($event)"
+            [ngModelOptions]="{ standalone: true }"
+            [disabled]="lessonOptions().length === 0"
+            [options]="lessonOptions()"
+            [placeholder]="lessonPlaceholderKey() | translate"
+            [triggerClass]="'rounded-xl ' + (showLessonError() ? 'border-coral' : 'border-border')"
+          />
+          @if (showLessonError()) {
+            <p
+              class="text-coral mt-2 text-xs"
+              role="alert"
+            >
+              {{ 'TEACHER.CODES_GENERATE.ERRORS.LESSON' | translate }}
+            </p>
+          }
+        </div>
+
+        <!-- Count -->
+        <div
+          ngmMotion
+          [initial]="{ opacity: 0, y: 10 }"
+          [animate]="{ opacity: 1, y: 0 }"
+          [transition]="{ type: 'spring', stiffness: 300, damping: 28, delay: 0.15 }"
+        >
+          <label
+            for="gen-count"
+            class="text-ink-subtle mb-2 flex items-center gap-2 text-xs font-bold"
+          >
+            {{ 'TEACHER.CODES_GENERATE.FIELDS.COUNT' | translate }}
+            <span
+              class="text-coral"
+              aria-hidden="true"
+              >*</span
+            >
+          </label>
+          <div
+            class="bg-surface-subtle focus-within:border-border-focus flex items-center overflow-hidden rounded-xl border-2 transition-colors focus-within:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)]"
+            [class]="showCountError() ? 'border-coral' : 'border-border'"
+          >
+            <button
+              type="button"
+              (click)="decrement()"
+              [disabled]="(count() ?? 0) <= 1"
+              [attr.aria-label]="'TEACHER.CODES_GENERATE.FIELDS.COUNT_DEC' | translate"
+              class="text-ink flex h-12 w-12 shrink-0 items-center justify-center text-lg transition-colors hover:bg-[rgba(var(--color-primary-rgb),0.08)] active:scale-90 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <ng-icon name="bootstrapDashLg" />
+            </button>
+            <input
+              id="gen-count"
+              type="number"
+              inputmode="numeric"
+              min="1"
+              max="100"
+              dir="ltr"
+              [value]="count() ?? ''"
+              (input)="onCount($event)"
+              (blur)="onCountBlur()"
+              class="text-ink h-12 min-w-0 flex-1 bg-transparent text-center text-lg font-black outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+            />
+            <button
+              type="button"
+              (click)="increment()"
+              [disabled]="(count() ?? 0) >= 100"
+              [attr.aria-label]="'TEACHER.CODES_GENERATE.FIELDS.COUNT_INC' | translate"
+              class="text-ink flex h-12 w-12 shrink-0 items-center justify-center text-lg transition-colors hover:bg-[rgba(var(--color-primary-rgb),0.08)] active:scale-90 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <ng-icon name="bootstrapPlusLg" />
+            </button>
+          </div>
+          @if (showCountError()) {
+            <p
+              class="text-coral mt-2 text-xs"
+              role="alert"
+            >
+              {{ 'TEACHER.CODES_GENERATE.ERRORS.COUNT' | translate }}
+            </p>
+          }
+        </div>
+
+        <!-- Prefix -->
+        <div
+          ngmMotion
+          [initial]="{ opacity: 0, y: 10 }"
+          [animate]="{ opacity: 1, y: 0 }"
+          [transition]="{ type: 'spring', stiffness: 300, damping: 28, delay: 0.2 }"
+        >
+          <label
+            for="gen-prefix"
+            class="text-ink-subtle mb-2 flex flex-wrap items-center gap-x-2 text-xs font-bold"
+          >
+            {{ 'TEACHER.CODES_GENERATE.FIELDS.PREFIX' | translate }}
+            <span class="text-muted font-normal">
+              {{ 'TEACHER.CODES_GENERATE.FIELDS.OPTIONAL' | translate }}
+            </span>
+          </label>
+          <input
+            id="gen-prefix"
+            type="text"
+            maxlength="6"
+            autocomplete="off"
+            autocapitalize="characters"
+            spellcheck="false"
+            dir="ltr"
+            [value]="prefix()"
+            (input)="onPrefix($event)"
+            [placeholder]="'TEACHER.CODES_GENERATE.FIELDS.PREFIX_PLACEHOLDER' | translate"
+            class="bg-surface-subtle text-ink placeholder-muted focus:border-border-focus h-12 w-full rounded-xl border-2 px-4 text-start text-base font-semibold tracking-wider transition-colors focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)] focus:outline-none"
+            [class]="showPrefixError() ? 'border-coral' : 'border-border'"
+          />
+          @if (showPrefixError()) {
+            <p
+              class="text-coral mt-2 text-xs"
+              role="alert"
+            >
+              {{ 'TEACHER.CODES_GENERATE.ERRORS.PREFIX' | translate }}
+            </p>
+          }
+        </div>
+
+        <!-- Actions -->
+        <div
+          class="border-border mt-2 flex flex-col-reverse gap-3 border-t pt-6 sm:col-span-2 sm:flex-row sm:justify-end"
+          ngmMotion
+          [initial]="{ opacity: 0, y: 10 }"
+          [animate]="{ opacity: 1, y: 0 }"
+          [transition]="{ type: 'spring', stiffness: 300, damping: 28, delay: 0.25 }"
         >
           <a
             routerLink="/dashboard/mycodes"
-            class="inline-flex h-12 items-center justify-center rounded-xl border px-6 text-sm font-bold transition-all duration-200 hover:bg-[rgba(var(--color-primary-rgb),0.06)]"
-            style="
-              border-color: var(--color-border);
-              color: var(--color-ink);
-              background: transparent;
-            "
+            class="border-border bg-surface-subtle text-ink hover:border-border-focus flex h-12 w-full items-center justify-center rounded-xl border-2 px-6 text-sm font-bold transition-colors active:scale-95 sm:w-auto"
           >
-            إلغاء
+            {{ 'TEACHER.CODES_GENERATE.ACTIONS.CANCEL' | translate }}
           </a>
           <button
             type="submit"
-            [disabled]="submitting()"
-            class="inline-flex h-12 items-center justify-center gap-2 rounded-xl px-6 text-sm font-bold transition-all duration-200 hover:opacity-90 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-60"
-            style="background: var(--color-primary); color: #fff"
+            [disabled]="saving()"
+            class="bg-primary flex h-12 w-full items-center justify-center rounded-xl px-8 text-sm font-bold text-white shadow-[0_6px_18px_rgba(var(--color-primary-rgb),0.30)] transition-opacity hover:opacity-90 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+            ngmMotion
+            [whileHover]="{ scale: 1.03 }"
+            [transition]="{ type: 'spring', stiffness: 400, damping: 22 }"
           >
-            @if (submitting()) {
-              <span
-                class="h-4 w-4 animate-spin rounded-full border-2"
-                style="
-                  border-color: transparent;
-                  border-top-color: rgba(255, 255, 255, 0.7);
-                  border-inset-s-color: rgba(255, 255, 255, 0.7);
-                "
-              ></span>
-              <span>جاري الإنشاء...</span>
-            } @else {
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <polyline points="23 4 23 10 17 10" />
-                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
-              </svg>
-              إنشاء الأكواد
-            }
+            {{
+              (saving()
+                ? 'TEACHER.CODES_GENERATE.ACTIONS.GENERATING'
+                : 'TEACHER.CODES_GENERATE.ACTIONS.GENERATE'
+              ) | translate
+            }}
           </button>
         </div>
       </form>
-
-      <!-- Generated codes preview (shown after success but before full success state) -->
-      @if (generatedCodes().length > 0 && !showSuccess()) {
-        <div
-          class="mt-6 pt-6"
-          style="border-top: 1px solid var(--color-border)"
-        >
-          <div
-            class="mb-3 text-sm font-bold"
-            style="color: var(--color-ink-subtle)"
-          >
-            الأكواد المُنشأة
-          </div>
-          <div class="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-            @for (code of generatedCodes(); track code) {
-              <div
-                class="rounded-lg border px-3 py-2 text-center text-xs font-bold transition-all duration-150 hover:-translate-y-0.5 hover:shadow-sm"
-                style="
-                  border-color: var(--color-border);
-                  background: var(--color-surface-subtle);
-                  color: var(--color-ink);
-                  font-family: 'Cairo', monospace;
-                  letter-spacing: 0.5px;
-                  direction: ltr;
-                "
-              >
-                {{ code }}
-              </div>
-            }
-          </div>
-        </div>
-      }
-    }
-
-    <!-- Success state -->
-    @else {
-      <div class="flex flex-col items-center gap-4 px-2 py-12 text-center sm:py-16">
-        <div
-          class="flex h-16 w-16 animate-bounce items-center justify-center rounded-full sm:h-20 sm:w-20"
-          style="background: rgba(78, 203, 141, 0.14); color: var(--color-mint)"
-        >
-          <svg
-            width="28"
-            height="28"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.5"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <polyline points="20 6 9 17 4 12" />
-          </svg>
-        </div>
-        <div
-          class="text-xl font-black sm:text-2xl"
-          style="color: var(--color-ink)"
-        >
-          تم إنشاء الأكواد!
-        </div>
-        <div
-          class="max-w-sm text-sm font-semibold"
-          style="color: var(--color-muted)"
-        >
-          تم إنشاء {{ count() | number }} كود لدرس «{{ selectedLessonName() }}» بنجاح.
-        </div>
-
-        <!-- Preview chips -->
-        <div class="mt-2 w-full max-w-2xl">
-          <div class="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
-            @for (code of generatedCodes(); track code) {
-              <div
-                class="rounded-lg border px-3 py-2 text-center text-xs font-bold transition-all duration-150 hover:-translate-y-0.5 hover:shadow-sm"
-                style="
-                  border-color: var(--color-border);
-                  background: var(--color-surface-subtle);
-                  color: var(--color-ink);
-                  font-family: 'Cairo', monospace;
-                  letter-spacing: 0.5px;
-                  direction: ltr;
-                "
-              >
-                {{ code }}
-              </div>
-            }
-          </div>
-        </div>
-
-        <div
-          class="mt-4 flex w-full flex-col flex-wrap items-stretch justify-center gap-3 sm:w-auto sm:flex-row sm:items-center"
-        >
-          <a
-            routerLink="/dashboard/mycodes"
-            class="inline-flex h-12 items-center justify-center gap-2 rounded-xl px-6 text-sm font-bold transition-all duration-200 hover:opacity-90 hover:shadow-lg"
-            style="background: var(--color-primary); color: #fff"
-          >
-            عرض قائمة الأكواد
-          </a>
-          <button
-            (click)="reset()"
-            class="inline-flex h-12 items-center justify-center gap-2 rounded-xl border px-6 text-sm font-bold transition-all duration-200 hover:bg-[rgba(var(--color-primary-rgb),0.06)]"
-            style="
-              border-color: var(--color-border);
-              color: var(--color-ink);
-              background: transparent;
-            "
-          >
-            إنشاء أكواد أخرى
-          </button>
-        </div>
-      </div>
-    }
-  </div>
-
-  <!-- Offline badge -->
-  @if (error()) {
-    <div
-      class="fixed inset-s-4 bottom-4 z-50 flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold shadow-lg sm:inset-s-6 sm:bottom-6"
-      style="
-        background: var(--color-surface);
-        border: 1.5px solid var(--color-border);
-        color: var(--color-muted);
-      "
-    >
-      <svg
-        width="14"
-        height="14"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2.5"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      >
-        <path d="M1 4v6h6" />
-        <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
-      </svg>
-      بيانات تجريبية — لا يوجد اتصال بالخادم
-    </div>
+    </section>
   }
 </div>

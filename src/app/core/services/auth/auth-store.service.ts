@@ -115,8 +115,18 @@ export class AuthStoreService {
       .pipe(finalize(() => this.authStore.setLoading(false)));
   }
 
-  //Logout
-
+  public resendRegistrationCode(email: string) {
+    this.authStore.setLoading(true);
+    return this.authApi
+      .resendRegistrationCode(email)
+      .pipe(finalize(() => this.authStore.setLoading(false)));
+  }
+  public verifyRegistration(email: string,code:string) {
+    this.authStore.setLoading(true);
+    return this.authApi
+      .verifyRegistration(email,code)
+      .pipe(finalize(() => this.authStore.setLoading(false)));
+  }
   /**
    * Log the user out: clear local state, notify backend, navigate to login.
    */

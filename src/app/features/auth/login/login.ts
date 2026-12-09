@@ -14,7 +14,6 @@ import { AuthService } from '../../../core/services/auth/auth';
 import {
   loginCardEntrance,
   loginCardEntranceTransition,
-  loginCardHover,
   loginCardInitial,
   loginLayoutTransition,
 } from '../../../shared/animations/login.animations';
@@ -23,10 +22,10 @@ import {
   invalidFieldShake,
   invalidFieldTransition,
 } from '../../../shared/animations/motion.animations';
-import { InputComponent } from '../../../shared/components/input/input.component';
 import { IProblemDetails } from '../../../shared/models/problem-details';
-import { AppValidators } from '../../../shared/validators/phone-number-validator';
+import { AppValidators, toE164 } from '../../../shared/validators/phone-number-validator';
 import { applyServerErrors, serverErrorOf } from '../../../shared/validators/server-errors';
+
 type LoginMethod = 'phone' | 'email';
 
 @Component({
@@ -37,7 +36,6 @@ type LoginMethod = 'phone' | 'email';
     TranslatePipe,
     NgmMotionDirective,
     NgIcon,
-    InputComponent,
   ],
   templateUrl: './login.html',
   styleUrl: './login.css',
@@ -56,7 +54,6 @@ export class LoginComponent {
   private readonly translate = inject(TranslateService);
   protected readonly authService = inject(AuthService);
 
-  // Form Controls
   protected readonly loginForm = new FormGroup({
     mobile: new FormControl<string | null>(null, [
       Validators.required,
@@ -69,27 +66,19 @@ export class LoginComponent {
     }),
   });
 
-  // Signals State
   protected readonly submitted = signal(false);
   protected readonly showPassword = signal(false);
   protected readonly loginMethod = signal<LoginMethod>('phone');
 
-  // Animation & Field State
   private readonly blurredControls = signal<Set<string>>(new Set());
   private readonly shakeRequests = signal<Map<string, number>>(new Map());
 
-  // Animation constants exposed to template
   protected readonly cardInitial = loginCardInitial;
   protected readonly cardEntrance = loginCardEntrance;
-  protected readonly cardHover = loginCardHover;
   protected readonly cardEntranceOptions = loginCardEntranceTransition;
   protected readonly layoutTransition = loginLayoutTransition;
   protected readonly invalidFieldTransition = invalidFieldTransition;
   protected readonly serverErrorOf = serverErrorOf;
-
-  get f() {
-    return this.loginForm.controls;
-  }
 
   setLoginMethod(method: LoginMethod): void {
     if (this.loginMethod() === method) return;
@@ -111,11 +100,15 @@ export class LoginComponent {
     email.updateValueAndValidity({ emitEvent: false });
   }
 
-  // Sanitize numeric inputs (e.g. mobile) directly
   onPhoneInput(event: Event): void {
     const input = event.target as HTMLInputElement;
-    const numericValue = input.value.replace(/\D/g, '');
-    this.loginForm.controls.mobile.setValue(numericValue, { emitEvent: false });
+    const withLeadingPlus = input.value
+      .replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 0x0660))
+      .replace(/[^\d+]/g, '');
+    const phoneValue = withLeadingPlus.startsWith('+')
+      ? `+${withLeadingPlus.slice(1).replace(/\+/g, '')}`
+      : withLeadingPlus.replace(/\+/g, '');
+    this.loginForm.controls.mobile.setValue(phoneValue, { emitEvent: false });
     this.loginForm.controls.mobile.markAsDirty();
   }
 
@@ -163,7 +156,7 @@ export class LoginComponent {
 
     const { mobile, email, password } = this.loginForm.getRawValue();
     const loginData: UserLogin = {
-      mobile: mobile ?? undefined,
+      mobile: toE164(mobile) ?? undefined,
       email: email ?? undefined,
       password,
     };

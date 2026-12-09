@@ -1,409 +1,326 @@
-<!-- eslint-disable @angular-eslint/template/no-inline-styles -->
-<div
-  class="mx-auto max-w-7xl p-4 pt-20 md:p-6 lg:p-8"
-  ngmMotion
-  [initial]="{ opacity: 0, y: 16 }"
-  [animate]="{ opacity: 1, y: 0 }"
-  [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
->
-  <!-- Page Header -->
-  <div
-    class="mb-8"
+<div class="text-ink mx-auto max-w-7xl p-4 pt-20 font-['Cairo'] md:p-6 lg:p-8">
+  <!-- Header -->
+  <header
+    class="border-border from-primary/10 via-surface to-surface rounded-card relative mb-5 flex items-center gap-4 overflow-hidden border bg-linear-to-br p-4 shadow-sm md:mb-8 md:p-6"
     ngmMotion
     [initial]="{ opacity: 0, y: -8 }"
     [animate]="{ opacity: 1, y: 0 }"
     [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
   >
-    <h1 class="text-ink mb-2 text-2xl leading-tight font-black sm:text-3xl">أكواد الدروس</h1>
-    <p class="text-muted max-w-2xl text-sm font-semibold">إنشاء وإدارة أكواد الوصول للدروس</p>
-  </div>
+    <div
+      class="bg-primary flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-xl text-white shadow-[0_6px_18px_rgba(var(--color-primary-rgb),0.30)] md:h-14 md:w-14 md:text-2xl"
+      ngmMotion
+      [initial]="{ opacity: 0, scale: 0.4, rotate: -20 }"
+      [animate]="{ opacity: 1, scale: 1, rotate: 0 }"
+      [transition]="{ type: 'spring', stiffness: 260, damping: 16, delay: 0.1 }"
+    >
+      <ng-icon name="bootstrapKey" />
+    </div>
+    <div class="min-w-0 flex-1">
+      <h1 class="text-ink mb-1 text-xl font-extrabold md:text-3xl">
+        {{ 'TEACHER.CODES.HEADER.TITLE' | translate }}
+      </h1>
+      <p class="text-muted text-xs md:text-sm">
+        {{ 'TEACHER.CODES.HEADER.SUBTITLE' | translate }}
+      </p>
+    </div>
+  </header>
 
   <!-- Toolbar -->
   <div
-    class="mb-8 flex w-full flex-col flex-wrap items-stretch gap-3 sm:flex-row sm:items-center"
+    class="mb-5 grid grid-cols-2 gap-3 md:mb-6 md:flex md:flex-wrap md:items-center"
     ngmMotion
     [initial]="{ opacity: 0, y: 10 }"
     [animate]="{ opacity: 1, y: 0 }"
     [transition]="{ type: 'spring', stiffness: 280, damping: 26, delay: 0.1 }"
   >
-    <!-- Search -->
-    <!-- <div class="relative min-w-full flex-1 sm:min-w-55">
-      <svg
-        class="pointer-events-none absolute top-1/2 inset-e-3 h-5 w-5 -translate-y-1/2"
-        style="color: var(--color-muted)"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2.5"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      >
-        <circle
-          cx="11"
-          cy="11"
-          r="8"
-        />
-        <line
-          x1="21"
-          y1="21"
-          x2="16.65"
-          y2="16.65"
-        />
-      </svg>
-      <input
-        type="text"
-        [value]="searchQuery()"
-        (input)="searchQuery.set($any($event.target).value)"
-        placeholder="ابحث باسم الدرس..."
-        class="h-12 w-full rounded-card border pe-10 ps-4 text-base font-semibold transition-all duration-200 outline-none focus:ring-2 focus:ring-offset-0"
-        style="
-          border-color: var(--color-border);
-          background: var(--color-surface-subtle);
-          color: var(--color-ink);
-          --tw-ring-color: var(--color-primary);
-        "
-      />
-    </div> -->
-    <app-search-input
-      placeholder="ابحث باسم الدرس..."
-      [(content)]="searchQuery"
-      class="min-w-72"
-      className="w-full border-border bg-surface-subtle text-ink ring-primary h-12 rounded-card border pe-10 ps-4 text-base font-semibold transition-all duration-200 outline-none focus:ring-2 focus:ring-offset-0"
-    />
+    <div class="col-span-2 md:min-w-56 md:flex-1">
+      <app-search-input
+        [placeholder]="'TEACHER.CODES.TOOLBAR.SEARCH_PLACEHOLDER' | translate"
+        [(content)]="searchQuery"
+        className="bg-surface-subtle border-border text-ink placeholder-muted focus:border-border-focus rounded-card h-12 w-full border-2 ps-4 pe-10 text-base font-semibold transition-all focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)] focus:outline-none"
+      ></app-search-input>
+    </div>
 
-    <!-- Academic Year Filter -->
-    <div class="relative">
-      <select
-        [value]="selectedAcademicYearId()"
-        (change)="
-          selectedAcademicYearId.set(
-            $any($event.target).value === '' ? '' : +$any($event.target).value
-          );
-          onAcademicYearChange()
-        "
-        class="border-border bg-surface-subtle text-ink focus:border-border-focus rounded-card h-12 min-w-full cursor-pointer appearance-none border-2 px-4 text-sm font-bold transition-all duration-200 focus:outline-none sm:min-w-44"
-      >
-        <option value="">كل السنوات الدراسية</option>
-        @for (ay of academicYears(); track ay.id) {
-          <option [value]="ay.id">{{ ay.name }}</option>
-        }
-      </select>
-      <ng-icon
-        name="lucideChevronDown"
-        class="absolute inset-e-4 top-1/2 -translate-1/2"
+    <!-- Academic year -->
+    <div class="min-w-0 md:w-52">
+      <app-select
+        [ngModel]="yearFilter()"
+        (ngModelChange)="onYear($event)"
+        [disabled]="loading() || failed()"
+        [options]="yearOptions()"
+        [defaultOption]="{
+          value: 'all',
+          label: 'TEACHER.CODES.TOOLBAR.YEAR_ALL' | translate,
+        }"
+        [ariaLabel]="'TEACHER.CODES.TOOLBAR.YEAR_FILTER_LABEL' | translate"
+        triggerClass="rounded-card border-border md:text-sm"
       />
     </div>
 
-    <!-- Lesson Filter: all lessons shown, narrows when academic year is selected -->
-    <div class="relative">
-      <select
-        [value]="selectedLessonId()"
-        (change)="
-          selectedLessonId.set($any($event.target).value === '' ? '' : +$any($event.target).value)
-        "
-        class="border-border bg-surface-subtle text-ink focus:border-border-focus rounded-card h-12 min-w-full cursor-pointer appearance-none border-2 px-4 text-sm font-bold transition-all duration-200 focus:outline-none sm:min-w-40"
-      >
-        <option value="">كل الدروس</option>
-        @for (lesson of lessonsForFilter(); track lesson.id) {
-          <option [value]="lesson.id">{{ lesson.name }}</option>
-        }
-      </select>
-      <ng-icon
-        name="lucideChevronDown"
-        class="absolute inset-e-4 top-1/2 -translate-1/2"
+    <!-- Status -->
+    <div class="min-w-0 md:w-44">
+      <app-select
+        [ngModel]="statusFilter()"
+        (ngModelChange)="onStatus($event)"
+        [disabled]="loading() || failed()"
+        [options]="statusOptions()"
+        [ariaLabel]="'TEACHER.CODES.TOOLBAR.STATUS_FILTER_LABEL' | translate"
+        triggerClass="rounded-card border-border md:text-sm"
       />
     </div>
 
-    <!-- Status Filter -->
-    <div class="relative">
-      <select
-        [value]="statusFilter()"
-        (change)="statusFilter.set($any($event.target).value)"
-        class="border-border bg-surface-subtle text-ink focus:border-border-focus rounded-card h-12 min-w-full cursor-pointer appearance-none border-2 px-4 text-sm font-bold transition-all duration-200 focus:outline-none sm:min-w-40"
-      >
-        <option value="all">كل الحالات</option>
-        <option value="active">أكواد متاحة</option>
-        <option value="used">أكواد مستخدمة</option>
-      </select>
-      <ng-icon
-        name="lucideChevronDown"
-        class="absolute inset-e-4 top-1/2 -translate-1/2"
+    <!-- Lesson (narrows to the chosen year) -->
+    <div class="col-span-2 min-w-0 md:col-span-1 md:w-52">
+      <app-select
+        [ngModel]="lessonFilter()"
+        (ngModelChange)="onLesson($event)"
+        [disabled]="loading() || failed()"
+        [options]="lessonOptions()"
+        [defaultOption]="{
+          value: 'all',
+          label: 'TEACHER.CODES.TOOLBAR.LESSON_ALL' | translate,
+        }"
+        [ariaLabel]="'TEACHER.CODES.TOOLBAR.LESSON_FILTER_LABEL' | translate"
+        triggerClass="rounded-card border-border md:text-sm"
       />
     </div>
 
-    <!-- Create Button -->
+    <!-- Create -->
     <a
       routerLink="/dashboard/mycodes/generate-codes"
-      class="rounded-card inline-flex h-12 min-w-full shrink-0 items-center justify-center gap-2 px-5 text-sm font-bold whitespace-nowrap transition-all duration-200 hover:opacity-90 hover:shadow-lg sm:min-w-fit"
-      style="background: var(--color-primary); color: #fff"
+      class="bg-primary rounded-card col-span-2 flex h-12 items-center justify-center gap-2 px-5 text-sm font-bold whitespace-nowrap text-white shadow-[0_6px_18px_rgba(var(--color-primary-rgb),0.30)] transition-opacity hover:opacity-90 active:scale-[0.97] md:col-auto"
+      ngmMotion
+      [whileHover]="{ scale: 1.03 }"
+      [transition]="{ type: 'spring', stiffness: 400, damping: 22 }"
     >
-      <svg
-        width="16"
-        height="16"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2.5"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      >
-        <line
-          x1="12"
-          y1="5"
-          x2="12"
-          y2="19"
-        />
-        <line
-          x1="5"
-          y1="12"
-          x2="19"
-          y2="12"
-        />
-      </svg>
-      إنشاء أكواد جديدة
+      <ng-icon
+        name="bootstrapPlusLg"
+        class="text-sm"
+      />
+      {{ 'TEACHER.CODES.TOOLBAR.CREATE' | translate }}
     </a>
   </div>
 
-  <!-- Loading -->
   @if (loading()) {
+    <!-- Skeleton -->
     <div
-      class="flex items-center justify-center gap-3 py-20"
-      ngmMotion
-      [initial]="{ opacity: 0 }"
-      [animate]="{ opacity: 1 }"
-      [transition]="{ duration: 0.25, ease: 'easeOut' }"
+      role="status"
+      aria-busy="true"
     >
-      <div
-        class="h-5 w-5 animate-spin rounded-full border-2"
-        style="
-          border-color: transparent;
-          border-top-color: var(--color-primary);
-          border-inset-s-color: var(--color-primary);
-        "
-      ></div>
-      <span
-        class="text-sm font-bold"
-        style="color: var(--color-muted)"
-        >جاري التحميل...</span
-      >
+      <span class="sr-only">{{ 'TEACHER.CODES.LIST.LOADING' | translate }}</span>
+      <ul class="grid animate-pulse gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        @for (n of skeletonCards; track n) {
+          <li
+            class="bg-surface border-border rounded-card flex flex-col gap-4 border p-5 shadow-sm"
+          >
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex-1 space-y-2">
+                <div class="bg-surface-subtle h-5 w-40 max-w-full rounded"></div>
+                <div class="bg-surface-subtle h-6 w-28 rounded-lg"></div>
+              </div>
+              <div class="bg-surface-subtle h-4 w-20 rounded"></div>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div class="bg-surface-subtle h-16 rounded-xl"></div>
+              <div class="bg-surface-subtle h-16 rounded-xl"></div>
+              <div class="bg-surface-subtle h-16 rounded-xl"></div>
+            </div>
+            <div class="bg-surface-subtle h-2 rounded-full"></div>
+            <div class="grid grid-cols-2 gap-2">
+              <div class="bg-surface-subtle h-12 rounded-xl"></div>
+              <div class="bg-surface-subtle h-12 rounded-xl"></div>
+            </div>
+          </li>
+        }
+      </ul>
     </div>
-  }
-  <!-- Batches Grid -->
-  @else {
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:gap-6 xl:grid-cols-3">
-      @for (batch of filteredBatches(); track batch.id; let i = $index) {
-        <div
-          class="border-border bg-surface group flex flex-col gap-4 rounded-2xl border p-5 transition-[box-shadow,border-color] duration-300 hover:border-[rgba(var(--color-primary-rgb),0.35)] hover:shadow-[0_12px_32px_rgba(0,0,0,0.08)] sm:p-6"
-          ngmMotion
-          [initial]="{ opacity: 0, y: 16 }"
-          [animate]="{ opacity: 1, y: 0 }"
-          [whileHover]="{ y: -4, transition: { type: 'spring', stiffness: 400, damping: 30 } }"
-          [transition]="{ type: 'spring', stiffness: 280, damping: 26, delay: i * 0.06 }"
-        >
-          <!-- Header -->
-          <div class="flex items-start justify-between gap-3">
-            <div class="min-w-0 flex-1">
-              <div
-                class="text-ink mb-1.5 truncate text-base leading-tight font-black group-hover:overflow-visible group-hover:whitespace-normal sm:text-lg"
-                [title]="batch.lesson"
-              >
-                {{ batch.lesson }}
-              </div>
-              <div
-                class="text-ink bg-surface-subtle inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-bold"
-              >
-                <svg
-                  width="12"
-                  height="12"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                >
-                  <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
-                  <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
-                </svg>
-                <span class="truncate">{{ batch.academicYear }}</span>
-              </div>
-            </div>
-            <div class="text-muted mt-1 shrink-0 text-xs font-semibold whitespace-nowrap">
-              {{ batch.createdAt | date: 'fullDate' }}
-            </div>
-          </div>
-
-          <!-- Stats -->
-          <div class="grid grid-cols-3 gap-2 sm:gap-3">
-            <div class="bg-surface-subtle rounded-card px-2 py-3 text-center">
-              <div class="text-ink text-lg leading-none font-black sm:text-xl">
-                {{ batch.totalCodes | number }}
-              </div>
-              <div class="text-muted mt-1.5 text-xs font-bold">إجمالي الأكواد</div>
-            </div>
-            <div class="bg-surface-subtle rounded-card px-2 py-3 text-center">
-              <div class="text-mint text-lg leading-none font-black sm:text-xl">
-                {{ batch.usedCodes | number }}
-              </div>
-              <div class="text-muted mt-1.5 text-xs font-bold">مستخدم</div>
-            </div>
-            <div class="bg-surface-subtle rounded-card px-2 py-3 text-center">
-              <div class="text-coral text-lg leading-none font-black sm:text-xl">
-                {{ batch.totalCodes - batch.usedCodes | number }}
-              </div>
-              <div class="text-muted mt-1.5 text-xs font-bold">مُتاح</div>
-            </div>
-          </div>
-
-          <!-- Progress Bar -->
-          <div class="bg-surface-subtle h-2 w-full overflow-hidden rounded-full">
-            <div
-              class="bg-primary-light h-full rounded-full transition-all duration-500"
-              [style.width.%]="
-                batch.totalCodes > 0 ? (batch.usedCodes / batch.totalCodes) * 100 : 0
-              "
-            ></div>
-          </div>
-
-          <!-- Actions -->
-          <div class="mt-1 flex flex-col gap-2 sm:flex-row">
-            <a
-              [routerLink]="['/dashboard/mycodes/codes-batch', batch.id]"
-              class="bg-primary rounded-card flex h-10 flex-1 items-center justify-center gap-2 px-4 text-xs font-bold text-white transition-all duration-150 hover:opacity-95 hover:shadow-md"
-            >
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                <circle
-                  cx="12"
-                  cy="12"
-                  r="3"
-                />
-              </svg>
-              عرض الأكواد
-            </a>
-            <a
-              [routerLink]="['/dashboard/mycodes/generate-codes']"
-              [queryParams]="{ lessonId: batch.lessonId, academicYearId: batch.academicYearId }"
-              class="border-border text-ink rounded-card flex h-10 flex-1 items-center justify-center gap-2 border bg-transparent px-4 text-xs font-bold transition-all duration-150 hover:border-[rgba(var(--color-primary-rgb),0.25)] hover:bg-[rgba(var(--color-primary-rgb),0.06)]"
-            >
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <line
-                  x1="12"
-                  y1="5"
-                  x2="12"
-                  y2="19"
-                />
-                <line
-                  x1="5"
-                  y1="12"
-                  x2="19"
-                  y2="12"
-                />
-              </svg>
-              إضافة أكواد
-            </a>
-          </div>
-        </div>
-      }
-    </div>
-  }
-  <!-- Empty State -->
-  @if (!loading() && filteredBatches().length === 0) {
+  } @else if (failed()) {
+    <!-- Failed -->
     <div
-      class="flex flex-col items-center gap-4 px-4 py-16 text-center sm:py-20"
+      role="alert"
+      class="bg-surface border-coral rounded-card border p-6 text-center shadow-sm md:p-8"
       ngmMotion
       [initial]="{ opacity: 0, scale: 0.95 }"
       [animate]="{ opacity: 1, scale: 1 }"
       [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
     >
       <div
-        class="bg-surface-subtle text-muted flex h-16 w-16 items-center justify-center rounded-full sm:h-20 sm:w-20"
+        class="bg-surface-subtle text-coral rounded-20 mx-auto mb-4 flex h-16 w-16 items-center justify-center"
+        ngmMotion
+        [initial]="{ opacity: 0, scale: 0.4, rotate: -15 }"
+        [animate]="{ opacity: 1, scale: 1, rotate: 0 }"
+        [transition]="{ type: 'spring', stiffness: 260, damping: 16, delay: 0.1 }"
       >
-        <svg
-          width="28"
-          height="28"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <rect
-            x="3"
-            y="11"
-            width="18"
-            height="11"
-            rx="2"
-            ry="2"
-          />
-          <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-        </svg>
+        <ng-icon
+          name="bootstrapExclamationTriangle"
+          class="text-3xl"
+        />
       </div>
-      <div
-        class="text-lg font-black sm:text-xl"
-        style="color: var(--color-ink)"
+      <h2 class="text-ink text-lg font-black">{{ 'TEACHER.CODES.ERROR.TITLE' | translate }}</h2>
+      <p class="text-muted mt-1 mb-5 text-sm">{{ 'TEACHER.CODES.ERROR.MESSAGE' | translate }}</p>
+      <button
+        type="button"
+        class="fp-btn w-auto! px-6 py-2"
+        (click)="retry()"
       >
-        مفيش أكواد
-      </div>
-      <div
-        class="max-w-xs text-sm font-semibold"
-        style="color: var(--color-muted)"
-      >
-        ابدأ بإنشاء أول دفعة أكواد لدرسك
-      </div>
-      <a
-        routerLink="/dashboard/mycodes/generate-codes"
-        class="rounded-card mt-2 inline-flex h-12 items-center justify-center gap-2 px-6 text-sm font-bold transition-all duration-200 hover:opacity-90 hover:shadow-lg sm:px-8"
-        style="background: var(--color-primary); color: #fff"
-      >
-        إنشاء أكواد جديدة
-      </a>
+        {{ 'TEACHER.CODES.ERROR.RETRY' | translate }}
+      </button>
     </div>
-  }
-
-  <!-- Offline badge -->
-  @if (error()) {
+  } @else if (filteredBatches().length === 0) {
+    <!-- Empty -->
     <div
-      class="rounded-card fixed inset-s-4 bottom-4 z-50 flex items-center gap-2 px-4 py-2.5 text-xs font-bold shadow-lg sm:inset-s-6 sm:bottom-6"
-      style="
-        background: var(--color-surface);
-        border: 1.5px solid var(--color-border);
-        color: var(--color-muted);
-      "
+      class="bg-surface border-border rounded-card border p-6 text-center shadow-sm md:p-8"
+      ngmMotion
+      [initial]="{ opacity: 0, scale: 0.95 }"
+      [animate]="{ opacity: 1, scale: 1 }"
+      [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
     >
-      <svg
-        width="14"
-        height="14"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2.5"
-        stroke-linecap="round"
-        stroke-linejoin="round"
+      <div
+        class="bg-surface-subtle text-muted rounded-20 mx-auto mb-4 flex h-16 w-16 items-center justify-center"
+        ngmMotion
+        [initial]="{ opacity: 0, scale: 0.4, rotate: -15 }"
+        [animate]="{ opacity: 1, scale: 1, rotate: 0 }"
+        [transition]="{ type: 'spring', stiffness: 260, damping: 16, delay: 0.1 }"
       >
-        <path d="M1 4v6h6" />
-        <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
-      </svg>
-      بيانات تجريبية — لا يوجد اتصال بالخادم
+        <ng-icon
+          name="bootstrapInbox"
+          class="text-3xl"
+        />
+      </div>
+      @if (allBatches().length === 0) {
+        <h2 class="text-ink text-lg font-black">
+          {{ 'TEACHER.CODES.EMPTY.NONE_TITLE' | translate }}
+        </h2>
+        <p class="text-muted mt-1 mb-5 text-sm">
+          {{ 'TEACHER.CODES.EMPTY.NONE_MESSAGE' | translate }}
+        </p>
+        <a
+          routerLink="/dashboard/mycodes/generate-codes"
+          class="bg-primary rounded-card inline-flex h-12 items-center justify-center px-6 text-sm font-bold text-white transition-opacity hover:opacity-90 active:scale-95"
+        >
+          {{ 'TEACHER.CODES.TOOLBAR.CREATE' | translate }}
+        </a>
+      } @else {
+        <h2 class="text-ink text-lg font-black">
+          {{ 'TEACHER.CODES.EMPTY.FILTERED_TITLE' | translate }}
+        </h2>
+        <p class="text-muted mt-1 text-sm">
+          {{ 'TEACHER.CODES.EMPTY.FILTERED_MESSAGE' | translate }}
+        </p>
+      }
     </div>
+  } @else {
+    <!-- Batches -->
+    <ul class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      @for (b of filteredBatches(); track b.id; let i = $index) {
+        <li
+          class="bg-surface border-border rounded-card flex flex-col gap-4 border p-5 shadow-sm transition-colors hover:border-[rgba(var(--color-primary-rgb),0.35)]"
+          ngmMotion
+          [initial]="{ opacity: 0, y: 16 }"
+          [animate]="{ opacity: 1, y: 0 }"
+          [whileHover]="{ y: -3 }"
+          [transition]="{ type: 'spring', stiffness: 280, damping: 26, delay: delay(i) }"
+        >
+          <!-- Header -->
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0 flex-1">
+              <h2 class="text-ink mb-2 text-base leading-snug font-black break-words sm:text-lg">
+                {{ b.lesson }}
+              </h2>
+              <span
+                class="bg-surface-subtle text-ink inline-flex max-w-full items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-bold"
+              >
+                <ng-icon
+                  name="bootstrapBook"
+                  class="shrink-0"
+                />
+                <span class="break-words">{{ b.academicYear }}</span>
+              </span>
+            </div>
+            <span class="text-muted shrink-0 text-xs font-semibold whitespace-nowrap">
+              {{ b.createdAt | date: 'mediumDate' }}
+            </span>
+          </div>
+
+          <!-- Stats -->
+          <div class="grid grid-cols-3 gap-2">
+            <div class="bg-surface-subtle rounded-xl px-2 py-3 text-center">
+              <div class="text-ink text-lg leading-none font-black">
+                {{ b.totalCodes | number }}
+              </div>
+              <div class="text-muted mt-1.5 text-[11px] leading-tight font-bold">
+                {{ 'TEACHER.CODES.CARD.TOTAL' | translate }}
+              </div>
+            </div>
+            <div class="bg-surface-subtle rounded-xl px-2 py-3 text-center">
+              <div class="text-mint text-lg leading-none font-black">
+                {{ b.usedCodes | number }}
+              </div>
+              <div class="text-muted mt-1.5 text-[11px] leading-tight font-bold">
+                {{ 'TEACHER.CODES.CARD.USED' | translate }}
+              </div>
+            </div>
+            <div class="bg-surface-subtle rounded-xl px-2 py-3 text-center">
+              <div class="text-coral text-lg leading-none font-black">
+                {{ available(b) | number }}
+              </div>
+              <div class="text-muted mt-1.5 text-[11px] leading-tight font-bold">
+                {{ 'TEACHER.CODES.CARD.AVAILABLE' | translate }}
+              </div>
+            </div>
+          </div>
+
+          <!-- Usage bar -->
+          <div
+            class="bg-surface-subtle h-2 w-full overflow-hidden rounded-full"
+            role="progressbar"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            [attr.aria-valuenow]="usageScale(b) * 100 | number: '1.0-0'"
+            [attr.aria-label]="'TEACHER.CODES.CARD.USAGE' | translate"
+          >
+            <div
+              class="bg-primary h-full w-full rounded-full ltr:origin-left rtl:origin-right"
+              ngmMotion
+              [initial]="{ scaleX: 0 }"
+              [animate]="{ scaleX: usageScale(b) }"
+              [transition]="{ type: 'spring', stiffness: 120, damping: 20, delay: delay(i) + 0.2 }"
+            ></div>
+          </div>
+
+          <!-- Actions -->
+          <div class="mt-1 grid grid-cols-2 gap-2">
+            <a
+              [routerLink]="['/dashboard/mycodes/codes-batch', b.id]"
+              class="bg-primary rounded-card flex min-h-12 items-center justify-center gap-2 px-3 text-xs font-bold text-white shadow-sm transition-opacity hover:opacity-90 active:scale-95"
+              ngmMotion
+              [whileHover]="{ scale: 1.03 }"
+              [transition]="{ type: 'spring', stiffness: 400, damping: 22 }"
+            >
+              <ng-icon
+                name="bootstrapEye"
+                class="shrink-0 text-base"
+              />
+              {{ 'TEACHER.CODES.CARD.VIEW' | translate }}
+            </a>
+            <a
+              routerLink="/dashboard/mycodes/generate-codes"
+              [queryParams]="{ lessonId: b.lessonId, academicYearId: b.academicYearId }"
+              class="border-border text-ink hover:border-border-focus rounded-card flex min-h-12 items-center justify-center gap-2 border-2 px-3 text-xs font-bold transition-colors hover:bg-[rgba(var(--color-primary-rgb),0.06)] active:scale-95"
+              ngmMotion
+              [whileHover]="{ scale: 1.03 }"
+              [transition]="{ type: 'spring', stiffness: 400, damping: 22 }"
+            >
+              <ng-icon
+                name="bootstrapPlusLg"
+                class="shrink-0 text-base"
+              />
+              {{ 'TEACHER.CODES.CARD.ADD' | translate }}
+            </a>
+          </div>
+        </li>
+      }
+    </ul>
   }
 </div>

@@ -278,7 +278,35 @@
     "GRADE_PREP_3": "Third Preparatory Grade",
     "GRADE_SEC_1": "First Secondary Grade",
     "GRADE_SEC_2": "Second Secondary Grade",
-    "GRADE_SEC_3": "Third Secondary Grade"
+    "GRADE_SEC_3": "Third Secondary Grade",
+    "WIZARD": {
+      "BACK": "Back",
+      "NEXT": "Next",
+      "CHANGE": "Change",
+      "CREATE_ACCOUNT": "Create account",
+      "VERIFY": "Verify code",
+      "GRADE_TITLE": "Which grade are you in?",
+      "GRADE_SUB": "We'll set up your grade's subjects only. You can change it later.",
+      "NAME_TITLE": "What's your name?",
+      "NAME_GREETING": "Hi {{name}}",
+      "NAME_SUB": "Enter your four-part name.",
+      "PHONES_TITLE": "Contact numbers",
+      "PHONES_SUB": "Your number, and a parent's WhatsApp number.",
+      "ACCOUNT_TITLE": "Your account",
+      "ACCOUNT_SUB": "We'll send a confirmation code to your email.",
+      "VERIFY_TITLE": "Enter the code",
+      "VERIFY_SUB": "We sent a 6-digit code to",
+      "CODE_INVALID": "That code is wrong or has expired. Try again.",
+      "TOO_MANY": "Too many attempts. Wait a bit and try again.",
+      "RESEND_IN": "Send a new code in {{s}}s",
+      "RESEND": "Send a new code",
+      "CODE_SENT": "A new code is on its way.",
+      "WRONG_EMAIL": "Wrong email? Change it",
+      "ACCOUNT_EXISTS": "This email is already registered. Sign in instead.",
+      "SUCCESS_TITLE": "Your account is ready",
+      "SUCCESS_SUB": "Taking you to sign in...",
+      "NAME_PLACEHOLDER": "Type your full four-part name"
+    }
   },
   "VALIDATION": {
     "MOBILE_REQUIRED": "Mobile number is required",
@@ -318,7 +346,9 @@
     "INVALID": "Invalid value",
     "LINK_INVALID": "Enter a valid link or username",
     "LINK_WRONG_SITE": "This link doesn't belong to this platform",
-    "WHOLE_NUMBER": "Enter a whole number"
+    "WHOLE_NUMBER": "Enter a whole number",
+    "NAME_FOUR_PARTS": "Enter your full four-part name: at least four names.",
+    "NAME_PART_MIN_LENGTH": "Each name must be at least 2 letters."
   },
   "FORGOT_PASSWORD": {
     "CHOOSE_METHOD_HINT": "Choose a recovery method and we'll send you a code",
@@ -1735,6 +1765,656 @@
       "ERROR": {
         "TITLE": "We couldn't load the lessons",
         "DESCRIPTION": "Something went wrong. Please try again in a moment.",
+        "RETRY": "Try again"
+      }
+    },
+    "STUDENTS": {
+      "HEADER": {
+        "TITLE": "Students",
+        "SUMMARY_ONE": "1 student registered — total lessons purchased: {{lessons}}",
+        "SUMMARY_MANY": "{{count}} students registered — total lessons purchased: {{lessons}}"
+      },
+      "TOOLBAR": {
+        "SEARCH_PLACEHOLDER": "Search by student name...",
+        "LESSON_FILTER_LABEL": "Filter by lesson",
+        "LESSON_ALL": "All lessons",
+        "GRADE_FILTER_LABEL": "Filter by grade",
+        "GRADE_ALL": "All grades",
+        "ADD": "Add student"
+      },
+      "LIST": {
+        "LOADING": "Loading students..."
+      },
+      "COLUMNS": {
+        "NAME": "Student",
+        "GRADE": "Grade",
+        "LAST_ACTIVE": "Last active",
+        "LESSONS": "Lessons purchased",
+        "AVG_QUIZ": "Quiz average",
+        "STATUS": "Status",
+        "ACTIONS": "Actions"
+      },
+      "STATUS": {
+        "ACTIVE": "Active",
+        "INACTIVE": "Inactive"
+      },
+      "ACTIONS": {
+        "PROFILE": "Profile",
+        "EDIT": "Edit",
+        "GRANT": "Grant lesson"
+      },
+      "SCORE": "{{value}}%",
+      "ERROR": {
+        "TITLE": "Something went wrong",
+        "MESSAGE": "We couldn't load your students. Please try again.",
+        "RETRY": "Try again"
+      },
+      "EMPTY": {
+        "TITLE": "No matching students",
+        "MESSAGE": "Try changing your search or filters"
+      }
+    },
+    "STUDENT_PROFILE": {
+      "NAV": {
+        "BACK": "Back to students"
+      },
+      "LOADING": {
+        "LABEL": "Loading student details..."
+      },
+      "HERO": {
+        "PARENT": "Parent",
+        "GRANT": "Grant lesson",
+        "REPORT": "Send report",
+        "WHATSAPP_PARENT": "Message parent",
+        "WHATSAPP_STUDENT": "Message student"
+      },
+      "STATS": {
+        "TITLE": "Student statistics",
+        "LESSONS": "Lessons",
+        "AVG_QUIZ": "Quiz average",
+        "HOURS": "Study hours",
+        "PENDING": "Pending homework"
+      },
+      "LESSONS": {
+        "TITLE": "Lessons — access and progress",
+        "COUNT_ONE": "1 lesson",
+        "COUNT_MANY": "{{count}} lessons",
+        "COLUMNS": {
+          "LESSON": "Lesson",
+          "METHOD": "Access method",
+          "GRANTED_BY": "Granted by",
+          "STATUS": "Status",
+          "ACTION": "Action"
+        },
+        "REMOVE": "Remove",
+        "EMPTY": {
+          "TITLE": "No lessons yet",
+          "MESSAGE": "This student doesn't have access to any lessons right now"
+        }
+      },
+      "PROGRESS": {
+        "VALUE": "{{value}}%"
+      },
+      "ACTIVITY": {
+        "TITLE": "Recent activity",
+        "EMPTY": {
+          "TITLE": "No activity yet",
+          "MESSAGE": "New student activity will show up here"
+        }
+      },
+      "MODAL": {
+        "TITLE": "Remove lesson access",
+        "MESSAGE": "Are you sure you want to remove {{name}}'s access to \"{{lesson}}\"? They won't be able to open the content anymore.",
+        "CANCEL": "Cancel",
+        "CONFIRM": "Remove access",
+        "REMOVING": "Removing..."
+      },
+      "TOAST": {
+        "REMOVED": "Lesson access removed",
+        "REMOVE_FAILED": "Couldn't remove access. Please try again."
+      },
+      "ERROR": {
+        "TITLE": "Something went wrong",
+        "MESSAGE": "We couldn't load this student. Please try again.",
+        "RETRY": "Try again"
+      }
+    },
+    "STUDENT_FORM": {
+      "NAV": {
+        "BACK": "Students list"
+      },
+      "HEADER": {
+        "TITLE_ADD": "Add a new student",
+        "TITLE_EDIT": "Edit student details",
+        "SUBTITLE_ADD": "Enter the student's details and they'll appear in the list right away",
+        "SUBTITLE_EDIT": "Update the details you need, then save your changes"
+      },
+      "LOADING": {
+        "LABEL": "Loading form..."
+      },
+      "FIELDS": {
+        "FULL_NAME": "Full name",
+        "FIRST_NAME": "First name",
+        "SECOND_NAME": "Father's name",
+        "THIRD_NAME": "Grandfather's name",
+        "LAST_NAME": "Family name",
+        "MOBILE": "Mobile number",
+        "EMAIL": "Email",
+        "EMAIL_HINT": "Google accounts only (@gmail.com)",
+        "PASSWORD": "Password",
+        "PASSWORD_PLACEHOLDER": "At least 8 characters",
+        "PASSWORD_KEEP": "(leave empty to keep the current one)",
+        "CONFIRM_PASSWORD": "Confirm password",
+        "CONFIRM_PLACEHOLDER": "Re-enter the password",
+        "CONFIRM_IF_CHANGED": "(if you changed the password)",
+        "SHOW_PASSWORD": "Show password",
+        "HIDE_PASSWORD": "Hide password",
+        "GRADE": "Grade",
+        "GRADE_PLACEHOLDER": "Select a grade",
+        "PARENT_SECTION": "Parent details",
+        "PARENT_MOBILE": "Parent's WhatsApp",
+        "PARENT_HINT": "They'll get their child's progress report on WhatsApp every week"
+      },
+      "STRENGTH": {
+        "WEAK": "Weak — add numbers and letters",
+        "MEDIUM": "Medium — okay, but could be stronger",
+        "STRONG": "Strong"
+      },
+      "ACTIONS": {
+        "CANCEL": "Cancel",
+        "SAVE_ADD": "Save student",
+        "SAVE_EDIT": "Save changes",
+        "SAVING": "Saving..."
+      },
+      "SUCCESS": {
+        "TITLE_ADD": "Student added!",
+        "TITLE_EDIT": "Changes saved!",
+        "MESSAGE_ADD": "The student's details were saved and added to your students list.",
+        "MESSAGE_EDIT": "The student's details were updated successfully.",
+        "BACK": "Back to the list",
+        "ADD_ANOTHER": "Add another student"
+      },
+      "ERRORS": {
+        "NAME_REQUIRED": "Every part of the name is required (at least 2 characters each)",
+        "NAME_INVALID": "The name can only contain letters",
+        "NAME_MAX": "Each part of the name can't exceed 20 characters",
+        "MOBILE": "Enter a valid Egyptian mobile number (11 digits starting with 01)",
+        "PARENT_MOBILE": "Enter a valid parent WhatsApp number",
+        "SAME_PHONES": "The student's and parent's numbers must be different",
+        "EMAIL_REQUIRED": "Email is required",
+        "EMAIL_GMAIL": "The email must end with @gmail.com",
+        "EMAIL_MAX": "The email is too long",
+        "PASSWORD_REQUIRED": "Password is required",
+        "PASSWORD_MIN": "Password must be at least 8 characters",
+        "PASSWORD_MAX": "Password can't exceed 128 characters",
+        "PASSWORD_SPACES": "Password can't contain spaces",
+        "PASSWORD_UPPER": "Password needs at least one uppercase letter",
+        "PASSWORD_LOWER": "Password needs at least one lowercase letter",
+        "PASSWORD_DIGIT": "Password needs at least one number",
+        "PASSWORD_SPECIAL": "Password needs a special character (like @, # or !)",
+        "CONFIRM_REQUIRED": "Confirm the password",
+        "MISMATCH": "Passwords don't match",
+        "GRADE_REQUIRED": "Select a grade"
+      },
+      "TOAST": {
+        "FIX_ERRORS": "Fix the errors in the form first",
+        "CREATE_FAILED": "Something went wrong while saving the student. Please try again.",
+        "UPDATE_FAILED": "Something went wrong while saving the changes. Please try again."
+      },
+      "ERROR": {
+        "TITLE": "Something went wrong",
+        "MESSAGE": "We couldn't load the form. Please try again.",
+        "RETRY": "Try again"
+      }
+    },
+    "GRANT_LESSON": {
+      "NAV": {
+        "BACK": "Students list"
+      },
+      "HEADER": {
+        "TITLE": "Grant lesson access",
+        "SUBTITLE": "Find the student and choose the lesson they should get"
+      },
+      "LOADING": {
+        "LABEL": "Loading..."
+      },
+      "STUDENT": {
+        "TITLE": "Choose a student",
+        "SEARCH_PLACEHOLDER": "Search by name or mobile number...",
+        "CHANGE": "Change",
+        "NO_RESULTS": "No results for this search",
+        "EMPTY": {
+          "TITLE": "No students yet",
+          "MESSAGE": "Add a student first, then you can grant them lessons",
+          "ADD": "Add student"
+        }
+      },
+      "LESSONS": {
+        "TITLE": "Choose a lesson",
+        "CHAPTERS_ONE": "1 chapter",
+        "CHAPTERS_MANY": "{{count}} chapters",
+        "GRANTED_BADGE": "Granted",
+        "EMPTY": {
+          "TITLE": "No lessons yet",
+          "MESSAGE": "Create a lesson first, then you can grant it to students"
+        }
+      },
+      "SETTINGS": {
+        "TITLE": "Grant settings",
+        "ACTION_LABEL": "Action",
+        "MODE_GRANT": "Grant lesson",
+        "MODE_REVOKE": "Revoke access",
+        "MODE_NONE": "Choose a lesson first",
+        "DAYS": "Validity (days)",
+        "DAYS_ERROR": "Enter a number of days from 1 to 365",
+        "NOTE": "Note (optional)",
+        "NOTE_PLACEHOLDER": "Reason for the grant or any note..."
+      },
+      "SUMMARY": {
+        "EMPTY": "Choose a student and a lesson first",
+        "PICK_LESSON": "{{name}} — choose the lesson to grant",
+        "GRANT": "Grant \"{{lesson}}\" to {{name}}",
+        "REVOKE": "Revoke \"{{lesson}}\" from {{name}}",
+        "META_GRANT": "Valid for {{days}} days",
+        "META_REVOKE": "Access will be removed immediately"
+      },
+      "ACTIONS": {
+        "GRANT": "Grant lesson",
+        "REVOKE": "Revoke access",
+        "SAVING": "Working..."
+      },
+      "SUCCESS": {
+        "TITLE_GRANT": "Lesson granted!",
+        "TITLE_REVOKE": "Access revoked!",
+        "MESSAGE_GRANT": "\"{{lesson}}\" was granted to {{name}}. It's active for {{days}} days.",
+        "MESSAGE_REVOKE": "{{name}}'s access to \"{{lesson}}\" was removed.",
+        "ANOTHER": "Grant another lesson",
+        "BACK": "Students list"
+      },
+      "TOAST": {
+        "GRANT_FAILED": "Couldn't grant the lesson. Please try again.",
+        "REVOKE_FAILED": "Couldn't revoke access. Please try again.",
+        "ENROLLED_FAILED": "Couldn't load the student's lessons. Please try again."
+      },
+      "ERROR": {
+        "TITLE": "Something went wrong",
+        "MESSAGE": "We couldn't load students and lessons. Please try again.",
+        "RETRY": "Try again"
+      }
+    },
+    "SEND_REPORT": {
+      "NAV": {
+        "BACK": "Students list"
+      },
+      "HEADER": {
+        "TITLE": "Send reports",
+        "SUBTITLE": "Choose the students and report type, then send it to their parents on WhatsApp"
+      },
+      "LOADING": {
+        "LABEL": "Loading students..."
+      },
+      "STUDENTS": {
+        "TITLE": "Choose students",
+        "SEARCH_PLACEHOLDER": "Search by student name...",
+        "SELECT_ALL": "Select all",
+        "SELECTED": "{{count}} selected",
+        "NO_RESULTS": "No results for this search",
+        "EMPTY": {
+          "TITLE": "No students yet",
+          "MESSAGE": "Add a student first, then you can send them reports",
+          "ADD": "Add student"
+        }
+      },
+      "TYPES": {
+        "TITLE": "Report type",
+        "GRADES": {
+          "LABEL": "Grades report",
+          "DESC": "Quiz average and performance"
+        },
+        "PROGRESS": {
+          "LABEL": "Overall progress report",
+          "DESC": "Grades and completed lessons"
+        }
+      },
+      "PERIOD": {
+        "TITLE": "Time period",
+        "FROM": "From",
+        "TO": "To",
+        "ERROR": "Choose a valid period: the start must be before the end, and the end can't be in the future"
+      },
+      "PREVIEW": {
+        "TITLE": "Report preview",
+        "EMPTY": "Choose students and a report type to see a preview",
+        "STUDENTS": "Students",
+        "MORE": "+{{count}} more",
+        "COUNT": "Reports",
+        "COUNT_ONE": "1 report",
+        "COUNT_MANY": "{{count}} reports",
+        "PERIOD": "Period",
+        "CHANNEL": "Sent via",
+        "CHANNEL_VALUE": "Parent's WhatsApp",
+        "INCLUDES": "The report includes:"
+      },
+      "INCLUDES": {
+        "QUIZ_AVG": "Quiz average",
+        "HIGH_LOW": "Highest and lowest score",
+        "CLASS_COMPARE": "Comparison with the class average",
+        "COMPLETED_LESSONS": "Completed lessons",
+        "TEACHER_NOTES": "Teacher's notes"
+      },
+      "ACTIONS": {
+        "SEND": "Send via WhatsApp",
+        "SENDING": "Sending..."
+      },
+      "SUCCESS": {
+        "TITLE": "Sent!",
+        "MESSAGE_ONE": "1 report was sent to the parent on WhatsApp successfully",
+        "MESSAGE_MANY": "{{count}} reports were sent to the parents on WhatsApp successfully",
+        "AGAIN": "Send more reports",
+        "BACK": "Students list"
+      },
+      "TOAST": {
+        "SEND_FAILED": "Couldn't send the reports. Please try again."
+      },
+      "ERROR": {
+        "TITLE": "Something went wrong",
+        "MESSAGE": "We couldn't load your students. Please try again.",
+        "RETRY": "Try again"
+      }
+    },
+    "CODES": {
+      "HEADER": {
+        "TITLE": "Lesson codes",
+        "SUBTITLE": "Create and manage lesson access codes"
+      },
+      "TOOLBAR": {
+        "SEARCH_PLACEHOLDER": "Search by lesson name...",
+        "YEAR_FILTER_LABEL": "Filter by academic year",
+        "YEAR_ALL": "All academic years",
+        "STATUS_FILTER_LABEL": "Filter by status",
+        "STATUS_ALL": "All statuses",
+        "STATUS_ACTIVE": "Available codes",
+        "STATUS_USED": "Used codes",
+        "LESSON_FILTER_LABEL": "Filter by lesson",
+        "LESSON_ALL": "All lessons",
+        "CREATE": "Create new codes"
+      },
+      "LIST": {
+        "LOADING": "Loading codes..."
+      },
+      "CARD": {
+        "TOTAL": "Total codes",
+        "USED": "Used",
+        "AVAILABLE": "Available",
+        "USAGE": "Usage",
+        "VIEW": "View codes",
+        "ADD": "Add codes"
+      },
+      "EMPTY": {
+        "NONE_TITLE": "No codes yet",
+        "NONE_MESSAGE": "Start by creating the first batch of codes for your lesson",
+        "FILTERED_TITLE": "No matching batches",
+        "FILTERED_MESSAGE": "Try changing your search or filters"
+      },
+      "ERROR": {
+        "TITLE": "Something went wrong",
+        "MESSAGE": "We couldn't load your codes. Please try again.",
+        "RETRY": "Try again"
+      }
+    },
+    "CODES_GENERATE": {
+      "NAV": {
+        "BACK": "Codes list"
+      },
+      "HEADER": {
+        "TITLE": "Create new codes",
+        "SUBTITLE": "Choose the academic year and lesson, then set how many codes you need"
+      },
+      "LOADING": {
+        "LABEL": "Loading..."
+      },
+      "FIELDS": {
+        "YEAR": "Academic year",
+        "YEAR_PLACEHOLDER": "Select an academic year...",
+        "LESSON": "Lesson",
+        "LESSON_PLACEHOLDER": "Select a lesson...",
+        "LESSON_PICK_YEAR": "Select an academic year first",
+        "LESSON_NONE": "No lessons in this year",
+        "COUNT": "Number of codes",
+        "COUNT_DEC": "Decrease the number",
+        "COUNT_INC": "Increase the number",
+        "PREFIX": "Code prefix",
+        "OPTIONAL": "(optional)",
+        "PREFIX_PLACEHOLDER": "e.g. STAT"
+      },
+      "ERRORS": {
+        "YEAR": "Select an academic year",
+        "LESSON": "Select a lesson first",
+        "COUNT": "The number must be between 1 and 100",
+        "PREFIX": "The prefix must be 3 to 6 English letters"
+      },
+      "ACTIONS": {
+        "CANCEL": "Cancel",
+        "GENERATE": "Create codes",
+        "GENERATING": "Creating..."
+      },
+      "SUCCESS": {
+        "TITLE": "Codes created!",
+        "MESSAGE_ONE": "1 code was created for \"{{lesson}}\".",
+        "MESSAGE_MANY": "{{count}} codes were created for \"{{lesson}}\".",
+        "VIEW_LIST": "View codes list",
+        "AGAIN": "Create more codes"
+      },
+      "TOAST": {
+        "CREATE_FAILED": "Couldn't create the codes. Please try again."
+      },
+      "EMPTY": {
+        "TITLE": "No lessons yet",
+        "MESSAGE": "Create a lesson first, then you can create codes for it"
+      },
+      "ERROR": {
+        "TITLE": "Something went wrong",
+        "MESSAGE": "We couldn't load the academic years and lessons. Please try again.",
+        "RETRY": "Try again"
+      }
+    },
+    "CODES_BATCH": {
+      "NAV": {
+        "BACK": "Codes list"
+      },
+      "LOADING": {
+        "LABEL": "Loading codes..."
+      },
+      "HEADER": {
+        "META_ONE": "Created: {{date}} — 1 code",
+        "META_MANY": "Created: {{date}} — {{count}} codes"
+      },
+      "STATS": {
+        "TITLE": "Batch statistics",
+        "TOTAL": "Total codes",
+        "USED": "Used",
+        "AVAILABLE": "Available",
+        "USAGE": "Usage rate",
+        "PERCENT": "{{value}}%"
+      },
+      "TOOLBAR": {
+        "SEARCH_PLACEHOLDER": "Search by code or student name...",
+        "STATUS_LABEL": "Filter by status",
+        "STATUS_ALL": "All codes",
+        "STATUS_USED": "Used only",
+        "STATUS_AVAILABLE": "Available only",
+        "COPY_ALL": "Copy all codes",
+        "COPIED": "Copied!"
+      },
+      "COLUMNS": {
+        "CODE": "Code",
+        "STATUS": "Status",
+        "USED_BY": "Used by",
+        "COPY": "Copy"
+      },
+      "STATUS": {
+        "USED": "Used",
+        "AVAILABLE": "Available"
+      },
+      "ROW": {
+        "COPY": "Copy",
+        "COPIED": "Copied"
+      },
+      "EMPTY": {
+        "TITLE": "No matching codes",
+        "MESSAGE": "Try changing your search or filter"
+      },
+      "NOT_FOUND": {
+        "TITLE": "Batch not found",
+        "BACK": "Back to the list"
+      },
+      "TOAST": {
+        "COPY_FAILED": "Couldn't copy. Please try again."
+      },
+      "ERROR": {
+        "TITLE": "Something went wrong",
+        "MESSAGE": "We couldn't load this batch. Please try again.",
+        "RETRY": "Try again"
+      }
+    },
+    "FINANCES": {
+      "HEADER": {
+        "TITLE": "Earnings",
+        "SUBTITLE": "A summary of your revenue and net earnings after platform fees"
+      },
+      "LOADING": {
+        "LABEL": "Loading earnings..."
+      },
+      "SUMMARY": {
+        "TITLE": "Earnings summary",
+        "TOTAL_LABEL": "Total revenue",
+        "TOTAL_SUB": "Since the account was created",
+        "MONTH_LABEL": "This month",
+        "MONTH_SUB_UP": "+{{value}} vs last month",
+        "MONTH_SUB_DOWN": "-{{value}} vs last month",
+        "FEE_LABEL": "Platform fee ({{value}})",
+        "FEE_SUB": "{{value}} of the total",
+        "NET_LABEL": "Net earnings",
+        "NET_SUB": "After platform fees"
+      },
+      "CHART": {
+        "TITLE": "Monthly revenue",
+        "SUBTITLE": "Your total revenue after platform fees",
+        "SERIES": "Revenue",
+        "ARIA": "Bar chart of monthly revenue",
+        "EMPTY": {
+          "TITLE": "No monthly revenue yet",
+          "MESSAGE": "It will show up here after the first purchase"
+        }
+      },
+      "TRANSACTIONS": {
+        "TITLE": "Transactions",
+        "SUBTITLE_ONE": "1 transaction",
+        "SUBTITLE_MANY": "{{count}} transactions",
+        "LOADING": "Loading transactions...",
+        "COLUMNS": {
+          "STUDENT": "Student and lesson",
+          "AMOUNT": "Amount",
+          "FEE": "Platform fee",
+          "NET": "Net",
+          "DATE": "Date"
+        },
+        "PAGE_ERROR": {
+          "MESSAGE": "We couldn't load the transactions. Please try again.",
+          "RETRY": "Try again"
+        },
+        "EMPTY": {
+          "TITLE": "No transactions yet",
+          "MESSAGE": "Transactions will show up here after the first purchase"
+        }
+      },
+      "ERROR": {
+        "TITLE": "Something went wrong",
+        "MESSAGE": "We couldn't load your earnings. Please try again.",
+        "RETRY": "Try again"
+      }
+    },
+    "ASSISTANTS": {
+      "HEADER": {
+        "TITLE": "Assistants",
+        "SUBTITLE": "Manage the permissions of the assistants who help you on the platform",
+        "ADD": "Add assistant"
+      },
+      "LOADING": {
+        "LABEL": "Loading assistants..."
+      },
+      "CARD": {
+        "EDIT": "Edit",
+        "DELETE": "Delete"
+      },
+      "PERMISSIONS": {
+        "MANAGE_CONTENT": "Manage lesson content",
+        "EVALUATE_STUDENTS": "Grading and evaluation",
+        "MANAGE_ENROLLMENTS": "Manage students",
+        "VIEW_REPORTS": "Manage reports"
+      },
+      "FORM": {
+        "TITLE_ADD": "New assistant details",
+        "TITLE_EDIT": "Edit assistant details",
+        "FIELDS": {
+          "FIRST_NAME": "First name",
+          "FIRST_NAME_PLACEHOLDER": "e.g. Ahmed",
+          "SECOND_NAME": "Last name",
+          "SECOND_NAME_PLACEHOLDER": "e.g. Sami",
+          "PHONE": "Mobile number",
+          "EMAIL": "Email",
+          "PASSWORD": "Password",
+          "PASSWORD_PLACEHOLDER_ADD": "Choose a strong password",
+          "PASSWORD_PLACEHOLDER_EDIT": "Leave empty to keep it unchanged",
+          "CONFIRM": "Confirm password",
+          "CONFIRM_PLACEHOLDER": "Re-enter the password",
+          "OPTIONAL": "(optional)",
+          "SHOW_PASSWORD": "Show password",
+          "HIDE_PASSWORD": "Hide password",
+          "PERMISSIONS": "Permissions"
+        },
+        "ACTIONS": {
+          "CANCEL": "Cancel",
+          "SAVE_ADD": "Add assistant",
+          "SAVE_EDIT": "Save changes",
+          "SAVING": "Saving..."
+        }
+      },
+      "ERRORS": {
+        "NAME_REQUIRED": "The name is required",
+        "NAME_INVALID": "The name can only contain letters",
+        "PHONE": "Enter a valid number in international format (like +201012345678)",
+        "EMAIL_REQUIRED": "Email is required",
+        "EMAIL_INVALID": "Enter a valid email",
+        "PASSWORD_REQUIRED": "Password is required",
+        "PASSWORD_WEAK": "Weak password (8+ characters, upper and lower case, a number and a symbol)",
+        "CONFIRM_REQUIRED": "Confirm the password",
+        "MISMATCH": "Passwords don't match"
+      },
+      "DELETE": {
+        "TITLE": "Delete assistant",
+        "MESSAGE": "Are you sure you want to delete \"{{name}}\" from your assistants? All their permissions will be removed immediately.",
+        "CANCEL": "Cancel",
+        "CONFIRM": "Delete assistant",
+        "DELETING": "Deleting..."
+      },
+      "EMPTY": {
+        "TITLE": "No assistants yet",
+        "MESSAGE": "Tap \"Add assistant\" to add the first member of your team"
+      },
+      "TOAST": {
+        "ADDED": "Assistant added",
+        "UPDATED": "Assistant details updated",
+        "DELETED": "Assistant deleted",
+        "PERMISSIONS_UPDATED": "Permissions updated",
+        "PERMISSIONS_FAILED": "Couldn't update the permissions. Please try again.",
+        "SAVE_FAILED": "Couldn't save the assistant. Please try again.",
+        "DELETE_FAILED": "Couldn't delete the assistant. Please try again.",
+        "FIX_ERRORS": "Fix the errors in the form first"
+      },
+      "ERROR": {
+        "TITLE": "Something went wrong",
+        "MESSAGE": "We couldn't load your assistants. Please try again.",
         "RETRY": "Try again"
       }
     },

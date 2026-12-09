@@ -1,830 +1,640 @@
-<!-- TODO: when the click edit button the edit component appears at the top, this needs a solution -->
-<div
-  class="text-ink relative mx-auto max-w-7xl overflow-hidden p-4 pt-20 text-end font-['Cairo'] antialiased md:p-6 lg:p-8"
-  ngmMotion
-  [initial]="{ opacity: 0, y: 16 }"
-  [animate]="{ opacity: 1, y: 0 }"
-  [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
->
-  <main class="relative z-10 mx-auto max-w-7xl space-y-8">
+<div class="text-ink mx-auto max-w-7xl p-4 pt-20 font-['Cairo'] md:p-6 lg:p-8">
+  <!-- Header -->
+  <header
+    class="border-border from-primary/10 via-surface to-surface rounded-card relative mb-6 flex flex-col gap-4 overflow-hidden border bg-linear-to-br p-4 shadow-sm sm:flex-row sm:items-center md:mb-8 md:p-6"
+    ngmMotion
+    [initial]="{ opacity: 0, y: -8 }"
+    [animate]="{ opacity: 1, y: 0 }"
+    [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
+  >
+    <div class="flex min-w-0 flex-1 items-center gap-4">
+      <div
+        class="bg-primary flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-xl text-white shadow-[0_6px_18px_rgba(var(--color-primary-rgb),0.30)] md:h-14 md:w-14 md:text-2xl"
+        ngmMotion
+        [initial]="{ opacity: 0, scale: 0.4, rotate: -20 }"
+        [animate]="{ opacity: 1, scale: 1, rotate: 0 }"
+        [transition]="{ type: 'spring', stiffness: 260, damping: 16, delay: 0.1 }"
+      >
+        <ng-icon name="bootstrapPeople" />
+      </div>
+      <div class="min-w-0">
+        <h1 class="text-ink mb-1 text-xl font-extrabold md:text-3xl">
+          {{ 'TEACHER.ASSISTANTS.HEADER.TITLE' | translate }}
+        </h1>
+        <p class="text-muted text-xs md:text-sm">
+          {{ 'TEACHER.ASSISTANTS.HEADER.SUBTITLE' | translate }}
+        </p>
+      </div>
+    </div>
+
+    @if (!isLoading() && !loadError()) {
+      <button
+        type="button"
+        (click)="openAdd()"
+        class="bg-primary rounded-card flex h-12 w-full shrink-0 items-center justify-center gap-2 px-5 text-sm font-bold whitespace-nowrap text-white shadow-[0_6px_18px_rgba(var(--color-primary-rgb),0.30)] transition-opacity hover:opacity-90 active:scale-[0.97] sm:w-auto"
+        ngmMotion
+        [whileHover]="{ scale: 1.03 }"
+        [transition]="{ type: 'spring', stiffness: 400, damping: 22 }"
+      >
+        <ng-icon
+          name="bootstrapPlusLg"
+          class="text-sm"
+        />
+        {{ 'TEACHER.ASSISTANTS.HEADER.ADD' | translate }}
+      </button>
+    }
+  </header>
+
+  @if (isLoading()) {
+    <!-- Skeleton -->
     <div
-      class="border-ink/10 flex flex-col gap-4 border-b pb-6 md:flex-row md:items-center md:justify-between"
+      role="status"
+      aria-busy="true"
+    >
+      <span class="sr-only">{{ 'TEACHER.ASSISTANTS.LOADING.LABEL' | translate }}</span>
+      <ul class="grid animate-pulse gap-4 lg:grid-cols-2">
+        @for (n of skeletonCards; track n) {
+          <li class="bg-surface border-border rounded-card border p-5 shadow-sm md:p-6">
+            <div class="border-border mb-2 flex items-center gap-4 border-b pb-5">
+              <div class="bg-surface-subtle h-12 w-12 shrink-0 rounded-full"></div>
+              <div class="flex-1 space-y-2">
+                <div class="bg-surface-subtle h-5 w-40 max-w-full rounded"></div>
+                <div class="bg-surface-subtle h-3 w-52 max-w-full rounded"></div>
+              </div>
+            </div>
+            @for (r of skeletonRows; track r) {
+              <div class="flex min-h-14 items-center justify-between gap-4 py-3">
+                <div class="bg-surface-subtle h-4 w-32 rounded"></div>
+                <div class="bg-surface-subtle h-6 w-11 rounded-full"></div>
+              </div>
+            }
+          </li>
+        }
+      </ul>
+    </div>
+  } @else if (loadError()) {
+    <!-- Failed -->
+    <div
+      role="alert"
+      class="bg-surface border-coral rounded-card border p-6 text-center shadow-sm md:p-8"
       ngmMotion
-      [initial]="{ opacity: 0, y: -8 }"
-      [animate]="{ opacity: 1, y: 0 }"
+      [initial]="{ opacity: 0, scale: 0.95 }"
+      [animate]="{ opacity: 1, scale: 1 }"
       [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
     >
-      <div>
-        <h1 class="text-ink text-start text-2xl font-black sm:text-3xl">المساعدون</h1>
-        <p class="text-muted mt-1 text-sm">إدارة صلاحيات المساعدين اللي بيساعدوك على المنصة</p>
-      </div>
-
-      @if (!isAddFormOpen() && !editTarget()) {
-        <button
-          (click)="openAddForm()"
-          class="bg-primary shadow-primary/20 inline-flex cursor-pointer items-center gap-2 rounded-3xl px-5 py-3 text-sm font-bold text-white shadow-lg transition duration-200 hover:opacity-90"
-        >
-          <ng-icon name="lucidePlus" />
-          إضافة مساعد
-        </button>
-      }
-    </div>
-
-    @if (isAddFormOpen()) {
       <div
-        [formGroup]="form"
-        class="bg-surface border-border rounded-2xl border p-6"
+        class="bg-surface-subtle text-coral rounded-20 mx-auto mb-4 flex h-16 w-16 items-center justify-center"
+        ngmMotion
+        [initial]="{ opacity: 0, scale: 0.4, rotate: -15 }"
+        [animate]="{ opacity: 1, scale: 1, rotate: 0 }"
+        [transition]="{ type: 'spring', stiffness: 260, damping: 16, delay: 0.1 }"
       >
-        <div
-          class="text-primary-light border-ink/10 mb-6 flex items-center gap-2 border-b pb-4 text-base font-bold"
-        >
-          <ng-icon name="lucideUserPlus"></ng-icon>
-          بيانات المساعد الجديد
-        </div>
-
-        <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
-          <!-- First Name -->
-          <div class="flex flex-col gap-1.5">
-            <label
-              for="first-name"
-              class="text-muted text-xs font-semibold"
-            >
-              الاسم الأول <span class="text-coral">*</span>
-            </label>
-            <input
-              id="first-name"
-              formControlName="firstName"
-              type="text"
-              placeholder="مثال: أحمد"
-              class="bg-surface-subtle border-ink/10 focus:border-primary text-ink placeholder:text-muted/40 w-full rounded-xl border px-4 py-3 text-sm transition outline-none"
-            />
-            @if (fieldError('firstName')) {
-              <div
-                class="text-coral mt-1 text-xs"
-                role="alert"
-              >
-                {{ fieldError('firstName') }}
-              </div>
-            }
-          </div>
-
-          <!-- Last Name -->
-          <div class="flex flex-col gap-1.5">
-            <label
-              for="last-name"
-              class="text-muted text-xs font-semibold"
-            >
-              الاسم الأخير <span class="text-coral">*</span>
-            </label>
-            <input
-              id="last-name"
-              formControlName="secondName"
-              type="text"
-              placeholder="مثال: سامي"
-              class="bg-surface-subtle border-ink/10 focus:border-primary text-ink placeholder:text-muted/40 w-full rounded-xl border px-4 py-3 text-sm transition outline-none"
-            />
-            @if (fieldError('secondName')) {
-              <div
-                class="text-coral mt-1 text-xs"
-                role="alert"
-              >
-                {{ fieldError('secondName') }}
-              </div>
-            }
-          </div>
-
-          <!-- Phone -->
-          <div class="flex flex-col gap-1.5">
-            <label
-              for="phone"
-              class="text-muted text-xs font-semibold"
-              >رقم الموبايل</label
-            >
-            <input
-              id="phone"
-              formControlName="phone"
-              type="tel"
-              placeholder="+201xxxxxxxxx"
-              class="bg-surface-subtle border-ink/10 focus:border-primary text-ink placeholder:text-muted/40 w-full rounded-xl border px-4 py-3 text-start text-sm transition outline-none"
-              dir="ltr"
-            />
-            @if (fieldError('phone')) {
-              <div
-                class="text-coral mt-1 text-xs"
-                role="alert"
-              >
-                {{ fieldError('phone') }}
-              </div>
-            }
-          </div>
-
-          <!-- Email -->
-          <div class="flex flex-col gap-1.5">
-            <label
-              for="email"
-              class="text-muted text-xs font-semibold"
-            >
-              الايميل <span class="text-coral">*</span>
-            </label>
-            <input
-              id="email"
-              formControlName="email"
-              type="email"
-              placeholder="example@wasla.com"
-              class="bg-surface-subtle border-ink/10 focus:border-primary text-ink placeholder:text-muted/40 w-full rounded-xl border px-4 py-3 text-start text-sm transition outline-none"
-              dir="ltr"
-            />
-            @if (fieldError('email')) {
-              <div
-                class="text-coral mt-1 text-xs"
-                role="alert"
-              >
-                {{ fieldError('email') }}
-              </div>
-            }
-          </div>
-
-          <!-- Password -->
-          <div class="relative flex flex-col gap-1.5">
-            <label
-              for="password"
-              class="text-muted text-xs font-semibold"
-            >
-              كلمة المرور <span class="text-coral">*</span>
-            </label>
-            <div class="relative">
-              <input
-                id="password"
-                formControlName="password"
-                [type]="showPassword() ? 'text' : 'password'"
-                placeholder="اختر كلمة مرور قوية"
-                class="bg-surface-subtle border-ink/10 focus:border-primary text-ink placeholder:text-muted/40 w-full rounded-xl border py-3 ps-12 pe-4 text-sm transition outline-none"
-              />
-              <button
-                (click)="showPassword.set(!showPassword())"
-                type="button"
-                class="text-muted hover:text-ink absolute inset-s-3 top-1/2 -translate-y-1/2 cursor-pointer p-1.5 transition"
-              >
-                @if (showPassword()) {
-                  <svg
-                    class="h-4 w-4 fill-none stroke-current stroke-2"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"
-                    ></path>
-                    <line
-                      x1="1"
-                      y1="1"
-                      x2="23"
-                      y2="23"
-                    ></line>
-                  </svg>
-                } @else {
-                  <svg
-                    class="h-4 w-4 fill-none stroke-current stroke-2"
-                    viewBox="0 0 24 24"
-                  >
-                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                    <circle
-                      cx="12"
-                      cy="12"
-                      r="3"
-                    ></circle>
-                  </svg>
-                }
-              </button>
-            </div>
-            @if (fieldError('password')) {
-              <div
-                class="text-coral mt-1 text-xs"
-                role="alert"
-              >
-                {{ fieldError('password') }}
-              </div>
-            }
-          </div>
-
-          <!-- Confirm Password -->
-          <div class="relative flex flex-col gap-1.5">
-            <label
-              for="confirm-password"
-              class="text-muted text-xs font-semibold"
-            >
-              تأكيد كلمة المرور <span class="text-coral">*</span>
-            </label>
-            <div class="relative">
-              <input
-                id="confirm-password"
-                formControlName="confirmPassword"
-                [type]="showConfirmPassword() ? 'text' : 'password'"
-                placeholder="أعد كتابة كلمة المرور"
-                class="bg-surface-subtle border-ink/10 focus:border-primary text-ink placeholder:text-muted/40 w-full rounded-xl border py-3 ps-12 pe-4 text-sm transition outline-none"
-              />
-              <button
-                (click)="showConfirmPassword.set(!showConfirmPassword())"
-                type="button"
-                class="text-muted hover:text-ink absolute inset-s-3 top-1/2 -translate-y-1/2 cursor-pointer p-1.5 transition"
-              >
-                @if (showConfirmPassword()) {
-                  <svg
-                    class="h-4 w-4 fill-none stroke-current stroke-2"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"
-                    ></path>
-                    <line
-                      x1="1"
-                      y1="1"
-                      x2="23"
-                      y2="23"
-                    ></line>
-                  </svg>
-                } @else {
-                  <svg
-                    class="h-4 w-4 fill-none stroke-current stroke-2"
-                    viewBox="0 0 24 24"
-                  >
-                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                    <circle
-                      cx="12"
-                      cy="12"
-                      r="3"
-                    ></circle>
-                  </svg>
-                }
-              </button>
-            </div>
-            @if (
-              form.errors?.['passwordMismatch'] &&
-              (f['password'].touched || f['confirmPassword'].touched)
-            ) {
-              <div class="text-coral mt-1 animate-pulse text-xs">كلمتا المرور غير متطابقتين</div>
-            }
-            @if (fieldError('confirmPassword')) {
-              <div
-                class="text-coral mt-1 text-xs"
-                role="alert"
-              >
-                {{ fieldError('confirmPassword') }}
-              </div>
-            }
-          </div>
-
-          <!-- Permissions -->
-          <fieldset
-            formGroupName="permissions"
-            class="flex flex-col gap-1.5 md:col-span-2"
-          >
-            <legend class="text-ink mb-1 text-xs font-semibold">الصلاحيات</legend>
-            <div class="bg-surface border-ink/10 grid grid-cols-2 gap-3 rounded-xl border p-3">
-              <label class="text-ink/80 flex cursor-pointer items-center gap-2 text-sm select-none">
-                <input
-                  type="checkbox"
-                  formControlName="CanManageEnrollments"
-                  class="border-ink/10 accent-primary h-4 w-4 rounded"
-                />
-                إدارة التسجيلات
-              </label>
-
-              <label class="text-ink/80 flex cursor-pointer items-center gap-2 text-sm select-none">
-                <input
-                  type="checkbox"
-                  formControlName="CanViewReports"
-                  class="border-ink/10 accent-primary h-4 w-4 rounded"
-                />
-                ادارة التقارير
-              </label>
-
-              <label class="text-ink/80 flex cursor-pointer items-center gap-2 text-sm select-none">
-                <input
-                  type="checkbox"
-                  formControlName="CanManageContent"
-                  class="border-ink/10 accent-primary h-4 w-4 rounded"
-                />
-                إدارة محتوي الدروس
-              </label>
-
-              <label class="text-ink/80 flex cursor-pointer items-center gap-2 text-sm select-none">
-                <input
-                  type="checkbox"
-                  formControlName="CanEvaluateStudents"
-                  class="border-ink/10 accent-primary h-4 w-4 rounded"
-                />
-                التصحيح والتقييم
-              </label>
-
-              <label class="text-ink/80 flex cursor-pointer items-center gap-2 text-sm select-none">
-                <input
-                  type="checkbox"
-                  formControlName="CanManageAssessments"
-                  class="border-ink/10 accent-primary h-4 w-4 rounded"
-                />
-                إدارة الاختبارات
-              </label>
-            </div>
-          </fieldset>
-        </div>
-
-        <!-- Error banner -->
-        @if (error() || formError()) {
-          <div
-            class="bg-coral/10 border-coral/20 text-coral mt-4 rounded-xl border px-4 py-3 text-end text-sm"
-          >
-            {{ error() || formError() }}
-          </div>
-        }
-
-        <!-- Form actions -->
-        <div class="border-ink/10 mt-6 flex items-center justify-end gap-3 border-t pt-4">
-          <button
-            (click)="closeAddForm()"
-            [disabled]="isSubmitting()"
-            class="border-ink-subtle/7 text-ink-subtle bg-ink/10 hover:bg-ink/5 cursor-pointer rounded-3xl border px-5 py-2.5 text-sm transition disabled:opacity-50"
-          >
-            إلغاء
-          </button>
-          <button
-            (click)="submitForm()"
-            [disabled]="isSubmitting() || form.invalid || !form.get('password')?.value"
-            class="bg-primary shadow-primary/10 flex cursor-pointer items-center gap-2 rounded-3xl px-5 py-2.5 text-sm font-bold text-white shadow-lg transition hover:opacity-90 disabled:opacity-60"
-          >
-            @if (isSubmitting()) {
-              <span
-                class="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white"
-              ></span>
-              جاري الإضافة...
-            } @else {
-              <ng-icon name="lucideCheck"></ng-icon>
-              إضافة المساعد
-            }
-          </button>
-        </div>
+        <ng-icon
+          name="bootstrapExclamationTriangle"
+          class="text-3xl"
+        />
       </div>
-    }
-
-    <!-- ─── Edit Form ─────────────────────────────────────────────────────── -->
-    @if (editTarget()) {
-      <div
-        [formGroup]="form"
-        class="bg-surface border-border rounded-2xl border p-6"
-      >
-        <div
-          class="text-primary-light border-ink/10 mb-6 flex items-center justify-between gap-2 border-b pb-4 text-base font-bold"
-        >
-          <div class="flex items-center gap-2">
-            <ng-icon name="lucideUserPlus"></ng-icon>
-            تعديل بيانات المساعد
-          </div>
-          <span class="text-muted text-start font-semibold">
-            {{ editTarget()?.firstName }} {{ editTarget()?.secondName }}
-          </span>
-        </div>
-
-        <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
-          <!-- First Name -->
-          <div class="flex flex-col gap-1.5">
-            <label
-              for="first-name"
-              class="text-muted text-xs font-semibold"
-            >
-              الاسم الأول <span class="text-coral">*</span>
-            </label>
-            <input
-              id="first-name"
-              formControlName="firstName"
-              type="text"
-              placeholder="مثال: أحمد"
-              class="bg-surface-subtle border-ink/10 focus:border-primary text-ink placeholder:text-muted/40 w-full rounded-xl border px-4 py-3 text-sm transition outline-none"
-            />
-            @if (fieldError('firstName')) {
-              <div
-                class="text-coral mt-1 text-xs"
-                role="alert"
-              >
-                {{ fieldError('firstName') }}
-              </div>
-            }
-          </div>
-
-          <!-- Last Name -->
-          <div class="flex flex-col gap-1.5">
-            <label
-              for="last-name"
-              class="text-muted text-xs font-semibold"
-            >
-              الاسم الأخير <span class="text-coral">*</span>
-            </label>
-            <input
-              id="last-name"
-              formControlName="secondName"
-              type="text"
-              placeholder="مثال: سامي"
-              class="bg-surface-subtle border-ink/10 focus:border-primary text-ink placeholder:text-muted/40 w-full rounded-xl border px-4 py-3 text-sm transition outline-none"
-            />
-            @if (fieldError('secondName')) {
-              <div
-                class="text-coral mt-1 text-xs"
-                role="alert"
-              >
-                {{ fieldError('secondName') }}
-              </div>
-            }
-          </div>
-
-          <!-- Phone -->
-          <div class="flex flex-col gap-1.5">
-            <label
-              for="phone"
-              class="text-muted text-xs font-semibold"
-              >رقم الموبايل</label
-            >
-            <input
-              id="phone"
-              formControlName="phone"
-              type="tel"
-              placeholder="01xxxxxxxxx"
-              class="bg-surface-subtle border-ink/10 focus:border-primary text-ink placeholder:text-muted/40 w-full rounded-xl border px-4 py-3 text-start text-sm transition outline-none"
-              dir="ltr"
-            />
-            @if (fieldError('phone')) {
-              <div
-                class="text-coral mt-1 text-xs"
-                role="alert"
-              >
-                {{ fieldError('phone') }}
-              </div>
-            }
-          </div>
-
-          <!-- Email -->
-          <div class="flex flex-col gap-1.5">
-            <label
-              for="email"
-              class="text-muted text-xs font-semibold"
-            >
-              الايميل <span class="text-coral">*</span>
-            </label>
-            <input
-              id="email"
-              formControlName="email"
-              type="email"
-              placeholder="example@wasla.com"
-              class="bg-surface-subtle border-ink/10 focus:border-primary text-ink placeholder:text-muted/40 w-full rounded-xl border px-4 py-3 text-start text-sm transition outline-none"
-              dir="ltr"
-            />
-            @if (fieldError('email')) {
-              <div
-                class="text-coral mt-1 text-xs"
-                role="alert"
-              >
-                {{ fieldError('email') }}
-              </div>
-            }
-          </div>
-
-          <!-- Password (optional) -->
-          <div class="relative flex flex-col gap-1.5">
-            <label
-              for="password"
-              class="text-muted text-xs font-semibold"
-            >
-              كلمة المرور <span class="text-muted/50">(اختياري)</span>
-            </label>
-            <div class="relative">
-              <input
-                id="password"
-                formControlName="password"
-                [type]="showPassword() ? 'text' : 'password'"
-                placeholder="اتركها فارغة لو مش هتغيرها"
-                class="bg-surface-subtle border-ink/10 focus:border-primary text-ink placeholder:text-muted/40 w-full rounded-xl border py-3 ps-12 pe-4 text-sm transition outline-none"
-              />
-              <button
-                (click)="showPassword.set(!showPassword())"
-                type="button"
-                class="text-muted hover:text-ink absolute inset-s-3 top-1/2 -translate-y-1/2 cursor-pointer p-1.5 transition"
-              >
-                @if (showPassword()) {
-                  <svg
-                    class="h-4 w-4 fill-none stroke-current stroke-2"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"
-                    ></path>
-                    <line
-                      x1="1"
-                      y1="1"
-                      x2="23"
-                      y2="23"
-                    ></line>
-                  </svg>
-                } @else {
-                  <svg
-                    class="h-4 w-4 fill-none stroke-current stroke-2"
-                    viewBox="0 0 24 24"
-                  >
-                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                    <circle
-                      cx="12"
-                      cy="12"
-                      r="3"
-                    ></circle>
-                  </svg>
-                }
-              </button>
-            </div>
-            @if (fieldError('password')) {
-              <div
-                class="text-coral mt-1 text-xs"
-                role="alert"
-              >
-                {{ fieldError('password') }}
-              </div>
-            }
-          </div>
-
-          <!-- Confirm Password (optional) -->
-          <div class="relative flex flex-col gap-1.5">
-            <label
-              for="confirm-password"
-              class="text-muted text-xs font-semibold"
-            >
-              تأكيد كلمة المرور <span class="text-muted/50">(اختياري)</span>
-            </label>
-            <div class="relative">
-              <input
-                id="confirm-password"
-                formControlName="confirmPassword"
-                [type]="showConfirmPassword() ? 'text' : 'password'"
-                placeholder="أعد كتابة كلمة المرور"
-                class="bg-surface-subtle border-ink/10 focus:border-primary text-ink placeholder:text-muted/40 w-full rounded-xl border py-3 ps-12 pe-4 text-sm transition outline-none"
-              />
-              <button
-                (click)="showConfirmPassword.set(!showConfirmPassword())"
-                type="button"
-                class="text-muted hover:text-ink absolute inset-s-3 top-1/2 -translate-y-1/2 cursor-pointer p-1.5 transition"
-              >
-                @if (showConfirmPassword()) {
-                  <svg
-                    class="h-4 w-4 fill-none stroke-current stroke-2"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"
-                    ></path>
-                    <line
-                      x1="1"
-                      y1="1"
-                      x2="23"
-                      y2="23"
-                    ></line>
-                  </svg>
-                } @else {
-                  <svg
-                    class="h-4 w-4 fill-none stroke-current stroke-2"
-                    viewBox="0 0 24 24"
-                  >
-                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                    <circle
-                      cx="12"
-                      cy="12"
-                      r="3"
-                    ></circle>
-                  </svg>
-                }
-              </button>
-            </div>
-            @if (
-              form.errors?.['passwordMismatch'] &&
-              (f['password'].touched || f['confirmPassword'].touched)
-            ) {
-              <div class="text-coral mt-1 animate-pulse text-xs">كلمتا المرور غير متطابقتين</div>
-            }
-            @if (fieldError('confirmPassword')) {
-              <div
-                class="text-coral mt-1 text-xs"
-                role="alert"
-              >
-                {{ fieldError('confirmPassword') }}
-              </div>
-            }
-          </div>
-
-          <!-- Permissions -->
-          <fieldset
-            formGroupName="permissions"
-            class="flex flex-col gap-1.5 md:col-span-2"
-          >
-            <legend class="text-ink mb-1 text-xs font-semibold">الصلاحيات</legend>
-            <div class="bg-surface border-ink/10 grid grid-cols-2 gap-3 rounded-xl border p-3">
-              <label class="text-ink/80 flex cursor-pointer items-center gap-2 text-sm select-none">
-                <input
-                  type="checkbox"
-                  formControlName="CanManageEnrollments"
-                  class="border-ink/10 accent-primary h-4 w-4 rounded"
-                />
-                إدارة التسجيلات
-              </label>
-
-              <label class="text-ink/80 flex cursor-pointer items-center gap-2 text-sm select-none">
-                <input
-                  type="checkbox"
-                  formControlName="CanViewReports"
-                  class="border-ink/10 accent-primary h-4 w-4 rounded"
-                />
-                ادارة التقارير
-              </label>
-
-              <label class="text-ink/80 flex cursor-pointer items-center gap-2 text-sm select-none">
-                <input
-                  type="checkbox"
-                  formControlName="CanManageContent"
-                  class="border-ink/10 accent-primary h-4 w-4 rounded"
-                />
-                إدارة محتوي الدروس
-              </label>
-
-              <label class="text-ink/80 flex cursor-pointer items-center gap-2 text-sm select-none">
-                <input
-                  type="checkbox"
-                  formControlName="CanEvaluateStudents"
-                  class="border-ink/10 accent-primary h-4 w-4 rounded"
-                />
-                التصحيح والتقييم
-              </label>
-
-              <label class="text-ink/80 flex cursor-pointer items-center gap-2 text-sm select-none">
-                <input
-                  type="checkbox"
-                  formControlName="CanManageAssessments"
-                  class="border-ink/10 accent-primary h-4 w-4 rounded"
-                />
-                إدارة الاختبارات
-              </label>
-            </div>
-          </fieldset>
-        </div>
-
-        <!-- Error banner -->
-        @if (error() || formError()) {
-          <div
-            class="bg-coral/10 border-coral/20 text-coral mt-4 rounded-xl border px-4 py-3 text-end text-sm"
-          >
-            {{ error() || formError() }}
-          </div>
-        }
-
-        <!-- Form actions -->
-        <div class="border-ink/10 mt-6 flex items-center justify-end gap-3 border-t pt-4">
-          <button
-            (click)="closeEditForm()"
-            [disabled]="isSubmitting()"
-            class="border-ink-subtle/7 text-ink-subtle bg-ink/10 hover:bg-ink/5 cursor-pointer rounded-3xl border px-5 py-2.5 text-sm transition disabled:opacity-50"
-          >
-            إلغاء
-          </button>
-          <button
-            (click)="submitEditForm()"
-            [disabled]="isSubmitting() || form.invalid"
-            class="bg-primary shadow-primary/10 flex cursor-pointer items-center gap-2 rounded-3xl px-5 py-2.5 text-sm font-bold text-white shadow-lg transition hover:opacity-90 disabled:opacity-60"
-          >
-            @if (isSubmitting()) {
-              <span
-                class="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white"
-              ></span>
-              جاري الحفظ...
-            } @else {
-              <ng-icon name="lucideCheck"></ng-icon>
-              حفظ التغييرات
-            }
-          </button>
-        </div>
-      </div>
-    }
-
-    <div class="space-y-6">
-      @if (isLoading()) {
-        <!-- Skeleton loader -->
-        @for (i of [1, 2, 3]; track i) {
-          <div class="bg-surface border-ink/10 animate-pulse rounded-2xl border p-6 shadow-md">
-            <div class="flex items-center gap-4">
-              <div class="bg-ink/10 h-12 w-12 rounded-xl"></div>
-              <div class="flex-1 space-y-2">
-                <div class="bg-ink/10 h-4 w-1/3 rounded"></div>
-                <div class="bg-ink/5 h-3 w-1/4 rounded"></div>
-              </div>
-            </div>
-          </div>
-        }
-      } @else {
-        @for (item of assistants(); track item.id; let i = $index) {
-          <div
-            class="bg-surface border-ink/10 hover:border-ink/20 rounded-2xl border p-6 transition duration-200"
-            ngmMotion
-            [initial]="{ opacity: 0, y: 16 }"
-            [animate]="{ opacity: 1, y: 0 }"
-            [transition]="{ type: 'spring', stiffness: 280, damping: 26, delay: 0.05 + i * 0.05 }"
-          >
-            <app-assistant-card
-              [assistantInfo]="item"
-              [theme]="getAvatarColor(i)"
-              [isUpdating]="updatingAssistantId() === item.id"
-              [updatingPolicy]="updatingPolicy()"
-              (deleteRequest)="requestDelete(item)"
-              (editRequest)="openEditForm(item)"
-              (togglePermission)="togglePermission(item.id, $event)"
-            ></app-assistant-card>
-          </div>
-        } @empty {
-          <div
-            class="bg-surface border-ink/10 rounded-2xl border border-dashed px-4 py-16 text-center"
-            ngmMotion
-            [initial]="{ opacity: 0, scale: 0.95 }"
-            [animate]="{ opacity: 1, scale: 1 }"
-            [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
-          >
-            <div
-              class="bg-primary/10 text-primary-light mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-xl"
-            >
-              <svg
-                class="h-7 w-7 stroke-2"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                <circle
-                  cx="8.5"
-                  cy="7"
-                  r="4"
-                ></circle>
-                <line
-                  x1="20"
-                  y1="8"
-                  x2="20"
-                  y2="14"
-                ></line>
-                <line
-                  x1="23"
-                  y1="11"
-                  x2="17"
-                  y2="11"
-                ></line>
-              </svg>
-            </div>
-            <h3 class="text-ink text-lg font-bold">مفيش مساعدين حالياً</h3>
-            <p class="text-ink mt-1 text-xs">اضغط "إضافة مساعد" عشان تضيف أول مساعد للفريق</p>
-          </div>
-        }
-      }
-    </div>
-  </main>
-
-  <dialog
-    #removeModal
-    class="bg-surface border-ink/10 text-ink fixed inset-0 z-9999 m-auto w-full max-w-md rounded-2xl border p-6 text-end font-['Cairo'] shadow-2xl outline-none backdrop:bg-black/40 open:flex open:flex-col open:gap-4"
-  >
-    <div>
-      <h2 class="text-ink text-xl font-bold">حذف المساعد</h2>
-      <p class="text-muted mt-2 text-sm leading-relaxed">
-        هل أنت متأكد إنك عايز تحذف "
-        <span class="text-coral font-bold"
-          >{{ pendingDeleteAssistant()?.firstName }} {{ pendingDeleteAssistant()?.secondName }}
-        </span>
-        " من المساعدين؟ هيتم إلغاء كل صلاحياته بشكل فوري.
+      <h2 class="text-ink text-lg font-black">{{ 'TEACHER.ASSISTANTS.ERROR.TITLE' | translate }}</h2>
+      <p class="text-muted mt-1 mb-5 text-sm">
+        {{ 'TEACHER.ASSISTANTS.ERROR.MESSAGE' | translate }}
       </p>
+      <button
+        type="button"
+        class="fp-btn w-auto! px-6 py-2"
+        (click)="retry()"
+      >
+        {{ 'TEACHER.ASSISTANTS.ERROR.RETRY' | translate }}
+      </button>
     </div>
-
-    @if (error()) {
-      <div class="bg-coral/10 border-coral/20 text-coral rounded-xl border px-4 py-3 text-sm">
-        {{ error() }}
+  } @else if (assistants().length === 0) {
+    <!-- Empty -->
+    <div
+      class="bg-surface border-border rounded-card border p-6 text-center shadow-sm md:p-8"
+      ngmMotion
+      [initial]="{ opacity: 0, scale: 0.95 }"
+      [animate]="{ opacity: 1, scale: 1 }"
+      [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
+    >
+      <div
+        class="bg-surface-subtle text-muted rounded-20 mx-auto mb-4 flex h-16 w-16 items-center justify-center"
+        ngmMotion
+        [initial]="{ opacity: 0, scale: 0.4, rotate: -15 }"
+        [animate]="{ opacity: 1, scale: 1, rotate: 0 }"
+        [transition]="{ type: 'spring', stiffness: 260, damping: 16, delay: 0.1 }"
+      >
+        <ng-icon
+          name="bootstrapInbox"
+          class="text-3xl"
+        />
       </div>
-    }
-
-    <div class="mt-4 flex items-center justify-end gap-3">
+      <h2 class="text-ink text-lg font-black">{{ 'TEACHER.ASSISTANTS.EMPTY.TITLE' | translate }}</h2>
+      <p class="text-muted mt-1 mb-5 text-sm">{{ 'TEACHER.ASSISTANTS.EMPTY.MESSAGE' | translate }}</p>
       <button
-        (click)="closeDeleteModal()"
-        [disabled]="isSubmitting()"
-        class="border-ink/10 text-muted hover:bg-ink/5 cursor-pointer rounded-xl border px-4 py-2.5 text-sm transition disabled:opacity-50"
+        type="button"
+        (click)="openAdd()"
+        class="bg-primary rounded-card inline-flex h-12 items-center justify-center gap-2 px-6 text-sm font-bold text-white transition-opacity hover:opacity-90 active:scale-95"
       >
-        إلغاء
-      </button>
-      <button
-        (click)="confirmDelete()"
-        [disabled]="isSubmitting()"
-        class="bg-coral shadow-coral/20 flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold text-white shadow-lg transition hover:opacity-90 disabled:opacity-60"
-      >
-        @if (isSubmitting()) {
-          <span
-            class="h-4 w-4 animate-spin rounded-full border-2 border-current/30 border-t-current"
-          ></span>
-          جاري الحذف...
-        } @else {
-          حذف المساعد
-        }
+        <ng-icon
+          name="bootstrapPlusLg"
+          class="text-sm"
+        />
+        {{ 'TEACHER.ASSISTANTS.HEADER.ADD' | translate }}
       </button>
     </div>
-  </dialog>
+  } @else {
+    <!-- List -->
+    <ul class="grid items-start gap-4 lg:grid-cols-2">
+      @for (item of assistants(); track item.id; let i = $index) {
+        <li
+          class="bg-surface border-border rounded-card min-w-0 border p-5 shadow-sm md:p-6"
+          ngmMotion
+          [initial]="{ opacity: 0, y: 16 }"
+          [animate]="{ opacity: 1, y: 0 }"
+          [transition]="{
+            type: 'spring',
+            stiffness: 280,
+            damping: 26,
+            delay: (i < 8 ? i : 8) * 0.05,
+          }"
+        >
+          <app-assistant-card
+            [assistantInfo]="item"
+            [isUpdating]="updatingAssistantId() === item.id"
+            [updatingPolicy]="updatingPolicy()"
+            (deleteRequest)="requestDelete(item)"
+            (editRequest)="openEdit(item)"
+            (togglePermission)="togglePermission(item.id, $event)"
+          />
+        </li>
+      }
+    </ul>
+  }
+
+  <!-- Add / edit form (bottom sheet on phones) -->
+  @if (formOpen()) {
+    <div
+      class="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="assistant-form-title"
+    >
+      <button
+        type="button"
+        tabindex="-1"
+        aria-hidden="true"
+        class="absolute inset-0 cursor-default bg-black/60 backdrop-blur-sm"
+        (click)="closeForm()"
+        ngmMotion
+        [initial]="{ opacity: 0 }"
+        [animate]="{ opacity: 1 }"
+        [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
+      ></button>
+
+      <form
+        cdkTrapFocus
+        [cdkTrapFocusAutoCapture]="true"
+        [formGroup]="form"
+        (ngSubmit)="submit()"
+        novalidate
+        class="bg-surface border-border relative z-10 flex max-h-[92dvh] w-full flex-col rounded-t-3xl border shadow-xl sm:max-w-2xl sm:rounded-3xl"
+        ngmMotion
+        [initial]="{ opacity: 0, y: 48 }"
+        [animate]="{ opacity: 1, y: 0 }"
+        [transition]="{ type: 'spring', stiffness: 300, damping: 26 }"
+      >
+        <div class="min-h-0 flex-1 overflow-y-auto p-6">
+          <div class="mb-6 flex items-center gap-3">
+            <div
+              class="bg-primary/10 text-primary-light rounded-20 flex h-12 w-12 shrink-0 items-center justify-center text-2xl"
+              ngmMotion
+              [initial]="{ scale: 0.4, rotate: -15 }"
+              [animate]="{ scale: 1, rotate: 0 }"
+              [transition]="{ type: 'spring', stiffness: 260, damping: 16, delay: 0.1 }"
+            >
+              <ng-icon [name]="editTarget() ? 'bootstrapPencilSquare' : 'bootstrapPersonPlus'" />
+            </div>
+            <div class="min-w-0">
+              <h2
+                id="assistant-form-title"
+                class="text-ink text-xl font-extrabold"
+              >
+                {{
+                  (editTarget()
+                    ? 'TEACHER.ASSISTANTS.FORM.TITLE_EDIT'
+                    : 'TEACHER.ASSISTANTS.FORM.TITLE_ADD'
+                  ) | translate
+                }}
+              </h2>
+              @if (editTarget(); as target) {
+                <p class="text-muted text-sm break-words">{{ displayName(target) }}</p>
+              }
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <!-- First name -->
+            <div>
+              <label
+                for="assistant-first-name"
+                class="text-ink-subtle mb-2 flex items-center gap-2 text-xs font-bold"
+              >
+                {{ 'TEACHER.ASSISTANTS.FORM.FIELDS.FIRST_NAME' | translate }}
+                <span
+                  class="text-coral"
+                  aria-hidden="true"
+                  >*</span
+                >
+              </label>
+              <input
+                id="assistant-first-name"
+                formControlName="firstName"
+                type="text"
+                autocomplete="off"
+                [placeholder]="'TEACHER.ASSISTANTS.FORM.FIELDS.FIRST_NAME_PLACEHOLDER' | translate"
+                class="bg-surface-subtle text-ink placeholder-muted focus:border-border-focus h-12 w-full rounded-xl border-2 px-4 text-base font-semibold transition-colors focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)] focus:outline-none"
+                [class]="borderClass('firstName')"
+              />
+              @if (errorOf('firstName'); as err) {
+                <p
+                  class="text-coral mt-2 flex items-start gap-1.5 text-xs"
+                  role="alert"
+                >
+                  <ng-icon
+                    name="bootstrapExclamationCircle"
+                    class="mt-0.5 shrink-0"
+                  />
+                  {{ err }}
+                </p>
+              }
+            </div>
+
+            <!-- Second name -->
+            <div>
+              <label
+                for="assistant-second-name"
+                class="text-ink-subtle mb-2 flex items-center gap-2 text-xs font-bold"
+              >
+                {{ 'TEACHER.ASSISTANTS.FORM.FIELDS.SECOND_NAME' | translate }}
+              </label>
+              <input
+                id="assistant-second-name"
+                formControlName="secondName"
+                type="text"
+                autocomplete="off"
+                [placeholder]="'TEACHER.ASSISTANTS.FORM.FIELDS.SECOND_NAME_PLACEHOLDER' | translate"
+                class="bg-surface-subtle text-ink placeholder-muted focus:border-border-focus h-12 w-full rounded-xl border-2 px-4 text-base font-semibold transition-colors focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)] focus:outline-none"
+                [class]="borderClass('secondName')"
+              />
+              @if (errorOf('secondName'); as err) {
+                <p
+                  class="text-coral mt-2 flex items-start gap-1.5 text-xs"
+                  role="alert"
+                >
+                  <ng-icon
+                    name="bootstrapExclamationCircle"
+                    class="mt-0.5 shrink-0"
+                  />
+                  {{ err }}
+                </p>
+              }
+            </div>
+
+            <!-- Phone -->
+            <div>
+              <label
+                for="assistant-phone"
+                class="text-ink-subtle mb-2 flex items-center gap-2 text-xs font-bold"
+              >
+                {{ 'TEACHER.ASSISTANTS.FORM.FIELDS.PHONE' | translate }}
+              </label>
+              <input
+                id="assistant-phone"
+                formControlName="phone"
+                type="tel"
+                inputmode="tel"
+                autocomplete="off"
+                dir="ltr"
+                placeholder="+201xxxxxxxxx"
+                class="bg-surface-subtle text-ink placeholder-muted focus:border-border-focus h-12 w-full rounded-xl border-2 px-4 text-start text-base font-semibold transition-colors focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)] focus:outline-none"
+                [class]="borderClass('phone')"
+              />
+              @if (errorOf('phone'); as err) {
+                <p
+                  class="text-coral mt-2 flex items-start gap-1.5 text-xs"
+                  role="alert"
+                >
+                  <ng-icon
+                    name="bootstrapExclamationCircle"
+                    class="mt-0.5 shrink-0"
+                  />
+                  {{ err }}
+                </p>
+              }
+            </div>
+
+            <!-- Email -->
+            <div>
+              <label
+                for="assistant-email"
+                class="text-ink-subtle mb-2 flex items-center gap-2 text-xs font-bold"
+              >
+                {{ 'TEACHER.ASSISTANTS.FORM.FIELDS.EMAIL' | translate }}
+                <span
+                  class="text-coral"
+                  aria-hidden="true"
+                  >*</span
+                >
+              </label>
+              <input
+                id="assistant-email"
+                formControlName="email"
+                type="email"
+                inputmode="email"
+                autocomplete="off"
+                autocapitalize="none"
+                spellcheck="false"
+                dir="ltr"
+                placeholder="example@wasla.com"
+                class="bg-surface-subtle text-ink placeholder-muted focus:border-border-focus h-12 w-full rounded-xl border-2 px-4 text-start text-base font-semibold transition-colors focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)] focus:outline-none"
+                [class]="borderClass('email')"
+              />
+              @if (errorOf('email'); as err) {
+                <p
+                  class="text-coral mt-2 flex items-start gap-1.5 text-xs"
+                  role="alert"
+                >
+                  <ng-icon
+                    name="bootstrapExclamationCircle"
+                    class="mt-0.5 shrink-0"
+                  />
+                  {{ err }}
+                </p>
+              }
+            </div>
+
+            <!-- Password -->
+            <div>
+              <label
+                for="assistant-password"
+                class="text-ink-subtle mb-2 flex flex-wrap items-center gap-x-2 text-xs font-bold"
+              >
+                {{ 'TEACHER.ASSISTANTS.FORM.FIELDS.PASSWORD' | translate }}
+                @if (!editTarget()) {
+                  <span
+                    class="text-coral"
+                    aria-hidden="true"
+                    >*</span
+                  >
+                } @else {
+                  <span class="text-muted font-normal">
+                    {{ 'TEACHER.ASSISTANTS.FORM.FIELDS.OPTIONAL' | translate }}
+                  </span>
+                }
+              </label>
+              <div class="relative">
+                <input
+                  id="assistant-password"
+                  formControlName="password"
+                  [type]="showPassword() ? 'text' : 'password'"
+                  autocomplete="new-password"
+                  [placeholder]="
+                    (editTarget()
+                      ? 'TEACHER.ASSISTANTS.FORM.FIELDS.PASSWORD_PLACEHOLDER_EDIT'
+                      : 'TEACHER.ASSISTANTS.FORM.FIELDS.PASSWORD_PLACEHOLDER_ADD'
+                    ) | translate
+                  "
+                  class="bg-surface-subtle text-ink placeholder-muted focus:border-border-focus h-12 w-full rounded-xl border-2 ps-4 pe-12 text-base font-semibold transition-colors focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)] focus:outline-none"
+                  [class]="borderClass('password')"
+                />
+                <button
+                  type="button"
+                  (click)="showPassword.update((v) => !v)"
+                  [attr.aria-label]="
+                    (showPassword()
+                      ? 'TEACHER.ASSISTANTS.FORM.FIELDS.HIDE_PASSWORD'
+                      : 'TEACHER.ASSISTANTS.FORM.FIELDS.SHOW_PASSWORD'
+                    ) | translate
+                  "
+                  [attr.aria-pressed]="showPassword()"
+                  class="text-muted hover:text-ink absolute inset-e-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg transition-colors"
+                >
+                  <ng-icon [name]="showPassword() ? 'bootstrapEyeSlash' : 'bootstrapEye'" />
+                </button>
+              </div>
+              @if (errorOf('password'); as err) {
+                <p
+                  class="text-coral mt-2 flex items-start gap-1.5 text-xs"
+                  role="alert"
+                >
+                  <ng-icon
+                    name="bootstrapExclamationCircle"
+                    class="mt-0.5 shrink-0"
+                  />
+                  {{ err }}
+                </p>
+              }
+            </div>
+
+            <!-- Confirm password -->
+            <div>
+              <label
+                for="assistant-confirm-password"
+                class="text-ink-subtle mb-2 flex flex-wrap items-center gap-x-2 text-xs font-bold"
+              >
+                {{ 'TEACHER.ASSISTANTS.FORM.FIELDS.CONFIRM' | translate }}
+                @if (!editTarget()) {
+                  <span
+                    class="text-coral"
+                    aria-hidden="true"
+                    >*</span
+                  >
+                } @else {
+                  <span class="text-muted font-normal">
+                    {{ 'TEACHER.ASSISTANTS.FORM.FIELDS.OPTIONAL' | translate }}
+                  </span>
+                }
+              </label>
+              <div class="relative">
+                <input
+                  id="assistant-confirm-password"
+                  formControlName="confirmPassword"
+                  [type]="showConfirmPassword() ? 'text' : 'password'"
+                  autocomplete="new-password"
+                  [placeholder]="'TEACHER.ASSISTANTS.FORM.FIELDS.CONFIRM_PLACEHOLDER' | translate"
+                  class="bg-surface-subtle text-ink placeholder-muted focus:border-border-focus h-12 w-full rounded-xl border-2 ps-4 pe-12 text-base font-semibold transition-colors focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)] focus:outline-none"
+                  [class]="borderClass('confirmPassword')"
+                />
+                <button
+                  type="button"
+                  (click)="showConfirmPassword.update((v) => !v)"
+                  [attr.aria-label]="
+                    (showConfirmPassword()
+                      ? 'TEACHER.ASSISTANTS.FORM.FIELDS.HIDE_PASSWORD'
+                      : 'TEACHER.ASSISTANTS.FORM.FIELDS.SHOW_PASSWORD'
+                    ) | translate
+                  "
+                  [attr.aria-pressed]="showConfirmPassword()"
+                  class="text-muted hover:text-ink absolute inset-e-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg transition-colors"
+                >
+                  <ng-icon [name]="showConfirmPassword() ? 'bootstrapEyeSlash' : 'bootstrapEye'" />
+                </button>
+              </div>
+              @if (errorOf('confirmPassword'); as err) {
+                <p
+                  class="text-coral mt-2 flex items-start gap-1.5 text-xs"
+                  role="alert"
+                >
+                  <ng-icon
+                    name="bootstrapExclamationCircle"
+                    class="mt-0.5 shrink-0"
+                  />
+                  {{ err }}
+                </p>
+              }
+            </div>
+
+            <!-- Permissions -->
+            <fieldset
+              formGroupName="permissions"
+              class="sm:col-span-2"
+            >
+              <legend class="text-ink-subtle mb-2 text-xs font-bold">
+                {{ 'TEACHER.ASSISTANTS.FORM.FIELDS.PERMISSIONS' | translate }}
+              </legend>
+              <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                @for (p of permissions; track p.key) {
+                  <label
+                    class="border-border bg-surface-subtle hover:border-border-focus flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border-2 px-3 text-sm font-bold transition-colors select-none"
+                  >
+                    <input
+                      type="checkbox"
+                      [formControlName]="p.key"
+                      class="accent-primary h-5 w-5 shrink-0 rounded"
+                    />
+                    {{ p.labelKey | translate }}
+                  </label>
+                }
+              </div>
+            </fieldset>
+          </div>
+
+          @if (formError(); as msg) {
+            <div
+              role="alert"
+              class="bg-coral/10 border-coral/20 text-coral mt-4 rounded-xl border px-4 py-3 text-sm"
+            >
+              {{ msg }}
+            </div>
+          }
+        </div>
+
+        <!-- Actions -->
+        <div
+          class="border-border flex shrink-0 flex-col-reverse gap-3 border-t p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:flex-row sm:justify-end sm:px-6"
+        >
+          <button
+            type="button"
+            (click)="closeForm()"
+            [disabled]="isSubmitting()"
+            class="border-border bg-surface-subtle text-ink hover:border-border-focus flex h-12 w-full items-center justify-center rounded-xl border-2 px-6 text-sm font-bold transition-colors active:scale-95 disabled:opacity-60 sm:w-auto"
+          >
+            {{ 'TEACHER.ASSISTANTS.FORM.ACTIONS.CANCEL' | translate }}
+          </button>
+          <button
+            type="submit"
+            [disabled]="isSubmitting()"
+            class="bg-primary flex h-12 w-full items-center justify-center gap-2 rounded-xl px-8 text-sm font-bold text-white shadow-[0_6px_18px_rgba(var(--color-primary-rgb),0.30)] transition-opacity hover:opacity-90 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+          >
+            @if (!isSubmitting()) {
+              <ng-icon name="bootstrapCheckLg" />
+            }
+            {{
+              (isSubmitting()
+                ? 'TEACHER.ASSISTANTS.FORM.ACTIONS.SAVING'
+                : editTarget()
+                  ? 'TEACHER.ASSISTANTS.FORM.ACTIONS.SAVE_EDIT'
+                  : 'TEACHER.ASSISTANTS.FORM.ACTIONS.SAVE_ADD'
+              ) | translate
+            }}
+          </button>
+        </div>
+      </form>
+    </div>
+  }
+
+  <!-- Delete confirmation (bottom sheet on phones) -->
+  @if (pendingDelete(); as target) {
+    <div
+      class="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="assistant-delete-title"
+    >
+      <button
+        type="button"
+        tabindex="-1"
+        aria-hidden="true"
+        class="absolute inset-0 cursor-default bg-black/60 backdrop-blur-sm"
+        (click)="closeDelete()"
+        ngmMotion
+        [initial]="{ opacity: 0 }"
+        [animate]="{ opacity: 1 }"
+        [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
+      ></button>
+      <div
+        cdkTrapFocus
+        [cdkTrapFocusAutoCapture]="true"
+        class="bg-surface border-border relative z-10 w-full rounded-t-3xl border p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-xl sm:max-w-md sm:rounded-3xl sm:pb-6"
+        ngmMotion
+        [initial]="{ opacity: 0, y: 48 }"
+        [animate]="{ opacity: 1, y: 0 }"
+        [transition]="{ type: 'spring', stiffness: 300, damping: 26 }"
+      >
+        <div
+          class="bg-coral/10 text-coral rounded-20 mb-4 flex h-12 w-12 items-center justify-center"
+          ngmMotion
+          [initial]="{ scale: 0.4, rotate: -15 }"
+          [animate]="{ scale: 1, rotate: 0 }"
+          [transition]="{ type: 'spring', stiffness: 260, damping: 16, delay: 0.1 }"
+        >
+          <ng-icon
+            name="bootstrapExclamationTriangle"
+            class="text-2xl"
+          />
+        </div>
+        <h2
+          id="assistant-delete-title"
+          class="text-ink mb-2 text-xl font-extrabold"
+        >
+          {{ 'TEACHER.ASSISTANTS.DELETE.TITLE' | translate }}
+        </h2>
+        <p class="text-muted mb-6 text-sm leading-relaxed break-words">
+          {{ 'TEACHER.ASSISTANTS.DELETE.MESSAGE' | translate: { name: displayName(target) } }}
+        </p>
+        <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+          <button
+            type="button"
+            (click)="closeDelete()"
+            [disabled]="isSubmitting()"
+            class="border-border bg-surface-subtle text-ink hover:border-border-focus h-12 w-full rounded-xl border px-5 text-sm font-bold transition-colors disabled:opacity-60 sm:h-11 sm:w-auto"
+          >
+            {{ 'TEACHER.ASSISTANTS.DELETE.CANCEL' | translate }}
+          </button>
+          <button
+            type="button"
+            (click)="confirmDelete()"
+            [disabled]="isSubmitting()"
+            class="bg-coral h-12 w-full rounded-xl px-5 text-sm font-bold text-white shadow-[0_4px_16px_rgba(240,106,106,0.28)] transition-opacity hover:opacity-90 disabled:opacity-60 sm:h-11 sm:w-auto"
+          >
+            {{
+              (isSubmitting()
+                ? 'TEACHER.ASSISTANTS.DELETE.DELETING'
+                : 'TEACHER.ASSISTANTS.DELETE.CONFIRM'
+              ) | translate
+            }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
 </div>

@@ -1,171 +1,284 @@
 import { DecimalPipe } from '@angular/common';
-import { Component, computed, effect, inject, input, model, OnInit, signal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  OnInit,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { RouterModule } from '@angular/router';
-import { bootstrapArrowLeft, bootstrapWhatsapp } from '@ng-icons/bootstrap-icons';
+import { RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { phosphorNewspaperClippingDuotone } from '@ng-icons/phosphor-icons/duotone';
+import {
+  bootstrapArrowLeft,
+  bootstrapArrowRight,
+  bootstrapBarChart,
+  bootstrapCheckLg,
+  bootstrapClock,
+  bootstrapExclamationTriangle,
+  bootstrapFileEarmarkText,
+  bootstrapGraphUp,
+  bootstrapInbox,
+  bootstrapPeople,
+  bootstrapWhatsapp,
+} from '@ng-icons/bootstrap-icons';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { NgmMotionDirective } from '@scripttype/ng-motion';
+import { toast } from 'ngx-sonner';
+import { Subscription } from 'rxjs';
+import { SearchInputComponent } from '../../../../../shared/components/search-input/search-input.component';
 import { ReportRequest, Student } from '../../../models/student.model';
 import { TeacherStudentsService } from '../../../services/teacher-students.service';
 
+type ReportKind = 'grades' | 'progress';
+
+const REPORT_TYPES: {
+  id: ReportKind;
+  key: 'GRADES' | 'PROGRESS';
+  icon: string;
+  includes: string[];
+}[] = [
+  { id: 'grades', key: 'GRADES', icon: 'bootstrapGraphUp', includes: ['QUIZ_AVG', 'HIGH_LOW', 'CLASS_COMPARE'] },
+  {
+    id: 'progress',
+    key: 'PROGRESS',
+    icon: 'bootstrapBarChart',
+    includes: ['QUIZ_AVG', 'COMPLETED_LESSONS', 'TEACHER_NOTES'],
+  },
+];
+
+const toIso = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+const daysAgo = (n: number) => {
+  const d = new Date();
+  d.setDate(d.getDate() - n);
+  return toIso(d);
+};
+
+const firstWord = (name: string | undefined) => (name ?? '').trim().split(/\s+/)[0] ?? '';
+
 @Component({
   selector: 'app-send-report',
-  viewProviders: [
-    provideIcons({ bootstrapWhatsapp, bootstrapArrowLeft, phosphorNewspaperClippingDuotone }),
+  imports: [
+    FormsModule,
+    RouterLink,
+    DecimalPipe,
+    NgIcon,
+    NgmMotionDirective,
+    SearchInputComponent,
+    TranslatePipe,
   ],
-  imports: [FormsModule, RouterModule, DecimalPipe, NgIcon, NgmMotionDirective],
   templateUrl: './send-report.html',
+  viewProviders: [
+    provideIcons({
+      bootstrapArrowLeft,
+      bootstrapArrowRight,
+      bootstrapBarChart,
+      bootstrapCheckLg,
+      bootstrapClock,
+      bootstrapExclamationTriangle,
+      bootstrapFileEarmarkText,
+      bootstrapGraphUp,
+      bootstrapInbox,
+      bootstrapPeople,
+      bootstrapWhatsapp,
+    }),
+  ],
 })
 export class SendReportComponent implements OnInit {
   private readonly service = inject(TeacherStudentsService);
+  private readonly translate = inject(TranslateService);
+  private readonly destroyRef = inject(DestroyRef);
+  private loadSub?: Subscription;
+  private preselectedId: string | null = null;
 
-  // Maps '?student=XYZ' from the URL via withComponentInputBinding()
-  readonly student = input<string | null>(null);
+  // Query param (?student=<id>) bound via withComponentInputBinding()
+  public readonly student = input<string | null>(null);
 
-  // Core Collection Signals
-  readonly students = signal<Student[]>([]);
-  readonly filteredList = signal<Student[]>([]);
-  readonly selectedIds = signal<Set<string>>(new Set());
+  protected readonly students = signal<Student[]>([]);
+  protected readonly selectedIds = signal<Set<string>>(new Set());
 
-  // Loading & View Control Signals
-  readonly loading = signal(true);
-  readonly sending = signal(false);
-  readonly showSuccess = signal(false);
+  protected readonly loading = signal(true);
+  protected readonly failed = signal(false);
+  protected readonly sending = signal(false);
+  protected readonly showSuccess = signal(false);
+  protected readonly sentCount = signal(0);
 
-  // Form Field State Signals
-  readonly searchQuery = signal('');
-  readonly reportType = model<'attendance' | 'grades' | 'progress'>('attendance');
-  readonly dateFrom = signal('2026-05-01');
-  readonly dateTo = signal('2026-06-03');
+  protected readonly searchQuery = signal('');
+  protected readonly reportType = signal<ReportKind>('grades');
+  protected readonly today = toIso(new Date());
+  protected readonly dateFrom = signal(daysAgo(30));
+  protected readonly dateTo = signal(toIso(new Date()));
 
-  readonly typeLabels: Record<string, string> = {
-    attendance: 'تقرير حضور',
-    grades: 'تقرير درجات',
-    progress: 'تقرير تقدم عام',
-  };
+  protected readonly reportTypes = REPORT_TYPES;
+  protected readonly skeletonRows = [1, 2, 3, 4, 5];
 
-  readonly typeIncludes: Record<string, string[]> = {
-    attendance: ['نسبة الحضور', 'عدد الجلسات الحاضرة', 'عدد الغيابات'],
-    grades: ['متوسط درجات الكويزات', 'أعلى وأدنى درجة', 'المقارنة بمتوسط الفصل'],
-    progress: ['نسبة الحضور', 'متوسط الدرجات', 'الدروس المكتملة', 'ملاحظات المعلمة'],
-  };
+  constructor() {
+    // Pre-selects the student from ?student=<id> once the list has loaded.
+    effect(() => {
+      const id = this.student();
+      const list = this.students();
+      if (!id || this.loading() || !list.length) return;
+      untracked(() => {
+        if (this.preselectedId === id) return;
+        if (list.some((s) => String(s.id) === String(id))) {
+          this.preselectedId = id;
+          this.selectedIds.update((set) => new Set(set).add(String(id)));
+        }
+      });
+    });
 
-  // Pure Computed Selectors (High Performance, No Manual Overhead)
-  readonly allSelected = computed(() => {
+    this.destroyRef.onDestroy(() => this.loadSub?.unsubscribe());
+  }
+
+  public ngOnInit() {
+    this.load();
+  }
+
+  protected retry() {
+    this.load();
+  }
+
+  private load() {
+    this.loadSub?.unsubscribe();
+    this.preselectedId = null;
+    this.students.set([]);
+    this.selectedIds.set(new Set());
+    this.failed.set(false);
+    this.loading.set(true);
+
+    this.loadSub = this.service.getStudents().subscribe({
+      next: (res) => {
+        this.students.set(res);
+        this.loading.set(false);
+      },
+      error: () => {
+        this.failed.set(true);
+        this.loading.set(false);
+      },
+    });
+  }
+
+  // ── Derived state ──────────────────────────────────────────────────────────
+
+  protected readonly filteredList = computed(() => {
+    const q = this.searchQuery().trim().toLowerCase();
+    const list = this.students();
+    return q ? list.filter((s) => (s.name ?? '').toLowerCase().includes(q)) : list;
+  });
+
+  protected readonly allSelected = computed(() => {
     const list = this.filteredList();
     const selected = this.selectedIds();
     return list.length > 0 && list.every((s) => selected.has(s.id));
   });
 
-  readonly previewNameStr = computed(() => {
-    const ids = this.selectedIds();
-    const allStudents = this.students();
+  protected readonly selectedType = computed(
+    () => REPORT_TYPES.find((t) => t.id === this.reportType()) ?? REPORT_TYPES[0],
+  );
 
-    const names = [...ids]
+  protected readonly previewNames = computed(() => {
+    const byId = new Map(this.students().map((s) => [String(s.id), s]));
+    return [...this.selectedIds()]
       .slice(0, 2)
-      .map((id) => {
-        const s = allStudents.find((x) => x.id === id);
-        return s ? s.name.split(' ')[0] : '';
-      })
+      .map((id) => firstWord(byId.get(id)?.name))
       .filter(Boolean);
-
-    const more = ids.size > 2 ? ids.size - 2 : 0;
-    return names.join('، ') + (more ? ` و${more} آخرين` : '');
   });
 
-  constructor() {
-    // Intercepts and binds the initial route param whenever the students list finishes loading
-    effect(() => {
-      const targetStudentId = this.student();
-      const currentStudents = this.students();
-      const isLoading = this.loading();
+  protected readonly previewMore = computed(() => Math.max(0, this.selectedIds().size - 2));
 
-      if (targetStudentId && !isLoading && currentStudents.length > 0) {
-        if (currentStudents.some((s) => s.id === targetStudentId)) {
-          this.selectedIds.update((set) => {
-            const newSet = new Set(set);
-            newSet.add(targetStudentId);
-            return newSet;
-          });
-        }
-      }
-    });
+  protected readonly datesValid = computed(() => {
+    const from = this.dateFrom();
+    const to = this.dateTo();
+    return !!from && !!to && from <= to && to <= this.today;
+  });
+
+  protected readonly canSend = computed(
+    () => this.selectedIds().size > 0 && this.datesValid() && !this.sending(),
+  );
+
+  // ── Selection ──────────────────────────────────────────────────────────────
+
+  protected onSearch(value: string | undefined) {
+    this.searchQuery.set(value ?? '');
   }
 
-  ngOnInit(): void {
-    this.service.getStudents().subscribe({
-      next: (res) => {
-        this.students.set(res);
-        this.filteredList.set([...res]);
-        this.loading.set(false);
-      },
-      error: () => this.loading.set(false),
-    });
-  }
-
-  onSearch(): void {
-    const q = this.searchQuery().trim().toLowerCase();
-    this.filteredList.set(
-      q ? this.students().filter((s) => s.name.toLowerCase().includes(q)) : [...this.students()],
-    );
-  }
-
-  toggleStudent(id: string): void {
+  protected toggleStudent(id: string) {
     this.selectedIds.update((set) => {
-      const newSet = new Set(set);
-      if (newSet.has(id)) {
-        newSet.delete(id);
-      } else {
-        newSet.add(id);
-      }
-      return newSet;
+      const next = new Set(set);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
     });
   }
 
-  toggleSelectAll(): void {
+  protected toggleSelectAll() {
+    const all = this.allSelected();
     this.selectedIds.update((set) => {
-      const newSet = new Set(set);
-      if (this.allSelected()) {
-        this.filteredList().forEach((s) => newSet.delete(s.id));
-      } else {
-        this.filteredList().forEach((s) => newSet.add(s.id));
+      const next = new Set(set);
+      for (const s of this.filteredList()) {
+        if (all) next.delete(s.id);
+        else next.add(s.id);
       }
-      return newSet;
+      return next;
     });
   }
 
-  selectType(type: 'attendance' | 'grades' | 'progress'): void {
+  protected selectType(type: ReportKind) {
     this.reportType.set(type);
   }
 
-  getInitials(name: string): string {
-    const p = name.trim().split(' ');
-    return p.length >= 2 ? p[0][0] + p[1][0] : p[0][0];
-  }
+  // ── Send ───────────────────────────────────────────────────────────────────
 
-  sendReport(): void {
-    this.sending.set(true);
+  protected send() {
+    if (!this.canSend()) return;
 
+    const ids = [...this.selectedIds()];
     const request: ReportRequest = {
-      studentIds: [...this.selectedIds()],
+      studentIds: ids,
       reportType: this.reportType(),
       dateFrom: this.dateFrom(),
       dateTo: this.dateTo(),
     };
 
-    this.service.sendReport(request).subscribe({
-      next: () => {
-        this.sending.set(false);
-        this.showSuccess.set(true);
-      },
-      error: () => this.sending.set(false),
-    });
+    this.sending.set(true);
+    this.service
+      .sendReport(request)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.sentCount.set(ids.length);
+          this.sending.set(false);
+          this.showSuccess.set(true);
+        },
+        error: () => {
+          this.sending.set(false);
+          toast.error(this.translate.instant('TEACHER.SEND_REPORT.TOAST.SEND_FAILED'));
+        },
+      });
   }
 
-  closeSuccess(): void {
+  protected sendAnother() {
     this.showSuccess.set(false);
     this.selectedIds.set(new Set());
-    this.onSearch();
+    this.searchQuery.set('');
+  }
+
+  // ── Helpers ────────────────────────────────────────────────────────────────
+
+  protected getInitials(name: string | undefined): string {
+    const parts = (name ?? '').trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return '?';
+    return parts.length >= 2 ? parts[0][0] + parts[1][0] : parts[0][0];
+  }
+
+  protected delay(i: number): number {
+    return Math.min(i, 10) * 0.03;
   }
 }

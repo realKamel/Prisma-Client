@@ -1,6 +1,7 @@
-import { CurrencyPipe, DecimalPipe, PercentPipe } from '@angular/common';
-import { Component, computed, inject, input } from '@angular/core';
+import { PercentPipe } from '@angular/common';
+import { Component, computed, input } from '@angular/core';
 import {
+  bootstrapArrowDown,
   bootstrapArrowUp,
   bootstrapCashStack,
   bootstrapGraphUpArrow,
@@ -8,96 +9,103 @@ import {
   bootstrapWallet2,
 } from '@ng-icons/bootstrap-icons';
 import { NgIcon, provideIcons } from '@ng-icons/core';
+import { TranslatePipe } from '@ngx-translate/core';
+import { NgmMotionDirective } from '@scripttype/ng-motion';
 import { CountUpDirective } from '../../../../../../shared/directives/count-up/count-up.directive';
 import { FinanceSummary } from '../../../../models/finance-summary.model';
 
-interface SummaryCardConfig {
-  label: string;
+const K = 'TEACHER.FINANCES.SUMMARY';
+
+interface SummaryCard {
+  id: string;
+  labelKey: string;
+  labelValue: number | null;
   value: number;
   icon: string;
-  iconColorClass: string;
-  accentBorderClass: string;
-  textcolorclass: string;
-  sub: string;
-  subTone: 'up' | 'neutral';
-  subToneClass: string;
+  tileClass: string;
+  valueClass: string;
+  subKey: string;
+  subValue: number | null;
+  subClass: string;
+  trend: 'up' | 'down' | null;
 }
 
 @Component({
   selector: 'app-finances-summary',
-  imports: [CountUpDirective, NgIcon],
+  imports: [CountUpDirective, NgIcon, NgmMotionDirective, PercentPipe, TranslatePipe],
   templateUrl: './finances-summary.component.html',
-  providers: [DecimalPipe, CurrencyPipe, PercentPipe],
   viewProviders: [
     provideIcons({
+      bootstrapArrowDown,
       bootstrapArrowUp,
-      bootstrapWallet2,
+      bootstrapCashStack,
       bootstrapGraphUpArrow,
       bootstrapPercent,
-      bootstrapCashStack,
+      bootstrapWallet2,
     }),
   ],
 })
 export class FinancesSummaryComponent {
-  // 1. Reactive Signal Inputs
-  public readonly loading = input<boolean>(false);
-  public readonly summary = input<FinanceSummary | null>(null);
-  private readonly percentPipe = inject(PercentPipe);
-  public readonly currency = input('EGP');
-  // 2. Computed state replaces the old setter + mutable array combo
-  protected readonly cards = computed<SummaryCardConfig[]>(() => {
-    const summaryValue = this.summary();
-    return summaryValue ? this.buildCards(summaryValue) : [];
-  });
+  public readonly summary = input.required<FinanceSummary>();
 
-  private buildCards(summary: FinanceSummary): SummaryCardConfig[] {
-    const isGrowthPositive = summary.monthGrowthPercent >= 0;
+  protected readonly cards = computed<SummaryCard[]>(() => {
+    const s = this.summary();
+    const growth = Number(s.monthGrowthPercent) || 0;
+    const up = growth >= 0;
 
     return [
       {
-        label: 'إجمالي الإيرادات',
-        value: summary.totalRevenue,
+        id: 'total',
+        labelKey: `${K}.TOTAL_LABEL`,
+        labelValue: null,
+        value: s.totalRevenue,
         icon: 'bootstrapWallet2',
-        iconColorClass: 'text-primary',
-        accentBorderClass: 'border-t-4 border-t-primary',
-        textcolorclass: 'text-ink',
-        sub: 'منذ بداية الحساب',
-        subTone: 'neutral',
-        subToneClass: 'text-muted',
+        tileClass: 'bg-primary/10 text-primary',
+        valueClass: 'text-ink',
+        subKey: `${K}.TOTAL_SUB`,
+        subValue: null,
+        subClass: 'text-muted',
+        trend: null,
       },
       {
-        label: 'هذا الشهر',
-        value: summary.monthRevenue,
+        id: 'month',
+        labelKey: `${K}.MONTH_LABEL`,
+        labelValue: null,
+        value: s.monthRevenue,
         icon: 'bootstrapGraphUpArrow',
-        iconColorClass: 'text-mint',
-        accentBorderClass: 'border-t-4 border-t-mint',
-        textcolorclass: 'text-ink',
-        sub: `${isGrowthPositive ? '+' : '-'}${this.percentPipe.transform(summary.monthGrowthPercent)} عن الشهر الماضي`,
-        subTone: isGrowthPositive ? 'up' : 'neutral',
-        subToneClass: isGrowthPositive ? 'text-mint' : 'text-coral',
+        tileClass: 'bg-mint/15 text-mint',
+        valueClass: 'text-ink',
+        subKey: up ? `${K}.MONTH_SUB_UP` : `${K}.MONTH_SUB_DOWN`,
+        subValue: Math.abs(growth),
+        subClass: up ? 'text-mint' : 'text-coral',
+        trend: up ? 'up' : 'down',
       },
       {
-        label: `رسوم المنصة (${this.percentPipe.transform(summary.platformFeeRate)})`,
-        value: summary.platformFeeAmount,
+        id: 'fee',
+        labelKey: `${K}.FEE_LABEL`,
+        labelValue: s.platformFeeRate,
+        value: s.platformFeeAmount,
         icon: 'bootstrapPercent',
-        iconColorClass: 'text-coral',
-        accentBorderClass: 'border-t-4 border-t-coral',
-        textcolorclass: 'text-coral',
-        sub: `${this.percentPipe.transform(summary.platformFeeRate)} من الإجمالي`,
-        subTone: 'neutral',
-        subToneClass: 'text-muted',
+        tileClass: 'bg-coral/10 text-coral',
+        valueClass: 'text-coral',
+        subKey: `${K}.FEE_SUB`,
+        subValue: s.platformFeeRate,
+        subClass: 'text-muted',
+        trend: null,
       },
       {
-        label: 'صافي الأرباح',
-        value: summary.netProfit,
+        id: 'net',
+        labelKey: `${K}.NET_LABEL`,
+        labelValue: null,
+        value: s.netProfit,
         icon: 'bootstrapCashStack',
-        iconColorClass: 'text-mint',
-        accentBorderClass: 'border-t-4 border-t-mint',
-        textcolorclass: 'text-mint',
-        sub: 'بعد خصم رسوم المنصة',
-        subTone: 'neutral',
-        subToneClass: 'text-muted',
+        tileClass: 'bg-mint/15 text-mint',
+        valueClass: 'text-mint',
+        subKey: `${K}.NET_SUB`,
+        subValue: null,
+        subClass: 'text-muted',
+        trend: null,
       },
     ];
-  }
+  });
 }

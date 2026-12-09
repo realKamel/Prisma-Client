@@ -1,118 +1,197 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import {
+  bootstrapBook,
+  bootstrapEye,
+  bootstrapExclamationTriangle,
+  bootstrapInbox,
+  bootstrapKey,
+  bootstrapPlusLg,
+} from '@ng-icons/bootstrap-icons';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideChevronDown } from '@ng-icons/lucide';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { NgmMotionDirective } from '@scripttype/ng-motion';
-import { toast } from 'ngx-sonner';
+import { Subscription, forkJoin, merge } from 'rxjs';
 import { SearchInputComponent } from '../../../../shared/components/search-input/search-input.component';
+import {
+  SelectComponent,
+  SelectOption,
+} from '../../../../shared/components/select/select';
 import { AcademicYear, CodeBatch, Lesson } from '../../models/teacher-codes.module';
 import { CodesService } from './services/codes.service';
 
+type StatusFilter = 'all' | 'active' | 'used';
+
 @Component({
   selector: 'app-teacher-codes',
-  imports: [RouterLink, DecimalPipe, DatePipe, NgmMotionDirective, SearchInputComponent, NgIcon],
+  imports: [
+    FormsModule,
+    RouterLink,
+    DecimalPipe,
+    DatePipe,
+    NgmMotionDirective,
+    SearchInputComponent,
+    SelectComponent,
+    TranslatePipe,
+    NgIcon,
+  ],
   templateUrl: './teacher-codes.html',
-  viewProviders: [provideIcons({ lucideChevronDown })],
+  viewProviders: [
+    provideIcons({
+      bootstrapBook,
+      bootstrapEye,
+      bootstrapExclamationTriangle,
+      bootstrapInbox,
+      bootstrapKey,
+      bootstrapPlusLg,
+    }),
+  ],
 })
 export class TeacherCodesComponent implements OnInit {
   private readonly codesService = inject(CodesService);
+  private readonly translate = inject(TranslateService);
+  private loadSub?: Subscription;
 
-  // ── Raw data ──
   protected readonly academicYears = signal<AcademicYear[]>([]);
   protected readonly lessons = signal<Lesson[]>([]);
   protected readonly allBatches = signal<CodeBatch[]>([]);
-  protected readonly loading = signal(false);
-  protected readonly error = signal(false);
 
-  // ── Filters ──
-  protected readonly selectedAcademicYearId = signal<number | ''>('');
-  protected readonly selectedLessonId = signal<number | ''>('');
+  protected readonly loading = signal(true);
+  protected readonly failed = signal(false);
+
   protected readonly searchQuery = signal('');
-  protected readonly statusFilter = signal<'all' | 'active' | 'used'>('all');
+  protected readonly yearFilter = signal('all');
+  protected readonly lessonFilter = signal('all');
+  protected readonly statusFilter = signal<StatusFilter>('all');
 
-  // ── Derived: lessons for filter dropdown ──
-  // No academic year selected → all lessons deduplicated by id.
-  // Academic year selected → only that year's lessons, also deduplicated.
-  protected readonly lessonsForFilter = computed(() => {
-    const ayId = this.selectedAcademicYearId();
-    const all = this.lessons();
+  protected readonly skeletonCards = [1, 2, 3, 4, 5, 6];
 
-    if (ayId === '') {
-      const seen = new Set<number>();
-      return all.filter((l) => {
-        if (seen.has(l.id)) return false;
-        seen.add(l.id);
-        return true;
-      });
-    }
+  // Ticks when the language or translations change, so translated option labels recompute.
+  private readonly langTick = toSignal(
+    merge(this.translate.onLangChange, this.translate.onTranslationChange),
+    { initialValue: null },
+  );
 
+  constructor() {
+    inject(DestroyRef).onDestroy(() => this.loadSub?.unsubscribe());
+  }
+
+  public ngOnInit() {
+    this.load();
+  }
+
+  protected retry() {
+    this.load();
+  }
+
+  private load() {
+    this.loadSub?.unsubscribe();
+    this.loading.set(true);
+    this.failed.set(false);
+    this.academicYears.set([]);
+    this.lessons.set([]);
+    this.allBatches.set([]);
+
+    this.loadSub = forkJoin({
+      years: this.codesService.getAcademicYears(),
+      lessons: this.codesService.getLessons(),
+      batches: this.codesService.getBatches(),
+    }).subscribe({
+      next: ({ years, lessons, batches }) => {
+        // The service falls back to mock data when the server is unreachable. Treat that as a failure.
+        if (years.fromFallback || lessons.fromFallback || batches.fromFallback) {
+          this.failed.set(true);
+          this.loading.set(false);
+          return;
+        }
+        this.academicYears.set(years.data);
+        this.lessons.set(lessons.data);
+        this.allBatches.set(batches.data);
+        this.loading.set(false);
+      },
+      error: () => {
+        this.failed.set(true);
+        this.loading.set(false);
+      },
+    });
+  }
+
+  // ── Dropdown options ───────────────────────────────────────────────────────
+
+  protected readonly yearOptions = computed<SelectOption[]>(() =>
+    this.academicYears().map((y) => ({ value: String(y.id), label: y.name })),
+  );
+
+  // Lessons deduplicated by id; narrowed to the chosen academic year.
+  protected readonly lessonOptions = computed<SelectOption[]>(() => {
+    const year = this.yearFilter();
     const seen = new Set<number>();
-    return all
-      .filter((l) => l.academicYearId === Number(ayId))
+    return this.lessons()
+      .filter((l) => year === 'all' || l.academicYearId === Number(year))
       .filter((l) => {
         if (seen.has(l.id)) return false;
         seen.add(l.id);
         return true;
-      });
+      })
+      .map((l) => ({ value: String(l.id), label: l.name }));
   });
 
-  // ── Derived: filtered batches ──
+  protected readonly statusOptions = computed<SelectOption[]>(() => {
+    this.langTick();
+    return [
+      { value: 'all', label: this.translate.instant('TEACHER.CODES.TOOLBAR.STATUS_ALL') },
+      { value: 'active', label: this.translate.instant('TEACHER.CODES.TOOLBAR.STATUS_ACTIVE') },
+      { value: 'used', label: this.translate.instant('TEACHER.CODES.TOOLBAR.STATUS_USED') },
+    ];
+  });
+
+  protected onYear(value: string) {
+    this.yearFilter.set(value);
+    this.lessonFilter.set('all');
+  }
+
+  protected onLesson(value: string) {
+    this.lessonFilter.set(value);
+  }
+
+  protected onStatus(value: string) {
+    this.statusFilter.set(value as StatusFilter);
+  }
+
+  // ── Filtering ──────────────────────────────────────────────────────────────
+
   protected readonly filteredBatches = computed(() => {
     const q = this.searchQuery().trim().toLowerCase();
     const status = this.statusFilter();
-    const ayId = this.selectedAcademicYearId();
-    const lessonId = this.selectedLessonId();
+    const year = this.yearFilter();
+    const lesson = this.lessonFilter();
 
     return this.allBatches().filter((b) => {
-      const matchQ = !q || b.lesson.toLowerCase().includes(q);
+      const exhausted = b.totalCodes > 0 && b.usedCodes >= b.totalCodes;
+      const matchQ = !q || (b.lesson ?? '').toLowerCase().includes(q);
       const matchStatus =
-        status === 'all' ||
-        (status === 'active' && b.usedCodes < b.totalCodes) ||
-        (status === 'used' && b.usedCodes === b.totalCodes);
-      const matchAY = ayId === '' || b.academicYearId === Number(ayId);
-      const matchLesson = lessonId === '' || b.lessonId === Number(lessonId);
-      return matchQ && matchStatus && matchAY && matchLesson;
+        status === 'all' || (status === 'active' && !exhausted) || (status === 'used' && exhausted);
+      const matchYear = year === 'all' || b.academicYearId === Number(year);
+      const matchLesson = lesson === 'all' || b.lessonId === Number(lesson);
+      return matchQ && matchStatus && matchYear && matchLesson;
     });
   });
 
-  public ngOnInit() {
-    this.loadAcademicYears();
-    this.loadLessons();
-    this.loadBatches();
+  // ── Helpers ────────────────────────────────────────────────────────────────
+
+  protected available(b: CodeBatch): number {
+    return Math.max(0, b.totalCodes - b.usedCodes);
   }
 
-  private loadAcademicYears() {
-    this.codesService.getAcademicYears().subscribe((res) => {
-      this.academicYears.set(res.data);
-      if (res.fromFallback) this.error.set(true);
-    });
+  protected usageScale(b: CodeBatch): number {
+    if (!b.totalCodes) return 0;
+    return Math.min(Math.max(b.usedCodes / b.totalCodes, 0), 1);
   }
 
-  private loadLessons() {
-    this.codesService.getLessons().subscribe({
-      next: (res) => {
-        this.lessons.set(res.data);
-        if (res.fromFallback) {
-          this.error.set(true);
-        }
-      },
-      error: (error) => {
-        toast.error(error.message);
-      },
-    });
-  }
-
-  private loadBatches() {
-    this.loading.set(true);
-    this.codesService.getBatches().subscribe((res) => {
-      this.allBatches.set(res.data);
-      if (res.fromFallback) this.error.set(true);
-      this.loading.set(false);
-    });
-  }
-
-  protected onAcademicYearChange() {
-    this.selectedLessonId.set('');
+  protected delay(i: number): number {
+    return Math.min(i, 10) * 0.05;
   }
 }

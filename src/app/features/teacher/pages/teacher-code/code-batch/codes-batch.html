@@ -1,626 +1,421 @@
-<div
-  class="mx-auto min-h-dvh max-w-7xl p-4 pt-20 md:p-6 lg:p-8"
-  ngmMotion
-  [initial]="{ opacity: 0, y: 16 }"
-  [animate]="{ opacity: 1, y: 0 }"
-  [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
->
-  <!-- Back link -->
+<div class="text-ink mx-auto max-w-7xl p-4 pt-20 font-['Cairo'] md:p-6 lg:p-8">
+  <!-- Back -->
   <a
     routerLink="/dashboard/mycodes"
-    class="hover:text-primary mb-6 inline-flex items-center gap-2 text-sm font-bold transition-all duration-200 hover:gap-3"
-    style="color: var(--color-muted)"
+    class="text-primary-light hover:text-lavender mb-5 inline-flex min-h-10 items-center gap-2 text-sm font-bold transition-colors"
   >
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2.5"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    >
-      <line
-        x1="5"
-        y1="12"
-        x2="19"
-        y2="12"
-      />
-      <polyline points="12 5 19 12 12 19" />
-    </svg>
-    قائمة الأكواد
+    <ng-icon
+      name="bootstrapArrowRight"
+      class="ltr:rotate-180"
+    />
+    {{ 'TEACHER.CODES_BATCH.NAV.BACK' | translate }}
   </a>
 
-  @if (batch(); as b) {
-    <!-- Page header -->
-    <div class="mb-8">
-      <!-- <div class="text-xs font-bold tracking-wider mb-2" style="color: var(--color-muted)">
-        // تفاصيل الأكواد
-      </div> -->
-      <h1 class="text-ink mb-3 text-2xl font-black sm:text-3xl">
-        {{ b.lesson }}
-      </h1>
-      <div class="text-muted flex flex-wrap items-center gap-2 text-sm font-semibold">
-        <span
-          class="bg-primary-glow text-ink inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-all duration-200 hover:scale-105"
-        >
-          <svg
-            width="12"
-            height="12"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.5"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
-            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
-          </svg>
-          {{ b.academicYear }}
-        </span>
-        <span class="text-xs sm:text-sm"
-          >تم الإنشاء: {{ b.createdAt | date: 'fullDate' }} — {{ b.totalCodes | number }} كود</span
-        >
+  @if (loading()) {
+    <!-- Skeleton -->
+    <div
+      role="status"
+      aria-busy="true"
+      class="flex animate-pulse flex-col gap-6"
+    >
+      <span class="sr-only">{{ 'TEACHER.CODES_BATCH.LOADING.LABEL' | translate }}</span>
+      <div class="space-y-3">
+        <div class="bg-surface-subtle h-7 w-56 max-w-full rounded"></div>
+        <div class="bg-surface-subtle h-5 w-72 max-w-full rounded"></div>
+      </div>
+      <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        @for (n of skeletonTiles; track n) {
+          <div class="bg-surface border-border rounded-card h-24 border shadow-sm"></div>
+        }
+      </div>
+      <div class="bg-surface border-border rounded-card h-20 border shadow-sm"></div>
+      <div class="bg-surface border-border rounded-card border p-6 shadow-sm">
+        <div class="mb-5 grid gap-3 sm:grid-cols-3">
+          <div class="bg-surface-subtle h-12 rounded-xl sm:col-span-2"></div>
+          <div class="bg-surface-subtle h-12 rounded-xl"></div>
+        </div>
+        <div class="flex flex-col gap-3">
+          @for (n of skeletonRows; track n) {
+            <div class="bg-surface-subtle h-24 rounded-2xl lg:h-14"></div>
+          }
+        </div>
       </div>
     </div>
+  } @else if (failed()) {
+    <!-- Failed -->
+    <div
+      role="alert"
+      class="bg-surface border-coral rounded-card border p-6 text-center shadow-sm md:p-8"
+      ngmMotion
+      [initial]="{ opacity: 0, scale: 0.95 }"
+      [animate]="{ opacity: 1, scale: 1 }"
+      [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
+    >
+      <div
+        class="bg-surface-subtle text-coral rounded-20 mx-auto mb-4 flex h-16 w-16 items-center justify-center"
+        ngmMotion
+        [initial]="{ opacity: 0, scale: 0.4, rotate: -15 }"
+        [animate]="{ opacity: 1, scale: 1, rotate: 0 }"
+        [transition]="{ type: 'spring', stiffness: 260, damping: 16, delay: 0.1 }"
+      >
+        <ng-icon
+          name="bootstrapExclamationTriangle"
+          class="text-3xl"
+        />
+      </div>
+      <h2 class="text-ink text-lg font-black">{{ 'TEACHER.CODES_BATCH.ERROR.TITLE' | translate }}</h2>
+      <p class="text-muted mt-1 mb-5 text-sm">
+        {{ 'TEACHER.CODES_BATCH.ERROR.MESSAGE' | translate }}
+      </p>
+      <button
+        type="button"
+        class="fp-btn w-auto! px-6 py-2"
+        (click)="retry()"
+      >
+        {{ 'TEACHER.CODES_BATCH.ERROR.RETRY' | translate }}
+      </button>
+    </div>
+  } @else if (batch(); as b) {
+    <!-- Header -->
+    <header
+      class="mb-6"
+      ngmMotion
+      [initial]="{ opacity: 0, y: -8 }"
+      [animate]="{ opacity: 1, y: 0 }"
+      [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
+    >
+      <h1 class="text-ink mb-3 text-2xl font-black break-words sm:text-3xl">{{ b.lesson }}</h1>
+      <div class="text-muted flex flex-wrap items-center gap-x-3 gap-y-2 text-sm font-semibold">
+        <span
+          class="bg-primary-glow text-ink inline-flex max-w-full items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold"
+        >
+          <ng-icon
+            name="bootstrapBook"
+            class="shrink-0"
+          />
+          <span class="break-words">{{ b.academicYear }}</span>
+        </span>
+        <span class="text-xs sm:text-sm">
+          {{
+            metaKey()
+              | translate
+                : { date: (b.createdAt | date: 'mediumDate'), count: (b.totalCodes | number) }
+          }}
+        </span>
+      </div>
+    </header>
 
     <!-- Stats -->
-    <div class="mb-8 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
+    <section
+      class="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4"
+      [attr.aria-label]="'TEACHER.CODES_BATCH.STATS.TITLE' | translate"
+    >
       <div
-        class="bg-surface border-border rounded-2xl border px-4 py-6 text-center transition-all duration-300 hover:-translate-y-1 hover:border-[rgba(var(--color-primary-rgb),0.4)] hover:shadow-lg"
+        class="bg-surface border-border rounded-card border px-4 py-5 text-center shadow-sm"
+        ngmMotion
+        [initial]="{ opacity: 0, scale: 0.9, y: 10 }"
+        [animate]="{ opacity: 1, scale: 1, y: 0 }"
+        [transition]="{ type: 'spring', stiffness: 300, damping: 24, delay: 0.05 }"
       >
-        <div class="text-ink mb-2 text-3xl leading-none font-black sm:text-4xl">
+        <div class="text-ink mb-1.5 text-3xl leading-none font-black">
           {{ b.totalCodes | number }}
         </div>
-        <div class="text-muted text-xs font-bold sm:text-sm">إجمالي الأكواد</div>
+        <div class="text-muted text-xs font-bold">
+          {{ 'TEACHER.CODES_BATCH.STATS.TOTAL' | translate }}
+        </div>
       </div>
       <div
-        class="rounded-2xl border px-4 py-6 text-center transition-all duration-300 hover:-translate-y-1 hover:border-[rgba(var(--color-primary-rgb),0.4)] hover:shadow-lg"
-        style="background: var(--color-surface); border-color: var(--color-border)"
+        class="bg-surface border-border rounded-card border px-4 py-5 text-center shadow-sm"
+        ngmMotion
+        [initial]="{ opacity: 0, scale: 0.9, y: 10 }"
+        [animate]="{ opacity: 1, scale: 1, y: 0 }"
+        [transition]="{ type: 'spring', stiffness: 300, damping: 24, delay: 0.1 }"
       >
-        <div
-          class="mb-2 text-3xl leading-none font-black sm:text-4xl"
-          style="color: var(--color-mint)"
-        >
+        <div class="text-mint mb-1.5 text-3xl leading-none font-black">
           {{ b.usedCodes | number }}
         </div>
-        <div
-          class="text-xs font-bold sm:text-sm"
-          style="color: var(--color-muted)"
-        >
-          مستخدم
+        <div class="text-muted text-xs font-bold">
+          {{ 'TEACHER.CODES_BATCH.STATS.USED' | translate }}
         </div>
       </div>
       <div
-        class="rounded-2xl border px-4 py-6 text-center transition-all duration-300 hover:-translate-y-1 hover:border-[rgba(var(--color-primary-rgb),0.4)] hover:shadow-lg"
-        style="background: var(--color-surface); border-color: var(--color-border)"
+        class="bg-surface border-border rounded-card border px-4 py-5 text-center shadow-sm"
+        ngmMotion
+        [initial]="{ opacity: 0, scale: 0.9, y: 10 }"
+        [animate]="{ opacity: 1, scale: 1, y: 0 }"
+        [transition]="{ type: 'spring', stiffness: 300, damping: 24, delay: 0.15 }"
       >
-        <div
-          class="mb-2 text-3xl leading-none font-black sm:text-4xl"
-          style="color: var(--color-coral)"
-        >
+        <div class="text-coral mb-1.5 text-3xl leading-none font-black">
           {{ availableCount() | number }}
         </div>
-        <div
-          class="text-xs font-bold sm:text-sm"
-          style="color: var(--color-muted)"
-        >
-          مُتاح
+        <div class="text-muted text-xs font-bold">
+          {{ 'TEACHER.CODES_BATCH.STATS.AVAILABLE' | translate }}
         </div>
       </div>
       <div
-        class="rounded-2xl border px-4 py-6 text-center transition-all duration-300 hover:-translate-y-1 hover:border-[rgba(var(--color-primary-rgb),0.4)] hover:shadow-lg"
-        style="background: var(--color-surface); border-color: var(--color-border)"
+        class="bg-surface border-border rounded-card border px-4 py-5 text-center shadow-sm"
+        ngmMotion
+        [initial]="{ opacity: 0, scale: 0.9, y: 10 }"
+        [animate]="{ opacity: 1, scale: 1, y: 0 }"
+        [transition]="{ type: 'spring', stiffness: 300, damping: 24, delay: 0.2 }"
       >
-        <div
-          class="mb-2 text-3xl leading-none font-black sm:text-4xl"
-          style="color: var(--color-ink)"
-        >
-          {{ usageRate() | number }}٪
+        <div class="text-ink mb-1.5 text-3xl leading-none font-black">
+          {{ 'TEACHER.CODES_BATCH.STATS.PERCENT' | translate: { value: (usageRate() | number) } }}
         </div>
-        <div
-          class="text-xs font-bold sm:text-sm"
-          style="color: var(--color-muted)"
-        >
-          نسبة الاستخدام
+        <div class="text-muted text-xs font-bold">
+          {{ 'TEACHER.CODES_BATCH.STATS.USAGE' | translate }}
         </div>
       </div>
-    </div>
+    </section>
 
-    <!-- Progress bar -->
-    <div
-      class="mb-6 rounded-2xl border p-5 transition-all duration-300 hover:shadow-md sm:p-6"
-      style="background: var(--color-surface); border-color: var(--color-border)"
+    <!-- Usage bar -->
+    <section
+      class="bg-surface border-border rounded-card mb-6 border p-5 shadow-sm"
+      ngmMotion
+      [initial]="{ opacity: 0, y: 12 }"
+      [animate]="{ opacity: 1, y: 0 }"
+      [transition]="{ type: 'spring', stiffness: 280, damping: 26, delay: 0.25 }"
     >
-      <div class="mb-3 flex items-center justify-between">
-        <span
-          class="text-sm font-bold sm:text-base"
-          style="color: var(--color-ink-subtle)"
-          >نسبة الاستخدام</span
-        >
-        <span
-          class="text-sm font-black sm:text-base"
-          style="color: var(--color-primary)"
-          >{{ usageRate() | number }}٪</span
-        >
+      <div class="mb-3 flex items-center justify-between gap-3">
+        <h2 class="text-ink-subtle text-sm font-bold sm:text-base">
+          {{ 'TEACHER.CODES_BATCH.STATS.USAGE' | translate }}
+        </h2>
+        <span class="text-primary text-sm font-black sm:text-base">
+          {{ 'TEACHER.CODES_BATCH.STATS.PERCENT' | translate: { value: (usageRate() | number) } }}
+        </span>
       </div>
       <div
-        class="h-3 overflow-hidden rounded-full"
-        style="background: var(--color-surface-subtle)"
+        class="bg-surface-subtle h-3 overflow-hidden rounded-full"
+        role="progressbar"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        [attr.aria-valuenow]="usageRate()"
       >
         <div
-          class="h-full rounded-full transition-all duration-700 ease-out"
-          [style.width.%]="usageRate()"
-          style="
-            background: linear-gradient(90deg, var(--color-primary), var(--color-primary-light));
-          "
+          class="bg-primary h-full w-full rounded-full ltr:origin-left rtl:origin-right"
+          ngmMotion
+          [initial]="{ scaleX: 0 }"
+          [animate]="{ scaleX: usageRate() / 100 }"
+          [transition]="{ type: 'spring', stiffness: 100, damping: 20, delay: 0.35 }"
         ></div>
       </div>
-    </div>
+    </section>
 
-    <!-- Table card -->
-    <div
-      class="rounded-2xl border p-5 shadow-sm sm:p-6"
-      style="background: var(--color-surface); border-color: var(--color-border)"
+    <!-- Codes -->
+    <section
+      class="bg-surface border-border rounded-card border p-5 shadow-sm md:p-6"
+      ngmMotion
+      [initial]="{ opacity: 0, y: 16 }"
+      [animate]="{ opacity: 1, y: 0 }"
+      [transition]="{ type: 'spring', stiffness: 280, damping: 26, delay: 0.3 }"
     >
       <!-- Toolbar -->
-      <div class="mb-6 flex flex-col flex-wrap items-stretch gap-3 sm:flex-row sm:items-center">
-        <div class="relative min-w-full flex-1 sm:min-w-55">
-          <svg
-            class="pointer-events-none absolute inset-e-3 top-1/2 h-5 w-5 -translate-y-1/2"
-            style="color: var(--color-muted)"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.5"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <circle
-              cx="11"
-              cy="11"
-              r="8"
-            />
-            <line
-              x1="21"
-              y1="21"
-              x2="16.65"
-              y2="16.65"
-            />
-          </svg>
-          <input
-            [value]="searchQuery()"
-            (input)="searchQuery.set($any($event.target).value); currentPage.set(1)"
-            type="text"
-            placeholder="ابحث بالكود أو اسم الطالب..."
-            class="focus:border-primary h-12 w-full rounded-xl border ps-4 pe-10 text-sm font-semibold transition-all duration-200 outline-none focus:ring-2 focus:ring-[rgba(var(--color-primary-rgb),0.3)]"
-            style="
-              border-color: var(--color-border);
-              background: var(--color-surface-subtle);
-              color: var(--color-ink);
-            "
+      <div class="mb-5 grid grid-cols-2 gap-3 md:flex md:flex-wrap md:items-center">
+        <div class="col-span-2 md:min-w-56 md:flex-1">
+          <app-search-input
+            [placeholder]="'TEACHER.CODES_BATCH.TOOLBAR.SEARCH_PLACEHOLDER' | translate"
+            [content]="searchQuery()"
+            (contentChange)="onSearch($event)"
+            className="bg-surface-subtle border-border text-ink placeholder-muted focus:border-border-focus h-12 w-full rounded-xl border-2 ps-4 pe-10 text-base font-semibold transition-all focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)] focus:outline-none"
+          ></app-search-input>
+        </div>
+
+        <div class="min-w-0 md:w-44">
+          <app-select
+            [ngModel]="statusFilter()"
+            (ngModelChange)="onStatus($event)"
+            [options]="statusOptions()"
+            [ariaLabel]="'TEACHER.CODES_BATCH.TOOLBAR.STATUS_LABEL' | translate"
+            triggerClass="rounded-xl border-border md:text-sm"
           />
         </div>
 
-        <select
-          [value]="statusFilter()"
-          (change)="statusFilter.set($any($event.target).value); currentPage.set(1)"
-          class="focus:border-primary h-12 min-w-full cursor-pointer rounded-xl border px-4 text-sm font-bold transition-all duration-200 outline-none focus:ring-2 focus:ring-[rgba(var(--color-primary-rgb),0.3)] sm:min-w-40"
-          style="
-            border-color: var(--color-border);
-            background: var(--color-surface-subtle);
-            color: var(--color-ink);
-            background-image: url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239190a8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E&quot;);
-            background-repeat: no-repeat;
-            background-position: left 14px center;
-            padding-start: 40px;
-            -webkit-appearance: none;
-            -moz-appearance: none;
-            appearance: none;
-          "
-        >
-          <option value="all">كل الأكواد</option>
-          <option value="used">مستخدمة فقط</option>
-          <option value="available">مُتاحة فقط</option>
-        </select>
-
         <button
-          (click)="copyAll()"
           type="button"
-          class="inline-flex h-12 items-center justify-center gap-2 rounded-xl border px-5 text-sm font-bold transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
-          [class.border-green-400]="copiedAll()"
-          [class.text-green-600]="copiedAll()"
-          [class.bg-green-50]="copiedAll()"
-          style="
-            border-color: var(--color-border);
-            color: var(--color-muted);
-            background: transparent;
+          (click)="copyAll()"
+          [disabled]="filteredCodes().length === 0"
+          class="flex h-12 items-center justify-center gap-2 rounded-xl border-2 px-4 text-sm font-bold whitespace-nowrap transition-colors active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
+          [class]="
+            copiedAll()
+              ? 'border-mint/40 bg-mint/10 text-mint'
+              : 'border-border text-ink hover:border-border-focus bg-transparent'
           "
         >
-          @if (copiedAll()) {
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <polyline points="20 6 9 17 4 12" />
-            </svg>
-            تم النسخ!
-          } @else {
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <rect
-                x="9"
-                y="9"
-                width="13"
-                height="13"
-                rx="2"
-                ry="2"
-              />
-              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-            </svg>
-            نسخ كل الأكواد
-          }
+          <ng-icon [name]="copiedAll() ? 'bootstrapCheckLg' : 'bootstrapClipboard'" />
+          {{
+            (copiedAll() ? 'TEACHER.CODES_BATCH.TOOLBAR.COPIED' : 'TEACHER.CODES_BATCH.TOOLBAR.COPY_ALL')
+              | translate
+          }}
         </button>
       </div>
 
-      <!-- Table -->
-      @if (filteredCodes().length > 0) {
-        <div class="overflow-x-auto rounded-xl">
-          <table class="w-full text-sm">
-            <thead>
-              <tr
-                class="border-b-2"
-                style="border-color: var(--color-border)"
+      @if (filteredCodes().length === 0) {
+        <!-- Empty -->
+        <div
+          class="px-4 py-10 text-center"
+          ngmMotion
+          [initial]="{ opacity: 0, scale: 0.95 }"
+          [animate]="{ opacity: 1, scale: 1 }"
+          [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
+        >
+          <div
+            class="bg-surface-subtle text-muted rounded-20 mx-auto mb-4 flex h-16 w-16 items-center justify-center"
+            ngmMotion
+            [initial]="{ opacity: 0, scale: 0.4, rotate: -15 }"
+            [animate]="{ opacity: 1, scale: 1, rotate: 0 }"
+            [transition]="{ type: 'spring', stiffness: 260, damping: 16, delay: 0.1 }"
+          >
+            <ng-icon
+              name="bootstrapInbox"
+              class="text-3xl"
+            />
+          </div>
+          <p class="text-ink text-base font-black">
+            {{ 'TEACHER.CODES_BATCH.EMPTY.TITLE' | translate }}
+          </p>
+          <p class="text-muted mt-1 text-sm">{{ 'TEACHER.CODES_BATCH.EMPTY.MESSAGE' | translate }}</p>
+        </div>
+      } @else {
+        <!-- Column headers (lg only) -->
+        <div
+          aria-hidden="true"
+          class="border-border text-muted hidden border-b pb-3 text-xs font-bold lg:grid lg:grid-cols-[minmax(0,1.2fr)_7rem_minmax(0,1.6fr)_7rem] lg:gap-4"
+        >
+          <span>{{ 'TEACHER.CODES_BATCH.COLUMNS.CODE' | translate }}</span>
+          <span>{{ 'TEACHER.CODES_BATCH.COLUMNS.STATUS' | translate }}</span>
+          <span>{{ 'TEACHER.CODES_BATCH.COLUMNS.USED_BY' | translate }}</span>
+          <span class="text-center">{{ 'TEACHER.CODES_BATCH.COLUMNS.COPY' | translate }}</span>
+        </div>
+
+        <ul class="flex flex-col gap-3 lg:gap-0 lg:divide-y lg:divide-[var(--color-border)]">
+          @for (c of paginatedCodes(); track c.id; let i = $index) {
+            <li
+              class="bg-surface-subtle grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-3 rounded-2xl p-4 lg:grid-cols-[minmax(0,1.2fr)_7rem_minmax(0,1.6fr)_7rem] lg:gap-4 lg:rounded-none lg:bg-transparent lg:px-0 lg:py-3"
+              ngmMotion
+              [initial]="{ opacity: 0, y: 10 }"
+              [animate]="{ opacity: 1, y: 0 }"
+              [transition]="{ type: 'spring', stiffness: 300, damping: 28, delay: delay(i) }"
+            >
+              <!-- Code -->
+              <span
+                dir="ltr"
+                class="text-ink min-w-0 justify-self-start font-bold tracking-wider break-all"
               >
-                <th
-                  class="px-4 py-4 text-end text-xs font-bold tracking-wider uppercase"
-                  style="color: var(--color-muted)"
-                >
-                  الكود
-                </th>
-                <th
-                  class="px-4 py-4 text-end text-xs font-bold tracking-wider uppercase"
-                  style="color: var(--color-muted)"
-                >
-                  الحالة
-                </th>
-                <th
-                  class="px-4 py-4 text-end text-xs font-bold tracking-wider uppercase"
-                  style="color: var(--color-muted)"
-                >
-                  مستخدم بواسطة
-                </th>
-                <th
-                  class="px-4 py-4 text-center text-xs font-bold tracking-wider uppercase"
-                  style="color: var(--color-muted)"
-                >
-                  نسخ
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (c of paginatedCodes(); track c.id) {
-                <tr
-                  class="hover:bg-surface-subtle border-b transition-all duration-200 hover:shadow-sm"
-                  style="border-color: var(--color-border)"
-                >
-                  <td
-                    class="px-4 py-4 text-end font-bold"
-                    style="
-                      color: var(--color-ink);
-                      font-family: 'Cairo', monospace;
-                      letter-spacing: 0.5px;
-                      direction: ltr;
+                {{ c.code }}
+              </span>
+
+              <!-- Status -->
+              <span
+                class="inline-flex items-center gap-1.5 justify-self-end rounded-full px-3 py-1 text-xs font-bold whitespace-nowrap lg:justify-self-start"
+                [class]="c.status === 'used' ? 'text-mint bg-mint/15' : 'text-coral bg-coral/10'"
+              >
+                <span
+                  class="h-1.5 w-1.5 rounded-full"
+                  [class]="c.status === 'used' ? 'bg-mint' : 'bg-coral'"
+                ></span>
+                {{
+                  (c.status === 'used'
+                    ? 'TEACHER.CODES_BATCH.STATUS.USED'
+                    : 'TEACHER.CODES_BATCH.STATUS.AVAILABLE'
+                  ) | translate
+                }}
+              </span>
+
+              <!-- Used by -->
+              @if (c.status === 'used' && c.usedBy) {
+                <div class="col-span-2 flex min-w-0 items-center gap-3 lg:col-span-1">
+                  <div
+                    class="from-primary to-primary/60 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-linear-to-br text-xs font-bold text-white"
+                  >
+                    {{ getInitials(c.usedBy) }}
+                  </div>
+                  <div class="min-w-0">
+                    <div class="text-ink text-sm leading-snug font-bold break-words">
+                      {{ c.usedBy }}
+                    </div>
+                    <div class="text-muted text-xs">{{ c.usedAt | date: 'medium' }}</div>
+                  </div>
+                </div>
+              } @else {
+                <span class="text-muted hidden text-xs lg:block">—</span>
+              }
+
+              <!-- Copy -->
+              @if (c.status === 'available') {
+                <div class="col-span-2 lg:col-span-1 lg:text-center">
+                  <button
+                    type="button"
+                    (click)="copyCode(c.code)"
+                    class="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border-2 px-3 text-xs font-bold transition-colors active:scale-95 lg:min-h-9 lg:w-auto"
+                    [class]="
+                      copiedCode() === c.code
+                        ? 'border-mint/40 bg-mint/10 text-mint'
+                        : 'border-border text-muted hover:border-border-focus hover:text-ink bg-transparent'
                     "
                   >
-                    {{ c.code }}
-                  </td>
-                  <td class="px-4 py-4">
-                    <span
-                      class="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition-all duration-200 hover:scale-105"
-                      [class.bg-green-100]="c.status === 'used'"
-                      [class.text-green-600]="c.status === 'used'"
-                      [style.background]="
-                        c.status === 'used' ? 'rgba(78,203,141,0.12)' : 'rgba(240,106,106,0.10)'
-                      "
-                      [style.color]="
-                        c.status === 'used' ? 'var(--color-mint)' : 'var(--color-coral)'
-                      "
-                    >
-                      <span
-                        class="h-1.5 w-1.5 animate-pulse rounded-full"
-                        [style.background]="
-                          c.status === 'used' ? 'var(--color-mint)' : 'var(--color-coral)'
-                        "
-                      ></span>
-                      {{ c.status === 'used' ? 'مستخدم' : 'مُتاح' }}
-                    </span>
-                  </td>
-                  <td class="px-4 py-4">
-                    @if (c.status === 'used' && c.usedBy) {
-                      <div class="flex items-center gap-3">
-                        <div
-                          class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold shadow-sm"
-                          style="background: var(--color-primary); color: #fff"
-                        >
-                          {{ getInitials(c.usedBy) }}
-                        </div>
-                        <div>
-                          <div
-                            class="text-sm font-bold"
-                            style="color: var(--color-ink)"
-                          >
-                            {{ c.usedBy }}
-                          </div>
-                          <div
-                            class="text-xs font-semibold"
-                            style="color: var(--color-muted)"
-                          >
-                            {{ c.usedAt | date: 'medium' }}
-                          </div>
-                        </div>
-                      </div>
-                    } @else {
-                      <span
-                        class="text-xs font-semibold"
-                        style="color: var(--color-muted)"
-                        >—</span
-                      >
-                    }
-                  </td>
-                  <td class="px-4 py-4 text-center">
-                    @if (c.status === 'available') {
-                      <button
-                        (click)="copyCode(c.code)"
-                        type="button"
-                        class="hover:border-border-focus hover:text-primary inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition-all duration-200 hover:-translate-y-0.5 hover:bg-[rgba(var(--color-primary-rgb),0.06)] hover:shadow-sm"
-                        [class.border-green-400]="copiedCode() === c.code"
-                        [class.text-green-600]="copiedCode() === c.code"
-                        [class.bg-green-50]="copiedCode() === c.code"
-                        style="
-                          border-color: var(--color-border);
-                          color: var(--color-muted);
-                          background: transparent;
-                        "
-                      >
-                        @if (copiedCode() === c.code) {
-                          <svg
-                            width="14"
-                            height="14"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2.5"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                          >
-                            <polyline points="20 6 9 17 4 12" />
-                          </svg>
-                          تم النسخ
-                        } @else {
-                          <svg
-                            width="14"
-                            height="14"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2.5"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                          >
-                            <rect
-                              x="9"
-                              y="9"
-                              width="13"
-                              height="13"
-                              rx="2"
-                              ry="2"
-                            />
-                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-                          </svg>
-                          نسخ
-                        }
-                      </button>
-                    } @else {
-                      <span
-                        class="text-xs font-semibold"
-                        style="color: var(--color-muted)"
-                        >—</span
-                      >
-                    }
-                  </td>
-                </tr>
+                    <ng-icon
+                      [name]="copiedCode() === c.code ? 'bootstrapCheckLg' : 'bootstrapClipboard'"
+                    />
+                    {{
+                      (copiedCode() === c.code
+                        ? 'TEACHER.CODES_BATCH.ROW.COPIED'
+                        : 'TEACHER.CODES_BATCH.ROW.COPY'
+                      ) | translate
+                    }}
+                  </button>
+                </div>
+              } @else {
+                <span class="text-muted hidden text-center text-xs lg:block">—</span>
               }
-            </tbody>
-          </table>
-        </div>
-      }
-
-      <!-- Empty search -->
-      @if (filteredCodes().length === 0) {
-        <div class="px-4 py-16 text-center">
-          <svg
-            width="64"
-            height="64"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.5"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            class="mx-auto mb-5 opacity-50"
-            style="color: var(--color-muted)"
-          >
-            <rect
-              x="3"
-              y="11"
-              width="18"
-              height="11"
-              rx="2"
-              ry="2"
-            />
-            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-          </svg>
-          <div
-            class="mb-2 text-lg font-bold"
-            style="color: var(--color-ink)"
-          >
-            مفيش أكواد مطابقة
-          </div>
-          <div
-            class="text-sm font-semibold"
-            style="color: var(--color-muted)"
-          >
-            جرب تغير معايير البحث أو الفلتر
-          </div>
-        </div>
-      }
-
-      <!-- Pagination -->
-      @if (totalPages() > 1 && filteredCodes().length > 0) {
-        <div
-          class="mt-6 flex items-center justify-center gap-2 pt-6"
-          style="border-top: 1px solid var(--color-border)"
-        >
-          <button
-            (click)="goToPage(currentPage() - 1)"
-            [disabled]="currentPage() === 1"
-            class="flex h-11 w-11 items-center justify-center rounded-lg border text-sm font-bold transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md disabled:opacity-40 disabled:hover:translate-y-0 disabled:hover:shadow-none"
-            style="
-              border-color: var(--color-border);
-              color: var(--color-ink);
-              background: transparent;
-            "
-          >
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <polyline points="9 18 15 12 9 6" />
-            </svg>
-          </button>
-
-          @for (p of [].constructor(totalPages()); let i = $index; track i) {
-            <button
-              (click)="goToPage(i + 1)"
-              class="flex h-11 w-11 items-center justify-center rounded-lg text-sm font-bold transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
-              [class.border]="currentPage() !== i + 1"
-              [style.background]="currentPage() === i + 1 ? 'var(--color-primary)' : 'transparent'"
-              [style.color]="currentPage() === i + 1 ? '#fff' : 'var(--color-ink)'"
-              style="border-color: var(--color-border)"
-            >
-              {{ i + 1 | number }}
-            </button>
+            </li>
           }
+        </ul>
 
-          <button
-            (click)="goToPage(currentPage() + 1)"
-            [disabled]="currentPage() === totalPages()"
-            class="flex h-11 w-11 items-center justify-center rounded-lg border text-sm font-bold transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md disabled:opacity-40 disabled:hover:translate-y-0 disabled:hover:shadow-none"
-            style="
-              border-color: var(--color-border);
-              color: var(--color-ink);
-              background: transparent;
-            "
+        @if (totalPages() > 1) {
+          <div
+            class="border-border mt-6 flex max-w-full justify-center overflow-x-auto border-t pt-6"
           >
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <polyline points="15 18 9 12 15 6" />
-            </svg>
-          </button>
-        </div>
+            <app-paginator
+              [pageNumber]="currentPage()"
+              [pageSize]="pageSize"
+              [totalCount]="filteredCodes().length"
+              [totalPages]="totalPages()"
+              (pageChange)="changePage($event)"
+            />
+          </div>
+        }
       }
-    </div>
-  }
-
-  <!-- Loading -->
-  @if (loading()) {
-    <div class="flex items-center justify-center gap-3 py-24">
+    </section>
+  } @else {
+    <!-- Not found -->
+    <div
+      class="bg-surface border-border rounded-card border p-6 text-center shadow-sm md:p-8"
+      ngmMotion
+      [initial]="{ opacity: 0, scale: 0.95 }"
+      [animate]="{ opacity: 1, scale: 1 }"
+      [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
+    >
       <div
-        class="h-6 w-6 animate-spin rounded-full border-3 border-white/30 border-t-white"
-        style="border-top-color: var(--color-primary)"
-      ></div>
-      <span
-        class="text-sm font-bold"
-        style="color: var(--color-muted)"
-        >جاري التحميل...</span
+        class="bg-surface-subtle text-muted rounded-20 mx-auto mb-4 flex h-16 w-16 items-center justify-center"
+        ngmMotion
+        [initial]="{ opacity: 0, scale: 0.4, rotate: -15 }"
+        [animate]="{ opacity: 1, scale: 1, rotate: 0 }"
+        [transition]="{ type: 'spring', stiffness: 260, damping: 16, delay: 0.1 }"
       >
-    </div>
-  }
-
-  <!-- Not found -->
-  @if (!loading() && !batch()) {
-    <div class="flex flex-col items-center justify-center gap-5 py-24">
-      <div
-        class="text-2xl font-black"
-        style="color: var(--color-ink)"
-      >
-        الدفعة مش موجودة
+        <ng-icon
+          name="bootstrapInbox"
+          class="text-3xl"
+        />
       </div>
+      <h2 class="text-ink mb-5 text-lg font-black">
+        {{ 'TEACHER.CODES_BATCH.NOT_FOUND.TITLE' | translate }}
+      </h2>
       <a
         routerLink="/dashboard/mycodes"
-        class="inline-flex h-12 items-center justify-center rounded-xl px-8 text-sm font-bold transition-all duration-200 hover:-translate-y-1 hover:shadow-lg"
-        style="background: var(--color-primary); color: #fff"
+        class="bg-primary rounded-card inline-flex h-12 items-center justify-center px-6 text-sm font-bold text-white transition-opacity hover:opacity-90 active:scale-95"
       >
-        رجوع للقائمة
+        {{ 'TEACHER.CODES_BATCH.NOT_FOUND.BACK' | translate }}
       </a>
-    </div>
-  }
-
-  <!-- Offline badge -->
-  @if (error()) {
-    <div
-      class="fixed inset-s-6 bottom-6 z-50 flex items-center gap-2 rounded-xl px-5 py-3 text-xs font-bold shadow-lg transition-all duration-300 hover:shadow-xl"
-      style="
-        background: var(--color-surface);
-        border: 1.5px solid var(--color-border);
-        color: var(--color-muted);
-      "
-    >
-      <svg
-        width="14"
-        height="14"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2.5"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      >
-        <path d="M1 4v6h6" />
-        <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
-      </svg>
-      بيانات تجريبية — لا يوجد اتصال بالخادم
     </div>
   }
 </div>
