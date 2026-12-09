@@ -1,64 +1,145 @@
-<div class="bg-surface border-border rounded-card overflow-hidden border">
-  <div class="border-border flex items-center justify-between px-5 py-4">
-    <h2 class="text-ink text-sm font-bold">آخر المعاملات</h2>
-    <span class="text-muted text-xs">آخر ١٠ معاملات</span>
+<section
+  class="bg-surface border-border rounded-card min-w-0 border p-6 shadow-sm md:p-8"
+  ngmMotion
+  [initial]="{ opacity: 0, y: 16 }"
+  [animate]="{ opacity: 1, y: 0 }"
+  [transition]="{ type: 'spring', stiffness: 280, damping: 26, delay: 0.2 }"
+>
+  <div class="mb-4 flex items-center justify-between gap-3">
+    <h2 class="text-ink text-lg font-black">
+      {{ 'TEACHER.FINANCES.TRANSACTIONS.TITLE' | translate }}
+    </h2>
+    <span class="text-muted text-xs whitespace-nowrap">
+      {{ subtitleKey() | translate: { count: (page().totalCount | number) } }}
+    </span>
+  </div>
+
+  <!-- Column headers (xl only) -->
+  <div
+    aria-hidden="true"
+    class="border-border text-muted hidden border-b pb-3 text-xs font-bold xl:grid xl:grid-cols-[minmax(0,1fr)_8rem_8rem_8rem_7rem] xl:gap-4"
+  >
+    <span>{{ 'TEACHER.FINANCES.TRANSACTIONS.COLUMNS.STUDENT' | translate }}</span>
+    <span>{{ 'TEACHER.FINANCES.TRANSACTIONS.COLUMNS.AMOUNT' | translate }}</span>
+    <span>{{ 'TEACHER.FINANCES.TRANSACTIONS.COLUMNS.FEE' | translate }}</span>
+    <span>{{ 'TEACHER.FINANCES.TRANSACTIONS.COLUMNS.NET' | translate }}</span>
+    <span>{{ 'TEACHER.FINANCES.TRANSACTIONS.COLUMNS.DATE' | translate }}</span>
   </div>
 
   @if (loading()) {
-    <div class="flex flex-col gap-2 p-5">
-      @for (i of [0, 1, 2, 3, 4]; track i) {
-        <div class="rounded-card bg-border h-10 animate-pulse opacity-40"></div>
-      }
+    <!-- Moving between pages -->
+    <div
+      role="status"
+      aria-busy="true"
+    >
+      <span class="sr-only">{{ 'TEACHER.FINANCES.TRANSACTIONS.LOADING' | translate }}</span>
+      <ul class="flex animate-pulse flex-col gap-3 xl:gap-0 xl:divide-y xl:divide-[var(--color-border)]">
+        @for (n of skeletonRows(); track n) {
+          <li class="bg-surface-subtle h-32 rounded-2xl xl:h-14 xl:rounded-none xl:bg-transparent">
+            <div class="bg-surface-subtle hidden h-8 w-full rounded-lg xl:my-3 xl:block"></div>
+          </li>
+        }
+      </ul>
     </div>
-  } @else if (!transactions().length) {
-    <div class="flex flex-col items-center justify-center gap-3 px-6 py-12 text-center">
-      <ng-icon
-        name="bootstrapInbox"
-        class="text-muted text-4xl"
-      ></ng-icon>
-      <div class="text-ink text-base font-bold">مفيش معاملات بعد</div>
-      <div class="text-muted text-xs">ستظهر المعاملات هنا بعد أول عملية شراء</div>
+  } @else if (failed()) {
+    <!-- Page failed -->
+    <div
+      role="alert"
+      class="py-8 text-center"
+      ngmMotion
+      [initial]="{ opacity: 0, scale: 0.95 }"
+      [animate]="{ opacity: 1, scale: 1 }"
+      [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
+    >
+      <div
+        class="bg-surface-subtle text-coral rounded-20 mx-auto mb-3 flex h-12 w-12 items-center justify-center"
+      >
+        <ng-icon
+          name="bootstrapExclamationTriangle"
+          class="text-2xl"
+        />
+      </div>
+      <p class="text-coral mb-4 text-sm font-bold">
+        {{ 'TEACHER.FINANCES.TRANSACTIONS.PAGE_ERROR.MESSAGE' | translate }}
+      </p>
+      <button
+        type="button"
+        class="fp-btn w-auto! px-6 py-2"
+        (click)="retry.emit()"
+      >
+        {{ 'TEACHER.FINANCES.TRANSACTIONS.PAGE_ERROR.RETRY' | translate }}
+      </button>
     </div>
   } @else {
-    <div class="overflow-x-auto px-6 py-3">
-      <table class="w-full text-sm">
-        <thead>
-          <tr class="bg-surface-subtle text-muted border-border text-xs">
-            <th class="rounded-be-2xl rounded-se-2xl px-5 py-3 text-start font-semibold">الطالب</th>
-            <th class="px-5 py-3 text-start font-semibold">الدرس</th>
-            <th class="px-5 py-3 text-start font-semibold">المبلغ</th>
-            <th class="px-5 py-3 text-start font-semibold">رسوم المنصة</th>
-            <th class="px-5 py-3 text-start font-semibold">الصافي</th>
-            <th class="rounded-bs-2xl rounded-ss-2xl px-5 py-3 text-start font-semibold">
-              التاريخ
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (txn of transactions(); track txn.id) {
-            <tr
-              class="border-border border-b last:border-b-0 hover:bg-[rgba(var(--color-primary-rgb),.04)]"
-            >
-              <td class="text-ink px-5 py-3 font-bold whitespace-nowrap">
-                {{ txn.studentName }}
-              </td>
-              <td class="text-muted px-5 py-3 whitespace-nowrap">{{ txn.lessonTitle }}</td>
-              <td class="text-star px-5 py-3 font-bold whitespace-nowrap">
-                {{ txn.money.amount | number | currency: txn.money.currency }}
-              </td>
-              <td class="text-coral px-5 py-3 whitespace-nowrap">
-                {{ txn.platformFee | number | currency: 'EGP' }}
-              </td>
-              <td class="text-mint px-5 py-3 font-bold whitespace-nowrap">
-                {{ txn.netAmount | number | currency: 'EGP' }}
-              </td>
-              <td class="text-muted px-5 py-3 whitespace-nowrap">
-                {{ txn.date | date }}
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
+    <ul class="flex flex-col gap-3 xl:gap-0 xl:divide-y xl:divide-[var(--color-border)]">
+      @for (t of page().items; track t.id; let i = $index) {
+        <li
+          class="border-border grid grid-cols-1 gap-3 rounded-2xl border p-4 xl:grid-cols-[minmax(0,1fr)_8rem_8rem_8rem_7rem] xl:items-center xl:gap-4 xl:rounded-none xl:border-0 xl:px-0 xl:py-4"
+          ngmMotion
+          [initial]="{ opacity: 0, y: 12 }"
+          [animate]="{ opacity: 1, y: 0 }"
+          [transition]="{ type: 'spring', stiffness: 300, damping: 28, delay: delay(i) }"
+        >
+          <!-- Student + lesson -->
+          <div class="min-w-0">
+            <div class="text-ink leading-snug font-bold break-words">{{ t.studentName }}</div>
+            <div class="text-muted mt-0.5 text-xs break-words">{{ t.lessonTitle }}</div>
+          </div>
+
+          <!-- Figures (2×2 on cards, table cells at xl) -->
+          <div
+            class="bg-surface-subtle grid grid-cols-2 gap-x-3 gap-y-4 rounded-2xl p-3 xl:contents"
+          >
+            <div class="flex min-w-0 flex-col gap-0.5">
+              <span class="text-muted text-xs xl:sr-only">
+                {{ 'TEACHER.FINANCES.TRANSACTIONS.COLUMNS.AMOUNT' | translate }}
+              </span>
+              <span class="text-star text-sm font-bold break-words">
+                {{ t.money.amount | currency: t.money.currency }}
+              </span>
+            </div>
+
+            <div class="flex min-w-0 flex-col gap-0.5">
+              <span class="text-muted text-xs xl:sr-only">
+                {{ 'TEACHER.FINANCES.TRANSACTIONS.COLUMNS.FEE' | translate }}
+              </span>
+              <span class="text-coral text-sm font-semibold break-words">
+                {{ t.platformFee | currency: t.money.currency }}
+              </span>
+            </div>
+
+            <div class="flex min-w-0 flex-col gap-0.5">
+              <span class="text-muted text-xs xl:sr-only">
+                {{ 'TEACHER.FINANCES.TRANSACTIONS.COLUMNS.NET' | translate }}
+              </span>
+              <span class="text-mint text-sm font-black break-words">
+                {{ t.netAmount | currency: t.money.currency }}
+              </span>
+            </div>
+
+            <div class="flex min-w-0 flex-col gap-0.5">
+              <span class="text-muted text-xs xl:sr-only">
+                {{ 'TEACHER.FINANCES.TRANSACTIONS.COLUMNS.DATE' | translate }}
+              </span>
+              <span class="text-ink xl:text-muted text-sm font-semibold xl:text-xs">
+                {{ t.date | date: 'mediumDate' }}
+              </span>
+            </div>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+
+  @if (page().totalPages > 1) {
+    <div class="border-border mt-6 flex max-w-full justify-center overflow-x-auto border-t pt-6">
+      <app-paginator
+        [pageNumber]="page().pageNumber"
+        [pageSize]="page().pageSize"
+        [totalCount]="page().totalCount"
+        [totalPages]="page().totalPages"
+        (pageChange)="pageChange.emit($event)"
+      />
     </div>
   }
-</div>
+</section>
