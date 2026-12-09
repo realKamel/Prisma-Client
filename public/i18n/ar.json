@@ -493,6 +493,140 @@
         "TEXT": "في مشكلة في الاتصال. اتأكد من النت وحاول تاني.",
         "RETRY": "حاول تاني"
       }
+    },
+    "QUIZZES": {
+      "BREADCRUMB": {
+        "ARIA_LABEL": "مسار التنقل",
+        "HOME": "الرئيسية",
+        "CURRENT": "الاختبارات الدورية"
+      },
+      "TITLE": "الاختبارات الدورية",
+      "SUBTITLE": "الاختبارات — ادخل وأجب أو راجع نتيجتك",
+      "ERROR": {
+        "NETWORK": "تعذر الاتصال بالسيرفر، تحقق من الإنترنت",
+        "GENERIC": "حدث خطأ أثناء تحميل الاختبارات، حاول مرة أخرى",
+        "RETRY": "إعادة المحاولة"
+      },
+      "STATS": {
+        "TOTAL": "إجمالي الاختبارات",
+        "AVG_SCORE": "متوسط الدرجات (%)",
+        "BEST_SCORE": "أعلى نتيجة (%)",
+        "NEW": "اختبارات جديدة"
+      },
+      "FILTERS": {
+        "ARIA_LABEL": "تصفية الاختبارات",
+        "ALL": "الكل",
+        "NEW": "جديد",
+        "PENDING": "تحت التصحيح",
+        "DONE": "مكتمل",
+        "MISSED": "فائت",
+        "UPCOMING": "قادم",
+        "IN_PROGRESS": "قيد التنفيذ"
+      },
+      "EMPTY": {
+        "TITLE": "مفيش اختبارات بالفلتر ده",
+        "DESCRIPTION": "جرب فلتر تاني"
+      },
+      "CARD": {
+        "STATUS": {
+          "NEW": "جديد",
+          "PENDING": "تحت التصحيح",
+          "IN_PROGRESS": "قيد التنفيذ",
+          "DONE": "مكتمل",
+          "MISSED": "فائت",
+          "UPCOMING": "قريباً"
+        },
+        "META": {
+          "SUBMITTED_AT": "سُلِّم {{date}}",
+          "AVAILABLE_RANGE": "متاح من {{from}} إلى {{to}}",
+          "QUESTIONS_COUNT": "{{count}} أسئلة",
+          "DURATION_MINUTES": "{{minutes}} دقيقة",
+          "MISSED_AT": "آخر موعد للاختبار كان في {{date}}",
+          "STARTS_AT": "هيبدأ {{date}}"
+        },
+        "ACTIONS": {
+          "START": "ابدأ الاختبار",
+          "CONTINUE": "استمر في الاختبار",
+          "VIEW_STATUS": "عرض الحالة",
+          "VIEW_RESULT": "عرض النتيجة"
+        }
+      },
+      "PENDING_MODAL": {
+        "TITLE": "الاختبار تحت التصحيح",
+        "DESCRIPTION": "إجاباتك اتبعتت بنجاح وبننتظر التصحيح. هتشوف نتيجتك هنا لما تخلص.",
+        "CONFIRM": "تمام، فهمت"
+      },
+      "DETAIL": {
+        "BREADCRUMB": {
+          "ARIA_LABEL": "مسار التنقل",
+          "HOME": "الرئيسية",
+          "QUIZZES": "الاختبارات",
+          "RESULT": "نتيجة الاختبار"
+        },
+        "HEADER": {
+          "QUESTIONS_COUNT": "{{count}} أسئلة"
+        },
+        "PROGRESS": {
+          "ANSWERED": "أجبت",
+          "OF": "من {{total}}"
+        },
+        "SAVE_STATUS": {
+          "ALL_SAVED": "تم حفظ كل الإجابات ✓",
+          "SAVING": "جاري حفظ إجاباتك…"
+        },
+        "SUBMIT_BAR": {
+          "INCOMPLETE": "أجب على كل الأسئلة عشان تقدر تسلّم",
+          "READY": "ممتاز! أجبت على كل الأسئلة — جاهز للتسليم",
+          "SUBMIT": "سلّم الاختبار"
+        },
+        "CONFIRM_MODAL": {
+          "TITLE": "تأكيد التسليم",
+          "MESSAGE": "متأكد/ة إنك عايز تسلم الاختبار؟",
+          "CANCEL": "إلغاء",
+          "CONFIRM": "تسليم الاختبار"
+        },
+        "SUBMITTED": {
+          "SUCCESS_TITLE": "تم تسليم الاختبار بنجاح",
+          "SUCCESS_DESCRIPTION": "هتقدر تشوف نتيجتك بعد ما يخلص موعد الاختبار للكل",
+          "CHECK_STATUS": "شوف الحالة",
+          "LOCKED_TITLE": "النتيجة لسه مقفولة",
+          "LOCKED_DESCRIPTION": "هتتاح النتيجة لكل الطلاب بعد انتهاء موعد الاختبار",
+          "PENDING_TITLE": "تحت التصحيح",
+          "PENDING_DESCRIPTION": "فيه أسئلة محتاجة تصحيح يدوي من المدرس، هتوصلك النتيجة لما يخلص",
+          "BACK": "رجوع للاختبارات"
+        },
+        "GRADED": {
+          "OF_TOTAL": "من {{total}}",
+          "SCORE_HIGH": "ممتاز! أداء قوي جداً",
+          "SCORE_MID": "كويس! في مجال للتحسين",
+          "SCORE_LOW": "محتاج مراجعة تاني",
+          "CORRECT_COUNT": "{{count}} إجابة صحيحة",
+          "WRONG_COUNT": "{{count}} إجابة خاطئة",
+          "GRADED_AT": "صُحِّح {{date}}",
+          "REVIEW_TITLE": "مراجعة الإجابات",
+          "CORRECT_ANSWER": "الإجابة الصحيحة",
+          "YOUR_ANSWER": "إجابتك",
+          "YOUR_ANSWER_LABEL": "إجابتك:",
+          "BACK": "رجّع لاختباراتي"
+        },
+        "ERRORS": {
+          "LOAD_QUIZ": "حدث خطأ أثناء تحميل الاختبار",
+          "LOAD_RESULT": "حدث خطأ أثناء تحميل النتيجة",
+          "SAVE_FAILED": "تعذر حفظ الإجابة",
+          "SUBMIT_FAILED": "تعذر تسليم الاختبار، حاول تاني",
+          "TIME_OVER": "انتهى وقت الاختبار، هيتم تسليمه تلقائياً عند فتح صفحة الاختبارات",
+          "LATE_NOTICE": "تم تسليم الاختبار بعد انتهاء الوقت، وتم تصحيح الإجابات المحفوظة فقط"
+        },
+        "LEAVE_CONFIRM": "بعض إجاباتك لم تُحفظ بعد. لو خرجت دلوقتي ممكن تضيع. هل تريد الخروج؟"
+      },
+      "QUESTION": {
+        "DEGREE": "({{degree}} درجة)",
+        "WRITTEN_PLACEHOLDER": "اكتب إجابتك هنا...",
+        "CHAR_COUNT": "{{count}} حرف",
+        "SAVE_FAILED": "تعذر حفظ الإجابة",
+        "RETRY": "إعادة المحاولة",
+        "SAVING": "جاري الحفظ…"
+      }
     }
   },
   "TEACHER_DASHBOARD_PAGE": {

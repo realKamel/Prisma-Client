@@ -3,10 +3,11 @@ import { Component, input, output } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { NgmMotionDirective } from '@scripttype/ng-motion';
 import { QuizListItem } from '../models/quiz-model';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-quiz-card',
-  imports: [RouterModule, DatePipe, NgmMotionDirective],
+  imports: [RouterModule, DatePipe, NgmMotionDirective, TranslatePipe],
   templateUrl: './quiz-card.html',
 })
 export class QuizCard {

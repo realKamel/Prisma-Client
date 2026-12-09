@@ -493,6 +493,140 @@
         "TEXT": "Something went wrong with the connection. Check your internet and try again.",
         "RETRY": "Try again"
       }
+    },
+    "QUIZZES": {
+      "BREADCRUMB": {
+        "ARIA_LABEL": "Breadcrumb",
+        "HOME": "Home",
+        "CURRENT": "Quizzes"
+      },
+      "TITLE": "Quizzes",
+      "SUBTITLE": "Quizzes — jump in and answer or review your results",
+      "ERROR": {
+        "NETWORK": "Couldn't connect to the server. Check your internet connection.",
+        "GENERIC": "Something went wrong while loading quizzes. Please try again.",
+        "RETRY": "Try again"
+      },
+      "STATS": {
+        "TOTAL": "Total quizzes",
+        "AVG_SCORE": "Average score (%)",
+        "BEST_SCORE": "Best score (%)",
+        "NEW": "New quizzes"
+      },
+      "FILTERS": {
+        "ARIA_LABEL": "Filter quizzes",
+        "ALL": "All",
+        "NEW": "New",
+        "PENDING": "Under review",
+        "DONE": "Completed",
+        "MISSED": "Missed",
+        "UPCOMING": "Upcoming",
+        "IN_PROGRESS": "In progress"
+      },
+      "EMPTY": {
+        "TITLE": "No quizzes match this filter",
+        "DESCRIPTION": "Try another filter"
+      },
+      "CARD": {
+        "STATUS": {
+          "NEW": "New",
+          "PENDING": "Under review",
+          "IN_PROGRESS": "In progress",
+          "DONE": "Completed",
+          "MISSED": "Missed",
+          "UPCOMING": "Soon"
+        },
+        "META": {
+          "SUBMITTED_AT": "Submitted {{date}}",
+          "AVAILABLE_RANGE": "Available from {{from}} to {{to}}",
+          "QUESTIONS_COUNT": "{{count}} questions",
+          "DURATION_MINUTES": "{{minutes}} min",
+          "MISSED_AT": "The deadline was {{date}}",
+          "STARTS_AT": "Starts {{date}}"
+        },
+        "ACTIONS": {
+          "START": "Start quiz",
+          "CONTINUE": "Continue quiz",
+          "VIEW_STATUS": "View status",
+          "VIEW_RESULT": "View result"
+        }
+      },
+      "PENDING_MODAL": {
+        "TITLE": "Quiz under review",
+        "DESCRIPTION": "Your answers were submitted successfully and are awaiting grading. You'll see your score here once it's ready.",
+        "CONFIRM": "Got it"
+      },
+      "DETAIL": {
+        "BREADCRUMB": {
+          "ARIA_LABEL": "Breadcrumb",
+          "HOME": "Home",
+          "QUIZZES": "Quizzes",
+          "RESULT": "Quiz result"
+        },
+        "HEADER": {
+          "QUESTIONS_COUNT": "{{count}} questions"
+        },
+        "PROGRESS": {
+          "ANSWERED": "Answered",
+          "OF": "of {{total}}"
+        },
+        "SAVE_STATUS": {
+          "ALL_SAVED": "All answers saved ✓",
+          "SAVING": "Saving your answers…"
+        },
+        "SUBMIT_BAR": {
+          "INCOMPLETE": "Answer all questions to submit",
+          "READY": "Great! All questions answered — ready to submit",
+          "SUBMIT": "Submit quiz"
+        },
+        "CONFIRM_MODAL": {
+          "TITLE": "Confirm submission",
+          "MESSAGE": "Are you sure you want to submit the quiz?",
+          "CANCEL": "Cancel",
+          "CONFIRM": "Submit quiz"
+        },
+        "SUBMITTED": {
+          "SUCCESS_TITLE": "Quiz submitted successfully",
+          "SUCCESS_DESCRIPTION": "You'll be able to see your result once the quiz ends for everyone",
+          "CHECK_STATUS": "Check status",
+          "LOCKED_TITLE": "Result is still locked",
+          "LOCKED_DESCRIPTION": "Results will be available to all students after the quiz deadline",
+          "PENDING_TITLE": "Under review",
+          "PENDING_DESCRIPTION": "Some questions require manual grading by your teacher. You'll get your result once it's done",
+          "BACK": "Back to quizzes"
+        },
+        "GRADED": {
+          "OF_TOTAL": "of {{total}}",
+          "SCORE_HIGH": "Excellent! Very strong performance",
+          "SCORE_MID": "Good! Room for improvement",
+          "SCORE_LOW": "Needs another review",
+          "CORRECT_COUNT": "{{count}} correct answers",
+          "WRONG_COUNT": "{{count}} wrong answers",
+          "GRADED_AT": "Graded {{date}}",
+          "REVIEW_TITLE": "Answers review",
+          "CORRECT_ANSWER": "Correct answer",
+          "YOUR_ANSWER": "Your answer",
+          "YOUR_ANSWER_LABEL": "Your answer:",
+          "BACK": "Back to my quizzes"
+        },
+        "ERRORS": {
+          "LOAD_QUIZ": "An error occurred while loading the quiz",
+          "LOAD_RESULT": "An error occurred while loading the result",
+          "SAVE_FAILED": "Couldn't save the answer",
+          "SUBMIT_FAILED": "Couldn't submit the quiz, please try again",
+          "TIME_OVER": "Time is up. The quiz will be submitted automatically when you open the quizzes page",
+          "LATE_NOTICE": "The quiz was submitted after the deadline; only saved answers were graded"
+        },
+        "LEAVE_CONFIRM": "Some of your answers haven't been saved yet. If you leave now, they might be lost. Do you want to leave?"
+      },
+      "QUESTION": {
+        "DEGREE": "({{degree}} pts)",
+        "WRITTEN_PLACEHOLDER": "Write your answer here...",
+        "CHAR_COUNT": "{{count}} characters",
+        "SAVE_FAILED": "Couldn't save answer",
+        "RETRY": "Retry",
+        "SAVING": "Saving…"
+      }
     }
   },
   "TEACHER_DASHBOARD_PAGE": {

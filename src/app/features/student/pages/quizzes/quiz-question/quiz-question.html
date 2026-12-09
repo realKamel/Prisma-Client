@@ -22,7 +22,9 @@
       style="color: var(--color-ink)"
     >
       {{ question().text }}
-      <span class="me-2 text-xs font-bold opacity-50">({{ question().degree | number }} درجة)</span>
+      <span class="me-2 text-xs font-bold opacity-50">{{
+        'STUDENT.QUIZZES.QUESTION.DEGREE' | translate: { degree: (question().degree | number) }
+      }}</span>
     </div>
   </div>
 
@@ -116,13 +118,13 @@
   <!-- ── WRITTEN ── -->
   @if (question().type === QuestionType.Written) {
     <textarea
-     [attr.maxlength]="maxTextLength"
+      [attr.maxlength]="maxTextLength"
       (copy)="preventCopyPaste($event)"
       (paste)="preventCopyPaste($event)"
       (cut)="preventCopyPaste($event)"
       (contextmenu)="preventContextMenu($event)"
       rows="5"
-      placeholder="اكتب إجابتك هنا..."
+      [placeholder]="'STUDENT.QUIZZES.QUESTION.WRITTEN_PLACEHOLDER' | translate"
       class="w-full resize-none rounded-xl border-2 px-4 py-3 text-sm leading-relaxed font-medium transition-all duration-200 outline-none"
       [style]="
         (answer()?.textAnswer?.trim()?.length ?? 0) > 0
@@ -137,7 +139,10 @@
       class="mt-2 text-xs"
       style="color: var(--color-muted)"
     >
-      {{ answer()?.textAnswer?.trim()?.length ?? 0 | number }} حرف
+      {{
+        'STUDENT.QUIZZES.QUESTION.CHAR_COUNT'
+          | translate: { count: (answer()?.textAnswer?.trim()?.length ?? 0 | number) }
+      }}
     </div>
   }
 
@@ -149,17 +154,19 @@
       aria-live="polite"
     >
       @if (saveStatus() === 'failed') {
-        <span style="color: #ef4444">تعذر حفظ الإجابة</span>
+        <span style="color: #ef4444">{{ 'STUDENT.QUIZZES.QUESTION.SAVE_FAILED' | translate }}</span>
         <button
           type="button"
           class="underline"
           style="color: var(--color-primary-light)"
           (click)="retrySave.emit(question().questionId)"
         >
-          إعادة المحاولة
+          {{ 'STUDENT.QUIZZES.QUESTION.RETRY' | translate }}
         </button>
       } @else {
-        <span style="color: var(--color-muted)">جاري الحفظ…</span>
+        <span style="color: var(--color-muted)">{{
+          'STUDENT.QUIZZES.QUESTION.SAVING' | translate
+        }}</span>
       }
     </div>
   }

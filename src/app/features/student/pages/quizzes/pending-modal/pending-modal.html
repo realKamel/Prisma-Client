@@ -50,11 +50,11 @@
       </div>
       <!-- Title -->
       <h2 id="pending-modal-title" class="text-xl font-black" style="color: var(--color-ink)">
-        الاختبار تحت التصحيح
+        {{ 'STUDENT.QUIZZES.PENDING_MODAL.TITLE' | translate }}
       </h2>
       <!-- Body -->
       <p class="text-sm leading-relaxed max-w-xs" style="color: var(--color-muted)">
-        إجاباتك اتبعتت بنجاح وبنتظر التصحيح. هتشوف نتيجتك هنا لما تخلص.
+        {{ 'STUDENT.QUIZZES.PENDING_MODAL.DESCRIPTION' | translate }}
       </p>
       <!-- Close button -->
       <button
@@ -63,7 +63,7 @@
         style="background: var(--color-primary); box-shadow: 0 4px 16px var(--color-primary-glow)"
         (click)="close.emit()"
       >
-        تمام، فهمت
+        {{ 'STUDENT.QUIZZES.PENDING_MODAL.CLOSE_BUTTON' | translate }}
       </button>
     </div>
   </div>

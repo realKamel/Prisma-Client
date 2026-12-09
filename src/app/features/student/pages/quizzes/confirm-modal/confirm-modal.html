@@ -1,6 +1,6 @@
 @if (visible()) {
   <div
-    class="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-sm p-6"
+    class="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-6 backdrop-blur-sm"
     role="dialog"
     aria-modal="true"
     aria-labelledby="confirm-modal-title"
@@ -14,7 +14,7 @@
     [transition]="{ duration: 0.2 }"
   >
     <div
-      class="relative mx-auto w-full max-w-sm rounded-3xl border p-10 text-center flex flex-col items-center gap-4 shadow-2xl bg-surface border-border"
+      class="bg-surface border-border relative mx-auto flex w-full max-w-sm flex-col items-center gap-4 rounded-3xl border p-10 text-center shadow-2xl"
       ngmMotion
       [initial]="{ opacity: 0, scale: 0.92, y: 18 }"
       [animate]="{ opacity: 1, scale: 1, y: 0 }"
@@ -23,9 +23,14 @@
     >
       <!-- Icon -->
       <div
-        class="flex  h-18 w-18 items-center justify-center rounded-2xl border-2 bg-[rgba(var(--color-primary-rgb),0.12)] border-[rgba(var(--color-primary-rgb),0.24)] text-primary-light"
+        class="text-primary-light flex h-18 w-18 items-center justify-center rounded-2xl border-2 border-[rgba(var(--color-primary-rgb),0.24)] bg-[rgba(var(--color-primary-rgb),0.12)]"
       >
-        <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <svg
+          class="h-8 w-8"
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+        >
           <path
             d="M5 14L9 18L19 7"
             stroke="currentColor"
@@ -36,28 +41,31 @@
         </svg>
       </div>
       <!-- Title -->
-      <h2 id="confirm-modal-title" class="text-xl font-black text-color-ink" >
-        {{ title() }}
+      <h2
+        id="confirm-modal-title"
+        class="text-color-ink text-xl font-black"
+      >
+        {{ title() | translate }}
       </h2>
       <!-- Body -->
-      <p class="text-sm leading-relaxed max-w-xs text-muted">
-        {{ message() }}
+      <p class="text-muted max-w-xs text-sm leading-relaxed">
+        {{ message() | translate }}
       </p>
       <!-- Buttons -->
-      <div class="flex gap-3 w-full mt-2">
+      <div class="mt-2 flex w-full gap-3">
         <button
           type="button"
-          class="flex-1 rounded-full border-border bg-transparent px-6 py-3 text-sm font-bold text-muted order transition-all hover:opacity-80 active:scale-95"
+          class="border-border text-muted order flex-1 rounded-full bg-transparent px-6 py-3 text-sm font-bold transition-all hover:opacity-80 active:scale-95"
           (click)="closeModal()"
         >
-          إلغاء
+          {{ 'STUDENT.QUIZZES.DETAIL.CONFIRM_MODAL.CANCEL' | translate }}
         </button>
         <button
           type="button"
-          class="flex-1 rounded-full bg-primary px-6 py-3 text-sm font-bold text-white shadow-[0_4px_16px_var(--color-primary-glow)] transition-all hover:opacity-85 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+          class="bg-primary flex-1 rounded-full px-6 py-3 text-sm font-bold text-white shadow-[0_4px_16px_var(--color-primary-glow)] transition-all hover:opacity-85 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none active:scale-95"
           (click)="confirm.emit()"
         >
-          تسليم الاختبار
+          {{ 'STUDENT.QUIZZES.DETAIL.CONFIRM_MODAL.CONFIRM' | translate }}
         </button>
       </div>
     </div>

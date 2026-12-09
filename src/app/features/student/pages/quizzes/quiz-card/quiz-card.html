@@ -216,26 +216,50 @@
         />
       </svg>
       @if ((quiz()?.status === 'pending' || quiz()?.status === 'done') && quiz()?.submittedAt) {
-        &nbsp;·&nbsp; سُلِّم {{ quiz()?.submittedAt |  date: 'dd/MM/yyyy, hh:mm a' }}
+        &nbsp;·&nbsp;
+        {{
+          'STUDENT.QUIZZES.CARD.META.SUBMITTED_AT'
+            | translate: { date: (quiz()?.submittedAt | date: 'dd/MM/yyyy, hh:mm a') }
+        }}
       }
 
       @if (quiz()?.status === 'new') {
         <!-- != >> to check null, undefined -->
         @if (quiz()?.availableFrom != null) {
-          متاح من {{ quiz()?.availableFrom |  date: 'dd/MM/yyyy, hh:mm a' }} إلى {{ quiz()?.dueDate | date: 'dd/MM/yyyy, hh:mm a' }} &nbsp;·&nbsp;
+          {{
+            'STUDENT.QUIZZES.CARD.META.AVAILABLE_RANGE'
+              | translate
+                : {
+                    from: (quiz()?.availableFrom | date: 'dd/MM/yyyy, hh:mm a'),
+                    to: (quiz()?.dueDate | date: 'dd/MM/yyyy, hh:mm a'),
+                  }
+          }}
+          &nbsp;·&nbsp;
         }
 
-        {{ quiz()?.questionsCount }} أسئلة · {{ quiz()?.durationMinutes }} دقيقة
+        {{
+          'STUDENT.QUIZZES.CARD.META.QUESTIONS_COUNT' | translate: { count: quiz()?.questionsCount }
+        }}
+        ·
+        {{
+          'STUDENT.QUIZZES.CARD.META.DURATION_MINUTES'
+            | translate: { minutes: quiz()?.durationMinutes }
+        }}
       }
 
       @if (quiz()?.status === 'missed') {
-        اخر موعد للاختبار كان في {{ quiz()?.dueDate | date:'dd/MM/yyyy, hh:mm a' }}
+        {{
+          'STUDENT.QUIZZES.CARD.META.MISSED_AT'
+            | translate: { date: (quiz()?.dueDate | date: 'dd/MM/yyyy, hh:mm a') }
+        }}
       }
       @if (quiz()?.status === 'upcoming') {
         <!-- != >> to check null, undefined -->
         @if (quiz()?.availableFrom != null) {
-          متاح من {{ quiz()?.availableFrom |  date: 'dd/MM/yyyy, hh:mm a' }} إلى
-          {{ quiz()?.dueDate |  date: 'dd/MM/yyyy, hh:mm a' }}
+          {{
+            'STUDENT.QUIZZES.CARD.META.STARTS_AT'
+              | translate: { date: (quiz()?.availableFrom | date: 'dd/MM/yyyy, hh:mm a') }
+          }}
         }
       }
     </div>
@@ -248,7 +272,7 @@
       <span
         class="text-primary-light inline-flex items-center rounded-full bg-[rgba(var(--color-primary-rgb),0.14)] px-3 py-1 text-xs font-bold"
       >
-        جديد
+      {{ 'STUDENT.QUIZZES.CARD.STATUS.NEW' | translate }}
       </span>
     }
 
@@ -256,7 +280,7 @@
       <span
         class="text-star inline-flex items-center rounded-full bg-[rgba(247,201,72,0.16)] px-3 py-1 text-xs font-bold"
       >
-        تحت التصحيح
+        {{ 'STUDENT.QUIZZES.CARD.STATUS.PENDING' | translate }}
       </span>
     }
 
@@ -264,28 +288,28 @@
       <span
         class="bg-[rgba(78, 203, 141, 0.14)] text-mint inline-flex items-center rounded-full px-3 py-1 text-xs font-bold"
       >
-        قيد التنفيذ
+        {{ 'STUDENT.QUIZZES.CARD.STATUS.IN_PROGRESS' | translate }}
       </span>
     }
     @if (quiz()?.status === 'done') {
       <span
         class="bg-[rgba(78, 203, 141, 0.14)] text-mint inline-flex items-center rounded-full px-3 py-1 text-xs font-bold"
       >
-        مكتمل
+        {{ 'STUDENT.QUIZZES.CARD.STATUS.DONE' | translate }}
       </span>
     }
     @if (quiz()?.status === 'missed') {
       <span
         class="text--coral inline-flex items-center rounded-full bg-[rgba(240,106,106,0.12)] px-3 py-1 text-xs font-bold"
       >
-        فائت
+        {{ 'STUDENT.QUIZZES.CARD.STATUS.MISSED' | translate }}
       </span>
     }
     @if (quiz()?.status === 'upcoming') {
       <span
         class="text-muted inline-flex items-center rounded-full bg-[rgba(var(--color-primary-rgb),0.08)] px-3 py-1 text-xs font-bold"
       >
-        قريباً
+        {{ 'STUDENT.QUIZZES.CARD.STATUS.UPCOMING' | translate }}
       </span>
     }
 
@@ -306,7 +330,7 @@
       <span
         class="text-muted inline-flex items-center rounded-full bg-[rgba(var(--color-primary-rgb),0.08)] px-3 py-1 text-xs font-bold"
       >
-        هيبدأ {{ quiz()?.availableFrom |  date: 'dd/MM/yyyy, hh:mm a' }}
+        {{ 'STUDENT.QUIZZES.CARD.META.STARTS_AT' | translate: { date: (quiz()?.availableFrom | date: 'dd/MM/yyyy, hh:mm a') } }}
       </span>
     }
 
@@ -315,7 +339,7 @@
         [routerLink]="['/quizzes', quiz()?.quizId]"
         class="bg-primary inline-flex items-center rounded-full px-4 py-2 text-xs font-bold text-white transition-all hover:opacity-85 active:scale-95"
       >
-        ابدأ الاختبار
+        {{ 'STUDENT.QUIZZES.CARD.ACTIONS.START' | translate }}
       </a>
     }
 
@@ -324,7 +348,7 @@
         [routerLink]="['/quizzes', quiz()?.quizId]"
         class="bg-primary inline-flex items-center rounded-full px-4 py-2 text-xs font-bold text-white transition-all hover:opacity-85 active:scale-95"
       >
-        استمر في الاختبار
+        {{ 'STUDENT.QUIZZES.CARD.ACTIONS.CONTINUE' | translate }}
       </a>
     }
 
@@ -334,7 +358,7 @@
         class="text-star inline-flex items-center rounded-full border border-[rgba(247,201,72,0.28)] bg-[rgba(247,201,72,0.12)] px-4 py-2 text-xs font-bold transition-all hover:opacity-85 active:scale-95"
         (click)="showPendingModal.emit()"
       >
-        عرض الحالة
+        {{ 'STUDENT.QUIZZES.CARD.ACTIONS.VIEW_STATUS' | translate }}
       </button>
     }
 
@@ -344,7 +368,7 @@
         [queryParams]="{ result: true }"
         class="text-primary-light inline-flex items-center rounded-full border border-[rgba(var(--color-primary-rgb),0.2)] bg-[rgba(var(--color-primary-rgb),0.1)] px-4 py-2 text-xs font-bold transition-all hover:opacity-85 active:scale-95"
       >
-        عرض النتيجة
+        {{ 'STUDENT.QUIZZES.CARD.ACTIONS.VIEW_RESULT' | translate }}
       </a>
     }
   </div>

@@ -4,10 +4,11 @@ import { FormsModule } from '@angular/forms';
 import { NgmMotionDirective } from '@scripttype/ng-motion';
 import { QuestionType } from '../../../../../core/enums/question-type';
 import { QuizQuestion, StudentAnswer } from '../models/quiz-detail.model';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-quiz-question',
-  imports: [FormsModule, DecimalPipe, NgmMotionDirective],
+  imports: [FormsModule, DecimalPipe, NgmMotionDirective, TranslatePipe],
   templateUrl: './quiz-question.html',
 })
 export class QuizQuestionComponent {

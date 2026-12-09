@@ -15,6 +15,7 @@ import { QuizQuestionComponent } from '../quiz-question/quiz-question';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { NgmMotionDirective } from '@scripttype/ng-motion';
 import {
   catchError,
@@ -45,6 +46,7 @@ import {
   StudentAnswer,
 } from '../models/quiz-detail.model';
 import { QuizDetailService } from '../services/quiz-detail.service';
+import { CountUpDirective } from '../../../../../shared/directives/count-up/count-up.directive';
 
 type QuizState = 'loading' | 'taking' | 'submitting' | 'submitted' | 'graded' | 'error';
 type SaveStatus = 'pending' | 'saving' | 'saved' | 'failed';
@@ -68,7 +70,9 @@ const LEAVE_WAIT_MS = 10_000;
     DecimalPipe,
     DatePipe,
     NgmMotionDirective,
-  ],
+    TranslatePipe,
+    CountUpDirective
+],
   templateUrl: './quiz-detail.html',
   providers: [DecimalPipe, DatePipe],
 })
@@ -79,6 +83,7 @@ export class QuizDetailComponent implements OnInit, OnDestroy {
   private readonly numberPipe = inject(DecimalPipe);
   private document = inject(DOCUMENT);
   private destroyRef = inject(DestroyRef);
+  private translate = inject(TranslateService);
   private answer$ = new Subject<QueuedAnswer>();
   private lastSeq = 0;
   // Emits to skip the typing debounce and send pending text saves right now
@@ -130,9 +135,9 @@ export class QuizDetailComponent implements OnInit, OnDestroy {
     const pct = this.result()
       ? ((this.result()!.score ?? 0) / (this.result()!.totalDegree || 1)) * 100
       : 0;
-    if (pct >= 80) return 'ممتاز! أداء قوي جداً';
-    if (pct >= 60) return 'كويس! في مجال للتحسين';
-    return 'محتاج مراجعة تاني';
+    if (pct >= 80) return 'STUDENT.QUIZZES.DETAIL.GRADED.SCORE_HIGH';
+    if (pct >= 60) return 'STUDENT.QUIZZES.DETAIL.GRADED.SCORE_MID';
+    return 'STUDENT.QUIZZES.DETAIL.GRADED.SCORE_LOW';
   });
 
   posterVariant = computed(() => {
@@ -187,7 +192,7 @@ export class QuizDetailComponent implements OnInit, OnDestroy {
         this.saveError.set(
           (err.error as IProblemDetails | undefined)?.detail ??
             (err.error as IProblemDetails | undefined)?.title ??
-            'حدث خطأ أثناء تحميل الاختبار',
+            this.translate.instant('STUDENT.QUIZZES.DETAIL.ERRORS.LOAD_QUIZ'),
         );
         this.state.set('error');
       },
@@ -208,7 +213,7 @@ export class QuizDetailComponent implements OnInit, OnDestroy {
         this.saveError.set(
           (err.error as IProblemDetails | undefined)?.detail ??
             (err.error as IProblemDetails | undefined)?.title ??
-            'حدث خطأ أثناء تحميل النتيجة',
+            this.translate.instant('STUDENT.QUIZZES.DETAIL.ERRORS.LOAD_RESULT'),
         );
         this.state.set('error');
       },
@@ -268,7 +273,11 @@ export class QuizDetailComponent implements OnInit, OnDestroy {
     // Non-retryable errors (e.g. time is over) carry a message the student should see
     if (err instanceof HttpErrorResponse && !isRetryableStatus(err.status)) {
       const problem = err.error as IProblemDetails | undefined;
-      this.saveError.set(problem?.detail ?? problem?.title ?? 'تعذر حفظ الإجابة');
+      this.saveError.set(
+        problem?.detail ??
+          problem?.title ??
+          this.translate.instant('STUDENT.QUIZZES.DETAIL.ERRORS.SAVE_FAILED'),
+      );
       setTimeout(() => this.saveError.set(null), 5000);
     }
   }
@@ -348,7 +357,7 @@ export class QuizDetailComponent implements OnInit, OnDestroy {
           this.saveError.set(
             (err.error as IProblemDetails | undefined)?.detail ??
               (err.error as IProblemDetails | undefined)?.title ??
-              'تعذر تسليم الاختبار، حاولي تاني',
+              this.translate.instant('STUDENT.QUIZZES.DETAIL.ERRORS.SUBMIT_FAILED'),
           );
           setTimeout(() => this.saveError.set(null), 5000);
         },
@@ -381,7 +390,7 @@ export class QuizDetailComponent implements OnInit, OnDestroy {
           this.saveError.set(
             (err.error as IProblemDetails | undefined)?.detail ??
               (err.error as IProblemDetails | undefined)?.title ??
-              'انتهى وقت الاختبار، هيتم تسليمه تلقائياً عند فتح صفحة الاختبارات',
+              this.translate.instant('STUDENT.QUIZZES.DETAIL.ERRORS.TIME_OVER'),
           );
           this.state.set('error');
         },
@@ -395,7 +404,7 @@ export class QuizDetailComponent implements OnInit, OnDestroy {
   }
 
   private showLateNotice(): void {
-    this.saveError.set('تم تسليم الاختبار بعد انتهاء الوقت، وتم تصحيح الإجابات المحفوظة فقط');
+    this.saveError.set(this.translate.instant('STUDENT.QUIZZES.DETAIL.ERRORS.LATE_NOTICE'));
     setTimeout(() => this.saveError.set(null), 6000);
   }
 
@@ -421,8 +430,9 @@ export class QuizDetailComponent implements OnInit, OnDestroy {
   private updateTimerDisplay(): void {
     const m = Math.floor(this.remainingSeconds / 60);
     const s = this.remainingSeconds % 60;
+    const zeroChar = this.translate.currentLang() === 'ar' ? '٠' : '0';
     this.timerDisplay.set(
-      `${this.numberPipe.transform(m)?.toString().padStart(2, '٠')}:${this.numberPipe.transform(s)?.toString().padStart(2, '٠')}`,
+      `${this.numberPipe.transform(m)?.toString().padStart(2, zeroChar)}:${this.numberPipe.transform(s)?.toString().padStart(2, zeroChar)}`,
     );
   }
 
@@ -480,7 +490,7 @@ export class QuizDetailComponent implements OnInit, OnDestroy {
       map(
         () =>
           this.unsavedCount() === 0 ||
-          confirm('بعض إجاباتك لم تُحفظ بعد. لو خرجتي دلوقتي ممكن تضيع. هل تريدين الخروج؟'),
+          confirm(this.translate.instant('STUDENT.QUIZZES.DETAIL.LEAVE_CONFIRM')),
       ),
     );
   }

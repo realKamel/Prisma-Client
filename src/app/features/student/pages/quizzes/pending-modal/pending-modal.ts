@@ -1,10 +1,11 @@
 import { Component, output, input } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { NgmMotionDirective } from '@scripttype/ng-motion';
 
 @Component({
   selector: 'app-pending-modal',
 
-  imports: [NgmMotionDirective],
+  imports: [NgmMotionDirective, TranslatePipe],
   templateUrl: './pending-modal.html',
 })
 export class PendingModal {

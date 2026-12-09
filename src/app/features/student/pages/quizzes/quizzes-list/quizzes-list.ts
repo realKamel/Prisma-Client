@@ -2,7 +2,10 @@ import { DecimalPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterModule } from '@angular/router';
+import { bootstrapFunnel, bootstrapJournalCheck } from '@ng-icons/bootstrap-icons';
 import { NgmMotionDirective } from '@scripttype/ng-motion';
+import { TOUR_KEYS, TourStep } from '../../../../../core/models/tour.model';
+import { autoStartTour } from '../../../../../core/services/tours/auto-start-tour';
 import {
   cardEntranceTransition,
   pageEntranceAnimate,
@@ -11,21 +14,14 @@ import {
   stateSwapTransition,
 } from '../../../../../shared/animations/motion.animations';
 import { CountUpDirective } from '../../../../../shared/directives/count-up/count-up.directive';
+import { TourStepDirective } from '../../../../../shared/directives/tour-step/tour-step.directive';
 import { QuizListItem, QuizStats, QuizStatus } from '../models/quiz-model';
 import { PendingModal } from '../pending-modal/pending-modal';
 import { QuizCard } from '../quiz-card/quiz-card';
 import { QuizzesService } from '../services/quizzes-service';
-import { bootstrapFunnel, bootstrapJournalCheck } from '@ng-icons/bootstrap-icons';
-import { TOUR_KEYS, TourStep } from '../../../../../core/models/tour.model';
-import { autoStartTour } from '../../../../../core/services/tours/auto-start-tour';
-import { TourStepDirective } from '../../../../../shared/directives/tour-step/tour-step.directive';
+import { TranslatePipe } from '@ngx-translate/core';
 
 type FilterKey = 'all' | QuizStatus;
-
-interface FilterChip {
-  key: FilterKey;
-  label: string;
-}
 
 @Component({
   selector: 'app-quizzes-list',
@@ -36,7 +32,8 @@ interface FilterChip {
     CountUpDirective,
     DecimalPipe,
     NgmMotionDirective,
-    TourStepDirective
+    TourStepDirective,
+    TranslatePipe
   ],
   templateUrl: './quizzes-list.html',
 })
@@ -48,7 +45,6 @@ export class QuizzesListPageComponent implements OnInit {
   protected readonly sectionTransition = pageEntranceTransition;
   protected readonly cardTransition = cardEntranceTransition;
   protected readonly quickTransition = stateSwapTransition;
-
 
   private readonly tourSteps: TourStep[] = [
     {
@@ -99,14 +95,14 @@ export class QuizzesListPageComponent implements OnInit {
     return filter === 'all' ? all : all.filter((q) => q.status === filter);
   });
 
-  protected readonly filters: FilterChip[] = [
-    { key: 'all', label: 'الكل' },
-    { key: 'new', label: 'جديد' },
-    { key: 'pending', label: 'تحت التصحيح' },
-    { key: 'done', label: 'مكتمل' },
-    { key: 'missed', label: 'فائت' },
-    { key: 'upcoming', label: 'قادم' },
-    { key: 'in_progress', label: 'قيد التنفيذ' },
+  protected readonly filters: { key: FilterKey; labelKey: string }[] = [
+    { key: 'all', labelKey: 'STUDENT.QUIZZES.FILTERS.ALL' },
+    { key: 'new', labelKey: 'STUDENT.QUIZZES.FILTERS.NEW' },
+    { key: 'pending', labelKey: 'STUDENT.QUIZZES.FILTERS.PENDING' },
+    { key: 'done', labelKey: 'STUDENT.QUIZZES.FILTERS.DONE' },
+    { key: 'missed', labelKey: 'STUDENT.QUIZZES.FILTERS.MISSED' },
+    { key: 'upcoming', labelKey: 'STUDENT.QUIZZES.FILTERS.UPCOMING' },
+    { key: 'in_progress', labelKey: 'STUDENT.QUIZZES.FILTERS.IN_PROGRESS' },
   ];
 
   public ngOnInit(): void {
@@ -132,11 +128,8 @@ export class QuizzesListPageComponent implements OnInit {
       },
       error: (err: HttpErrorResponse) => {
         this.errorMessage.set(
-          err.status === 0
-            ? 'تعذر الاتصال بالسيرفر، تحقق من الإنترنت'
-            : 'حدث خطأ أثناء تحميل الاختبارات، حاول مرة أخرى',
+          err.status === 0 ? 'STUDENT.QUIZZES.ERROR.NETWORK' : 'STUDENT.QUIZZES.ERROR.GENERIC',
         );
-        console.log('error fired', err);
         this.isLoading.set(false);
       },
     });

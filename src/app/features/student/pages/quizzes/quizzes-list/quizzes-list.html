@@ -8,7 +8,7 @@
     <!-- Breadcrumb -->
     <nav
       class="text-muted mb-7 flex items-center gap-2 text-xs"
-      aria-label="مسار التنقل"
+      [attr.aria-label]="'STUDENT.QUIZZES.BREADCRUMB.ARIA_LABEL' | translate"
       ngmMotion
       [initial]="{ opacity: 0, x: 12 }"
       [animate]="{ opacity: 1, x: 0 }"
@@ -18,14 +18,14 @@
         routerLink="/dashboard"
         class="text-muted transition-opacity hover:opacity-70"
       >
-        الرئيسية
+        {{ 'STUDENT.QUIZZES.BREADCRUMB.HOME' | translate }}
       </a>
       <span
         class="opacity-40"
         aria-hidden="true"
         >/</span
       >
-      <span aria-current="page">الاختبارات الدورية</span>
+      <span aria-current="page">{{ 'STUDENT.QUIZZES.BREADCRUMB.CURRENT' | translate }}</span>
     </nav>
 
     <!-- Page header -->
@@ -43,9 +43,9 @@
         // تعليمي
       </p> -->
       <h1 class="text-ink mb-2 text-4xl leading-tight font-black tracking-tight">
-        الاختبارات الدورية
+        {{ 'STUDENT.QUIZZES.TITLE' | translate }}
       </h1>
-      <p class="text-muted text-base">الاختبارات — ادخل وأجب أو راجع نتيجتك</p>
+      <p class="text-muted text-base">{{ 'STUDENT.QUIZZES.SUBTITLE' | translate }}</p>
     </div>
 
     @if (isLoading()) {
@@ -58,20 +58,14 @@
         [transition]="{ duration: 0.5 }"
       >
         @for (i of [1, 2, 3, 4]; track i) {
-          <div
-            class="animate-pulse rounded-2xl border bg-surface border-border h-30"
-          ></div>
+          <div class="bg-surface border-border h-30 animate-pulse rounded-2xl border"></div>
         }
       </div>
       <div class="flex flex-col gap-3">
         @for (i of [1, 2, 3]; track i) {
-          <div
-            class="animate-pulse rounded-2xl border bg-surface border-border h-22"
-          ></div>
+          <div class="bg-surface border-border h-22 animate-pulse rounded-2xl border"></div>
         }
       </div>
-
-
     } @else if (errorMessage()) {
       <!-- Error state -->
       <div
@@ -82,7 +76,7 @@
         [transition]="quickTransition"
       >
         <div
-          class="flex h-16 w-16 items-center justify-center rounded-2xl bg-[rgba(240,106,106,0.1)] text-coral"
+          class="text-coral flex h-16 w-16 items-center justify-center rounded-2xl bg-[rgba(240,106,106,0.1)]"
         >
           <svg
             class="h-7 w-7"
@@ -104,17 +98,15 @@
             />
           </svg>
         </div>
-        <div
-          class="text-xl font-black text-ink"
-        >
-          {{ errorMessage() }}
+        <div class="text-ink text-xl font-black">
+          {{ errorMessage()! | translate }}
         </div>
         <button
           type="button"
-          class="rounded-full px-5 py-2 text-sm font-bold text-white bg-primary"
+          class="bg-primary rounded-full px-5 py-2 text-sm font-bold text-white"
           (click)="loadQuizzes()"
         >
-          إعادة المحاولة
+          {{ 'STUDENT.QUIZZES.ERROR.RETRY' | translate }}
         </button>
       </div>
     } @else {
@@ -175,19 +167,19 @@
             [appCountUp]="{ end: stats().total, formatMode: 'number' }"
             class="text-ink text-4xl leading-none font-black tracking-tight"
           ></div>
-          <div class="text-xs font-bold">إجمالي الاختبارات</div>
+          <div class="text-xs font-bold">{{ 'STUDENT.QUIZZES.STATS.TOTAL' | translate }}</div>
         </div>
 
         <!-- Avg score -->
         <div
-          class="rounded-card relative flex flex-col gap-2 overflow-hidden border p-6 bg-surface border-border shadow-[0_4px_16px_rgba(0,0,0,0.08)]"
+          class="rounded-card bg-surface border-border relative flex flex-col gap-2 overflow-hidden border p-6 shadow-[0_4px_16px_rgba(0,0,0,0.08)]"
         >
           <!--<div
           class="absolute top-0 inset-s-0 inset-e-0 h-0.5 opacity-60"
           style="background: linear-gradient(90deg, transparent, var(--color-star), transparent)"
         ></div>-->
           <div
-            class="mb-1 flex h-10 w-10 items-center justify-center rounded-xl bg-[rgba(247,201,72,0.12)] text-star"
+            class="text-star mb-1 flex h-10 w-10 items-center justify-center rounded-xl bg-[rgba(247,201,72,0.12)]"
           >
             <svg
               class="h-5 w-5"
@@ -210,28 +202,24 @@
               />
             </svg>
           </div>
-          <div
-            class="text-4xl leading-none font-black tracking-tight text-ink"
-          >
+          <div class="text-ink text-4xl leading-none font-black tracking-tight">
             {{ stats().averageScorePercent | number }}
           </div>
-          <div
-            class="text-xs font-bold text-muted"
-          >
-            متوسط الدرجات (%)
+          <div class="text-muted text-xs font-bold">
+            {{ 'STUDENT.QUIZZES.STATS.AVG_SCORE' | translate }}
           </div>
         </div>
 
         <!-- Best score -->
         <div
-          class="rounded-card relative flex flex-col gap-2 overflow-hidden border p-6 bg-surface border-border shadow-[0_4px_16px_rgba(0,0,0,0.08)]"
+          class="rounded-card bg-surface border-border relative flex flex-col gap-2 overflow-hidden border p-6 shadow-[0_4px_16px_rgba(0,0,0,0.08)]"
         >
           <!--<div
           class="absolute top-0 inset-s-0 inset-e-0 h-0.5 opacity-60"
           style="background: linear-gradient(90deg, transparent, var(--color-mint), transparent)"
         ></div>-->
           <div
-            class="mb-1 flex h-10 w-10 items-center justify-center rounded-xl bg-[rgba(78,203,141,0.12)] text-mint"
+            class="text-mint mb-1 flex h-10 w-10 items-center justify-center rounded-xl bg-[rgba(78,203,141,0.12)]"
           >
             <svg
               class="h-5 w-5"
@@ -267,28 +255,25 @@
               />
             </svg>
           </div>
-          <div
-            class="text-4xl leading-none font-black tracking-tight text-ink"
-          >
+          <div class="text-ink text-4xl leading-none font-black tracking-tight">
             {{ stats().bestScorePercent | number }}
           </div>
-          <div
-            class="text-xs font-bold text-muted"
-          >
-            أعلى نتيجة (%)
+          <div class="text-muted text-xs font-bold">
+            {{ 'STUDENT.QUIZZES.STATS.BEST_SCORE' | translate }}
           </div>
         </div>
 
         <!-- New -->
         <div
-          class="rounded-card relative flex flex-col gap-2 overflow-hidden border p-6 border-border bg-surface shadow-[0_4px_16px_rgba(0,0,0,0.08)]"
+          class="rounded-card border-border bg-surface relative flex flex-col gap-2 overflow-hidden border p-6 shadow-[0_4px_16px_rgba(0,0,0,0.08)]"
         >
           <!--<div
           class="absolute top-0 inset-s-0 inset-e-0 h-0.5 opacity-60"
           style="background: linear-gradient(90deg, transparent, var(--color-coral), transparent)"
         ></div>-->
           <div
-            class="mb-1 flex h-10 w-10 items-center justify-center rounded-xl bg-[rgba(240,106,106,0.1)] text-coral"          >
+            class="text-coral mb-1 flex h-10 w-10 items-center justify-center rounded-xl bg-[rgba(240,106,106,0.1)]"
+          >
             <svg
               class="h-5 w-5"
               viewBox="0 0 24 24"
@@ -316,24 +301,21 @@
               />
             </svg>
           </div>
-          <div
-            class="text-4xl leading-none font-black tracking-tight text-ink"
-          >
+          <div class="text-ink text-4xl leading-none font-black tracking-tight">
             {{ stats().newCount | number }}
           </div>
-          <div
-            class="text-xs font-bold text-muted"
-          >
-            اختبارات جديدة
+          <div class="text-muted text-xs font-bold">
+            {{ 'STUDENT.QUIZZES.STATS.NEW' | translate }}
           </div>
         </div>
       </div>
 
       <!-- Filter chips -->
-      <div appTourStep="student-quiz-filters"
+      <div
+        appTourStep="student-quiz-filters"
         class="mb-6 flex flex-wrap gap-2"
         role="group"
-        aria-label="تصفية الاختبارات"
+        [attr.aria-label]="'STUDENT.QUIZZES.FILTERS.ARIA_LABEL' | translate"
         ngmMotion
         [initial]="{ opacity: 0, y: 14 }"
         [animate]="{ opacity: 1, y: 0 }"
@@ -360,7 +342,7 @@
                 class="bg-primary absolute inset-0 z-0 rounded-full shadow-[0_4px_16px_var(--color-primary-glow)]"
               ></div>
             }
-            <span class="relative z-10">{{ f.label }}</span>
+            <span class="relative z-10">{{ f.labelKey | translate }}</span>
             <span
               class="relative z-10 inline-flex items-center justify-center rounded-full px-1.5 py-0.5 text-xs font-bold transition-colors duration-200"
               [class]="
@@ -385,7 +367,8 @@
           [transition]="{ ...sectionTransition, delay: 0.26 }"
         >
           @for (quiz of filteredQuizzes(); track trackById($index, quiz); let i = $index) {
-            <div [attr.data-tour-step]="$first ? 'student-quiz-card' : null"
+            <div
+              [attr.data-tour-step]="$first ? 'student-quiz-card' : null"
               ngmMotion
               [layout]="'position'"
               [initial]="{ opacity: 0, scale: 0.95 }"
@@ -413,7 +396,7 @@
           [transition]="quickTransition"
         >
           <div
-            class="flex h-16 w-16 items-center justify-center rounded-2xl bg-[rgba(var(--color-primary-rgb),0.1)] text-primary-light"
+            class="text-primary-light flex h-16 w-16 items-center justify-center rounded-2xl bg-[rgba(var(--color-primary-rgb),0.1)]"
           >
             <svg
               class="h-7 w-7"
@@ -440,16 +423,8 @@
               />
             </svg>
           </div>
-          <div
-            class="text-xl font-black text-ink"
-          >
-            مفيش اختبارات بالفلتر ده
-          </div>
-          <p
-            class="max-w-xs text-sm leading-relaxed text-muted"
-          >
-            جرب فلتر تاني
-          </p>
+          <div class="text-ink text-xl font-black">{{ 'STUDENT.QUIZZES.EMPTY.TITLE' | translate }}</div>
+          <p class="text-muted max-w-xs text-sm leading-relaxed">{{ 'STUDENT.QUIZZES.EMPTY.DESCRIPTION' | translate }}</p>
         </div>
       }
     }

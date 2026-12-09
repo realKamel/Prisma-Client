@@ -39,20 +39,20 @@
     <nav
       class="mb-7 flex items-center gap-2 text-xs"
       style="color: var(--color-muted)"
-      aria-label="مسار التنقل"
+      [attr.aria-label]="'STUDENT.QUIZZES.DETAIL.BREADCRUMB.ARIA_LABEL' | translate"
     >
       <a
         routerLink="/dashboard"
         class="transition-opacity hover:opacity-70"
         style="color: var(--color-muted); text-decoration: none"
-        >الرئيسية</a
+        >{{ 'STUDENT.QUIZZES.DETAIL.BREADCRUMB.HOME' | translate }}</a
       >
       <span class="opacity-40">/</span>
       <a
         routerLink="/quizzes"
         class="transition-opacity hover:opacity-70"
         style="color: var(--color-muted); text-decoration: none"
-        >الاختبارات</a
+        >{{ 'STUDENT.QUIZZES.DETAIL.BREADCRUMB.QUIZZES' | translate }}</a
       >
       <span class="opacity-40">/</span>
       <span
@@ -105,7 +105,11 @@
           class="text-xs"
           style="color: var(--color-muted)"
         >
-          {{ quiz()?.teacherName }} &nbsp;·&nbsp; {{ totalCount() | number }} أسئلة
+          {{ quiz()?.teacherName }} &nbsp;·&nbsp;
+          {{
+            'STUDENT.QUIZZES.DETAIL.HEADER.QUESTIONS_COUNT'
+              | translate: { count: (totalCount() | number) }
+          }}
         </div>
         @if (quiz()?.instructions) {
           <div
@@ -164,10 +168,13 @@
           class="mb-1.5 flex justify-between text-xs font-bold"
           style="color: var(--color-muted)"
         >
-          <span
-            >أجبت <strong style="color: var(--color-ink)">{{ answeredCount() | number }}</strong> من
-            {{ totalCount() | number }}</span
-          >
+          <span>
+            {{ 'STUDENT.QUIZZES.DETAIL.PROGRESS.ANSWERED' | translate }}
+            <strong style="color: var(--color-ink)">{{ answeredCount() | number }}</strong>
+            {{
+              'STUDENT.QUIZZES.DETAIL.PROGRESS.OF' | translate: { total: (totalCount() | number) }
+            }}
+          </span>
           <span>{{ progressPct() | number }}٪</span>
         </div>
         <div
@@ -189,16 +196,12 @@
         aria-live="polite"
       >
         @if (unsavedCount() === 0) {
-          تم حفظ كل الإجابات ✓
+          {{ 'STUDENT.QUIZZES.DETAIL.SAVE_STATUS.ALL_SAVED' | translate }}
         } @else {
-          جاري حفظ إجاباتك…
+          {{ 'STUDENT.QUIZZES.DETAIL.SAVE_STATUS.SAVING' | translate }}
         }
       </div>
-
-
     </div>
-
-
 
     <!-- Question cards -->
     <div class="mb-6 flex flex-col gap-4">
@@ -254,13 +257,13 @@
           class="mb-2 text-2xl font-black"
           style="color: var(--color-ink)"
         >
-          تم تسليم الاختبار بنجاح
+          {{ 'STUDENT.QUIZZES.DETAIL.SUBMITTED.SUCCESS_TITLE' | translate }}
         </h2>
         <p
           class="mb-8 text-sm"
           style="color: var(--color-muted)"
         >
-          هتقدر تشوف نتيجتك بعد ما يخلص موعد الاختبار للكل
+          {{ 'STUDENT.QUIZZES.DETAIL.SUBMITTED.SUCCESS_DESCRIPTION' | translate }}
         </p>
         <button
           type="button"
@@ -268,7 +271,7 @@
           class="rounded-full px-6 py-3 text-sm font-bold text-white"
           style="background: var(--color-primary)"
         >
-          شوف الحالة
+          {{ 'STUDENT.QUIZZES.DETAIL.SUBMITTED.CHECK_STATUS' | translate }}
         </button>
       }
       <!-- حالة 2: locked — الموعد لسه ما عداش -->
@@ -303,13 +306,13 @@
           class="mb-2 text-2xl font-black"
           style="color: var(--color-ink)"
         >
-          النتيجة لسه مقفولة
+          {{ 'STUDENT.QUIZZES.DETAIL.SUBMITTED.LOCKED_TITLE' | translate }}
         </h2>
         <p
           class="mb-2 text-sm"
           style="color: var(--color-muted)"
         >
-          هتتاح النتيجة لكل الطلاب بعد انتهاء موعد الاختبار
+          {{ 'STUDENT.QUIZZES.DETAIL.SUBMITTED.LOCKED_DESCRIPTION' | translate }}
         </p>
         @if (result()?.availableAt) {
           <p
@@ -325,7 +328,7 @@
           class="rounded-full border px-6 py-3 text-sm font-bold"
           style="border-color: var(--color-border); color: var(--color-muted)"
         >
-          رجوع للاختبارات
+          {{ 'STUDENT.QUIZZES.DETAIL.SUBMITTED.BACK' | translate }}
         </button>
       }
       <!-- حالة 3: pending — لسه تحت التصحيح اليدوي -->
@@ -359,13 +362,13 @@
           class="mb-2 text-2xl font-black"
           style="color: var(--color-ink)"
         >
-          تحت التصحيح
+          {{ 'STUDENT.QUIZZES.DETAIL.SUBMITTED.PENDING_TITLE' | translate }}
         </h2>
         <p
           class="mb-8 text-sm"
           style="color: var(--color-muted)"
         >
-          فيه أسئلة محتاجة تصحيح يدوي من المدرس، هتوصلك النتيجة لما يخلص
+          {{ 'STUDENT.QUIZZES.DETAIL.SUBMITTED.PENDING_DESCRIPTION' | translate }}
         </p>
         <button
           type="button"
@@ -373,7 +376,7 @@
           class="rounded-full border px-6 py-3 text-sm font-bold"
           style="border-color: var(--color-border); color: var(--color-muted)"
         >
-          رجوع للاختبارات
+          {{ 'STUDENT.QUIZZES.DETAIL.SUBMITTED.BACK' | translate }}
         </button>
       }
     </div>
@@ -387,26 +390,26 @@
     <nav
       class="mb-7 flex items-center gap-2 text-xs"
       style="color: var(--color-muted)"
-      aria-label="مسار التنقل"
+      [attr.aria-label]="'STUDENT.QUIZZES.DETAIL.BREADCRUMB.ARIA_LABEL' | translate"
     >
       <a
         routerLink="/student/dashboard"
         class="transition-opacity hover:opacity-70"
         style="color: var(--color-muted); text-decoration: none"
-        >الرئيسية</a
+        >{{ 'STUDENT.QUIZZES.DETAIL.BREADCRUMB.HOME' | translate }}</a
       >
       <span class="opacity-40">/</span>
       <a
         routerLink="/student/quizzes"
         class="transition-opacity hover:opacity-70"
         style="color: var(--color-muted); text-decoration: none"
-        >الاختبارات</a
+        >{{ 'STUDENT.QUIZZES.DETAIL.BREADCRUMB.QUIZZES' | translate }}</a
       >
       <span class="opacity-40">/</span>
       <span
         aria-current="page"
         style="color: var(--color-ink)"
-        >نتيجة الاختبار</span
+        >{{ 'STUDENT.QUIZZES.DETAIL.BREADCRUMB.RESULT' | translate }}</span
       >
     </nav>
     <!-- Score hero -->
@@ -455,7 +458,9 @@
           class="mt-1 text-xs font-bold"
           style="color: var(--color-muted)"
         >
-          من {{ result()?.totalDegree | number }}
+          {{
+            'STUDENT.QUIZZES.DETAIL.GRADED.OF_TOTAL' | translate: { total: (result()?.totalDegree | number) }
+          }}
         </div>
       </div>
       <div
@@ -468,7 +473,7 @@
         class="mb-5 text-sm"
         style="color: var(--color-muted)"
       >
-        {{ scoreMessage() }}
+        {{ scoreMessage() | translate }}
       </div>
       <!-- Stat chips -->
       <div class="flex flex-wrap items-center justify-center gap-3">
@@ -494,7 +499,10 @@
               stroke-linejoin="round"
             />
           </svg>
-          {{ result()?.correctCount | number }} إجابة صحيحة
+          {{
+            'STUDENT.QUIZZES.DETAIL.GRADED.CORRECT_COUNT'
+              | translate: { count: (result()?.correctCount | number) }
+          }}
         </div>
         <div
           class="flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold"
@@ -518,7 +526,10 @@
               stroke-linejoin="round"
             />
           </svg>
-          {{ result()?.wrongCount | number }} إجابة خاطئة
+          {{
+            'STUDENT.QUIZZES.DETAIL.GRADED.WRONG_COUNT'
+              | translate: { count: (result()?.wrongCount | number) }
+          }}
         </div>
         @if (result()?.gradedAt) {
           <div
@@ -548,7 +559,10 @@
                 stroke-linejoin="round"
               />
             </svg>
-            صُحِّح {{ result()?.gradedAt | date: 'dd/MM/yyyy, hh:mm a' }}
+            {{
+              'STUDENT.QUIZZES.DETAIL.GRADED.GRADED_AT'
+                | translate: { date: (result()?.gradedAt | date: 'dd/MM/yyyy, hh:mm a') }
+            }}
           </div>
         }
       </div>
@@ -579,7 +593,7 @@
           stroke-linejoin="round"
         />
       </svg>
-      مراجعة الإجابات
+      {{ 'STUDENT.QUIZZES.DETAIL.GRADED.REVIEW_TITLE' | translate }}
     </div>
     <!-- Review cards -->
     <div class="mb-8 flex flex-col gap-3">
@@ -689,14 +703,14 @@
                     <span
                       class="me-auto text-xs font-bold"
                       style="color: var(--color-mint)"
-                      >الإجابة الصحيحة</span
+                      >{{ 'STUDENT.QUIZZES.DETAIL.GRADED.CORRECT_ANSWER' | translate }}</span
                     >
                   }
                   @if (choice.choiceId === ans.selectedChoiceId && !ans.isCorrect) {
                     <span
                       class="me-auto text-xs font-bold"
                       style="color: var(--color-coral)"
-                      >إجابتك</span
+                      >{{ 'STUDENT.QUIZZES.DETAIL.GRADED.YOUR_ANSWER' | translate }}</span
                     >
                   }
                 </div>
@@ -717,7 +731,7 @@
                 class="mb-2 text-xs font-bold"
                 [style.color]="ans.isCorrect ? 'var(--color-mint)' : 'var(--color-coral)'"
               >
-                إجابتك:
+                {{ 'STUDENT.QUIZZES.DETAIL.GRADED.YOUR_ANSWER_LABEL' | translate }}
               </div>
               {{ ans.textAnswer ?? '—' }}
             </div>
@@ -758,7 +772,7 @@
             stroke-linejoin="round"
           />
         </svg>
-        رجّع لاختباراتي
+        {{ 'STUDENT.QUIZZES.DETAIL.GRADED.BACK' | translate }}
       </button>
     </div>
   }
@@ -780,11 +794,11 @@
       style="color: var(--color-muted)"
     >
       @if (!allAnswered()) {
-        أجب على كل الأسئلة عشان تقدر تسلّم
+        {{ 'STUDENT.QUIZZES.DETAIL.SUBMIT_BAR.INCOMPLETE' | translate }}
       }
       @if (allAnswered()) {
         <strong style="color: var(--color-ink); font-size: 14px">
-          ممتاز! أجبت على كل الأسئلة — جاهز للتسليم
+          {{ 'STUDENT.QUIZZES.DETAIL.SUBMIT_BAR.READY' | translate }}
         </strong>
       }
     </div>
@@ -798,7 +812,9 @@
       (click)="requestSubmit()"
     >
       <!-- Label -->
-      <span [class.opacity-0]="state() === 'submitting'">سلّم الاختبار</span>
+      <span [class.opacity-0]="state() === 'submitting'">
+        {{ 'STUDENT.QUIZZES.DETAIL.SUBMIT_BAR.SUBMIT' | translate }}
+      </span>
       <!-- Spinner -->
       @if (state() === 'submitting') {
         <span class="absolute inset-0 flex items-center justify-center">
