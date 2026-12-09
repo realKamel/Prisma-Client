@@ -55,6 +55,13 @@ export class AuthApiService {
     return this.http.get<User>(`${environment.apiUrl}/auth/me`);
   }
 
+  public resendRegistrationCode(email: string) {
+    return this.http.post<User>(`${environment.apiUrl}/auth/registration/resend`, { email });
+  }
+  public verifyRegistration(email: string,code:string) {
+    return this.http.post<User>(`${environment.apiUrl}/auth/registration/verify`, { email, code });
+  }
+
   /** Request a new access token using the refresh token cookie */
   public refreshToken() {
     return this.http.post(`${environment.apiUrl}/auth/refresh`, null, {

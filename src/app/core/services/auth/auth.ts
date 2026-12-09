@@ -65,7 +65,12 @@ export class AuthService {
   loadUserInfoAsync(): Promise<User | null> {
     return this.authStoreService.loadUserInfo();
   }
-
+  resendRegistrationCode(email: string){
+    return this.authStoreService.resendRegistrationCode(email);
+  }
+  verifyRegistration(email: string,code:string){
+    return this.authStoreService.verifyRegistration(email,code);
+  }
   refreshToken() {
     return this.authStoreService.refreshToken();
   }

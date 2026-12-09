@@ -1,1022 +1,649 @@
-@if (showSuccessModal()) {
-  <div
-    class="fixed inset-0 z-50 flex items-center justify-center p-4"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="success-modal-title"
-    tabindex="-1"
-    ngmMotion
-    [initial]="{ opacity: 0 }"
-    [animate]="{ opacity: 1 }"
-    [exit]="{ opacity: 0 }"
-    [transition]="layoutTransition"
+<!-- Shared error line -->
+<ng-template #errorLine let-m>
+  <p
+    class="err-in text-coral mt-2 text-xs"
+    role="alert"
   >
-    <!-- Backdrop -->
-    <div
-      tabindex="1"
-      class="absolute inset-0 animate-[fadeIn_0.2s_ease-out] backdrop-blur-sm"
-      (click)="dismissModal()"
-      (keydown.exit)="dismissModal()"
-    ></div>
-    <!-- Modal Card -->
-    <div
-      class="bg-surface border-border relative z-10 flex w-full max-w-100 animate-[modalIn_0.35s_cubic-bezier(0.34,1.56,0.64,1)_both] flex-col items-center gap-0 rounded-3xl border p-8 text-center"
-      tabindex="-1"
-      ngmMotion
-      [initial]="{ opacity: 0, scale: 0.94, y: 16 }"
-      [animate]="{ opacity: 1, scale: 1, y: 0 }"
-      [exit]="{ opacity: 0, scale: 0.94, y: 16 }"
-      [transition]="cardEntranceOptions"
-    >
-      <!-- Success Icon -->
-      <div
-        class="mb-5 flex h-20 w-20 animate-[popIn_0.4s_0.15s_ease-out_both] items-center justify-center rounded-full border border-[rgba(78,203,141,0.25)] bg-[rgba(78,203,141,0.12)]"
-      >
-        <svg
-          class="text-mint h-10 w-10"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-        >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="1.5"
-            d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-          />
-        </svg>
-      </div>
-      <!-- Title -->
-      <h2
-        id="success-modal-title"
-        class="text-ink mb-2 text-2xl font-extrabold tracking-tight"
-      >
-        {{ 'AUTH.REGISTER_SUCCESS' | translate }}
-      </h2>
-      <!-- Greeting -->
-      <p class="text-ink-subtle mb-1 text-sm">
-        {{ 'AUTH.WELCOME' | translate }}{{ registeredName() ? ' ' + registeredName() : '' }}
-      </p>
-      <p class="text-muted mb-7 text-xs leading-relaxed">
-        {{ 'AUTH.ACCOUNT_READY' | translate }}
-        <br />
-        {{ 'AUTH.START_JOURNEY' | translate }}
-      </p>
-      <!-- CTA Buttons -->
-      <div class="flex w-full flex-col gap-3">
-        <button
-          (click)="navigateToLogin()"
-          class="bg-primary w-full rounded-full px-6 py-3.5 text-sm font-bold text-white transition-all hover:scale-[1.02] hover:shadow-[0_10px_36px_rgba(var(--color-primary-rgb),0.5)] active:scale-[0.97]"
-        >
-          {{ 'AUTH.LOGIN_NOW' | translate }}
-        </button>
-      </div>
-      <!-- Auto-redirect countdown -->
-      <p class="text-muted mt-5 text-xs">
-        {{ 'AUTH.REDIRECT_IN' | translate }}
-        <span class="text-ink-subtle font-bold">{{ countdown() }}</span>
-        {{ (countdown() === 1 ? 'AUTH.SECOND' : 'AUTH.SECONDS') | translate }}
-      </p>
-    </div>
-  </div>
-}
-<!-- Register Page -->
-<div
-  class="text-ink relative flex min-h-dvh items-center justify-center overflow-hidden p-4 font-['Cairo'] md:p-6 lg:p-10"
->
-  <!-- Ambient Background Blobs -->
-  <!-- <div class="glow-orb-top" aria-hidden="true"></div>
-  <div
-    class="absolute -bottom-25 -inset-s-15 w-110 h-110 bg-[radial-gradient(ellipse,rgba(78,203,141,0.09)_0%,transparent_68%)] rounded-full pointer-events-none blur-2xl"
-  ></div> -->
+    {{ m.raw ?? ((m.key ?? '') | translate) }}
+  </p>
+</ng-template>
 
-  <!-- Main Card -->
+<div
+  class="text-ink relative flex min-h-dvh items-center justify-center overflow-hidden p-4 font-['Cairo']"
+>
   <div
-    class="bg-surface border-border relative z-10 w-full max-w-165 animate-[fadeIn_0.6s_ease-out] rounded-3xl border p-6 md:p-8 lg:p-10"
+    class="bg-surface border-border relative z-10 flex w-full max-w-md flex-col rounded-3xl border p-6 md:p-8"
     tabindex="-1"
     ngmMotion
     [initial]="cardInitial"
     [animate]="cardEntrance"
     [transition]="cardEntranceOptions"
-    [layout]="true"
   >
-    <!-- Top Gradient Border -->
-    <!-- <div
-      class="absolute top-0 inset-s-0 inset-e-0 h-0.5 rounded-t-3xl bg-gradient-to-r from-transparent via-primary via-primary-light to-transparent opacity-70"
-    ></div> -->
-
-    <!-- Logo & Header -->
-    <!-- <div class="flex items-center justify-center gap-3 mb-7">
-      <div
-        class="w-12 h-12 rounded-xl bg-primary flex items-center justify-center text-2xl text-white shadow-[0_0_24px_var(--color-primary-glow)]"
-      >
-        P
-      </div>
-      <span class="text-2xl font-extrabold text-ink">وصلة أكاديمي</span>
-    </div> -->
-
-    <h1 class="text-ink mb-1 text-center text-2xl font-extrabold tracking-tight">
-      {{ 'AUTH.REGISTER_TITLE' | translate }}
-    </h1>
-    <p class="text-muted mb-8 text-center text-xs leading-relaxed">
-      {{ 'AUTH.REGISTER_SUBTITLE' | translate }}
-      <ng-icon name="lucideRocket"></ng-icon>
-    </p>
-
-    <!-- General server error banner (fallback) -->
-    @if (serverErrors().general) {
-      <div
-        class="border-coral text-coral mb-4 flex items-center gap-2 rounded-xl border bg-[rgba(var(--coral-rgb),0.10)] px-4 py-3 text-xs"
-      >
-        <svg
-          class="h-4 w-4 shrink-0"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
+    <!-- Back + progress -->
+    @if (step() < 5) {
+      <header class="mb-6 flex items-center gap-3">
+        <button
+          type="button"
+          (click)="back()"
+          [class.invisible]="step() === 0"
+          [attr.aria-label]="'AUTH.WIZARD.BACK' | translate"
+          class="text-ink-subtle hover:text-ink -m-2 rounded-full p-2 transition-colors focus-visible:outline-2"
         >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="1.5"
-            d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"
+          <ng-icon
+            name="lucideArrowRight"
+            size="20"
+            class="inline-flex ltr:rotate-180"
           />
-        </svg>
-        {{ serverErrors().general }}
+        </button>
+        <div
+          class="flex flex-1 gap-1.5"
+          role="progressbar"
+          aria-valuemin="1"
+          aria-valuemax="5"
+          [attr.aria-valuenow]="step() + 1"
+        >
+          @for (i of [0, 1, 2, 3, 4]; track i) {
+            <span class="bg-border h-1 flex-1 overflow-hidden rounded-full">
+              <span
+                class="bg-primary block h-full rounded-full transition-[width] duration-500 ease-out"
+                [style.width.%]="step() >= i ? 100 : 0"
+              ></span>
+            </span>
+          }
+        </div>
+      </header>
+    }
+
+    <!-- Picked grade collapses into a bar and stays visible while the student fills in the rest -->
+    @if (step() >= 1 && step() <= 3 && selectedGrade(); as grade) {
+      <div
+        class="chip-in border-border-focus bg-surface-subtle mb-5 flex items-center gap-3 rounded-2xl border p-3"
+      >
+        <span class="text-star flex h-9 w-9 items-center justify-center rounded-full">
+          <ng-icon
+            name="lucideGraduationCap"
+            size="20"
+          />
+        </span>
+        <div class="min-w-0">
+          <p class="text-muted text-xs">{{ 'AUTH.GRADE' | translate }}</p>
+          <p class="truncate text-sm font-bold">{{ grade.key | translate }}</p>
+        </div>
+        <button
+          type="button"
+          (click)="goTo(0)"
+          class="bg-primary ms-auto rounded-full px-3 py-1.5 text-xs font-bold text-white transition-transform active:scale-95"
+        >
+          {{ 'AUTH.WIZARD.CHANGE' | translate }}
+        </button>
       </div>
     }
 
-    <!-- Form -->
     <form
       [formGroup]="registerForm"
-      (ngSubmit)="onSubmit()"
-      class="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5"
+      (keydown.enter)="onEnter($event)"
+      (submit)="$event.preventDefault()"
       novalidate
-      tabindex="-1"
-      ngmMotion
-      [layout]="true"
-      [transition]="layoutTransition"
+      class="flex flex-col"
     >
-      <!-- Full Name - 4 Sections -->
-      <div class="md:col-span-2">
-        <p class="text-ink-subtle mb-2 flex items-center gap-2 text-xs font-bold">
-          <span>{{ 'AUTH.FULL_NAME' | translate }}</span>
-          <span class="text-coral text-xs leading-none">*</span>
-        </p>
-        <div class="grid grid-cols-2 gap-3">
-          @for (
-            field of ['firstName', 'secondName', 'thirdName', 'lastName'];
-            track field;
-            let i = $index
-          ) {
-            <div
-              class="relative"
-              tabindex="-1"
-              ngmMotion
-              [animate]="fieldShake(field)"
-              [transition]="invalidFieldTransition"
-            >
-              <input
-                [formControlName]="field"
-                [placeholder]="namePlaceholders()[i]"
-                class="bg-surface-subtle border-border text-ink placeholder-muted focus:border-border-focus h-12 w-full rounded-xl border-2 px-4 pe-10 text-base font-semibold transition-all focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)] focus:outline-none"
-                [class.border-coral]="
-                  registerForm.get(field)?.invalid &&
-                  (registerForm.get(field)?.touched || submitted())
-                "
-                [class.border-mint]="
-                  registerForm.get(field)?.valid &&
-                  (registerForm.get(field)?.touched || submitted())
-                "
-                (focus)="markControlFocused(field)"
-                (blur)="markControlBlurred(field)"
-              />
-              <span
-                class="text-muted pointer-events-none absolute inset-e-3 top-1/2 -translate-y-1/2"
-              >
-                <svg
-                  class="h-4 w-4"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="1.5"
-                    d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"
-                  />
-                </svg>
-              </span>
-            </div>
-          }
-        </div>
-        @for (field of ['firstName', 'secondName', 'thirdName', 'lastName']; track field) {
-          @if (
-            registerForm.get(field)?.errors?.['invalidName'] &&
-            (registerForm.get(field)?.touched || submitted())
-          ) {
-            <div class="text-coral mt-2 flex items-center gap-1 text-xs">
-              <svg
-                class="h-3 w-3"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="1.5"
-                  d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"
-                />
-              </svg>
-              {{ 'VALIDATION.NAME_LETTERS_ONLY' | translate }}
-            </div>
-          }
-          @if (
-            registerForm.get(field)?.errors?.['maxlength'] &&
-            (registerForm.get(field)?.touched || submitted())
-          ) {
-            <div class="text-coral mt-2 flex items-center gap-1 text-xs">
-              <svg
-                class="h-3 w-3"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="1.5"
-                  d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"
-                />
-              </svg>
-              {{ 'VALIDATION.NAME_PART_MAX_LENGTH' | translate }}
-            </div>
-          }
-          @if (
-            serverErrorOf(registerForm.get(field)) &&
-            (registerForm.get(field)?.touched || submitted())
-          ) {
-            <div
-              class="text-coral mt-2 flex items-center gap-1 text-xs"
-              role="alert"
-            >
-              <svg
-                class="h-3 w-3"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="1.5"
-                  d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"
-                />
-              </svg>
-              {{ serverErrorOf(registerForm.get(field)) }}
-            </div>
-          }
-        }
-        @if (
-          (registerForm.get('firstName')?.errors?.['required'] ||
-            registerForm.get('secondName')?.errors?.['required'] ||
-            registerForm.get('thirdName')?.errors?.['required'] ||
-            registerForm.get('lastName')?.errors?.['required'] ||
-            registerForm.get('firstName')?.errors?.['minlength'] ||
-            registerForm.get('secondName')?.errors?.['minlength'] ||
-            registerForm.get('thirdName')?.errors?.['minlength'] ||
-            registerForm.get('lastName')?.errors?.['minlength']) &&
-          (registerForm.get('firstName')?.touched || submitted())
-        ) {
-          <div class="text-coral mt-2 flex items-center gap-1 text-xs">
-            <svg
-              class="h-3 w-3"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="1.5"
-                d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"
-              />
-            </svg>
-            {{ 'VALIDATION.NAME_PARTS_REQUIRED' | translate }}
-          </div>
-        }
-      </div>
-
-      <!-- Mobile -->
-      <div class="md:col-span-2">
-        <label class="text-ink-subtle mb-2 block flex items-center gap-2 text-xs font-bold">
-          <span>{{ 'AUTH.MOBILE_NUMBER' | translate }}</span>
-          <span class="text-coral text-xs leading-none">*</span>
-        </label>
-        <div
-          class="relative"
-          dir="ltr"
-          tabindex="-1"
-          ngmMotion
-          [animate]="fieldShake('mobile')"
-          [transition]="invalidFieldTransition"
-        >
-          <span class="text-muted pointer-events-none absolute inset-e-4 top-1/2 -translate-y-1/2">
-            <svg
-              class="h-4 w-4"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="1.5"
-                d="M10.5 1.5H8.25A2.25 2.25 0 006 3.75v16.5a2.25 2.25 0 002.25 2.25h7.5A2.25 2.25 0 0018 20.25V3.75a2.25 2.25 0 00-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3"
-              />
-            </svg>
-          </span>
-          <input
-            formControlName="mobile"
-            type="tel"
-            inputmode="numeric"
-            pattern="[0-9]*"
-            placeholder="01xxxxxxxxx"
-            dir="ltr"
-            class="bg-surface-subtle border-border placeholder-muted focus:border-border-focus h-12 w-full rounded-xl border-2 px-4 pe-10 text-start text-base font-semibold transition-all focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)] focus:outline-none"
-            [class.border-coral]="
-              (registerForm.get('mobile')?.invalid ||
-                registerForm.errors?.['samePhoneNumbers'] ||
-                serverErrors().mobile) &&
-              (registerForm.get('mobile')?.touched ||
-                registerForm.get('parentMobile')?.touched ||
-                submitted())
-            "
-            [class.border-mint]="
-              registerForm.get('mobile')?.valid &&
-              !registerForm.errors?.['samePhoneNumbers'] &&
-              !serverErrors().mobile &&
-              (registerForm.get('mobile')?.touched ||
-                registerForm.get('parentMobile')?.touched ||
-                submitted())
-            "
-            (focus)="markControlFocused('mobile')"
-            (blur)="markControlBlurred('mobile')"
-            (input)="onPhoneInput($event, 'mobile')"
-          />
-        </div>
-        @if (
-          registerForm.get('mobile')?.invalid &&
-          (registerForm.get('mobile')?.touched || submitted())
-        ) {
-          <div class="text-coral mt-2 flex items-center gap-1 text-xs">
-            <svg
-              class="h-3 w-3"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="1.5"
-                d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"
-              />
-            </svg>
-            {{ 'VALIDATION.EGYPTIAN_MOBILE' | translate }}
-          </div>
-        }
-        <!-- Server Error for Mobile -->
-        @if (serverErrors().mobile) {
-          <div class="text-coral mt-2 flex items-center gap-1 text-xs">
-            <svg
-              class="h-3 w-3"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="1.5"
-                d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"
-              />
-            </svg>
-            {{ serverErrors().mobile }}
-          </div>
-        }
-      </div>
-
-      <!-- Email -->
-      <div class="md:col-span-2">
-        <label class="text-ink-subtle mb-2 block flex items-center gap-2 text-xs font-bold">
-          <span>{{ 'AUTH.EMAIL' | translate }}</span>
-          <span class="text-coral text-xs leading-none">*</span>
-        </label>
-        <p class="text-muted mb-2 text-xs">{{ 'VALIDATION.GMAIL_ONLY_HINT' | translate }}</p>
-        <div
-          class="relative"
-          dir="ltr"
-          tabindex="-1"
-          ngmMotion
-          [animate]="fieldShake('email')"
-          [transition]="invalidFieldTransition"
-        >
-          <span class="text-muted pointer-events-none absolute inset-e-4 top-1/2 -translate-y-1/2">
-            <svg
-              class="h-4 w-4"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="1.5"
-                d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75"
-              />
-            </svg>
-          </span>
-          <input
-            formControlName="email"
-            type="email"
-            placeholder="yourname@gmail.com"
-            dir="ltr"
-            class="bg-surface-subtle border-border placeholder-muted focus:border-border-focus h-12 w-full rounded-xl border-2 px-4 pe-10 text-start text-base font-semibold transition-all focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)] focus:outline-none"
-            [class.border-coral]="
-              (registerForm.get('email')?.invalid || serverErrors().email) &&
-              (registerForm.get('email')?.touched || submitted())
-            "
-            [class.border-mint]="
-              registerForm.get('email')?.valid &&
-              !serverErrors().email &&
-              (registerForm.get('email')?.touched || submitted())
-            "
-            (focus)="markControlFocused('email')"
-            (blur)="markControlBlurred('email')"
-            (input)="onEmailInput()"
-            (blur)="onEmailBlur()"
-          />
-        </div>
-        @if (
-          registerForm.get('email')?.errors?.['invalidGmail'] &&
-          (registerForm.get('email')?.touched || submitted())
-        ) {
-          <div class="text-coral mt-2 flex items-center gap-1 text-xs">
-            <svg
-              class="h-3 w-3"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="1.5"
-                d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"
-              />
-            </svg>
-            {{ 'VALIDATION.EMAIL_MUST_BE_GMAIL' | translate }}
-          </div>
-        }
-        @if (
-          registerForm.get('email')?.errors?.['maxlength'] &&
-          (registerForm.get('email')?.touched || submitted())
-        ) {
-          <div class="text-coral mt-2 flex items-center gap-1 text-xs">
-            <svg
-              class="h-3 w-3"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="1.5"
-                d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"
-              />
-            </svg>
-            {{ 'VALIDATION.EMAIL_MAX_LENGTH' | translate }}
-          </div>
-        }
-        @if (
-          registerForm.get('email')?.errors?.['required'] &&
-          (registerForm.get('email')?.touched || submitted())
-        ) {
-          <div class="text-coral mt-2 flex items-center gap-1 text-xs">
-            <svg
-              class="h-3 w-3"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="1.5"
-                d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"
-              />
-            </svg>
-            {{ 'VALIDATION.EMAIL_REQUIRED' | translate }}
-          </div>
-        }
-        <!-- Server Error for Email -->
-        @if (serverErrors().email) {
-          <div class="text-coral mt-2 flex items-center gap-1 text-xs">
-            <svg
-              class="h-3 w-3"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="1.5"
-                d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"
-              />
-            </svg>
-            {{ serverErrors().email }}
-          </div>
-        }
-      </div>
-
-      <!-- Password -->
-      <div>
-        <label class="text-ink-subtle mb-2 block flex items-center gap-2 text-xs font-bold">
-          <span>{{ 'AUTH.PASSWORD' | translate }}</span>
-          <span class="text-coral text-xs leading-none">*</span>
-        </label>
-        <div
-          class="relative"
-          dir="ltr"
-          tabindex="-1"
-          ngmMotion
-          [animate]="fieldShake('password')"
-          [transition]="invalidFieldTransition"
-        >
-          <input
-            dir="ltr"
-            formControlName="password"
-            [type]="showPassword() ? 'text' : 'password'"
-            placeholder="********"
-            (focus)="markControlFocused('password')"
-            (blur)="markControlBlurred('password')"
-            (input)="onPasswordInput()"
-            class="bg-surface-subtle border-border placeholder-muted focus:border-border-focus h-12 w-full rounded-xl border-2 px-4 pe-10 text-base font-semibold transition-all focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)] focus:outline-none"
-            [class.border-coral]="
-              registerForm.get('password')?.invalid &&
-              (registerForm.get('password')?.touched || submitted())
-            "
-            [class.border-mint]="
-              registerForm.get('password')?.valid &&
-              (registerForm.get('password')?.touched || submitted())
-            "
-          />
-          <button
-            type="button"
-            (click)="showPassword.update((prev) => !prev)"
-            class="text-muted hover:text-ink absolute inset-e-4 top-1/2 -translate-y-1/2 transition-colors"
-          >
-            @if (!showPassword()) {
-              <svg
-                class="h-4 w-4"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="1.5"
-                  d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"
-                />
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="1.5"
-                  d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                />
-              </svg>
-            } @else {
-              <svg
-                class="h-4 w-4"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="1.5"
-                  d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88"
-                />
-              </svg>
-            }
-          </button>
-        </div>
-        <!-- Password Strength Indicator -->
-        @if (registerForm.get('password')?.value) {
-          <div class="mt-2">
-            <div class="mb-1 h-1 overflow-hidden rounded-full bg-[rgba(255,255,255,0.07)]">
-              <div
-                class="h-full rounded-full transition-all duration-400"
-                [class.w-1/3]="passwordStrength() === 'weak'"
-                [class.w-2/3]="passwordStrength() === 'medium'"
-                [class.w-full]="passwordStrength() === 'strong'"
-                [class.bg-coral]="passwordStrength() === 'weak'"
-                [class.bg-star]="passwordStrength() === 'medium'"
-                [class.bg-mint]="passwordStrength() === 'strong'"
-              ></div>
-            </div>
-            <span
-              class="text-xs"
-              [class.text-coral]="passwordStrength() === 'weak'"
-              [class.text-star]="passwordStrength() === 'medium'"
-              [class.text-mint]="passwordStrength() === 'strong'"
-            >
-              {{
-                (passwordStrength() === 'weak'
-                  ? 'VALIDATION.PASSWORD_STRENGTH.WEAK'
-                  : passwordStrength() === 'medium'
-                    ? 'VALIDATION.PASSWORD_STRENGTH.MEDIUM'
-                    : passwordStrength() === 'strong'
-                      ? 'VALIDATION.PASSWORD_STRENGTH.STRONG'
-                      : ''
-                ) | translate
-              }}
-            </span>
-          </div>
-        }
-        @if (
-          registerForm.get('password')?.invalid &&
-          (registerForm.get('password')?.touched || submitted())
-        ) {
-          <div class="text-coral mt-2 flex items-center gap-1 text-xs">
-            <svg
-              class="h-3 w-3"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="1.5"
-                d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"
-              />
-            </svg>
-            {{ passwordError() }}
-          </div>
-        }
-      </div>
-
-      <!-- Confirm Password -->
-      <div>
-        <label class="text-ink-subtle mb-2 block flex items-center gap-2 text-xs font-bold">
-          <span>{{ 'AUTH.CONFIRM_PASSWORD' | translate }}</span>
-          <span class="text-coral text-xs leading-none">*</span>
-        </label>
-        <div
-          class="relative"
-          dir="ltr"
-          tabindex="-1"
-          ngmMotion
-          [animate]="fieldShake('confirmPassword')"
-          [transition]="invalidFieldTransition"
-        >
-          <input
-            dir="ltr"
-            formControlName="confirmPassword"
-            [type]="showConfirmPassword() ? 'text' : 'password'"
-            placeholder="********"
-            (focus)="markControlFocused('confirmPassword')"
-            (blur)="markControlBlurred('confirmPassword')"
-            class="bg-surface-subtle border-border placeholder-muted focus:border-border-focus h-12 w-full rounded-xl border-2 px-4 pe-10 text-base font-semibold transition-all focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)] focus:outline-none"
-            [class.border-coral]="
-              (registerForm.get('confirmPassword')?.invalid ||
-                registerForm.errors?.['passwordMismatch']) &&
-              (registerForm.get('confirmPassword')?.touched || submitted())
-            "
-            [class.border-mint]="
-              registerForm.get('confirmPassword')?.valid &&
-              !registerForm.errors?.['passwordMismatch'] &&
-              (registerForm.get('confirmPassword')?.touched || submitted())
-            "
-          />
-          <button
-            type="button"
-            (click)="showConfirmPassword.update((prev) => !prev)"
-            class="text-muted hover:text-ink absolute inset-e-4 top-1/2 -translate-y-1/2 transition-colors"
-          >
-            @if (!showConfirmPassword()) {
-              <svg
-                class="h-4 w-4"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="1.5"
-                  d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"
-                />
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="1.5"
-                  d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                />
-              </svg>
-            } @else {
-              <svg
-                class="h-4 w-4"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="1.5"
-                  d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88"
-                />
-              </svg>
-            }
-          </button>
-        </div>
-        @if (
-          registerForm.errors?.['passwordMismatch'] &&
-          (registerForm.get('confirmPassword')?.touched || submitted())
-        ) {
-          <div class="text-coral mt-2 flex items-center gap-1 text-xs">
-            <svg
-              class="h-3 w-3"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="1.5"
-                d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"
-              />
-            </svg>
-            {{ 'VALIDATION.PASSWORDS_MISMATCH' | translate }}
-          </div>
-        }
-      </div>
-
-      <!-- Grade -->
-      <div class="md:col-span-2">
-        <label class="text-ink-subtle mb-2 block flex items-center gap-2 text-xs font-bold">
-          <span>{{ 'AUTH.GRADE' | translate }}</span>
-          <span class="text-coral text-xs leading-none">*</span>
-        </label>
-        <div
-          class="relative"
-          tabindex="-1"
-          ngmMotion
-          [animate]="fieldShake('grade')"
-          [transition]="invalidFieldTransition"
-        >
-          <select
-            formControlName="grade"
-            (focus)="markControlFocused('grade')"
-            (blur)="markControlBlurred('grade')"
-            class="bg-surface-subtle border-border focus:border-border-focus h-12 w-full cursor-pointer appearance-none rounded-xl border-2 px-4 pe-10 text-base font-semibold transition-all focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)] focus:outline-none"
-            [class.border-coral]="
-              registerForm.get('grade')?.invalid &&
-              (registerForm.get('grade')?.touched || submitted())
-            "
-            [class.border-mint]="
-              registerForm.get('grade')?.valid &&
-              (registerForm.get('grade')?.touched || submitted())
-            "
-          >
-            <option
-              value=""
-              disabled
-              selected
-            >
-              {{ 'AUTH.GRADE_PLACEHOLDER' | translate }}
-            </option>
-            <optgroup [label]="'AUTH.GRADE_STAGE_PREP' | translate">
-              <option value="1">{{ 'AUTH.GRADE_PREP_1' | translate }}</option>
-              <option value="2">{{ 'AUTH.GRADE_PREP_2' | translate }}</option>
-              <option value="3">{{ 'AUTH.GRADE_PREP_3' | translate }}</option>
-            </optgroup>
-            <optgroup [label]="'AUTH.GRADE_STAGE_SECONDARY' | translate">
-              <option value="4">{{ 'AUTH.GRADE_SEC_1' | translate }}</option>
-              <option value="5">{{ 'AUTH.GRADE_SEC_2' | translate }}</option>
-              <option value="6">{{ 'AUTH.GRADE_SEC_3' | translate }}</option>
-            </optgroup>
-          </select>
-          <!-- Chevron sits on the inline-end side, matching the padding reserved by pe-10. -->
-          <span class="text-muted pointer-events-none absolute inset-e-4 top-1/2 -translate-y-1/2">
-            <svg
-              class="h-3 w-3"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="1.5"
-                d="M19 9l-7 7-7-7"
-              />
-            </svg>
-          </span>
-        </div>
-        @if (
-          registerForm.get('grade')?.invalid && (registerForm.get('grade')?.touched || submitted())
-        ) {
-          <div class="text-coral mt-2 flex items-center gap-1 text-xs">
-            <svg
-              class="h-3 w-3"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="1.5"
-                d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"
-              />
-            </svg>
-            {{ 'AUTH.GRADE_PLACEHOLDER' | translate }}
-          </div>
-        }
-      </div>
-      <br />
-
-      <!-- Divider -->
-      <div class="my-1 flex items-center gap-3 md:col-span-2">
-        <div class="bg-border h-px flex-1"></div>
-        <span class="text-muted text-xs tracking-wider whitespace-nowrap">{{
-          'AUTH.PARENT_INFO' | translate
-        }}</span>
-        <div class="bg-border h-px flex-1"></div>
-      </div>
-
-      <!-- Parent WhatsApp -->
-      <div class="md:col-span-2">
-        <label class="text-ink-subtle mb-2 block flex items-center gap-2 text-xs font-bold">
-          <span>{{ 'AUTH.PARENT_WHATSAPP' | translate }}</span>
-          <span class="text-coral text-xs leading-none">*</span>
-        </label>
-        <div
-          class="relative"
-          dir="ltr"
-          tabindex="-1"
-          ngmMotion
-          [animate]="fieldShake('parentMobile')"
-          [transition]="invalidFieldTransition"
-        >
-          <span class="text-muted pointer-events-none absolute inset-e-4 top-1/2 -translate-y-1/2">
-            <svg
-              class="h-4 w-4"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="1.5"
-                d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-              />
-            </svg>
-          </span>
-          <input
-            formControlName="parentMobile"
-            type="tel"
-            inputmode="numeric"
-            pattern="[0-9]*"
-            placeholder="01xxxxxxxxx"
-            dir="ltr"
-            class="bg-surface-subtle border-border placeholder-muted focus:border-border-focus h-12 w-full rounded-xl border-2 px-4 pe-10 text-start text-base font-semibold transition-all focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)] focus:outline-none"
-            [class.border-coral]="
-              (registerForm.get('parentMobile')?.invalid ||
-                registerForm.errors?.['samePhoneNumbers']) &&
-              (registerForm.get('parentMobile')?.touched ||
-                registerForm.get('mobile')?.touched ||
-                submitted())
-            "
-            [class.border-mint]="
-              registerForm.get('parentMobile')?.valid &&
-              !registerForm.errors?.['samePhoneNumbers'] &&
-              (registerForm.get('parentMobile')?.touched ||
-                registerForm.get('mobile')?.touched ||
-                submitted())
-            "
-            (focus)="markControlFocused('parentMobile')"
-            (blur)="markControlBlurred('parentMobile')"
-            (input)="onPhoneInput($event, 'parentMobile')"
-          />
-        </div>
-        @if (
-          registerForm.get('parentMobile')?.invalid &&
-          (registerForm.get('parentMobile')?.touched || submitted())
-        ) {
-          <div class="text-coral mt-2 flex items-center gap-1 text-xs">
-            <svg
-              class="h-3 w-3"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="1.5"
-                d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"
-              />
-            </svg>
-            {{ 'VALIDATION.PARENT_WHATSAPP_INVALID' | translate }}
-          </div>
-        }
-        @if (
-          registerForm.errors?.['samePhoneNumbers'] &&
-          (registerForm.get('mobile')?.touched ||
-            registerForm.get('parentMobile')?.touched ||
-            submitted())
-        ) {
-          <div class="text-coral mt-2 flex items-center gap-1 text-xs">
-            <svg
-              class="h-3 w-3"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="1.5"
-                d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"
-              />
-            </svg>
-            {{ 'VALIDATION.PHONE_SAME_AS_PARENT' | translate }}
-          </div>
-        }
-        <!-- <p class="text-muted mt-2 text-xs">{{ 'AUTH.PARENT_WHATSAPP_HINT' | translate }}</p> -->
-      </div>
-
-      <!-- Submit Button — only disabled while request is in-flight -->
-      <button
-        type="submit"
-        class="bg-primary relative mt-2 w-full overflow-hidden rounded-full border-none px-8 py-4 font-['Cairo'] text-base font-bold text-white shadow-[0_6px_28px_var(--color-primary-glow)] transition-all hover:scale-[1.03] hover:shadow-[0_10px_40px_rgba(var(--color-primary-rgb),0.51)] active:scale-[0.97] disabled:transform-none disabled:cursor-not-allowed disabled:opacity-60 md:col-span-2"
-        [disabled]="loading()"
+      <div
+        class="min-h-72"
+        [style.--d]="direction()"
       >
-        <span
-          [class]="loading() ? 'opacity-0' : 'opacity-100'"
-          class="transition-opacity"
-          >{{ 'AUTH.REGISTER_FREE' | translate }}</span
-        >
-        @if (loading()) {
-          <span
-            class="absolute inset-0 flex items-center justify-center"
-            aria-hidden="true"
-          >
-            <svg
-              class="h-5 w-5 animate-spin text-white"
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24"
-            >
-              <circle
-                class="opacity-25"
-                cx="12"
-                cy="12"
-                r="10"
-                stroke="currentColor"
-                stroke-width="4"
-              ></circle>
-              <path
-                class="opacity-75"
-                fill="currentColor"
-                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-              ></path>
-            </svg>
-          </span>
+        @switch (step()) {
+          <!-- 1 · Grade -->
+          @case (0) {
+            <section class="step-pane">
+              <h1 class="mb-1 text-2xl font-extrabold tracking-tight">
+                {{ 'AUTH.WIZARD.GRADE_TITLE' | translate }}
+              </h1>
+              <p class="text-muted mb-2 text-sm">{{ 'AUTH.WIZARD.GRADE_SUB' | translate }}</p>
+
+              @for (stage of stages; track stage.labelKey) {
+                <p class="text-muted mt-5 mb-2 text-xs font-bold">{{ stage.labelKey | translate }}</p>
+                <div class="grid grid-cols-2 gap-3">
+                  @for (g of stage.items; track g.value) {
+                    @let selected = selectedGrade()?.value === g.value;
+                    <button
+                      type="button"
+                      (click)="selectGrade(g.value)"
+                      [attr.aria-pressed]="selected"
+                      class="bg-surface-subtle relative flex flex-col items-start gap-4 rounded-2xl border-2 p-4 text-start transition-all duration-300 active:scale-[0.96]"
+                      [class.border-border-focus]="selected"
+                      [class.border-border]="!selected"
+                      [class.-translate-y-0.5]="selected"
+                    >
+                      <span class="flex w-full items-center justify-between">
+                        <ng-icon
+                          name="lucideGraduationCap"
+                          size="22"
+                          [class]="stage.accent"
+                        />
+                        @if (selected) {
+                          <span
+                            class="pop bg-primary flex h-5 w-5 items-center justify-center rounded-full text-white"
+                          >
+                            <ng-icon
+                              name="lucideCheck"
+                              size="12"
+                            />
+                          </span>
+                        }
+                      </span>
+                      <span class="text-sm font-bold">{{ g.key | translate }}</span>
+                    </button>
+                  }
+                </div>
+              }
+              @if (attempted() && !selectedGrade()) {
+                <ng-container
+                  [ngTemplateOutlet]="errorLine"
+                  [ngTemplateOutletContext]="{ $implicit: { key: 'AUTH.GRADE_PLACEHOLDER' } }"
+                />
+              }
+            </section>
+          }
+
+          <!-- 2 · Name -->
+          @case (1) {
+            <section class="step-pane">
+              @if (greetingName(); as name) {
+                <h1 class="pop mb-1 text-2xl font-extrabold tracking-tight">
+                  {{ 'AUTH.WIZARD.NAME_GREETING' | translate: { name } }}
+                </h1>
+              } @else {
+                <h1 class="mb-1 text-2xl font-extrabold tracking-tight">
+                  {{ 'AUTH.WIZARD.NAME_TITLE' | translate }}
+                </h1>
+              }
+              <p class="text-muted mb-6 text-sm">{{ 'AUTH.WIZARD.NAME_SUB' | translate }}</p>
+
+              <div
+                class="relative"
+                tabindex="-1"
+                ngmMotion
+                [animate]="fieldShake('fullName')"
+                [transition]="invalidFieldTransition"
+              >
+                <input
+                  formControlName="fullName"
+                  type="text"
+                  autocomplete="name"
+                  data-autofocus
+                  [placeholder]="'AUTH.WIZARD.NAME_PLACEHOLDER' | translate"
+                  [class]="inputBase"
+                  [class.border-coral]="hasErr('fullName')"
+                  [class.border-mint]="isOk('fullName')"
+                  (focus)="markControlFocused('fullName')"
+                  (blur)="markControlBlurred('fullName')"
+                  (input)="clearServer('fullName')"
+                />
+                <span
+                  class="text-muted pointer-events-none absolute inset-e-3.5 top-1/2 -translate-y-1/2"
+                >
+                  <ng-icon
+                    name="lucideUser"
+                    size="16"
+                  />
+                </span>
+              </div>
+
+              <!-- The four parts, filling in as the student types: shows how the name will be read -->
+              <div
+                class="mt-3 grid grid-cols-4 gap-2"
+                aria-hidden="true"
+              >
+                @for (slot of nameSlots(); track slot.labelKey) {
+                  <span
+                    class="border-border text-muted truncate rounded-lg border px-2 py-1.5 text-center text-xs font-semibold transition-colors duration-300"
+                    [class.text-ink]="slot.text"
+                    [class.border-mint]="slot.text && slot.ok"
+                    [class.border-coral]="slot.text && !slot.ok"
+                  >
+                    {{ slot.text || (slot.labelKey | translate) }}
+                  </span>
+                }
+              </div>
+
+              @if (msg('fullName'); as m) {
+                <ng-container
+                  [ngTemplateOutlet]="errorLine"
+                  [ngTemplateOutletContext]="{ $implicit: m }"
+                />
+              }
+            </section>
+          }
+
+          <!-- 3 · Phones -->
+          @case (2) {
+            <section class="step-pane">
+              <h1 class="mb-1 text-2xl font-extrabold tracking-tight">
+                {{ 'AUTH.WIZARD.PHONES_TITLE' | translate }}
+              </h1>
+              <p class="text-muted mb-6 text-sm">{{ 'AUTH.WIZARD.PHONES_SUB' | translate }}</p>
+
+              <label [class]="labelCls">{{ 'AUTH.MOBILE_NUMBER' | translate }}</label>
+              <div
+                class="relative"
+                dir="ltr"
+                tabindex="-1"
+                ngmMotion
+                [animate]="fieldShake('mobile')"
+                [transition]="invalidFieldTransition"
+              >
+                <input
+                  formControlName="mobile"
+                  type="tel"
+                  inputmode="numeric"
+                  autocomplete="tel-national"
+                  placeholder="01xxxxxxxxx"
+                  dir="ltr"
+                  data-autofocus
+                  [class]="inputBase + ' text-start'"
+                  [class.border-coral]="hasErr('mobile')"
+                  [class.border-mint]="isOk('mobile')"
+                  (focus)="markControlFocused('mobile')"
+                  (blur)="markControlBlurred('mobile')"
+                  (input)="onPhoneInput($event, 'mobile')"
+                />
+                <span
+                  class="text-muted pointer-events-none absolute inset-e-3.5 top-1/2 -translate-y-1/2"
+                >
+                  <ng-icon
+                    name="lucideSmartphone"
+                    size="16"
+                  />
+                </span>
+              </div>
+              @if (msg('mobile'); as m) {
+                <ng-container
+                  [ngTemplateOutlet]="errorLine"
+                  [ngTemplateOutletContext]="{ $implicit: m }"
+                />
+              }
+
+              <label [class]="labelCls + ' mt-5'">{{ 'AUTH.PARENT_WHATSAPP' | translate }}</label>
+              <div
+                class="relative"
+                dir="ltr"
+                tabindex="-1"
+                ngmMotion
+                [animate]="fieldShake('parentMobile')"
+                [transition]="invalidFieldTransition"
+              >
+                <input
+                  formControlName="parentMobile"
+                  type="tel"
+                  inputmode="numeric"
+                  placeholder="01xxxxxxxxx"
+                  dir="ltr"
+                  [class]="inputBase + ' text-start'"
+                  [class.border-coral]="hasErr('parentMobile')"
+                  [class.border-mint]="isOk('parentMobile')"
+                  (focus)="markControlFocused('parentMobile')"
+                  (blur)="markControlBlurred('parentMobile')"
+                  (input)="onPhoneInput($event, 'parentMobile')"
+                />
+                <span
+                  class="text-muted pointer-events-none absolute inset-e-3.5 top-1/2 -translate-y-1/2"
+                >
+                  <ng-icon
+                    name="lucideUsers"
+                    size="16"
+                  />
+                </span>
+              </div>
+              @if (msg('parentMobile'); as m) {
+                <ng-container
+                  [ngTemplateOutlet]="errorLine"
+                  [ngTemplateOutletContext]="{ $implicit: m }"
+                />
+              }
+            </section>
+          }
+
+          <!-- 4 · Account -->
+          @case (3) {
+            <section class="step-pane">
+              <h1 class="mb-1 text-2xl font-extrabold tracking-tight">
+                {{ 'AUTH.WIZARD.ACCOUNT_TITLE' | translate }}
+              </h1>
+              <p class="text-muted mb-6 text-sm">{{ 'AUTH.WIZARD.ACCOUNT_SUB' | translate }}</p>
+
+              <label [class]="labelCls">{{ 'AUTH.EMAIL' | translate }}</label>
+              <p class="text-muted mb-2 text-xs">{{ 'VALIDATION.GMAIL_ONLY_HINT' | translate }}</p>
+              <div
+                class="relative"
+                dir="ltr"
+                tabindex="-1"
+                ngmMotion
+                [animate]="fieldShake('email')"
+                [transition]="invalidFieldTransition"
+              >
+                <input
+                  formControlName="email"
+                  type="email"
+                  autocomplete="email"
+                  placeholder="yourname@gmail.com"
+                  dir="ltr"
+                  data-autofocus
+                  [class]="inputBase + ' text-start'"
+                  [class.border-coral]="hasErr('email')"
+                  [class.border-mint]="isOk('email')"
+                  (focus)="markControlFocused('email')"
+                  (blur)="markControlBlurred('email')"
+                  (input)="clearServer('email')"
+                />
+                <span
+                  class="text-muted pointer-events-none absolute inset-e-3.5 top-1/2 -translate-y-1/2"
+                >
+                  <ng-icon
+                    name="lucideMail"
+                    size="16"
+                  />
+                </span>
+              </div>
+              @if (msg('email'); as m) {
+                <ng-container
+                  [ngTemplateOutlet]="errorLine"
+                  [ngTemplateOutletContext]="{ $implicit: m }"
+                />
+              }
+
+              <label [class]="labelCls + ' mt-5'">{{ 'AUTH.PASSWORD' | translate }}</label>
+              <div
+                class="relative"
+                dir="ltr"
+                tabindex="-1"
+                ngmMotion
+                [animate]="fieldShake('password')"
+                [transition]="invalidFieldTransition"
+              >
+                <input
+                  formControlName="password"
+                  [type]="showPassword() ? 'text' : 'password'"
+                  autocomplete="new-password"
+                  placeholder="********"
+                  dir="ltr"
+                  [class]="inputBase"
+                  [class.border-coral]="hasErr('password')"
+                  [class.border-mint]="isOk('password')"
+                  (focus)="markControlFocused('password')"
+                  (blur)="markControlBlurred('password')"
+                />
+                <button
+                  type="button"
+                  (click)="showPassword.update((v) => !v)"
+                  [attr.aria-label]="'AUTH.PASSWORD' | translate"
+                  class="text-muted hover:text-ink absolute inset-e-3.5 top-1/2 -translate-y-1/2 transition-colors"
+                >
+                  <ng-icon
+                    [name]="showPassword() ? 'lucideEyeOff' : 'lucideEye'"
+                    size="18"
+                  />
+                </button>
+              </div>
+
+              <!-- Fuel gauge: the rocket rides the end of the bar as the password gets stronger -->
+              @if (strength(); as s) {
+                <div class="mt-3">
+                  <div class="relative h-1.5 rounded-full bg-[rgba(255,255,255,0.07)]">
+                    <div
+                      class="h-full rounded-full transition-all duration-500 ease-out"
+                      [style.width.%]="strengthPct()"
+                      [class.bg-coral]="s === 'weak'"
+                      [class.bg-star]="s === 'medium'"
+                      [class.bg-mint]="s === 'strong'"
+                    ></div>
+                    <ng-icon
+                      name="lucideRocket"
+                      size="16"
+                      class="absolute -top-[7px] inline-flex -translate-x-1/2 transition-all duration-500 ease-out rtl:translate-x-1/2 rtl:-scale-x-100"
+                      [class.rocket-fly]="s === 'strong'"
+                      [class.text-coral]="s === 'weak'"
+                      [class.text-star]="s === 'medium'"
+                      [class.text-mint]="s === 'strong'"
+                      [style.inset-inline-start.%]="strengthPct()"
+                    />
+                  </div>
+                  <span
+                    class="mt-2 block text-xs"
+                    [class.text-coral]="s === 'weak'"
+                    [class.text-star]="s === 'medium'"
+                    [class.text-mint]="s === 'strong'"
+                  >
+                    {{
+                      (s === 'weak'
+                        ? 'VALIDATION.PASSWORD_STRENGTH.WEAK'
+                        : s === 'medium'
+                          ? 'VALIDATION.PASSWORD_STRENGTH.MEDIUM'
+                          : 'VALIDATION.PASSWORD_STRENGTH.STRONG'
+                      ) | translate
+                    }}
+                  </span>
+                </div>
+              }
+              @if (msg('password'); as m) {
+                <ng-container
+                  [ngTemplateOutlet]="errorLine"
+                  [ngTemplateOutletContext]="{ $implicit: m }"
+                />
+              }
+
+              <label [class]="labelCls + ' mt-5'">{{ 'AUTH.CONFIRM_PASSWORD' | translate }}</label>
+              <div
+                class="relative"
+                dir="ltr"
+                tabindex="-1"
+                ngmMotion
+                [animate]="fieldShake('confirmPassword')"
+                [transition]="invalidFieldTransition"
+              >
+                <input
+                  formControlName="confirmPassword"
+                  [type]="showConfirmPassword() ? 'text' : 'password'"
+                  autocomplete="new-password"
+                  placeholder="********"
+                  dir="ltr"
+                  [class]="inputBase"
+                  [class.border-coral]="hasErr('confirmPassword')"
+                  [class.border-mint]="isOk('confirmPassword')"
+                  (focus)="markControlFocused('confirmPassword')"
+                  (blur)="markControlBlurred('confirmPassword')"
+                />
+                <button
+                  type="button"
+                  (click)="showConfirmPassword.update((v) => !v)"
+                  [attr.aria-label]="'AUTH.CONFIRM_PASSWORD' | translate"
+                  class="text-muted hover:text-ink absolute inset-e-3.5 top-1/2 -translate-y-1/2 transition-colors"
+                >
+                  <ng-icon
+                    [name]="showConfirmPassword() ? 'lucideEyeOff' : 'lucideEye'"
+                    size="18"
+                  />
+                </button>
+              </div>
+              @if (msg('confirmPassword'); as m) {
+                <ng-container
+                  [ngTemplateOutlet]="errorLine"
+                  [ngTemplateOutletContext]="{ $implicit: m }"
+                />
+              }
+            </section>
+          }
+
+          <!-- 5 · Verify email -->
+          @case (4) {
+            <section class="step-pane text-center">
+              <div
+                class="pop border-border-focus bg-surface-subtle text-primary-light mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full border"
+              >
+                <ng-icon
+                  name="lucideMail"
+                  size="28"
+                />
+              </div>
+              <h1 class="mb-1 text-2xl font-extrabold tracking-tight">
+                {{ 'AUTH.WIZARD.VERIFY_TITLE' | translate }}
+              </h1>
+              <p class="text-muted text-sm">{{ 'AUTH.WIZARD.VERIFY_SUB' | translate }}</p>
+              <p
+                class="text-ink-subtle mb-6 text-sm font-bold"
+                dir="ltr"
+              >
+                {{ lastEmail() }}
+              </p>
+
+              <div
+                class="flex justify-center gap-2"
+                dir="ltr"
+                [class.shake-x]="codeStatus() === 'error'"
+              >
+                @for (d of digits(); track $index; let i = $index) {
+                  <input
+                    #codeBox
+                    type="text"
+                    inputmode="numeric"
+                    autocomplete="one-time-code"
+                    [value]="d"
+                    [attr.aria-label]="('AUTH.WIZARD.VERIFY' | translate) + ' ' + (i + 1)"
+                    class="bg-surface-subtle border-border text-ink focus:border-border-focus h-14 w-11 rounded-xl border-2 text-center text-xl font-extrabold transition-colors focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)] focus:outline-none sm:w-12"
+                    [class.border-coral]="codeStatus() === 'error'"
+                    [class.border-mint]="codeStatus() === 'ok'"
+                    [class.box-ok]="codeStatus() === 'ok'"
+                    [style.animation-delay.ms]="i * 70"
+                    (input)="onDigitInput(i, $event)"
+                    (keydown)="onDigitKeydown(i, $event)"
+                    (paste)="onDigitPaste($event)"
+                    (focus)="$any($event.target).select()"
+                  />
+                }
+              </div>
+              @if (codeError()) {
+                <ng-container
+                  [ngTemplateOutlet]="errorLine"
+                  [ngTemplateOutletContext]="{ $implicit: { key: codeError() } }"
+                />
+              }
+
+              <div class="mt-6 flex flex-col items-center gap-3 text-xs">
+                @if (resendIn() > 0) {
+                  <span class="text-muted">
+                    {{ 'AUTH.WIZARD.RESEND_IN' | translate: { s: resendIn() } }}
+                  </span>
+                } @else {
+                  <button
+                    type="button"
+                    (click)="resend()"
+                    [disabled]="resending()"
+                    class="text-primary-light font-bold transition-opacity hover:opacity-80 disabled:opacity-50"
+                  >
+                    {{ 'AUTH.WIZARD.RESEND' | translate }}
+                  </button>
+                }
+                <button
+                  type="button"
+                  (click)="goTo(3)"
+                  class="text-muted hover:text-ink underline underline-offset-4 transition-colors"
+                >
+                  {{ 'AUTH.WIZARD.WRONG_EMAIL' | translate }}
+                </button>
+              </div>
+            </section>
+          }
+
+          <!-- 6 · Done: the rocket leaves, the check stays -->
+          @case (5) {
+            <section class="step-pane flex flex-col items-center py-6 text-center">
+              <div
+                class="border-border-focus bg-surface-subtle relative mb-6 flex h-24 w-24 items-center justify-center rounded-full border"
+              >
+                <ng-icon
+                  name="lucideRocket"
+                  size="40"
+                  class="launch text-primary-light absolute inline-flex"
+                />
+                <ng-icon
+                  name="lucideCheck"
+                  size="40"
+                  class="check-late text-mint absolute inline-flex"
+                />
+              </div>
+              <h1 class="fade-late mb-1 text-2xl font-extrabold tracking-tight">
+                {{ 'AUTH.WIZARD.SUCCESS_TITLE' | translate }}
+              </h1>
+              <p class="fade-late text-muted text-sm">{{ 'AUTH.WIZARD.SUCCESS_SUB' | translate }}</p>
+            </section>
+          }
         }
-      </button>
+      </div>
     </form>
 
-    <!-- Login Link -->
-    <p class="text-muted mt-6 text-center text-xs">
-      {{ 'AUTH.HAVE_ACCOUNT' | translate }}
-      <a
-        routerLink="/login"
-        class="text-primary-light hover:text-muted font-bold no-underline transition-colors"
-        >{{ 'AUTH.SIGN_IN' | translate }}</a
+    @if (generalError()) {
+      <p
+        class="err-in border-coral text-coral mt-4 rounded-xl border px-4 py-3 text-xs"
+        role="alert"
       >
-    </p>
+        {{ generalError() }}
+      </p>
+    }
+
+    <!-- One button for the whole flow; only its label changes -->
+    <button
+      type="button"
+      (click)="cta()"
+      [disabled]="busy()"
+      [attr.aria-busy]="busy()"
+      class="bg-primary relative mt-8 w-full overflow-hidden rounded-full px-8 py-4 text-base font-bold text-white shadow-[0_6px_28px_var(--color-primary-glow)] transition-all hover:scale-[1.02] active:scale-[0.97] disabled:cursor-not-allowed disabled:hover:scale-100 disabled:active:scale-100"
+      [class.opacity-60]="busy() || !ctaReady()"
+    >
+      @for (key of [ctaKey()]; track key) {
+        <!-- invisible keeps the button's size, so it doesn't jump when the spinner appears -->
+        <span
+          class="label-in block"
+          [class.invisible]="busy()"
+        >
+          {{ key | translate }}
+        </span>
+      }
+      @if (busy()) {
+        <span
+          class="absolute inset-0 flex items-center justify-center"
+          aria-hidden="true"
+        >
+          <svg
+            class="h-5 w-5 animate-spin text-white"
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+          >
+            <circle
+              class="opacity-25"
+              cx="12"
+              cy="12"
+              r="10"
+              stroke="currentColor"
+              stroke-width="4"
+            ></circle>
+            <path
+              class="opacity-75"
+              fill="currentColor"
+              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+            ></path>
+          </svg>
+        </span>
+      }
+    </button>
+
+    @if (step() < 4) {
+      <p class="text-muted mt-6 text-center text-xs">
+        {{ 'AUTH.HAVE_ACCOUNT' | translate }}
+        <a
+          routerLink="/login"
+          class="text-primary-light font-bold no-underline transition-opacity hover:opacity-80"
+          >{{ 'AUTH.SIGN_IN' | translate }}</a
+        >
+      </p>
+    }
   </div>
 </div>
