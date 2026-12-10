@@ -18,8 +18,8 @@ import {
 
 @Service()
 export class TeacherStudentsService {
-  private http = inject(HttpClient);
-  private readonly apiUrl = `${environment.apiUrl}/teacherstudents`;
+  private readonly http = inject(HttpClient);
+  private readonly apiUrl = `${environment.apiUrl}/StudentsManagement`;
 
   // ═══════════════════════════════════════════════════
   // Students List
