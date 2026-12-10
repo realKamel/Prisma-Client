@@ -3,7 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { toast } from 'ngx-sonner';
 import { firstValueFrom } from 'rxjs';
 import { AuthStoreService } from '../../../core/services/auth/auth-store.service';
-import { NotificationDto } from '../models/notifications.models';
+import { NotificationDto, NotificationsQueryCursor } from '../models/notifications.models';
 import { NotificationsApiService } from '../services/notifications-api/notifications-api.service';
 import { NotificationsHubService } from '../services/notifications-hub/notifications-hub.service';
 
@@ -31,7 +31,7 @@ export class NotificationStore {
   private readonly loadingMoreState = signal(false);
   private readonly hasMoreState = signal(false);
 
-  private nextCursor: string | null = null;
+  private nextCursor: NotificationsQueryCursor | null = null;
   /** Bumped on logout; responses that land for a previous session are dropped. */
   private sessionGeneration = 0;
   private started = false;

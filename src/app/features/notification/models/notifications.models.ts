@@ -43,4 +43,10 @@ export interface NotificationDto {
 }
 
 /** One cursor page of the notification history. */
-export type NotificationPage = CursorPage<NotificationDto>;
+export interface NotificationsQueryCursor {
+  createdAt: string;
+  notificationId: string;
+}
+
+/** One cursor page of the notification history. */
+export type NotificationPage = CursorPage<NotificationDto, NotificationsQueryCursor>;

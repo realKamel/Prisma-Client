@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../../environments/environment';
-import { NotificationPage } from '../../models/notifications.models';
+import { NotificationPage, NotificationsQueryCursor } from '../../models/notifications.models';
 
 /**
  * REST half of the notification feature. The realtime half lives in
@@ -16,12 +16,15 @@ export class NotificationsApiService {
 
   /** `GET /notifications` — newest-first cursor page. */
   public getNotifications(
-    before: string | null = null,
+    before: NotificationsQueryCursor | null = null,
     pageSize = 30,
   ): Observable<NotificationPage> {
     let params = new HttpParams().set('pageSize', String(pageSize));
+
     if (before) {
-      params = params.set('before', before);
+      params = params
+        .set('beforeCreatedAt', before.createdAt)
+        .set('beforeNotificationId', before.notificationId);
     }
 
     return this.http.get<NotificationPage>(this.baseUrl, { params });
