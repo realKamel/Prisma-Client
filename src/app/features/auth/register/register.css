@@ -175,3 +175,15 @@
     opacity: 1;
   }
 }
+
+/* Desktop side panel: faint star dots and two soft glows, so it reads as part of the space theme */
+.side-panel {
+  background-image:
+    radial-gradient(rgba(var(--color-primary-rgb), 0.28) 1px, transparent 1px),
+    radial-gradient(circle at 85% 6%, rgba(var(--color-primary-rgb), 0.2), transparent 55%),
+    radial-gradient(circle at 10% 95%, rgba(78, 203, 141, 0.1), transparent 50%);
+  background-size:
+    26px 26px,
+    auto,
+    auto;
+}

@@ -9,19 +9,84 @@
 </ng-template>
 
 <div
-  class="text-ink relative flex min-h-dvh items-center justify-center overflow-hidden p-4 font-['Cairo']"
+  class="text-ink relative flex min-h-dvh items-center justify-center overflow-hidden p-4 font-['Cairo'] lg:p-10"
 >
   <div
-    class="bg-surface border-border relative z-10 flex w-full max-w-md flex-col rounded-3xl border p-6 md:p-8"
+    class="bg-surface border-border relative z-10 w-full max-w-md rounded-3xl border lg:grid lg:max-w-5xl lg:grid-cols-[22rem_1fr] lg:overflow-hidden"
     tabindex="-1"
     ngmMotion
     [initial]="cardInitial"
     [animate]="cardEntrance"
     [transition]="cardEntranceOptions"
   >
+    <!-- Desktop side panel: welcome text and the steps, so a wide screen isn't just a stretched phone -->
+    <aside
+      class="side-panel border-border hidden flex-col justify-between gap-10 border-e p-10 lg:flex"
+    >
+      <div>
+        <span
+          class="border-border-focus bg-surface-subtle text-primary-light mb-6 flex h-12 w-12 items-center justify-center rounded-2xl border"
+        >
+          <ng-icon
+            name="lucideRocket"
+            size="24"
+          />
+        </span>
+        <h2 class="mb-2 text-3xl font-extrabold tracking-tight">
+          {{ 'AUTH.REGISTER_TITLE' | translate }}
+        </h2>
+        <p class="text-muted text-sm leading-relaxed">{{ 'AUTH.REGISTER_SUBTITLE' | translate }}</p>
+      </div>
+
+      <ol class="flex flex-col gap-1">
+        @for (label of stepLabels; track label; let i = $index) {
+          <li
+            class="flex items-center gap-3 rounded-xl px-3 py-2.5 transition-colors duration-300"
+            [class.bg-surface-subtle]="step() === i"
+            [attr.aria-current]="step() === i ? 'step' : null"
+          >
+            <span
+              class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 transition-all duration-300"
+              [class]="stepDotClass(i)"
+            >
+              @if (step() > i) {
+                <ng-icon
+                  name="lucideCheck"
+                  size="16"
+                  class="pop inline-flex"
+                />
+              } @else {
+                <ng-icon
+                  [name]="stepIcons[i]"
+                  size="16"
+                  class="inline-flex"
+                />
+              }
+            </span>
+            <span
+              class="text-sm font-bold transition-colors duration-300"
+              [class.text-muted]="step() !== i"
+              >{{ label | translate }}</span
+            >
+          </li>
+        }
+      </ol>
+
+      <p class="text-muted text-xs">
+        {{ 'AUTH.HAVE_ACCOUNT' | translate }}
+        <a
+          routerLink="/login"
+          class="text-primary-light font-bold no-underline transition-opacity hover:opacity-80"
+          >{{ 'AUTH.SIGN_IN' | translate }}</a
+        >
+      </p>
+    </aside>
+
+    <!-- Main column: the form (the whole card on a phone) -->
+    <div class="flex flex-col p-6 md:p-8 lg:min-h-[42rem] lg:p-12">
     <!-- Back + progress -->
     @if (step() < 5) {
-      <header class="mb-6 flex items-center gap-3">
+      <header class="mb-6 flex items-center gap-3 lg:mb-4">
         <button
           type="button"
           (click)="back()"
@@ -36,7 +101,7 @@
           />
         </button>
         <div
-          class="flex flex-1 gap-1.5"
+          class="flex flex-1 gap-1.5 lg:hidden"
           role="progressbar"
           aria-valuemin="1"
           aria-valuemax="5"
@@ -84,7 +149,7 @@
       (keydown.enter)="onEnter($event)"
       (submit)="$event.preventDefault()"
       novalidate
-      class="flex flex-col"
+      class="flex flex-col lg:mb-8"
     >
       <div
         class="min-h-72"
@@ -94,21 +159,21 @@
           <!-- 1 · Grade -->
           @case (0) {
             <section class="step-pane">
-              <h1 class="mb-1 text-2xl font-extrabold tracking-tight">
+              <h1 class="mb-1 text-2xl font-extrabold tracking-tight lg:text-3xl">
                 {{ 'AUTH.WIZARD.GRADE_TITLE' | translate }}
               </h1>
               <p class="text-muted mb-2 text-sm">{{ 'AUTH.WIZARD.GRADE_SUB' | translate }}</p>
 
               @for (stage of stages; track stage.labelKey) {
                 <p class="text-muted mt-5 mb-2 text-xs font-bold">{{ stage.labelKey | translate }}</p>
-                <div class="grid grid-cols-2 gap-3">
+                <div class="grid grid-cols-2 gap-3 lg:grid-cols-3">
                   @for (g of stage.items; track g.value) {
                     @let selected = selectedGrade()?.value === g.value;
                     <button
                       type="button"
                       (click)="selectGrade(g.value)"
                       [attr.aria-pressed]="selected"
-                      class="bg-surface-subtle relative flex flex-col items-start gap-4 rounded-2xl border-2 p-4 text-start transition-all duration-300 active:scale-[0.96]"
+                      class="bg-surface-subtle relative flex flex-col items-start gap-4 rounded-2xl border-2 p-4 text-start lg:p-5 transition-all duration-300 active:scale-[0.96]"
                       [class.border-border-focus]="selected"
                       [class.border-border]="!selected"
                       [class.-translate-y-0.5]="selected"
@@ -148,11 +213,11 @@
           @case (1) {
             <section class="step-pane">
               @if (greetingName(); as name) {
-                <h1 class="pop mb-1 text-2xl font-extrabold tracking-tight">
+                <h1 class="pop mb-1 text-2xl font-extrabold tracking-tight lg:text-3xl">
                   {{ 'AUTH.WIZARD.NAME_GREETING' | translate: { name } }}
                 </h1>
               } @else {
-                <h1 class="mb-1 text-2xl font-extrabold tracking-tight">
+                <h1 class="mb-1 text-2xl font-extrabold tracking-tight lg:text-3xl">
                   {{ 'AUTH.WIZARD.NAME_TITLE' | translate }}
                 </h1>
               }
@@ -217,11 +282,13 @@
           <!-- 3 · Phones -->
           @case (2) {
             <section class="step-pane">
-              <h1 class="mb-1 text-2xl font-extrabold tracking-tight">
+              <h1 class="mb-1 text-2xl font-extrabold tracking-tight lg:text-3xl">
                 {{ 'AUTH.WIZARD.PHONES_TITLE' | translate }}
               </h1>
               <p class="text-muted mb-6 text-sm">{{ 'AUTH.WIZARD.PHONES_SUB' | translate }}</p>
 
+              <div class="lg:grid lg:grid-cols-2 lg:items-start lg:gap-5">
+              <div>
               <label [class]="labelCls">{{ 'AUTH.MOBILE_NUMBER' | translate }}</label>
               <div
                 class="relative"
@@ -262,7 +329,9 @@
                 />
               }
 
-              <label [class]="labelCls + ' mt-5'">{{ 'AUTH.PARENT_WHATSAPP' | translate }}</label>
+              </div>
+              <div>
+              <label [class]="labelCls + ' mt-5 lg:mt-0'">{{ 'AUTH.PARENT_WHATSAPP' | translate }}</label>
               <div
                 class="relative"
                 dir="ltr"
@@ -299,13 +368,15 @@
                   [ngTemplateOutletContext]="{ $implicit: m }"
                 />
               }
+              </div>
+              </div>
             </section>
           }
 
           <!-- 4 · Account -->
           @case (3) {
             <section class="step-pane">
-              <h1 class="mb-1 text-2xl font-extrabold tracking-tight">
+              <h1 class="mb-1 text-2xl font-extrabold tracking-tight lg:text-3xl">
                 {{ 'AUTH.WIZARD.ACCOUNT_TITLE' | translate }}
               </h1>
               <p class="text-muted mb-6 text-sm">{{ 'AUTH.WIZARD.ACCOUNT_SUB' | translate }}</p>
@@ -350,6 +421,8 @@
                 />
               }
 
+              <div class="lg:grid lg:grid-cols-2 lg:items-start lg:gap-5">
+              <div>
               <label [class]="labelCls + ' mt-5'">{{ 'AUTH.PASSWORD' | translate }}</label>
               <div
                 class="relative"
@@ -430,6 +503,8 @@
                 />
               }
 
+              </div>
+              <div>
               <label [class]="labelCls + ' mt-5'">{{ 'AUTH.CONFIRM_PASSWORD' | translate }}</label>
               <div
                 class="relative"
@@ -469,6 +544,8 @@
                   [ngTemplateOutletContext]="{ $implicit: m }"
                 />
               }
+              </div>
+              </div>
             </section>
           }
 
@@ -483,7 +560,7 @@
                   size="28"
                 />
               </div>
-              <h1 class="mb-1 text-2xl font-extrabold tracking-tight">
+              <h1 class="mb-1 text-2xl font-extrabold tracking-tight lg:text-3xl">
                 {{ 'AUTH.WIZARD.VERIFY_TITLE' | translate }}
               </h1>
               <p class="text-muted text-sm">{{ 'AUTH.WIZARD.VERIFY_SUB' | translate }}</p>
@@ -507,7 +584,7 @@
                     autocomplete="one-time-code"
                     [value]="d"
                     [attr.aria-label]="('AUTH.WIZARD.VERIFY' | translate) + ' ' + (i + 1)"
-                    class="bg-surface-subtle border-border text-ink focus:border-border-focus h-14 w-11 rounded-xl border-2 text-center text-xl font-extrabold transition-colors focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)] focus:outline-none sm:w-12"
+                    class="bg-surface-subtle border-border text-ink focus:border-border-focus h-14 w-11 rounded-xl lg:h-16 lg:w-14 border-2 text-center text-xl font-extrabold transition-colors focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)] focus:outline-none sm:w-12"
                     [class.border-coral]="codeStatus() === 'error'"
                     [class.border-mint]="codeStatus() === 'ok'"
                     [class.box-ok]="codeStatus() === 'ok'"
@@ -569,7 +646,7 @@
                   class="check-late text-mint absolute inline-flex"
                 />
               </div>
-              <h1 class="fade-late mb-1 text-2xl font-extrabold tracking-tight">
+              <h1 class="fade-late mb-1 text-2xl font-extrabold tracking-tight lg:text-3xl">
                 {{ 'AUTH.WIZARD.SUCCESS_TITLE' | translate }}
               </h1>
               <p class="fade-late text-muted text-sm">{{ 'AUTH.WIZARD.SUCCESS_SUB' | translate }}</p>
@@ -594,7 +671,7 @@
       (click)="cta()"
       [disabled]="busy()"
       [attr.aria-busy]="busy()"
-      class="bg-primary relative mt-8 w-full overflow-hidden rounded-full px-8 py-4 text-base font-bold text-white shadow-[0_6px_28px_var(--color-primary-glow)] transition-all hover:scale-[1.02] active:scale-[0.97] disabled:cursor-not-allowed disabled:hover:scale-100 disabled:active:scale-100"
+      class="bg-primary relative mt-8 w-full overflow-hidden rounded-full lg:mt-auto px-8 py-4 text-base font-bold text-white shadow-[0_6px_28px_var(--color-primary-glow)] transition-all hover:scale-[1.02] active:scale-[0.97] disabled:cursor-not-allowed disabled:hover:scale-100 disabled:active:scale-100"
       [class.opacity-60]="busy() || !ctaReady()"
     >
       @for (key of [ctaKey()]; track key) {
@@ -636,7 +713,7 @@
     </button>
 
     @if (step() < 4) {
-      <p class="text-muted mt-6 text-center text-xs">
+      <p class="text-muted mt-6 text-center text-xs lg:hidden">
         {{ 'AUTH.HAVE_ACCOUNT' | translate }}
         <a
           routerLink="/login"
@@ -645,5 +722,6 @@
         >
       </p>
     }
+    </div>
   </div>
 </div>

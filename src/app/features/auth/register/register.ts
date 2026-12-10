@@ -21,6 +21,7 @@ import {
   lucideEye,
   lucideEyeOff,
   lucideGraduationCap,
+  lucideLock,
   lucideMail,
   lucideRocket,
   lucideSmartphone,
@@ -140,6 +141,7 @@ interface FieldMessage {
       lucideEye,
       lucideEyeOff,
       lucideGraduationCap,
+      lucideLock,
       lucideMail,
       lucideRocket,
       lucideSmartphone,
@@ -244,8 +246,30 @@ export class RegisterComponent implements OnDestroy {
   protected readonly invalidFieldTransition = invalidFieldTransition;
 
   protected readonly inputBase =
-    'bg-surface-subtle border-border text-ink placeholder-muted focus:border-border-focus h-12 w-full rounded-xl border-2 px-4 pe-11 text-base font-semibold transition-all focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)] focus:outline-none';
+    'bg-surface-subtle border-border text-ink placeholder-muted focus:border-border-focus h-12 w-full rounded-xl lg:h-14 border-2 px-4 pe-11 text-base font-semibold transition-all focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)] focus:outline-none';
   protected readonly labelCls = 'text-ink-subtle mb-2 block text-xs font-bold';
+
+  /** The steps listed in the desktop side panel, in order. */
+  protected readonly stepLabels = [
+    'AUTH.GRADE',
+    'AUTH.FULL_NAME',
+    'AUTH.WIZARD.PHONES_TITLE',
+    'AUTH.WIZARD.ACCOUNT_TITLE',
+    'AUTH.WIZARD.VERIFY_TITLE',
+  ] as const;
+  protected readonly stepIcons = [
+    'lucideGraduationCap',
+    'lucideUser',
+    'lucideSmartphone',
+    'lucideLock',
+    'lucideMail',
+  ] as const;
+
+  protected stepDotClass(i: number): string {
+    if (this.step() > i) return 'bg-primary border-primary text-white';
+    if (this.step() === i) return 'border-border-focus text-primary-light';
+    return 'border-border text-muted';
+  }
 
   private readonly nameSlotLabels = [
     'AUTH.FIRST_NAME',
