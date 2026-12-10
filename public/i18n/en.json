@@ -1472,6 +1472,128 @@
         "EMPTY_TITLE": "You're all caught up",
         "EMPTY_DESCRIPTION": "Nothing is waiting for you right now"
       }
+    },
+    "LESSONS": {
+      "HEADER": {
+        "TITLE": "Content management",
+        "SUBTITLE": "Track and edit the teacher's lessons"
+      },
+      "STATS": {
+        "TOTAL": "All lessons",
+        "ACTIVE": "Published",
+        "DRAFTED": "Drafts",
+        "HIDDEN": "Hidden"
+      },
+      "ACTIONS": {
+        "UPLOAD": "Upload materials",
+        "ADD": "Add new lesson"
+      },
+      "SEARCH": {
+        "PLACEHOLDER": "Search for a lesson...",
+        "LABEL": "Search lessons"
+      },
+      "TABLE": {
+        "LESSON": "Lesson",
+        "CHAPTERS": "Chapters",
+        "STUDENTS": "Students",
+        "UPDATED": "Last updated",
+        "STATUS": "Status",
+        "ACTIONS": "Actions",
+        "EDIT": "Edit",
+        "DELETE": "Delete",
+        "CHAPTERS_COUNT_ONE": "1 chapter",
+        "CHAPTERS_COUNT_MANY": "{{count}} chapters",
+        "STUDENTS_COUNT_ONE": "1 student",
+        "STUDENTS_COUNT_MANY": "{{count}} students"
+      },
+      "STATUS": {
+        "ACTIVE": "Published",
+        "DRAFTED": "Draft",
+        "HIDDEN": "Hidden"
+      },
+      "LOADING": "Loading lessons",
+      "ERROR": {
+        "TITLE": "Couldn't load the lessons",
+        "MESSAGE": "Something went wrong. Please try again in a moment.",
+        "RETRY": "Try again"
+      },
+      "EMPTY": {
+        "TITLE": "No lessons yet",
+        "MESSAGE": "Start by adding the first lesson."
+      },
+      "NO_RESULTS": {
+        "TITLE": "No matching lessons",
+        "MESSAGE": "Try a different search term."
+      },
+      "SHOWING_ONE": "Showing 1 lesson",
+      "SHOWING_MANY": "Showing {{count}} lessons",
+      "DELETE_MODAL": {
+        "TITLE": "Delete lesson",
+        "MESSAGE": "Are you sure you want to delete this lesson?",
+        "WARNING": "This action can't be undone.",
+        "CANCEL": "Cancel",
+        "CONFIRM": "Delete lesson",
+        "DELETING": "Deleting..."
+      },
+      "TOAST": {
+        "DELETED": "\"{{title}}\" was deleted",
+        "DELETE_FAILED": "Something went wrong while deleting, please try again"
+      }
+    },
+    "LOGS": {
+      "HEADER": {
+        "TITLE": "Activity log",
+        "SUBTITLE": "Every change you've made on the platform"
+      },
+      "LOADING": "Loading the log",
+      "ERROR": {
+        "TITLE": "Couldn't load the log",
+        "MESSAGE": "Something went wrong. Check your connection and try again.",
+        "RETRY": "Try again"
+      },
+      "CARD": {
+        "TITLE": "Action log",
+        "COUNT_ONE": "1 action",
+        "COUNT_MANY": "{{count}} actions"
+      },
+      "FILTERS": {
+        "LABEL": "Filter actions",
+        "ALL": "All",
+        "ENROLLMENTS": "Students & codes",
+        "CONTENT": "Content",
+        "EVALUATION": "Evaluation",
+        "REPORTS": "Reports"
+      },
+      "TABLE": {
+        "ARIA_LABEL": "Activity log",
+        "ACTION": "Action",
+        "AREA": "Area",
+        "DETAILS": "Details",
+        "TIME": "Time"
+      },
+      "ACTION": {
+        "CREATE": "Added",
+        "UPDATE": "Edited",
+        "DELETE": "Deleted"
+      },
+      "ENTITY": {
+        "STUDENT": "Student",
+        "REDEEM_CODE": "Redeem code",
+        "LESSON": "Lesson",
+        "ASSIGNMENT": "Assignment",
+        "QUIZ": "Quiz",
+        "QUIZ_ATTEMPT": "Quiz attempt",
+        "ASSIGNMENT_SUBMISSION": "Assignment submission",
+        "REPORT": "Report"
+      },
+      "EMPTY": {
+        "TITLE": "No activity yet",
+        "MESSAGE": "Any change you make on the platform will show up here."
+      },
+      "NO_RESULTS": {
+        "TITLE": "No actions in this area",
+        "MESSAGE": "Try a different area."
+      }
     }
   },
   "NOTIFICATIONS": {

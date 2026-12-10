@@ -1,43 +1,152 @@
-<div class="mx-auto max-w-7xl p-4 pt-20 md:p-6 lg:p-8">
+<div class="mx-auto flex max-w-7xl flex-col gap-4 p-4 pt-20 md:gap-6 md:p-6 md:pt-20 lg:p-8 lg:pt-20">
   <app-lessons-header
     [total]="totalCount()"
     [activeCount]="activeCount()"
     [draftedCount]="draftedCount()"
     [hiddenCount]="hiddenCount()"
+    [showStats]="!loading() && !loadError()"
   />
 
-  <div class="mt-8 mb-4">
-    <app-lessons-toolbar
-      (searchQuery)="onSearch($event)"
-      (addLesson)="onAddLesson()"
-      (uploadMaterials)="onUploadMaterials()"
-    />
-  </div>
+  @if (loading()) {
+    <div
+      role="status"
+      aria-busy="true"
+      class="flex animate-pulse flex-col gap-3"
+    >
+      <span class="sr-only">{{ 'ASSISTANT.LESSONS.LOADING' | translate }}</span>
+      <div class="bg-surface-subtle rounded-card h-12 w-full md:max-w-md"></div>
+      @for (row of skeletonRows; track row) {
+        <div class="bg-surface-subtle rounded-card h-28 xl:h-16"></div>
+      }
+    </div>
+  } @else if (loadError()) {
+    <section
+      ngmMotion
+      [initial]="{ opacity: 0, y: 16 }"
+      [animate]="{ opacity: 1, y: 0 }"
+      [transition]="spring"
+      class="bg-surface border-coral rounded-card flex flex-col items-center gap-4 border p-6 text-center shadow-sm md:p-8"
+    >
+      <div
+        ngmMotion
+        [initial]="{ scale: 0.6, opacity: 0 }"
+        [animate]="{ scale: 1, opacity: 1 }"
+        [transition]="spring"
+        class="bg-coral/10 text-coral flex size-16 items-center justify-center rounded-20 text-3xl"
+      >
+        <ng-icon
+          name="bootstrapExclamationTriangle"
+          aria-hidden="true"
+        />
+      </div>
+      <div class="flex flex-col gap-1">
+        <h2 class="text-ink text-lg font-black">{{ 'ASSISTANT.LESSONS.ERROR.TITLE' | translate }}</h2>
+        <p class="text-muted text-sm">{{ 'ASSISTANT.LESSONS.ERROR.MESSAGE' | translate }}</p>
+      </div>
+      <button
+        type="button"
+        class="fp-btn w-auto! px-6 py-2"
+        (click)="loadLessons()"
+      >
+        {{ 'ASSISTANT.LESSONS.ERROR.RETRY' | translate }}
+      </button>
+    </section>
+  } @else if (!totalCount()) {
+    <section
+      ngmMotion
+      [initial]="{ opacity: 0, y: 16 }"
+      [animate]="{ opacity: 1, y: 0 }"
+      [transition]="spring"
+      class="bg-surface border-border rounded-card flex flex-col items-center gap-4 border p-6 text-center shadow-sm md:p-8"
+    >
+      <div
+        ngmMotion
+        [initial]="{ scale: 0.6, opacity: 0 }"
+        [animate]="{ scale: 1, opacity: 1 }"
+        [transition]="spring"
+        class="bg-primary/10 text-primary flex size-16 items-center justify-center rounded-20 text-3xl"
+      >
+        <ng-icon
+          name="bootstrapInbox"
+          aria-hidden="true"
+        />
+      </div>
+      <div class="flex flex-col gap-1">
+        <h2 class="text-ink text-lg font-black">{{ 'ASSISTANT.LESSONS.EMPTY.TITLE' | translate }}</h2>
+        <p class="text-muted text-sm">{{ 'ASSISTANT.LESSONS.EMPTY.MESSAGE' | translate }}</p>
+      </div>
+      <a
+        routerLink="/dashboard/lessons/add"
+        class="bg-primary shadow-primary-glow flex h-12 items-center gap-2 rounded-full px-6 text-sm font-bold text-white no-underline"
+      >
+        <ng-icon
+          name="bootstrapPlusLg"
+          aria-hidden="true"
+        />
+        {{ 'ASSISTANT.LESSONS.ACTIONS.ADD' | translate }}
+      </a>
+    </section>
+  } @else {
+    <div class="w-full md:max-w-md">
+      <app-search-input
+        [(content)]="searchQuery"
+        [placeholder]="'ASSISTANT.LESSONS.SEARCH.PLACEHOLDER' | translate"
+        [attr.aria-label]="'ASSISTANT.LESSONS.SEARCH.LABEL' | translate"
+        className="h-12 text-base"
+      />
+    </div>
 
-  <app-lessons-table
-    [lessons]="filteredLessons()"
-    [hasQuery]="searchQuery().length > 0"
-    (edit)="onEdit($event)"
-    (toggleStatus)="onToggleStatus($event)"
-    (requestDelete)="onRequestDelete($event)"
-    (addLesson)="onAddLesson()"
-  />
+    @if (!filteredLessons().length) {
+      <section
+        ngmMotion
+        [initial]="{ opacity: 0, y: 16 }"
+        [animate]="{ opacity: 1, y: 0 }"
+        [transition]="spring"
+        class="bg-surface border-border rounded-card flex flex-col items-center gap-4 border p-6 text-center shadow-sm md:p-8"
+      >
+        <div
+          ngmMotion
+          [initial]="{ scale: 0.6, opacity: 0 }"
+          [animate]="{ scale: 1, opacity: 1 }"
+          [transition]="spring"
+          class="bg-primary/10 text-primary flex size-16 items-center justify-center rounded-20 text-3xl"
+        >
+          <ng-icon
+            name="bootstrapInbox"
+            aria-hidden="true"
+          />
+        </div>
+        <div class="flex flex-col gap-1">
+          <h2 class="text-ink text-lg font-black">
+            {{ 'ASSISTANT.LESSONS.NO_RESULTS.TITLE' | translate }}
+          </h2>
+          <p class="text-muted text-sm">{{ 'ASSISTANT.LESSONS.NO_RESULTS.MESSAGE' | translate }}</p>
+        </div>
+      </section>
+    } @else {
+      <app-lessons-table
+        [lessons]="filteredLessons()"
+        (requestDelete)="onRequestDelete($event)"
+      />
+    }
 
-  <div
-    class="sr-only"
-    aria-live="polite"
-  >
-    يُعرض {{ filteredLessons().length }} درس
-  </div>
+    <div
+      class="sr-only"
+      aria-live="polite"
+    >
+      {{
+        (filteredLessons().length === 1
+          ? 'ASSISTANT.LESSONS.SHOWING_ONE'
+          : 'ASSISTANT.LESSONS.SHOWING_MANY'
+        ) | translate: { count: filteredLessons().length }
+      }}
+    </div>
+  }
 </div>
 
 <app-delete-lesson-modal
   [lesson]="deleteTarget()"
+  [busy]="deleting()"
   (cancel)="onCancelDelete()"
   (confirm)="onConfirmDelete()"
-/>
-
-<app-lesson-toast
-  [message]="toast().message"
-  [visible]="toast().visible"
 />

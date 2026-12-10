@@ -1472,6 +1472,128 @@
         "EMPTY_TITLE": "خلصت كل حاجة",
         "EMPTY_DESCRIPTION": "مفيش حاجة مستنياك دلوقتي"
       }
+    },
+    "LESSONS": {
+      "HEADER": {
+        "TITLE": "إدارة المحتوى",
+        "SUBTITLE": "تابع دروس المدرس وعدّلها"
+      },
+      "STATS": {
+        "TOTAL": "كل الدروس",
+        "ACTIVE": "منشورة",
+        "DRAFTED": "مسودة",
+        "HIDDEN": "مخفية"
+      },
+      "ACTIONS": {
+        "UPLOAD": "رفع مواد",
+        "ADD": "إضافة درس جديد"
+      },
+      "SEARCH": {
+        "PLACEHOLDER": "دوّر على درس...",
+        "LABEL": "بحث في الدروس"
+      },
+      "TABLE": {
+        "LESSON": "اسم الدرس",
+        "CHAPTERS": "الفصول",
+        "STUDENTS": "الطلاب",
+        "UPDATED": "آخر تحديث",
+        "STATUS": "الحالة",
+        "ACTIONS": "الإجراءات",
+        "EDIT": "تعديل",
+        "DELETE": "حذف",
+        "CHAPTERS_COUNT_ONE": "فصل واحد",
+        "CHAPTERS_COUNT_MANY": "{{count}} فصل",
+        "STUDENTS_COUNT_ONE": "طالب واحد",
+        "STUDENTS_COUNT_MANY": "{{count}} طالب"
+      },
+      "STATUS": {
+        "ACTIVE": "منشورة",
+        "DRAFTED": "مسودة",
+        "HIDDEN": "مخفية"
+      },
+      "LOADING": "جاري تحميل الدروس",
+      "ERROR": {
+        "TITLE": "معرفناش نحمّل الدروس",
+        "MESSAGE": "حصلت مشكلة. جرّب تاني كمان شوية.",
+        "RETRY": "حاول تاني"
+      },
+      "EMPTY": {
+        "TITLE": "مفيش دروس لسه",
+        "MESSAGE": "ابدأ بإضافة أول درس."
+      },
+      "NO_RESULTS": {
+        "TITLE": "مفيش دروس مطابقة",
+        "MESSAGE": "جرّب كلمة بحث تانية."
+      },
+      "SHOWING_ONE": "بيتعرض درس واحد",
+      "SHOWING_MANY": "بيتعرض {{count}} درس",
+      "DELETE_MODAL": {
+        "TITLE": "حذف الدرس",
+        "MESSAGE": "متأكد إنك عايز تحذف الدرس ده؟",
+        "WARNING": "الإجراء ده مينفعش يتراجع عنه.",
+        "CANCEL": "إلغاء",
+        "CONFIRM": "حذف الدرس",
+        "DELETING": "جاري الحذف..."
+      },
+      "TOAST": {
+        "DELETED": "تم حذف \"{{title}}\"",
+        "DELETE_FAILED": "حصل خطأ أثناء الحذف، جرّب تاني"
+      }
+    },
+    "LOGS": {
+      "HEADER": {
+        "TITLE": "سجل الأنشطة",
+        "SUBTITLE": "كل التعديلات اللي عملتها على المنصة"
+      },
+      "LOADING": "جاري تحميل السجل",
+      "ERROR": {
+        "TITLE": "معرفناش نحمّل السجل",
+        "MESSAGE": "حصلت مشكلة. اتأكد من الاتصال وجرّب تاني.",
+        "RETRY": "حاول تاني"
+      },
+      "CARD": {
+        "TITLE": "سجل الإجراءات",
+        "COUNT_ONE": "إجراء واحد",
+        "COUNT_MANY": "{{count}} إجراء"
+      },
+      "FILTERS": {
+        "LABEL": "تصفية الإجراءات",
+        "ALL": "الكل",
+        "ENROLLMENTS": "الطلاب والأكواد",
+        "CONTENT": "المحتوى",
+        "EVALUATION": "التقييم",
+        "REPORTS": "التقارير"
+      },
+      "TABLE": {
+        "ARIA_LABEL": "سجل الأنشطة",
+        "ACTION": "الإجراء",
+        "AREA": "القسم",
+        "DETAILS": "التفاصيل",
+        "TIME": "الوقت"
+      },
+      "ACTION": {
+        "CREATE": "إضافة",
+        "UPDATE": "تعديل",
+        "DELETE": "حذف"
+      },
+      "ENTITY": {
+        "STUDENT": "طالب",
+        "REDEEM_CODE": "كود تفعيل",
+        "LESSON": "درس",
+        "ASSIGNMENT": "واجب",
+        "QUIZ": "كويز",
+        "QUIZ_ATTEMPT": "محاولة كويز",
+        "ASSIGNMENT_SUBMISSION": "تسليم واجب",
+        "REPORT": "تقرير"
+      },
+      "EMPTY": {
+        "TITLE": "مفيش أنشطة لسه",
+        "MESSAGE": "أي تعديل تعمله على المنصة هيظهر هنا."
+      },
+      "NO_RESULTS": {
+        "TITLE": "مفيش إجراءات في القسم ده",
+        "MESSAGE": "جرّب قسم تاني."
+      }
     }
   },
   "NOTIFICATIONS": {
