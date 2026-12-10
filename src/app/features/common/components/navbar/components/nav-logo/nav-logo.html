@@ -1,9 +1,19 @@
 @if (navLogo(); as cfg) {
-<a [routerLink]="'/'" class="nav-logo group text-ink flex items-center gap-3 text-xl font-black no-underline">
-  <img class="logo-for-light" src="assets/logo/wasla-logo.svg" alt="وصلة" />
-  <img class="logo-for-dark" src="assets/logo/wasla-logo-on-dark.svg" alt="وصلة" />
+  <a
+    [routerLink]="'/'"
+    class="nav-logo group text-ink flex items-center gap-3 text-xl font-black no-underline"
+  >
+    <img
+      class="logo-for-light"
+      src="logo/wasla-logo.svg"
+      alt="وصلة"
+    />
+    <img
+      class="logo-for-dark"
+      src="logo/wasla-logo-on-dark.svg"
+      alt="وصلة"
+    />
 
-  <!-- <app-wasla-icon></app-wasla-icon> -->
-  {{ 'NAVBAR.BRAND' | translate }}
-</a>
+    {{ 'NAVBAR.BRAND' | translate }}
+  </a>
 }
