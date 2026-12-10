@@ -1,65 +1,44 @@
-import { Component, computed, input, model } from '@angular/core';
+import { Component, model } from '@angular/core';
 import {
-  bootstrapCheck2Circle,
-  bootstrapEye,
+  bootstrapBarChart,
+  bootstrapBook,
+  bootstrapClipboardCheck,
   bootstrapGrid3x3Gap,
-  bootstrapSearch,
-  bootstrapXCircle,
+  bootstrapPeople,
 } from '@ng-icons/bootstrap-icons';
 import { NgIcon, provideIcons } from '@ng-icons/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { NgmMotionDirective } from '@scripttype/ng-motion';
-import { Chip } from '../../../models/activity-ui.model';
-import { ActionType, LogEntry } from '../../../models/log.model';
+import { FilterKey } from '../../../models/log.model';
 
-export type FilterKey = 'all' | ActionType;
+const CHIPS: { key: FilterKey; icon: string }[] = [
+  { key: 'all', icon: 'bootstrapGrid3x3Gap' },
+  { key: 'enrollments', icon: 'bootstrapPeople' },
+  { key: 'content', icon: 'bootstrapBook' },
+  { key: 'evaluation', icon: 'bootstrapClipboardCheck' },
+  { key: 'reports', icon: 'bootstrapBarChart' },
+];
 
 @Component({
   selector: 'app-filter-chips',
-  imports: [NgIcon, NgmMotionDirective],
+  imports: [NgIcon, TranslatePipe, NgmMotionDirective],
   templateUrl: './filter-chips.component.html',
   viewProviders: [
     provideIcons({
       bootstrapGrid3x3Gap,
-      bootstrapCheck2Circle,
-      bootstrapXCircle,
-      bootstrapEye,
-      bootstrapSearch,
+      bootstrapPeople,
+      bootstrapBook,
+      bootstrapClipboardCheck,
+      bootstrapBarChart,
     }),
   ],
 })
 export class FilterChipsComponent {
-  readonly logs = input<LogEntry[]>([]);
-  readonly activeFilter = model<FilterKey>('all');
+  public readonly activeFilter = model<FilterKey>('all');
 
-  readonly chips = computed<Chip<FilterKey>[]>(() => [
-    { key: 'all', label: 'الكل', icon: 'bootstrapGrid3x3Gap', count: this.logs().length },
-    {
-      key: 'grant',
-      label: 'منح',
-      icon: 'bootstrapCheck2Circle',
-      count: this.logs().filter((l) => l.type === 'grant').length,
-    },
-    {
-      key: 'revoke',
-      label: 'إلغاء',
-      icon: 'bootstrapXCircle',
-      count: this.logs().filter((l) => l.type === 'revoke').length,
-    },
-    {
-      key: 'view',
-      label: 'عرض',
-      icon: 'bootstrapEye',
-      count: this.logs().filter((l) => l.type === 'view').length,
-    },
-    {
-      key: 'search',
-      label: 'بحث',
-      icon: 'bootstrapSearch',
-      count: this.logs().filter((l) => l.type === 'search').length,
-    },
-  ]);
+  protected readonly chips = CHIPS;
 
-  select(key: FilterKey): void {
+  protected select(key: FilterKey): void {
     this.activeFilter.set(key);
   }
 }

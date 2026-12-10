@@ -1,25 +1,12 @@
-export type ActionType = 'grant' | 'revoke' | 'view' | 'search';
+export type AreaKey = 'enrollments' | 'content' | 'evaluation' | 'reports';
+export type FilterKey = 'all' | AreaKey;
 
 export interface LogEntry {
   id: number;
-  type: ActionType;
-  detail: string;
-  sub: string;
-  student: string;
-  grade: string;
+  area: AreaKey;
+  entity: string;
+  action: string | null;
+  student: string | null;
+  grade: string | null;
   time: string;
-  // date: string;
-  ok: boolean;
-}
-
-export interface LogMeta {
-  totalThisMonth: number;
-  granted: number;
-  revoked: number;
-  successRate: number;
-}
-
-export interface LogResponse {
-  meta: LogMeta;
-  logs: LogEntry[];
 }
