@@ -53,6 +53,7 @@ import { routes } from './app.routes';
 import { cookieAuthInterceptor } from './core/interceptors/cookie-auth/cookie-auth-interceptor';
 import { errorInterceptorInterceptor } from './core/interceptors/error-interceptor/error-interceptor-interceptor';
 import { idempotencyInterceptor } from './core/interceptors/idempotency/idempotency.interceptor';
+import { retryInterceptor } from './core/interceptors/retry-interceptor/retry.interceptor';
 import { AuthStoreService } from './core/services/auth/auth-store.service';
 import { CustomTitleStrategy } from './core/services/custom-title-strategy/custom-title-strategy.service';
 import { AppPreloadingStrategy } from './core/services/preloading-strategy/preloading-strategy.service';
@@ -83,15 +84,14 @@ export const appConfig: ApplicationConfig = {
     },
     provideHttpClient(
       withInterceptors([
+        retryInterceptor,
         errorInterceptorInterceptor,
         cookieAuthInterceptor,
         idempotencyInterceptor,
       ]),
     ),
     provideAppInitializer(async () => {
-      // const configService = inject(ConfigService);
       const authService = inject(AuthStoreService);
-      // const accentService = inject(AccentService);
       const translateService = inject(TranslateService);
       const initialLang = localStorage.getItem('lang') ?? 'ar';
       try {
