@@ -9,7 +9,7 @@
     ></div>
 
     <!-- Shooting stars: rare, under a second each, off when motion is reduced -->
-    <span
+    <span 
       class="hero-shoot text-ink"
       style="--x: 80%; --y: 7%; --d: 11s; --dl: 2s"
       aria-hidden="true"
@@ -64,13 +64,14 @@
           [animate]="blurAnimate"
           [transition]="orbitTransition"
         >
-          <div
-            class="absolute inset-[8%] rounded-full bg-[radial-gradient(circle,rgba(var(--color-primary-rgb),0.2),transparent_68%)]"
-          ></div>
-          <div
-            class="absolute top-1/2 left-1/2 h-[44%] w-[46%] -translate-1/2 bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--star)_16%,transparent),transparent)]"
-          ></div>
-
+          @if (!isLightMode()) {
+            <div
+              class="absolute inset-[8%] rounded-full bg-[radial-gradient(circle,rgba(var(--color-primary-rgb),0.2),transparent_68%)]"
+            ></div>
+            }
+            <div
+              class="absolute top-1/2 left-1/2 h-[44%] w-[46%] -translate-1/2 bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--star)_16%,transparent),transparent)]"
+            ></div>
           <svg
             viewBox="0 0 1100 700"
             class="absolute inset-0 size-full overflow-visible"
@@ -236,7 +237,7 @@
                 class="hero-cta-star hero-cta-star-b bg-white max-sm:hidden"
               ></span>
               <a
-                class="rounded-pill relative isolate inline-flex w-full items-center justify-center overflow-hidden bg-(--accent) px-8 py-3.5 text-base font-extrabold whitespace-nowrap text-(--on-accent) shadow-[0_10px_30px_-12px_color-mix(in_srgb,var(--accent)_90%,transparent)] transition-shadow duration-300 hover:shadow-[0_16px_38px_-12px_var(--accent)] sm:w-auto"
+                class="rounded-pill relative isolate inline-flex w-full items-center justify-center overflow-hidden bg-(--accent) px-8 py-3.5 text-base font-extrabold whitespace-nowrap text-ink-inverse shadow-[0_10px_30px_-12px_color-mix(in_srgb,var(--accent)_90%,transparent)] transition-shadow duration-300 hover:shadow-[0_16px_38px_-12px_var(--accent)] sm:w-auto"
                 routerLink="/register"
                 ngmMotion
                 [whileHover]="{ scale: 1.03 }"

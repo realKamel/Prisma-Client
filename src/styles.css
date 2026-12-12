@@ -31,6 +31,7 @@
   /* Typography */
   --color-ink: #f0f0f5;
   --color-ink-subtle: #bfc1d0;
+  --color-ink-inverse: #191827;
   --color-muted: #818496;
 
   /* Semantic accents -> text-lavender, text-star, text-mint, text-coral */
@@ -153,6 +154,7 @@
 
   /* Typography */
   --color-ink: #191827;
+  --color-ink-inverse: #f0f0f5;
   --color-ink-subtle: #49475b;
   --color-muted: #858397;
 

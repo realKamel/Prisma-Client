@@ -4,24 +4,14 @@
  */
 
 /*
- * Gold. --accent is the gold of the primary button, the glows and the card icons, the same in both themes (the
- * button always carries dark text). --accent-text is the same gold for the brand word, a touch deeper on the light
- * theme so it stays readable on white. --star is the darker gold of the constellation only. All three follow the
- * ink token for light/dark; browsers without relative colors get the plain values. Define --color-accent,
- * --color-on-accent or --color-star globally to override them.
+ * --accent is set on the host by hero.ts (primary when logged in or in light mode, star otherwise) and drives the
+ * primary button, the glows, the card icons, the brand word and the constellation. The value below is only a fallback.
  */
 :host {
-  --accent: var(--color-accent, #f6c453);
+  --accent: var(--color-primary);
   --on-accent: var(--color-on-accent, #1c1503);
   --accent-text: var(--accent);
-  --star: var(--color-star, #c8961e);
-}
-
-@supports (color: oklch(from red l c h)) {
-  :host {
-    --accent-text: var(--color-accent, oklch(from var(--color-ink, #fff) calc(0.88 - (1 - l) * 0.2) 0.15 82));
-    --star: var(--color-star, oklch(from var(--color-ink, #fff) calc(0.58 + l * 0.12) 0.13 80));
-  }
+  --star: var(--accent);
 }
 
 /* Light shadow in the page background color behind the text columns. Planets and rings travel under it and only
