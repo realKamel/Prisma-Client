@@ -2919,6 +2919,105 @@
           "OVERRIDE_FAILED": "Something went wrong while updating the score"
         }
       }
+    },
+    "ASSIGNMENTS": {
+      "PANEL": {
+        "KPI": {
+          "TOTAL_TITLE": "Total assignments",
+          "TOTAL_SUBTITLE": "on this page",
+          "PENDING_TITLE": "Pending grading",
+          "PENDING_SUBTITLE": "assignments not graded yet",
+          "GRADING_TITLE": "In grading",
+          "GRADING_SUBTITLE": "being graded now",
+          "GRADED_TITLE": "Graded",
+          "GRADED_AVG": "Average {{avg}}%"
+        },
+        "TOOLBAR": {
+          "SEARCH_PLACEHOLDER": "Search by student name...",
+          "ALL_LESSONS": "All lessons",
+          "STATUS_ALL": "All statuses",
+          "STATUS_PENDING": "Pending grading",
+          "STATUS_GRADING": "In grading",
+          "STATUS_GRADED": "Graded",
+          "STATUS_NOT_SUBMITTED": "Not submitted"
+        },
+        "STATES": {
+          "LOADING": "Loading...",
+          "ERROR": "Something went wrong while loading assignments",
+          "RETRY": "Try again",
+          "EMPTY": "No assignments match these criteria"
+        },
+        "TABLE": {
+          "HEADERS": {
+            "STUDENT_NAME": "Student name",
+            "LESSON": "Lesson",
+            "FILE": "File",
+            "SUBMITTED_AT": "Submitted at",
+            "SCORE": "Score",
+            "STATUS": "Status",
+            "ACTIONS": "Actions"
+          },
+          "VIEW_FILE": "View",
+          "GRADING_BY": "{{name}} is grading now",
+          "STATUS": {
+            "NOT_SUBMITTED": "Not submitted",
+            "PENDING": "Pending grading",
+            "GRADING": "In grading",
+            "GRADED": "Graded"
+          },
+          "ACTIONS": {
+            "GRADED_CHECK": "Graded ✓",
+            "LOCKED": "Locked",
+            "GRADE": "Grade"
+          }
+        },
+        "TOAST": {
+          "LOAD_DETAIL_FAILED": "Something went wrong while loading assignment details",
+          "OPEN_FILE_FAILED": "Something went wrong while opening the file",
+          "GRADE_SAVED": "Grading saved successfully",
+          "GRADE_FAILED": "Something went wrong while saving grading"
+        }
+      },
+      "GRADING": {
+        "SIDEBAR": {
+          "TITLE": "Students",
+          "BACK": "Back to list",
+          "STATUS_PENDING": "Pending grading",
+          "STATUS_GRADING": "In grading",
+          "EMPTY": "No assignments to grade"
+        },
+        "STATES": {
+          "LOADING": "Loading assignment...",
+          "EMPTY": "Select a student to start grading"
+        },
+        "HEADER": {
+          "SUBMITTED_AT": "Submitted: {{date}}",
+          "DUE_DATE": "Due date: {{date}}",
+          "LATE": "Late submission",
+          "ON_TIME": "On time"
+        },
+        "FILE": {
+          "TITLE": "Assignment file",
+          "OPENING": "Opening file...",
+          "HINT": "Click to view or download"
+        },
+        "SCORE": {
+          "LABEL": "Score",
+          "PERCENT": "{{percent}}%",
+          "OUT_OF": "out of {{max}} points"
+        },
+        "NOTE": {
+          "LABEL": "Note for student (optional)",
+          "PLACEHOLDER": "Write a note or feedback on the assignment..."
+        },
+        "FOOTER": {
+          "SAVING": "Saving...",
+          "SAVE_GRADE": "Save grading"
+        },
+        "TOAST": {
+          "OPEN_FILE_FAILED": "Something went wrong while opening the file"
+        }
+      }
     }
   },
   "PAYMENT": {

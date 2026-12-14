@@ -9,15 +9,17 @@ import {
 } from '../../../models/assignment-model';
 import { AssignmentGradeSubmitEvent } from '../../../models/teacher-exams-model';
 import { StorageService } from '../services/storage.service';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-assignment-grading',
-  imports: [FormsModule, DatePipe, DecimalPipe],
+  imports: [FormsModule, DatePipe, DecimalPipe, TranslatePipe],
   templateUrl: './assignment-grading.html',
 })
 export class AssignmentGradingComponent {
   private readonly storageSvc = inject(StorageService);
   private readonly toast = inject(ToastService);
+  private readonly translate = inject(TranslateService);
 
   protected readonly initials = studentInitials;
 
@@ -84,7 +86,7 @@ export class AssignmentGradingComponent {
       },
       error: () => {
         this.viewingFile.set(false);
-        this.toast.error('حدث خطأ أثناء فتح الملف');
+        this.toast.error(this.translate.instant('TEACHER.ASSIGNMENTS.GRADING.TOAST.OPEN_FILE_FAILED'));
       },
     });
   }

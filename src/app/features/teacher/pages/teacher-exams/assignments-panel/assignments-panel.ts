@@ -24,7 +24,6 @@ import { buildPagesArray, totalPages } from '../../../../../utils/pagination.uti
 import { Pagination } from '../../../../common/components/pagination/pagination';
 import {
   AssignmentStatus,
-  AssignmentSubmissionDetail,
   AssignmentSubmissionListItem,
 } from '../../../models/assignment-model';
 import { AssignmentGradeSubmitEvent } from '../../../models/teacher-exams-model';
@@ -33,6 +32,7 @@ import { GradingHeaderComponent } from '../grading-header/grading-header';
 import { AssignmentService } from '../services/assignments.service';
 import { StorageService } from '../services/storage.service';
 import { TeacherExamsStore } from '../teacher-exams-store';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 type AssignmentStatusFilter = 'all' | AssignmentStatus;
 
@@ -55,6 +55,7 @@ const SEARCH_DEBOUNCE_MS = 400;
     AssignmentGradingComponent,
     GradingHeaderComponent,
     CountUpDirective,
+    TranslatePipe
   ],
   templateUrl: './assignments-panel.html',
   providers: [DecimalPipe],
@@ -69,6 +70,7 @@ export class AssignmentsPanelComponent implements OnInit {
   private readonly assignmentSvc = inject(AssignmentService);
   private readonly storageSvc = inject(StorageService);
   private readonly store = inject(TeacherExamsStore);
+  private readonly translate = inject(TranslateService);
 
   protected readonly initials = studentInitials;
 
@@ -81,6 +83,16 @@ export class AssignmentsPanelComponent implements OnInit {
   /** Debounced mirror of {@link searchQuery} that the request actually reads. */
   private readonly appliedSearch = signal('');
   private readonly debouncedSearch = debounced(this.searchQuery, SEARCH_DEBOUNCE_MS);
+
+protected readonly tableHeaders = [
+  'TEACHER.ASSIGNMENTS.PANEL.TABLE.HEADERS.STUDENT_NAME',
+  'TEACHER.ASSIGNMENTS.PANEL.TABLE.HEADERS.LESSON',
+  'TEACHER.ASSIGNMENTS.PANEL.TABLE.HEADERS.FILE',
+  'TEACHER.ASSIGNMENTS.PANEL.TABLE.HEADERS.SUBMITTED_AT',
+  'TEACHER.ASSIGNMENTS.PANEL.TABLE.HEADERS.SCORE',
+  'TEACHER.ASSIGNMENTS.PANEL.TABLE.HEADERS.STATUS',
+  'TEACHER.ASSIGNMENTS.PANEL.TABLE.HEADERS.ACTIONS',
+];
 
   // ── data ───────────────────────────────────────────────────────
   protected readonly assignmentsResource = rxResource({
@@ -182,7 +194,7 @@ export class AssignmentsPanelComponent implements OnInit {
     effect(() => {
       if (this.detailResource.status() !== 'error') return;
       untracked(() => {
-        toast.error('حدث خطأ أثناء تحميل بيانات الواجب');
+        toast.error(this.translate.instant('TEACHER.ASSIGNMENTS.PANEL.TOAST.LOAD_DETAIL_FAILED'));
         this.closeAssignmentGradingWorkspace();
       });
     });
@@ -227,7 +239,7 @@ export class AssignmentsPanelComponent implements OnInit {
   protected viewFile(objectKey: string): void {
     this.storageSvc.getDownloadUrl(objectKey).subscribe({
       next: (url) => window.open(url, '_blank'),
-      error: () => toast.error('حدث خطأ أثناء فتح الملف'),
+      error: () => toast.error(this.translate.instant('TEACHER.ASSIGNMENTS.PANEL.TOAST.OPEN_FILE_FAILED')),
     });
   }
 
@@ -258,7 +270,7 @@ protected onAssignmentGradeSubmitted(event: AssignmentGradeSubmitEvent): void {
     .subscribe({
       next: () => {
         this.gradingSaving.set(false);
-        toast.success('تم حفظ التصحيح بنجاح');
+        toast.success(this.translate.instant('TEACHER.ASSIGNMENTS.PANEL.TOAST.GRADE_SAVED'));
 
         // نحسب next قبل الـ reload عشان القايمة هتتغير بعده
         const next = this.findNextPending();
@@ -269,7 +281,7 @@ protected onAssignmentGradeSubmitted(event: AssignmentGradeSubmitEvent): void {
       },
       error: () => {
         this.gradingSaving.set(false);
-        toast.error('حدث خطأ أثناء حفظ التصحيح');
+        toast.error(this.translate.instant('TEACHER.ASSIGNMENTS.PANEL.TOAST.GRADE_FAILED'));
       },
     });
 }
@@ -299,11 +311,10 @@ private releaseLock(submissionId: number): void {
 
   protected assignmentStatusLabel(status: AssignmentStatus): string {
     const map: Record<AssignmentStatus, string> = {
-      not_submitted: 'لم يُسلَّم',
-      pending: 'منتظر التصحيح',
-      grading: 'قيد التصحيح',
-      graded: 'مصحَّح',
-    };
+    not_submitted: 'TEACHER.ASSIGNMENTS.PANEL.TABLE.STATUS.NOT_SUBMITTED',
+    pending: 'TEACHER.ASSIGNMENTS.PANEL.TABLE.STATUS.PENDING',
+    grading: 'TEACHER.ASSIGNMENTS.PANEL.TABLE.STATUS.GRADING',
+    graded: 'TEACHER.ASSIGNMENTS.PANEL.TABLE.STATUS.GRADED',    };
     return map[status];
   }
 

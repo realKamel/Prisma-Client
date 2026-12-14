@@ -2919,6 +2919,105 @@
           "OVERRIDE_FAILED": "حدث خطأ أثناء تعديل الدرجة"
         }
       }
+    },
+    "ASSIGNMENTS": {
+      "PANEL": {
+        "KPI": {
+          "TOTAL_TITLE": "إجمالي الواجبات",
+          "TOTAL_SUBTITLE": "في هذه الصفحة",
+          "PENDING_TITLE": "منتظر التصحيح",
+          "PENDING_SUBTITLE": "واجب لم يُصحَّح بعد",
+          "GRADING_TITLE": "قيد التصحيح",
+          "GRADING_SUBTITLE": "يصحَّح الآن",
+          "GRADED_TITLE": "تم التصحيح",
+          "GRADED_AVG": "متوسط {{avg}}٪"
+        },
+        "TOOLBAR": {
+          "SEARCH_PLACEHOLDER": "ابحث باسم الطالب...",
+          "ALL_LESSONS": "كل الدروس",
+          "STATUS_ALL": "كل الحالات",
+          "STATUS_PENDING": "منتظر التصحيح",
+          "STATUS_GRADING": "قيد التصحيح",
+          "STATUS_GRADED": "مصحَّح",
+          "STATUS_NOT_SUBMITTED": "لم يُسلَّم"
+        },
+        "STATES": {
+          "LOADING": "جاري التحميل...",
+          "ERROR": "حدث خطأ أثناء تحميل الواجبات",
+          "RETRY": "إعادة المحاولة",
+          "EMPTY": "مفيش واجبات بهذه المعايير"
+        },
+        "TABLE": {
+          "HEADERS": {
+            "STUDENT_NAME": "اسم الطالب",
+            "LESSON": "الدرس",
+            "FILE": "الملف",
+            "SUBMITTED_AT": "تاريخ التسليم",
+            "SCORE": "الدرجة",
+            "STATUS": "الحالة",
+            "ACTIONS": "الإجراءات"
+          },
+          "VIEW_FILE": "عرض",
+          "GRADING_BY": "{{name}} يصحح الآن",
+          "STATUS": {
+            "NOT_SUBMITTED": "لم يُسلَّم",
+            "PENDING": "منتظر التصحيح",
+            "GRADING": "قيد التصحيح",
+            "GRADED": "مصحَّح"
+          },
+          "ACTIONS": {
+            "GRADED_CHECK": "مصحَّح ✓",
+            "LOCKED": "مقفول",
+            "GRADE": "تصحيح"
+          }
+        },
+        "TOAST": {
+          "LOAD_DETAIL_FAILED": "حدث خطأ أثناء تحميل بيانات الواجب",
+          "OPEN_FILE_FAILED": "حدث خطأ أثناء فتح الملف",
+          "GRADE_SAVED": "تم حفظ التصحيح بنجاح",
+          "GRADE_FAILED": "حدث خطأ أثناء حفظ التصحيح"
+        }
+      },
+      "GRADING": {
+        "SIDEBAR": {
+          "TITLE": "الطلاب",
+          "BACK": "رجوع للقائمة",
+          "STATUS_PENDING": "منتظر التصحيح",
+          "STATUS_GRADING": "قيد التصحيح",
+          "EMPTY": "مفيش واجبات للتصحيح"
+        },
+        "STATES": {
+          "LOADING": "جاري تحميل الواجب...",
+          "EMPTY": "اختر طالباً لبدء التصحيح"
+        },
+        "HEADER": {
+          "SUBMITTED_AT": "سُلِّم: {{date}}",
+          "DUE_DATE": "الموعد النهائي: {{date}}",
+          "LATE": "تسليم متأخر",
+          "ON_TIME": "في الموعد"
+        },
+        "FILE": {
+          "TITLE": "ملف الواجب",
+          "OPENING": "جاري فتح الملف...",
+          "HINT": "اضغط للعرض أو التحميل"
+        },
+        "SCORE": {
+          "LABEL": "الدرجة",
+          "PERCENT": "{{percent}}٪",
+          "OUT_OF": "من {{max}} درجة"
+        },
+        "NOTE": {
+          "LABEL": "ملاحظة للطالب (اختياري)",
+          "PLACEHOLDER": "اكتب ملاحظة أو تعليق على الواجب..."
+        },
+        "FOOTER": {
+          "SAVING": "جارٍ الحفظ...",
+          "SAVE_GRADE": "حفظ التصحيح"
+        },
+        "TOAST": {
+          "OPEN_FILE_FAILED": "حدث خطأ أثناء فتح الملف"
+        }
+      }
     }
   },
   "PAYMENT": {
