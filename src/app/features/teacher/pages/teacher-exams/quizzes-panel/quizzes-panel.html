@@ -19,7 +19,7 @@
       [whileHover]="{ y: -4, transition: { type: 'spring', stiffness: 400, damping: 30 } }"
       [transition]="{ type: 'spring', stiffness: 280, damping: 26, delay: 0.1 }"
     >
-      <div class="text-muted text-xs font-bold">{{ 'TEACHER.QUIZZES.PANEL.KPI.TOTAL_QUIZZES' | translate }}</div>
+      <div class="text-muted text-xs font-bold">{{ 'TEACHER.QUIZZES.PANEL.KPI.TOTAL_TITLE' | translate }}</div>
       <p
         class="text-3xl font-black"
         [appCountUp]="{ end: quizzes().length, formatMode: 'number' }"

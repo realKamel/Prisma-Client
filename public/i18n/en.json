@@ -152,8 +152,8 @@
       "EDIT": "Edit My Profile",
       "ACCOUNT": "Account & Security"
     },
-    "SECTIONS":{
-      "OVERVIEW":"Overview",
+    "SECTIONS": {
+      "OVERVIEW": "Overview",
       "TEACHING": "Teaching",
       "MANAGE": "Manage",
       "WORK": "Work"
@@ -2822,54 +2822,54 @@
     "QUIZZES": {
       "PANEL": {
         "KPI": {
-          "TOTAL_TITLE": "إجمالي الاختبارات",
-          "TOTAL_SUBTITLE": "اختبار",
-          "PENDING_TITLE": "قيد التصحيح",
-          "PENDING_SUBTITLE": "إجابة تنتظر مراجعتك",
-          "AVG_TITLE": "متوسط الدرجات",
-          "AVG_SUBTITLE": "من المصحَّح",
-          "SUBMITTED_TITLE": "إجمالي المحاولات",
-          "SUBMITTED_SUBTITLE": "طالب سلّم"
+          "TOTAL_TITLE": "Total quizzes",
+          "TOTAL_SUBTITLE": "quizzes",
+          "PENDING_TITLE": "Pending grading",
+          "PENDING_SUBTITLE": "answers awaiting review",
+          "AVG_TITLE": "Average score",
+          "AVG_SUBTITLE": "of graded",
+          "SUBMITTED_TITLE": "Total attempts",
+          "SUBMITTED_SUBTITLE": "students submitted"
         },
         "TOOLBAR": {
-          "SEARCH_PLACEHOLDER": "ابحث عن اختبار...",
-          "CREATE_EXAM": "إنشاء اختبار جديد",
-          "CREATE_QUIZ": "إنشاء كويز جديد"
+          "SEARCH_PLACEHOLDER": "Search quizzes...",
+          "CREATE_EXAM": "Create new exam",
+          "CREATE_QUIZ": "Create new quiz"
         },
         "STATUS": {
-          "ALL": "كل الحالات",
-          "ACTIVE": "نشط",
-          "PENDING_GRADING": "قيد التصحيح",
-          "COMPLETED": "مكتمل"
+          "ALL": "All statuses",
+          "ACTIVE": "Active",
+          "PENDING_GRADING": "Pending grading",
+          "COMPLETED": "Completed"
         },
         "STATES": {
-          "LOADING": "جاري التحميل...",
-          "ERROR": "حدث خطأ أثناء تحميل البيانات",
-          "RETRY": "إعادة المحاولة",
-          "EMPTY": "مفيش اختبارات بهذه المعايير"
+          "LOADING": "Loading...",
+          "ERROR": "Something went wrong while loading data",
+          "RETRY": "Try again",
+          "EMPTY": "No quizzes match these criteria"
         },
         "TABLE": {
           "HEADERS": {
-            "TITLE": "عنوان الاختبار",
-            "AVAILABLE_FROM": "متاح من",
-            "DUE_DATE": "إلى",
-            "QUESTIONS_COUNT": "عدد الأسئلة",
-            "PENDING_GRADING": "قيد التصحيح",
-            "AVG_SCORE": "متوسط الدرجات",
-            "STATUS": "الحالة",
-            "ACTIONS": "الإجراءات"
+            "TITLE": "Quiz title",
+            "AVAILABLE_FROM": "Available from",
+            "DUE_DATE": "To",
+            "QUESTIONS_COUNT": "Questions",
+            "PENDING_GRADING": "Pending grading",
+            "AVG_SCORE": "Average score",
+            "STATUS": "Status",
+            "ACTIONS": "Actions"
           },
-          "QUESTIONS_COUNT": "{{count}} سؤال",
+          "QUESTIONS_COUNT": "{{count}} questions",
           "ACTIONS": {
-            "RESULTS": "النتائج",
-            "DELETE": "حذف"
+            "RESULTS": "Results",
+            "DELETE": "Delete"
           }
         },
         "TOAST": {
-          "CREATED": "تم إنشاء الاختبار بنجاح",
-          "CREATE_FAILED": "حدث خطأ أثناء إنشاء الاختبار",
-          "DELETED": "تم حذف الاختبار بنجاح",
-          "DELETE_FAILED": "حدث خطأ أثناء الحذف"
+          "CREATED": "Quiz created successfully",
+          "CREATE_FAILED": "Something went wrong while creating the quiz",
+          "DELETED": "Quiz deleted successfully",
+          "DELETE_FAILED": "Something went wrong while deleting"
         }
       },
       "CREATE": {

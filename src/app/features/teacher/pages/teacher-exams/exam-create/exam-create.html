@@ -25,7 +25,7 @@
           type="button"
           (click)="close.emit()"
           class="text-muted hover:text-coral flex h-9 w-9 items-center justify-center rounded-full bg-white/5 text-2xl transition-colors hover:bg-[color-mix(in_srgb,var(--color-coral)_12%,transparent)]"
-          aria-label="{{'TEACHER.QUIZZES.CREATE.HEADER.CLOSE' | translate }}"
+          aria-label="{{ 'TEACHER.QUIZZES.CREATE.HEADER.CLOSE' | translate }}"
         >
           <ng-icon name="bootstrapX" />
         </button>
@@ -36,7 +36,8 @@
         <!-- Title -->
         <div class="flex flex-col gap-2">
           <p class="text-ink flex items-center gap-1 text-xs font-bold">
-            {{ 'TEACHER.QUIZZES.CREATE.FORM.TITLE_LABEL' | translate }} <span class="text-coral">*</span>
+            {{ 'TEACHER.QUIZZES.CREATE.FORM.TITLE_LABEL' | translate }}
+            <span class="text-coral">*</span>
           </p>
           <input
             [ngModel]="title()"
@@ -52,17 +53,21 @@
             [class]="titleError() ? 'border-coral' : 'border-border focus:border-border-focus'"
           />
           @if (titleError()) {
-            <span class="text-coral text-xs font-bold">{{ 'TEACHER.QUIZZES.CREATE.FORM.TITLE_ERROR' | translate }}</span>
+            <span class="text-coral text-xs font-bold">{{
+              'TEACHER.QUIZZES.CREATE.FORM.TITLE_ERROR' | translate
+            }}</span>
           }
         </div>
 
         <!-- Description -->
         <div class="flex flex-col gap-2">
-          <p class="text-ink text-xs font-bold">{{ 'TEACHER.QUIZZES.CREATE.FORM.DESCRIPTION_LABEL' | translate }}</p>
+          <p class="text-ink text-xs font-bold">
+            {{ 'TEACHER.QUIZZES.CREATE.FORM.DESCRIPTION_LABEL' | translate }}
+          </p>
           <textarea
             [ngModel]="description()"
             (ngModelChange)="description.set($event)"
-            placeholder="{{'TEACHER.QUIZZES.CREATE.FORM.DESCRIPTION_PLACEHOLDER' | translate }}"
+            placeholder="{{ 'TEACHER.QUIZZES.CREATE.FORM.DESCRIPTION_PLACEHOLDER' | translate }}"
             class="border-border bg-surface-subtle text-ink focus:border-border-focus min-h-20 w-full resize-y rounded-2xl border-2 px-4 py-3 text-base leading-relaxed font-semibold outline-none"
           ></textarea>
         </div>
@@ -92,15 +97,24 @@
             </svg>
           </div>
           <div class="flex flex-col gap-0.5">
-            <span class="text-muted text-xs font-bold">{{ 'TEACHER.QUIZZES.CREATE.FORM.TYPE_LABEL' | translate }}</span>
+            <span class="text-muted text-xs font-bold">{{
+              'TEACHER.QUIZZES.CREATE.FORM.TYPE_LABEL' | translate
+            }}</span>
             <span class="text-ink text-sm font-black">
-              {{ scope() === 'ComprehensiveExam' ?  "{{'TEACHER.QUIZZES.CREATE.FORM.TYPE_EXAM' | translate}}": "{{'TEACHER.QUIZZES.CREATE.FORM.TYPE_QUIZ' | translate}}" }}
+              {{
+                (scope() === 'ComprehensiveExam'
+                  ? 'TEACHER.QUIZZES.CREATE.FORM.TYPE_EXAM'
+                  : 'TEACHER.QUIZZES.CREATE.FORM.TYPE_QUIZ'
+                ) | translate
+              }}
             </span>
           </div>
           <!-- Academic year selector -->
           @if (scope() === 'ComprehensiveExam') {
             <div class="me-auto flex flex-col gap-1">
-              <label class="text-muted text-xs font-bold">{{ 'TEACHER.QUIZZES.CREATE.FORM.ACADEMIC_YEAR' | translate }}</label>
+              <label class="text-muted text-xs font-bold">{{
+                'TEACHER.QUIZZES.CREATE.FORM.ACADEMIC_YEAR' | translate
+              }}</label>
               <select
                 [ngModel]="academicYearId()"
                 (ngModelChange)="academicYearId.set(+$event)"
@@ -116,7 +130,9 @@
           <!-- Lesson selector -->
           @if (scope() === 'LessonQuiz') {
             <div class="me-auto flex flex-col gap-1">
-              <label class="text-muted text-xs font-bold">{{ 'TEACHER.QUIZZES.CREATE.FORM.LESSON' | translate }}</label>
+              <label class="text-muted text-xs font-bold">{{
+                'TEACHER.QUIZZES.CREATE.FORM.LESSON' | translate
+              }}</label>
               <select
                 [ngModel]="lessonId()"
                 (ngModelChange)="lessonId.set(+$event)"
@@ -136,7 +152,8 @@
           @if (scope() === 'ComprehensiveExam') {
             <div class="flex flex-col gap-2">
               <p class="text-ink flex items-center gap-1 text-xs font-bold">
-                {{ 'TEACHER.QUIZZES.CREATE.FORM.AVAILABLE_FROM' | translate }} <span class="text-coral">*</span>
+                {{ 'TEACHER.QUIZZES.CREATE.FORM.AVAILABLE_FROM' | translate }}
+                <span class="text-coral">*</span>
               </p>
               <input
                 [ngModel]="availableFrom()"
@@ -148,7 +165,8 @@
 
             <div class="flex flex-col gap-2">
               <p class="text-ink flex items-center gap-1 text-xs font-bold">
-                {{ 'TEACHER.QUIZZES.CREATE.FORM.DUE_DATE' | translate }} <span class="text-coral">*</span>
+                {{ 'TEACHER.QUIZZES.CREATE.FORM.DUE_DATE' | translate }}
+                <span class="text-coral">*</span>
               </p>
               <input
                 [ngModel]="dueDate()"
@@ -160,7 +178,9 @@
           }
 
           <div class="flex flex-col gap-2">
-            <p class="text-ink text-xs font-bold">{{ 'TEACHER.QUIZZES.CREATE.FORM.DURATION' | translate }}</p>
+            <p class="text-ink text-xs font-bold">
+              {{ 'TEACHER.QUIZZES.CREATE.FORM.DURATION' | translate }}
+            </p>
             <input
               [ngModel]="durationMinutes()"
               (ngModelChange)="durationMinutes.set($event)"
@@ -175,7 +195,9 @@
         <!-- ── Question source toggle ── -->
         <div class="border-border flex flex-col gap-4 border-t pt-5">
           <div class="flex flex-wrap items-center justify-between gap-3">
-            <span class="text-ink text-sm font-black">{{ 'TEACHER.QUIZZES.CREATE.SOURCE.LABEL' | translate }}</span>
+            <span class="text-ink text-sm font-black">{{
+              'TEACHER.QUIZZES.CREATE.SOURCE.LABEL' | translate
+            }}</span>
             <div
               class="border-border bg-surface-subtle flex items-center gap-1 rounded-full border p-1"
             >
@@ -234,10 +256,12 @@
                       y2="15"
                     />
                   </svg>
-                  <span class="text-ink text-sm font-bold">{{ 'TEACHER.QUIZZES.CREATE.AI.UPLOAD_CTA' | translate }}</span>
-                  <span class="text-muted text-xs font-semibold"
-                    >{{ 'TEACHER.QUIZZES.CREATE.AI.UPLOAD_HINT' | translate }}</span
-                  >
+                  <span class="text-ink text-sm font-bold">{{
+                    'TEACHER.QUIZZES.CREATE.AI.UPLOAD_CTA' | translate
+                  }}</span>
+                  <span class="text-muted text-xs font-semibold">{{
+                    'TEACHER.QUIZZES.CREATE.AI.UPLOAD_HINT' | translate
+                  }}</span>
                   <input
                     type="file"
                     accept="application/pdf"
@@ -380,11 +404,12 @@
                           class="bg-primary rounded-full px-2 py-0.5 text-xs font-black text-white"
                         >
                           {{
-                            current.type === QuestionType.MCQ
-                              ? "{{'TEACHER.QUIZZES.CREATE.QUESTIONS.TYPES.MCQ' | translate}}"
+                            (current.type === QuestionType.MCQ
+                              ? 'TEACHER.QUIZZES.CREATE.QUESTIONS.TYPES.MCQ'
                               : current.type === QuestionType.TrueFalse
-                                ? "{{'TEACHER.QUIZZES.CREATE.QUESTIONS.TYPES.TRUE_FALSE' | translate}}"
-                                : "{{'TEACHER.QUIZZES.CREATE.QUESTIONS.TYPES.WRITTEN' | translate}}"
+                                ? 'TEACHER.QUIZZES.CREATE.QUESTIONS.TYPES.TRUE_FALSE'
+                                : 'TEACHER.QUIZZES.CREATE.QUESTIONS.TYPES.WRITTEN'
+                            ) | translate
                           }}
                         </span>
                         <span class="text-muted text-xs">
@@ -434,7 +459,7 @@
                     </span>
                   </div>
                   <p class="text-muted text-xs leading-relaxed">
-                    {{'TEACHER.QUIZZES.CREATE.AI.COMPLETED_DESC' | translate }}
+                    {{ 'TEACHER.QUIZZES.CREATE.AI.COMPLETED_DESC' | translate }}
                   </p>
                   <button
                     type="button"
@@ -479,7 +504,9 @@
                         y2="16"
                       />
                     </svg>
-                    <span class="text-coral text-sm font-black">{{ 'TEACHER.QUIZZES.CREATE.AI.ERROR_TITLE' | translate }}</span>
+                    <span class="text-coral text-sm font-black">{{
+                      'TEACHER.QUIZZES.CREATE.AI.ERROR_TITLE' | translate
+                    }}</span>
                   </div>
                   <p class="text-muted text-xs">{{ extractionPhase() }}</p>
                   <div class="flex gap-2">
@@ -510,7 +537,9 @@
             <div class="flex flex-col gap-4">
               <div class="border-border flex items-center justify-between border-b pb-3">
                 <div class="flex items-center gap-3">
-                  <span class="text-ink text-sm font-black">{{ 'TEACHER.QUIZZES.CREATE.QUESTIONS.TITLE' | translate }}</span>
+                  <span class="text-ink text-sm font-black">{{
+                    'TEACHER.QUIZZES.CREATE.QUESTIONS.TITLE' | translate
+                  }}</span>
                   <span
                     class="text-primary-light rounded-full bg-[color-mix(in_srgb,var(--color-primary-light)_12%,transparent)] px-2.5 py-0.5 text-xs font-black"
                   >
@@ -538,7 +567,9 @@
                         [ngModel]="q.text"
                         (ngModelChange)="updateQuestionText(q, $event)"
                         type="text"
-                        placeholder="{{ 'TEACHER.QUIZZES.CREATE.QUESTIONS.TEXT_PLACEHOLDER' | translate }}"
+                        placeholder="{{
+                          'TEACHER.QUIZZES.CREATE.QUESTIONS.TEXT_PLACEHOLDER' | translate
+                        }}"
                         class="border-border bg-surface text-ink focus:border-border-focus h-10 flex-1 rounded-xl border px-3 text-sm font-semibold outline-none"
                       />
                       <button
@@ -593,7 +624,9 @@
                             <span
                               class="text-xs font-bold"
                               [class]="choice.isCorrect ? 'text-mint' : 'text-muted'"
-                              >{{ 'TEACHER.QUIZZES.CREATE.QUESTIONS.CORRECT_LABEL' | translate }}</span
+                              >{{
+                                'TEACHER.QUIZZES.CREATE.QUESTIONS.CORRECT_LABEL' | translate
+                              }}</span
                             >
                           </div>
                         }
@@ -619,7 +652,9 @@
                             <span
                               class="text-xs font-bold"
                               [class]="choice.isCorrect ? 'text-mint' : 'text-muted'"
-                              >{{ 'TEACHER.QUIZZES.CREATE.QUESTIONS.CORRECT_LABEL' | translate }}</span
+                              >{{
+                                'TEACHER.QUIZZES.CREATE.QUESTIONS.CORRECT_LABEL' | translate
+                              }}</span
                             >
                           </div>
                         }
@@ -629,11 +664,15 @@
                     <!-- Written model answer -->
                     @if (q.type === QuestionType.Written) {
                       <div class="flex flex-col gap-1.5">
-                        <span class="text-muted text-xs font-bold">{{ 'TEACHER.QUIZZES.CREATE.QUESTIONS.MODEL_ANSWER_LABEL' | translate }}</span>
+                        <span class="text-muted text-xs font-bold">{{
+                          'TEACHER.QUIZZES.CREATE.QUESTIONS.MODEL_ANSWER_LABEL' | translate
+                        }}</span>
                         <textarea
                           [ngModel]="q.modelAnswer"
                           (ngModelChange)="updateModelAnswer(q, $event)"
-                          placeholder="{{ 'TEACHER.QUIZZES.CREATE.QUESTIONS.MODEL_ANSWER_PLACEHOLDER' | translate }}"
+                          placeholder="{{
+                            'TEACHER.QUIZZES.CREATE.QUESTIONS.MODEL_ANSWER_PLACEHOLDER' | translate
+                          }}"
                           class="border-border bg-surface text-ink focus:border-border-focus min-h-18 resize-y rounded-xl border p-3 text-sm leading-relaxed font-semibold outline-none"
                         >
                         </textarea>
@@ -642,7 +681,9 @@
 
                     <!-- Degree -->
                     <div class="border-border flex items-center gap-3 border-t pt-3">
-                      <span class="text-muted flex-1 text-xs font-bold">{{ 'TEACHER.QUIZZES.CREATE.QUESTIONS.DEGREE_LABEL' | translate }}</span>
+                      <span class="text-muted flex-1 text-xs font-bold">{{
+                        'TEACHER.QUIZZES.CREATE.QUESTIONS.DEGREE_LABEL' | translate
+                      }}</span>
                       <input
                         [ngModel]="q.degree"
                         (ngModelChange)="updateDegree(q, $event)"
@@ -731,7 +772,12 @@
               {{ 'TEACHER.QUIZZES.CREATE.FOOTER.SUBMITTING' | translate }}
             </span>
           } @else {
-            {{ scope() === 'ComprehensiveExam' ? "{{ 'TEACHER.QUIZZES.CREATE.FOOTER.SUBMIT_EXAM' | translate }}" : "{{ 'TEACHER.QUIZZES.CREATE.FOOTER.SUBMIT_QUIZ' | translate }}" }}
+            {{
+              (scope() === 'ComprehensiveExam'
+                ? 'TEACHER.QUIZZES.CREATE.FOOTER.SUBMIT_EXAM'
+                : 'TEACHER.QUIZZES.CREATE.FOOTER.SUBMIT_QUIZ'
+              ) | translate
+            }}
           }
         </button>
       </div>
