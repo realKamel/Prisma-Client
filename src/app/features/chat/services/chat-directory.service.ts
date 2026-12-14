@@ -219,7 +219,7 @@ export class ChatDirectoryService {
   private fetchStudents(): Promise<ChatContact[]> {
     return firstValueFrom(
       this.http
-        .get<StudentDirectoryEntry[]>(`${environment.apiUrl}/teacherstudents`)
+        .get<StudentDirectoryEntry[]>(`${environment.apiUrl}/StudentsManagement`)
         .pipe(catchError(() => of([]))),
     ).then((students) => students.map((student) => this.toStudentContact(student)));
   }
@@ -228,7 +228,7 @@ export class ChatDirectoryService {
   private fetchStudentById(userId: string): Promise<ChatContact | null> {
     return firstValueFrom(
       this.http
-        .get<StudentDirectoryEntry>(`${environment.apiUrl}/teacherstudents/${userId}`)
+        .get<StudentDirectoryEntry>(`${environment.apiUrl}/StudentsManagement/${userId}`)
         .pipe(catchError(() => of(null))),
     ).then((student) => (student ? this.toStudentContact(student) : null));
   }

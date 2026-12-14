@@ -1,92 +1,70 @@
 import { DatePipe } from '@angular/common';
-import { Component, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import {
-  bootstrapCheck2Circle,
-  bootstrapCheckLg,
-  bootstrapEye,
-  bootstrapSearch,
-  bootstrapXCircle,
-  bootstrapXLg,
+  bootstrapClock,
+  bootstrapPencil,
+  bootstrapPlusCircle,
+  bootstrapTrash,
 } from '@ng-icons/bootstrap-icons';
 import { NgIcon, provideIcons } from '@ng-icons/core';
+import { TranslatePipe } from '@ngx-translate/core';
+import { NgmMotionDirective } from '@scripttype/ng-motion';
 import { RelativeTimePipe } from '../../../../../shared/pipes/relative-time/relative-time.pipe';
-import { ActionType, LogEntry } from '../../../models/log.model';
+import { LogEntry } from '../../../models/log.model';
 
-const DETAIL_AR: Record<string, string> = {
-  lesson: 'الدرس',
-  lessonmaterial: 'محتوى الدرس',
-  section: 'القسم',
-  academicyearlesson: 'درس العام الدراسي',
-  enrollment: 'التسجيل',
-  payment: 'الدفع',
-  assignment: 'الواجب',
-  assignmentsubmission: 'تسليم الواجب',
-  quizattempt: 'الكويز',
-  student: 'الطالب',
-  auditlog: 'السجل',
+const ACTION_META: Record<string, { icon: string; pill: string }> = {
+  CREATE: { icon: 'bootstrapPlusCircle', pill: 'bg-mint/15 text-mint' },
+  UPDATE: { icon: 'bootstrapPencil', pill: 'bg-primary/15 text-primary-light' },
+  DELETE: { icon: 'bootstrapTrash', pill: 'bg-coral/15 text-coral' },
 };
 
-const SUB_AR: Record<string, string> = {
-  insert: 'إضافة',
-  create: 'إضافة',
-  update: 'تعديل',
-  delete: 'حذف',
-  select: 'اطلاع',
+const ENTITY_KEYS: Record<string, string> = {
+  Student: 'STUDENT',
+  RedeemCode: 'REDEEM_CODE',
+  Lesson: 'LESSON',
+  Assignment: 'ASSIGNMENT',
+  Quiz: 'QUIZ',
+  QuizAttempt: 'QUIZ_ATTEMPT',
+  AssignmentSubmission: 'ASSIGNMENT_SUBMISSION',
+  Report: 'REPORT',
 };
+
+interface LogRow extends LogEntry {
+  actionIcon: string;
+  actionPill: string;
+  actionKey: string | null;
+  entityKey: string | null;
+}
 
 @Component({
   selector: 'app-log-table',
-  imports: [DatePipe, NgIcon, RelativeTimePipe],
+  imports: [DatePipe, NgIcon, TranslatePipe, NgmMotionDirective, RelativeTimePipe],
   templateUrl: './log-table.component.html',
   viewProviders: [
-    provideIcons({
-      bootstrapCheck2Circle,
-      bootstrapXCircle,
-      bootstrapEye,
-      bootstrapSearch,
-      bootstrapCheckLg,
-      bootstrapXLg,
-    }),
+    provideIcons({ bootstrapPlusCircle, bootstrapPencil, bootstrapTrash, bootstrapClock }),
   ],
 })
 export class LogTableComponent {
   public readonly logs = input<LogEntry[]>([]);
 
-  protected typeLabel(type: ActionType): string {
-    const labels: Record<ActionType, string> = {
-      grant: 'منح',
-      revoke: 'إلغاء',
-      view: 'عرض',
-      search: 'بحث',
-    };
-    return labels[type];
-  }
+  protected readonly spring = { type: 'spring', stiffness: 260, damping: 24 } as const;
 
-  protected pillClass(type: ActionType): string {
-    const classes: Record<ActionType, string> = {
-      grant: 'bg-[rgba(78,203,141,0.14)] text-mint',
-      revoke: 'bg-[rgba(240,106,106,0.14)] text-coral',
-      view: 'bg-[rgba(var(--color-primary-rgb),0.14)] text-primary-light',
-      search: 'bg-[rgba(247,201,72,0.14)] text-star',
-    };
-    return classes[type];
-  }
+  protected readonly rows = computed<LogRow[]>(() =>
+    this.logs().map((log) => {
+      const action = log.action ? log.action.toUpperCase() : null;
+      const meta = action ? ACTION_META[action] : undefined;
+      const entity = ENTITY_KEYS[log.entity];
+      return {
+        ...log,
+        actionIcon: meta?.icon ?? 'bootstrapPencil',
+        actionPill: meta?.pill ?? 'bg-surface-subtle text-muted',
+        actionKey: meta ? `ASSISTANT.LOGS.ACTION.${action}` : null,
+        entityKey: entity ? `ASSISTANT.LOGS.ENTITY.${entity}` : null,
+      };
+    }),
+  );
 
-  protected pillIcon(type: ActionType): string {
-    const icons: Record<ActionType, string> = {
-      grant: 'bootstrapCheck2Circle',
-      revoke: 'bootstrapXCircle',
-      view: 'bootstrapEye',
-      search: 'bootstrapSearch',
-    };
-    return icons[type];
-  }
-
-  protected detailLabel(detail: string): string {
-    return DETAIL_AR[detail.toLowerCase()] ?? detail;
-  }
-
-  protected subLabel(sub: string): string {
-    return SUB_AR[sub.toLowerCase()] ?? sub;
+  protected cardTransition(index: number) {
+    return { ...this.spring, delay: Math.min(index, 8) * 0.04 };
   }
 }

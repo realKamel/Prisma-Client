@@ -5,14 +5,6 @@
   [animate]="{ opacity: 1, y: 0 }"
   [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
 >
-  <!-- Ambient blobs -->
-  <!-- <div
-    class="absolute -top-30 -inset-e-20 w-140 h-140 bg-[radial-gradient(ellipse,rgba(139,92,246,0.28)_0%,transparent_70%)] rounded-full pointer-events-none blur-3xl"
-  ></div>
-  <div
-    class="absolute -bottom-25 -inset-s-15 w-110 h-110 bg-[radial-gradient(ellipse,rgba(78,203,141,0.09)_0%,transparent_68%)] rounded-full pointer-events-none blur-2xl"
-  ></div> -->
-
   <!-- Error Toast -->
   @if (showErrorToast()) {
     <div
@@ -70,32 +62,6 @@
   }
 
   <div class="relative z-10 mx-auto max-w-7xl">
-    <!-- Back -->
-    <!-- <a
-      routerLink="/dashboard/users"
-      ngmMotion
-      class="text-primary-light hover:text-lavender mb-6 inline-flex items-center gap-2 text-sm font-bold transition-colors"
-    >
-      <svg
-        class="h-4 w-4 rotate-180"
-        fill="none"
-        viewBox="0 0 24 24"
-        stroke="currentColor"
-        stroke-width="2.5"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      >
-        <line
-          x1="5"
-          y1="12"
-          x2="19"
-          y2="12"
-        />
-        <polyline points="12 5 19 12 12 19" />
-      </svg>
-      قائمة المستخدمين
-    </a> -->
-
     <!-- Header -->
     <div
       class="mb-6"
@@ -104,7 +70,6 @@
       [animate]="{ opacity: 1, y: 0 }"
       [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
     >
-      <!-- <div class="text-xs font-bold text-primary-light mb-2 tracking-wide">// إدارة المستخدمين</div> -->
       <h1 class="text-ink mb-2 text-2xl font-extrabold md:text-3xl">
         {{ isEditMode() ? 'تعديل بيانات المستخدم' : 'إضافة مستخدم جديد' }}
       </h1>
@@ -150,7 +115,10 @@
           >
             <!-- ═══════ ROLE SELECTOR (Full Width) ═══════ -->
             <div class="md:col-span-2">
-              <label class="text-ink-subtle mb-3 block flex items-center gap-2 text-xs font-bold">
+              <label
+                for="role"
+                class="text-ink-subtle mb-3 block flex items-center gap-2 text-xs font-bold"
+              >
                 <span>نوع المستخدم</span><span class="text-coral text-xs leading-none">*</span>
               </label>
               <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -162,6 +130,7 @@
                     <input
                       type="radio"
                       formControlName="role"
+                      id="role"
                       [value]="r.value"
                       (change)="onRoleChange()"
                       class="peer sr-only"
@@ -230,7 +199,10 @@
             </div>
             <!-- Full Name -->
             <div class="md:col-span-2">
-              <label class="text-ink-subtle mb-2 block flex items-center gap-2 text-xs font-bold">
+              <label
+                for=""
+                class="text-ink-subtle mb-2 block flex items-center gap-2 text-xs font-bold"
+              >
                 <span>الاسم بالكامل</span><span class="text-coral text-xs leading-none">*</span>
               </label>
               <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -242,6 +214,7 @@
                   <div class="relative">
                     <input
                       [formControlName]="field"
+                      [id]="field"
                       [placeholder]="['الاسم الأول', 'اسم الأب', 'اسم الجد', 'العائلة'][i]"
                       class="bg-surface-subtle text-ink placeholder-muted focus:border-border-focus h-12 w-full rounded-xl border-2 ps-4 pe-10 text-base font-semibold transition-all focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)] focus:outline-none"
                       [class]="
@@ -323,7 +296,10 @@
             </div>
             <!-- Mobile -->
             <div class="md:col-span-2">
-              <label class="text-ink-subtle mb-2 block flex items-center gap-2 text-xs font-bold">
+              <label
+                for="mobile"
+                class="text-ink-subtle mb-2 block flex items-center gap-2 text-xs font-bold"
+              >
                 <span>رقم الموبايل</span><span class="text-coral text-xs leading-none">*</span>
               </label>
               <div class="relative">
@@ -346,6 +322,7 @@
                 </span>
                 <input
                   formControlName="mobile"
+                  id="mobile"
                   type="tel"
                   inputmode="numeric"
                   pattern="[0-9]*"
@@ -383,7 +360,10 @@
             </div>
             <!-- Email -->
             <div class="md:col-span-2">
-              <label class="text-ink-subtle mb-2 block flex items-center gap-2 text-xs font-bold">
+              <label
+                for="email"
+                class="text-ink-subtle mb-2 block flex items-center gap-2 text-xs font-bold"
+              >
                 <span>البريد الإلكتروني</span><span class="text-coral text-xs leading-none">*</span>
               </label>
               <p class="text-muted mb-2 text-xs">يجب أن يكون بريد جوجل فقط (@gmail.com)</p>
@@ -407,6 +387,7 @@
                 </span>
                 <input
                   formControlName="email"
+                  id="email"
                   type="email"
                   placeholder="yourname@gmail.com"
                   dir="ltr"
@@ -460,7 +441,10 @@
             </div>
             <!-- Password -->
             <div>
-              <label class="text-ink-subtle mb-2 block flex items-center gap-2 text-xs font-bold">
+              <label
+                for="password"
+                class="text-ink-subtle mb-2 block flex items-center gap-2 text-xs font-bold"
+              >
                 <span>كلمة المرور</span>
                 @if (!isEditMode()) {
                   <span class="text-coral text-xs leading-none">*</span>
@@ -488,6 +472,7 @@
                 </span>
                 <input
                   formControlName="password"
+                  id="password"
                   dir="ltr"
                   [type]="showPassword() ? 'text' : 'password'"
                   placeholder="على الأقل 8 حروف"
@@ -591,7 +576,10 @@
             </div>
             <!-- Confirm Password -->
             <div>
-              <label class="text-ink-subtle mb-2 block flex items-center gap-2 text-xs font-bold">
+              <label
+                for="confirmPassword"
+                class="text-ink-subtle mb-2 block flex items-center gap-2 text-xs font-bold"
+              >
                 <span>تأكيد كلمة المرور</span>
                 @if (!isEditMode()) {
                   <span class="text-coral text-xs leading-none">*</span>
@@ -617,6 +605,7 @@
                 </span>
                 <input
                   formControlName="confirmPassword"
+                  id="confirmPassword"
                   dir="ltr"
                   [type]="showConfirmPassword() ? 'text' : 'password'"
                   placeholder="أعد كتابة كلمة المرور"
@@ -692,7 +681,10 @@
             <!-- Subject (Teacher only) -->
             @if (showSubject()) {
               <div class="md:col-span-2">
-                <label class="text-ink-subtle mb-2 block flex items-center gap-2 text-xs font-bold">
+                <label
+                  for="subject"
+                  class="text-ink-subtle mb-2 block flex items-center gap-2 text-xs font-bold"
+                >
                   <span>المادة</span><span class="text-coral text-xs leading-none">*</span>
                 </label>
                 <div class="relative">
@@ -715,6 +707,7 @@
                   </span>
                   <input
                     formControlName="subject"
+                    id="subject"
                     placeholder="مثال: رياضيات"
                     class="bg-surface-subtle text-ink placeholder-muted focus:border-border-focus h-12 w-full rounded-xl border-2 ps-4 pe-10 text-base font-semibold transition-all focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)] focus:outline-none"
                     [class]="
@@ -749,12 +742,16 @@
             <!-- Grade (Student only) -->
             @if (showGrade()) {
               <div class="md:col-span-2">
-                <label class="text-ink-subtle mb-2 block flex items-center gap-2 text-xs font-bold">
+                <label
+                  for="gradeId"
+                  class="text-ink-subtle mb-2 block flex items-center gap-2 text-xs font-bold"
+                >
                   <span>الصف الدراسي</span><span class="text-coral text-xs leading-none">*</span>
                 </label>
                 <div class="relative">
                   <select
                     formControlName="gradeId"
+                    id="gradeId"
                     class="bg-surface-subtle text-ink focus:border-border-focus h-12 w-full cursor-pointer appearance-none rounded-xl border-2 ps-4 pe-10 text-base font-semibold transition-all focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)] focus:outline-none"
                     [class]="
                       f['gradeId'].invalid && (f['gradeId'].touched || submitted())
@@ -813,13 +810,17 @@
             <!-- Teacher Select (Assistant only) -->
             @if (showTeacherSelect()) {
               <div class="md:col-span-2">
-                <label class="text-ink-subtle mb-2 block flex items-center gap-2 text-xs font-bold">
+                <label
+                  for="teacherId"
+                  class="text-ink-subtle mb-2 block flex items-center gap-2 text-xs font-bold"
+                >
                   <span>{{ teacherSelectLabel() }}</span
                   ><span class="text-coral text-xs leading-none">*</span>
                 </label>
                 <div class="relative">
                   <select
                     formControlName="teacherId"
+                    id="teacherId"
                     class="bg-surface-subtle text-ink focus:border-border-focus h-12 w-full cursor-pointer appearance-none rounded-xl border-2 ps-4 pe-10 text-base font-semibold transition-all focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)] focus:outline-none"
                     [class]="
                       f['teacherId'].invalid && (f['teacherId'].touched || submitted())
@@ -878,8 +879,11 @@
             <!-- Parent Mobile (Student only) -->
             @if (showParentMobile()) {
               <div class="md:col-span-2">
-                <label class="text-ink-subtle mb-2 items-center gap-2 text-xs font-bold">
-                  <span>واتساب ولي الأمر</span
+                <label
+                  for="parentMobile"
+                  class="text-ink-subtle mb-2 items-center gap-2 text-xs font-bold"
+                >
+                  <span>واتساب ولي الأمر</span>
                   ><span class="text-coral text-xs leading-none">*</span>
                 </label>
                 <div class="relative">
@@ -902,6 +906,7 @@
                   </span>
                   <input
                     formControlName="parentMobile"
+                    id="parentMobile"
                     type="tel"
                     inputmode="numeric"
                     pattern="[0-9]*"

@@ -1,122 +1,133 @@
-<main
-  ngmMotion
-  [initial]="{ opacity: 0, y: 16 }"
-  [animate]="{ opacity: 1, y: 0 }"
-  [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
-  class="text-ink font-font"
->
-  <div class="mx-auto max-w-7xl px-4 py-8">
-    <!-- Loading state -->
+<main class="text-ink font-font mx-auto flex max-w-7xl flex-col gap-4 px-4 py-8 md:gap-6">
+  <header
+    class="border-border from-primary/10 via-surface to-surface rounded-card flex items-center gap-3 border bg-linear-to-br p-4 md:gap-4 md:p-6"
+  >
+    <div
+      ngmMotion
+      [initial]="{ scale: 0.6, rotate: -12, opacity: 0 }"
+      [animate]="{ scale: 1, rotate: 0, opacity: 1 }"
+      [transition]="spring"
+      class="bg-primary flex size-12 shrink-0 items-center justify-center rounded-2xl text-xl text-white md:size-14 md:text-2xl"
+    >
+      <ng-icon
+        name="bootstrapClockHistory"
+        aria-hidden="true"
+      />
+    </div>
+    <div class="min-w-0">
+      <h1 class="text-ink text-xl font-black md:text-2xl">
+        {{ 'ASSISTANT.LOGS.HEADER.TITLE' | translate }}
+      </h1>
+      <p class="text-muted text-sm">{{ 'ASSISTANT.LOGS.HEADER.SUBTITLE' | translate }}</p>
+    </div>
+  </header>
+
+  <section
+    ngmMotion
+    [initial]="{ opacity: 0, y: 16 }"
+    [animate]="{ opacity: 1, y: 0 }"
+    [transition]="spring"
+    class="bg-surface border-border rounded-card border p-4 shadow-sm sm:p-6 md:p-8"
+  >
+    <div class="mb-5 flex items-center justify-between gap-3">
+      <h2 class="text-ink text-lg font-black">{{ 'ASSISTANT.LOGS.CARD.TITLE' | translate }}</h2>
+      @if (loaded() && !error()) {
+        <span
+          class="bg-primary/10 text-primary-light rounded-full px-3 py-1.5 text-xs font-bold whitespace-nowrap"
+        >
+          {{
+            (totalCount() === 1 ? 'ASSISTANT.LOGS.CARD.COUNT_ONE' : 'ASSISTANT.LOGS.CARD.COUNT_MANY')
+              | translate: { count: (totalCount() | number) }
+          }}
+        </span>
+      }
+    </div>
+
+    <app-filter-chips
+      [activeFilter]="activeFilter()"
+      (activeFilterChange)="onFilterChange($event)"
+    />
+
     @if (loading()) {
       <div
-        ngmMotion
-        [initial]="{ opacity: 0, scale: 0.96 }"
-        [animate]="{ opacity: 1, scale: 1 }"
-        /* [exit]="{ opacity: 0, scale: 0.96 }" */
-        [transition]="{ type: 'spring', stiffness: 300, damping: 24 }"
-        class="flex items-center justify-center py-24"
+        role="status"
+        aria-busy="true"
+        class="flex animate-pulse flex-col gap-3"
       >
-        <div class="text-muted flex flex-col items-center gap-4">
-          <ng-icon
-            name="bootstrapArrowRepeat"
-            class="text-primary-light flex animate-spin items-center text-4xl"
-            aria-hidden="true"
-          ></ng-icon>
-          <span class="text-sm font-semibold">جارٍ تحميل السجل…</span>
-        </div>
+        <span class="sr-only">{{ 'ASSISTANT.LOGS.LOADING' | translate }}</span>
+        @for (row of skeletonRows; track row) {
+          <div class="bg-surface-subtle h-28 rounded-2xl xl:h-14"></div>
+        }
       </div>
-    }
-
-    <!-- Error state -->
-    @else if (error()) {
-      <div
-        ngmMotion
-        [initial]="{ opacity: 0, y: 12 }"
-        [animate]="{ opacity: 1, y: 0 }"
-        [exit]="{ opacity: 0, y: -12 }"
-        [transition]="{ type: 'spring', stiffness: 300, damping: 24 }"
-        class="flex items-center justify-center py-24"
-      >
-        <div class="flex flex-col items-center gap-4 p-8 text-center">
+    } @else if (error()) {
+      <div class="flex flex-col items-center gap-4 py-10 text-center">
+        <div
+          class="bg-coral/10 text-coral rounded-20 flex size-16 items-center justify-center text-3xl"
+        >
           <ng-icon
-            name="bootstrapExclamationCircle"
-            class="text-coral flex items-center text-4xl"
+            name="bootstrapExclamationTriangle"
             aria-hidden="true"
-          ></ng-icon>
-          <p class="text-muted text-sm font-semibold">
-            تعذّر تحميل البيانات. تحقق من الاتصال وأعد المحاولة.
-          </p>
-          <button
-            (click)="loadData()"
-            class="bg-primary rounded-xl px-4 py-2 text-sm font-bold text-white transition-opacity hover:opacity-90"
-          >
-            إعادة المحاولة
-          </button>
+          />
         </div>
+        <div class="flex flex-col gap-1">
+          <h3 class="text-ink text-base font-black">{{ 'ASSISTANT.LOGS.ERROR.TITLE' | translate }}</h3>
+          <p class="text-muted text-sm">{{ 'ASSISTANT.LOGS.ERROR.MESSAGE' | translate }}</p>
+        </div>
+        <button
+          type="button"
+          class="fp-btn w-auto! px-6 py-2"
+          (click)="load(pageNumber())"
+        >
+          {{ 'ASSISTANT.LOGS.ERROR.RETRY' | translate }}
+        </button>
       </div>
-    }
-
-    <!-- Main page -->
-    @else {
-      <div class="flex flex-col gap-6">
-        <!-- Page Header -->
-        <app-page-header
-          ngmMotion
-          [initial]="{ opacity: 0, x: 18 }"
-          [animate]="{ opacity: 1, x: 0 }"
-          [transition]="{ type: 'spring', stiffness: 300, damping: 25, delay: 0.05 }"
-        />
-
-        <!-- KPI Strip -->
-        <app-kpi-strip
-          ngmMotion
-          [initial]="{ opacity: 0, y: 14 }"
-          [animate]="{ opacity: 1, y: 0 }"
-          [transition]="{ type: 'spring', stiffness: 300, damping: 25, delay: 0.12 }"
-          [meta]="meta()"
-        />
-
-        <!-- Log Card -->
+    } @else if (!logs().length) {
+      <div class="flex flex-col items-center gap-4 py-10 text-center">
         <div
           ngmMotion
-          [initial]="{ opacity: 0, y: 18 }"
-          [animate]="{ opacity: 1, y: 0 }"
-          [whileHover]="{ y: -2 }"
-          [transition]="{ type: 'spring', stiffness: 280, damping: 24, delay: 0.2 }"
-          class="border-border bg-surface rounded-2xl border p-6"
+          [initial]="{ scale: 0.6, opacity: 0 }"
+          [animate]="{ scale: 1, opacity: 1 }"
+          [transition]="spring"
+          class="bg-primary/10 text-primary rounded-20 flex size-16 items-center justify-center text-3xl"
         >
-          <!-- Card head -->
-          <div class="mb-5 flex items-center justify-between">
-            <span class="text-ink text-base font-black">سجل الإجراءات</span>
-            <span
-              class="bg-primary/10 text-primary-light rounded-full px-3 py-1.5 text-xs font-bold"
-            >
-              {{ filteredLogs().length }} إجراء
-            </span>
-          </div>
-
-          <!-- Filter Chips -->
-          <app-filter-chips
-            [logs]="allLogs()"
-            [(activeFilter)]="activeFilter"
-          />
-
-          <!-- Table or Empty state -->
-          @if (pagedLogs().length > 0) {
-            <app-log-table [logs]="pagedLogs()" />
-          } @else {
-            <app-empty-state />
-          }
-
-          <!-- Pagination -->
-          <app-pagination
-            [total]="filteredLogs().length"
-            [perPage]="perPage()"
-            [currentPage]="currentPage()"
-            (pageChange)="onPageChange($event)"
+          <ng-icon
+            name="bootstrapInbox"
+            aria-hidden="true"
           />
         </div>
+        <div class="flex flex-col gap-1">
+          <h3 class="text-ink text-base font-black">
+            {{
+              (activeFilter() === 'all'
+                ? 'ASSISTANT.LOGS.EMPTY.TITLE'
+                : 'ASSISTANT.LOGS.NO_RESULTS.TITLE'
+              ) | translate
+            }}
+          </h3>
+          <p class="text-muted text-sm">
+            {{
+              (activeFilter() === 'all'
+                ? 'ASSISTANT.LOGS.EMPTY.MESSAGE'
+                : 'ASSISTANT.LOGS.NO_RESULTS.MESSAGE'
+              ) | translate
+            }}
+          </p>
+        </div>
+      </div>
+    } @else {
+      <app-log-table [logs]="logs()" />
+    }
+
+    @if (totalPages() > 1) {
+      <div class="mt-5">
+        <app-paginator
+          [pageNumber]="pageNumber()"
+          [pageSize]="pageSize"
+          [totalCount]="totalCount()"
+          [totalPages]="totalPages()"
+          (pageChange)="onPageChange($event)"
+        />
       </div>
     }
-  </div>
+  </section>
 </main>

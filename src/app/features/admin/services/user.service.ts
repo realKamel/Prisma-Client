@@ -18,10 +18,10 @@ import {
 
 @Service()
 export class UserService {
-  private http = inject(HttpClient);
+  private readonly http = inject(HttpClient);
   private readonly usersUrl = `${environment.apiUrl}/users`;
   private readonly gradesUrl = `${environment.apiUrl}/grades`;
-  private readonly teacherStudentsUrl = `${environment.apiUrl}/TeacherStudents`;
+  private readonly teacherStudentsUrl = `${environment.apiUrl}/StudentsManagement`;
 
   // ── Users list / CRUD — backed by the new Admin-only UsersController ──────
   public getUsers(): Observable<User[]> {

@@ -7,7 +7,7 @@ import { AcademicYear } from '../models/teacher-exams-model';
 
 @Service()
 export class TeachersService {
-  private http = inject(HttpClient);
+  private readonly http = inject(HttpClient);
 
   // 💡 هنا بنكتب اسم الـ Controller فقط لأن environment.apiUrl فيه بالفعل /api/v1
   private readonly API_URL = `${environment.apiUrl}/Teachers`;
@@ -30,7 +30,7 @@ export class TeachersService {
 
   public getTeacherAcademicYears(): Observable<AcademicYear[]> {
     return this.http.get<AcademicYear[]>(
-      `${environment.apiUrl}/AcademicYearTeacher/academic-year-options`,
+      `${environment.apiUrl}/AcademicYears/academic-year-options`,
     );
   }
 }

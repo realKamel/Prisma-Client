@@ -3,7 +3,7 @@ import { tap } from 'rxjs';
 
 export const idempotencyInterceptor: HttpInterceptorFn = (req, next) => {
   //Methods that require idempotency protection
-  const idempotentMethods = ['POST', 'PUT', 'PATCH', 'DELETE'];
+  const idempotentMethods = ['POST', 'PUT', 'PATCH'];
 
   if (
     !idempotentMethods.includes(req.method.toUpperCase()) ||

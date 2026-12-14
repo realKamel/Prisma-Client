@@ -15,7 +15,7 @@
       [attr.aria-label]="placeholder()"
       (input)="onInput($event)"
       (keydown)="onKeydown($event)"
-      class="text-ink placeholder:text-muted max-h-36 min-h-10 w-full resize-none bg-transparent px-2 py-2 text-sm leading-relaxed outline-none disabled:cursor-not-allowed disabled:opacity-60"
+      class="text-ink placeholder:text-muted max-h-36 min-h-10 w-full resize-none bg-transparent px-2 py-2 text-base leading-relaxed outline-none disabled:cursor-not-allowed disabled:opacity-60"
     ></textarea>
 
     <button
@@ -35,11 +35,11 @@
   </div>
 
   <div class="mt-1 hidden items-center justify-between gap-3 px-1 sm:flex">
-    <p class="text-muted text-[0.65rem]">{{ 'CHAT.COMPOSER.HINT' | translate }}</p>
+    <p class="text-muted text-xs">{{ 'CHAT.COMPOSER.HINT' | translate }}</p>
 
     @if (showCounter()) {
       <p
-        class="shrink-0 text-[0.65rem] font-semibold"
+        class="shrink-0 text-xs font-semibold"
         [class.text-coral]="text().length >= maxLength"
         [class.text-muted]="text().length < maxLength"
         aria-live="polite"

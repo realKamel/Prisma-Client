@@ -1,42 +1,78 @@
-@if (lesson()) {
+@if (lesson(); as l) {
   <div
-    class="fixed inset-0 z-1000 flex items-center justify-center bg-black/40 backdrop-blur-[2px]"
+    class="fixed inset-0 z-1000 flex items-end justify-center sm:items-center sm:p-4"
     role="dialog"
     aria-modal="true"
-    aria-label="تأكيد حذف الدرس"
-    (click)="cancel.emit()"
+    aria-labelledby="delete-lesson-title"
   >
+    <button
+      type="button"
+      tabindex="-1"
+      class="absolute inset-0 cursor-default bg-black/40 backdrop-blur-[2px]"
+      [attr.aria-label]="'ASSISTANT.LESSONS.DELETE_MODAL.CANCEL' | translate"
+      [disabled]="busy()"
+      (click)="cancel.emit()"
+    ></button>
+
     <div
-      (click)="$event.stopPropagation()"
-      class="w-[90%] max-w-105 rounded-xl bg-surface p-8"
+      cdkTrapFocus
+      [cdkTrapFocusAutoCapture]="true"
+      ngmMotion
+      [initial]="{ opacity: 0, y: 40 }"
+      [animate]="{ opacity: 1, y: 0 }"
+      [transition]="spring"
+      class="bg-surface relative flex w-full flex-col gap-4 rounded-t-3xl p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-xl sm:max-w-md sm:rounded-3xl sm:p-8"
     >
-      <div class="mb-3 flex items-center gap-2">
-        <ng-icon name="bootstrapExclamationTriangle" class="text-lg text-coral"></ng-icon>
-        <h3 class="text-lg font-bold text-ink">حذف الدرس</h3>
+      <div class="flex items-center gap-3">
+        <div class="bg-coral/10 text-coral flex size-12 shrink-0 items-center justify-center rounded-20 text-xl">
+          <ng-icon
+            name="bootstrapExclamationTriangle"
+            aria-hidden="true"
+          />
+        </div>
+        <h3
+          id="delete-lesson-title"
+          class="text-ink text-lg font-black"
+        >
+          {{ 'ASSISTANT.LESSONS.DELETE_MODAL.TITLE' | translate }}
+        </h3>
       </div>
 
-      <p class="mb-1 text-sm leading-relaxed text-muted">
-        هل أنت متأكد من حذف درس
-        <strong class="font-bold text-ink">{{ lesson()?.title }}</strong
-        >؟
-      </p>
-      <p class="mb-6 text-xs text-muted">هذا الإجراء لا يمكن التراجع عنه.</p>
+      <div class="flex flex-col gap-2">
+        <p class="text-muted text-sm leading-relaxed">
+          {{ 'ASSISTANT.LESSONS.DELETE_MODAL.MESSAGE' | translate }}
+        </p>
+        <p class="bg-surface-subtle text-ink rounded-2xl px-4 py-3 text-sm font-bold break-words">
+          {{ l.title }}
+        </p>
+        <p class="text-muted text-xs">{{ 'ASSISTANT.LESSONS.DELETE_MODAL.WARNING' | translate }}</p>
+      </div>
 
-      <div class="flex justify-end gap-3">
+      <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
         <button
           type="button"
+          [disabled]="busy()"
           (click)="cancel.emit()"
-          class="rounded-md bg-surface-subtle px-5 py-2.5 text-sm font-bold text-ink transition-colors hover:bg-black/[0.08]"
+          class="bg-surface-subtle text-ink h-12 cursor-pointer rounded-full px-6 text-sm font-bold transition-colors hover:bg-black/8 disabled:opacity-50"
         >
-          إلغاء
+          {{ 'ASSISTANT.LESSONS.DELETE_MODAL.CANCEL' | translate }}
         </button>
         <button
           type="button"
+          [disabled]="busy()"
           (click)="confirm.emit()"
-          class="rounded-md bg-coral px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[rgba(240,106,106,0.9)] flex items-center justify-center"
+          class="bg-coral flex h-12 cursor-pointer items-center justify-center gap-2 rounded-full px-6 text-sm font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
         >
-          <ng-icon name="bootstrapTrash" class="ms-1"></ng-icon>
-          حذف الدرس
+          <ng-icon
+            name="bootstrapTrash"
+            aria-hidden="true"
+          />
+          {{
+            (busy()
+              ? 'ASSISTANT.LESSONS.DELETE_MODAL.DELETING'
+              : 'ASSISTANT.LESSONS.DELETE_MODAL.CONFIRM'
+            ) | translate
+          }}
         </button>
       </div>
     </div>

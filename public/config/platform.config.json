@@ -12,7 +12,7 @@
     "subtitle": "منصة تعليمية ممتعة مع معلم واحد متخصص، دروس واضحة، كويزات تفاعلية، ومتابعة أولياء الأمور لحظة بلحظة.",
     "ctaPrimary": "سجّل مجاناً وابدأ دلوقتي",
     "ctaSecondary": "شوف الدروس المتاحة",
-    "teacherImage": "assets/images/teacher.png",
+    "teacherImage": "images/teacher.png",
     "badges": [
       { "icon": "bootstrapPatchCheckFill", "text": "درجة كاملة" },
       { "icon": "bootstrapCalendarCheck", "text": "درسك الجاي جاهز" },

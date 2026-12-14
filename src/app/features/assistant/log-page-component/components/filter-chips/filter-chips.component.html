@@ -1,29 +1,27 @@
-<div class="flex items-center gap-2 flex-wrap mb-5" role="group" aria-label="تصفية الإجراءات">
-  @for (chip of chips(); track chip.key) {
+<div
+  class="-mx-1 mb-5 flex gap-2 overflow-x-auto px-1 pb-1"
+  role="group"
+  [attr.aria-label]="'ASSISTANT.LOGS.FILTERS.LABEL' | translate"
+>
+  @for (chip of chips; track chip.key) {
     <button
       type="button"
       ngmMotion
       [whileTap]="{ scale: 0.96, transition: { type: 'spring', stiffness: 500, damping: 30 } }"
       (click)="select(chip.key)"
+      [attr.aria-pressed]="activeFilter() === chip.key"
+      class="inline-flex h-11 shrink-0 cursor-pointer items-center gap-2 rounded-full border px-4 text-sm font-bold whitespace-nowrap transition-colors duration-200"
       [class]="
-        'chip inline-flex items-center gap-2 px-4 py-2 rounded-full border text-sm font-bold cursor-pointer transition-all duration-200 ' +
-        (activeFilter() === chip.key
-          ? 'border-primary bg-[rgba(var(--color-primary-rgb),0.12)] text-primary-light'
-          : 'border-border bg-surface-subtle text-muted hover:border-border-focus hover:text-ink-subtle')
+        activeFilter() === chip.key
+          ? 'border-primary bg-primary/10 text-primary-light'
+          : 'border-border bg-surface-subtle text-muted hover:border-border-focus hover:text-ink-subtle'
       "
     >
-      <ng-icon [name]="chip.icon"></ng-icon>
-      {{ chip.label }}
-      <span
-        [class]="
-          'text-xs font-black rounded-full px-2 py-0.5 min-w-6 text-center transition-all duration-200 ' +
-          (activeFilter() === chip.key
-            ? 'bg-primary text-white'
-            : 'bg-[rgba(var(--color-primary-rgb),0.15)] text-primary-light')
-        "
-      >
-        {{ chip.count }}
-      </span>
+      <ng-icon
+        [name]="chip.icon"
+        aria-hidden="true"
+      />
+      {{ 'ASSISTANT.LOGS.FILTERS.' + chip.key.toUpperCase() | translate }}
     </button>
   }
 </div>

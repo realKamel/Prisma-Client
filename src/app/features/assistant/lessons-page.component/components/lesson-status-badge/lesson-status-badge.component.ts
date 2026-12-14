@@ -1,35 +1,34 @@
 import { Component, computed, input } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { LessonStatus } from '../../../../teacher/models/Teacherlesson.model';
 
 @Component({
   selector: 'app-lesson-status-badge',
-
+  imports: [TranslatePipe],
   templateUrl: './lesson-status-badge.component.html',
 })
 export class LessonStatusBadgeComponent {
-  status = input.required<LessonStatus>();
+  public readonly status = input.required<LessonStatus>();
 
-  readonly label = computed(() => {
+  protected readonly labelKey = computed(() => {
     switch (this.status()) {
       case 'active':
-        return 'منشورة';
+        return 'ASSISTANT.LESSONS.STATUS.ACTIVE';
       case 'drafted':
-        return 'مسودة';
+        return 'ASSISTANT.LESSONS.STATUS.DRAFTED';
       case 'hidden':
-        return 'مخفية';
+        return 'ASSISTANT.LESSONS.STATUS.HIDDEN';
     }
   });
 
-  // Same rgba values as the original .status-badge / .published / .draft
-  // CSS — 'hidden' reuses the base (un-suffixed) purple-lt style.
-  readonly colorClasses = computed(() => {
+  protected readonly colorClasses = computed(() => {
     switch (this.status()) {
       case 'active':
-        return 'bg-[rgba(78,203,141,0.14)] text-mint';
+        return 'bg-mint/15 text-mint';
       case 'drafted':
-        return 'bg-[rgba(247,201,72,0.14)] text-star';
+        return 'bg-star/15 text-star';
       case 'hidden':
-        return 'bg-[rgba(160,144,208,0.14)] text-primary-light';
+        return 'bg-primary-light/15 text-primary-light';
     }
   });
 }

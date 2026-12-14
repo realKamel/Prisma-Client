@@ -8,6 +8,7 @@ import {
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { NgmMotionDirective, type Transition } from '@scripttype/ng-motion';
 import { ConfigService } from '../../../../core/services/configuration/config';
+import { Theme, ThemeService } from '../../../../core/services/theme/theme';
 import {
   blurRevealAnimate,
   blurRevealInitial,
@@ -248,9 +249,13 @@ function startOrbit(host: HTMLElement): () => void {
   templateUrl: './hero.html',
   styleUrl: './hero.css',
   viewProviders: [provideIcons({ bootstrapPlayFill, bootstrapCheckLg, bootstrapBellFill })],
+  host: {
+    '[style.--accent]': 'accent()',
+  },
 })
 export class HeroComponent {
   private readonly configService = inject(ConfigService);
+  private readonly theme = inject(ThemeService);
   private readonly zone = inject(NgZone);
 
   /** The stage only exists once the hero config has loaded, so the loop starts from an effect. */
@@ -260,6 +265,10 @@ export class HeroComponent {
   protected readonly stageLabel = STAGE_LABEL;
   protected readonly planets = PLANETS;
   protected readonly constellation = CONSTELLATION;
+
+  /** Same accent rule as the navbar: primary when logged in or in light mode, star gold otherwise. */
+  protected readonly isLightMode = computed(() => this.theme.theme() === ('light' as Theme));
+  protected readonly accent = computed(() => this.isLightMode()?'var(--color-primary)':'var(--color-star)');
 
   protected readonly blurInitial = blurRevealInitial;
   protected readonly blurAnimate = blurRevealAnimate;

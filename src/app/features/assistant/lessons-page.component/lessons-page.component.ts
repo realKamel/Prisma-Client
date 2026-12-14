@@ -1,35 +1,53 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
+import {
+  bootstrapExclamationTriangle,
+  bootstrapInbox,
+  bootstrapPlusLg,
+} from '@ng-icons/bootstrap-icons';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { NgmMotionDirective } from '@scripttype/ng-motion';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { toast } from 'ngx-sonner';
+import { finalize } from 'rxjs';
+import { SearchInputComponent } from '../../../shared/components/search-input/search-input.component';
 import { AssistantLessonDto } from '../models/assistant-lesson.model';
 import { DeleteLessonModalComponent } from './components/delete-lesson-modal/delete-lesson-modal.component';
-import { LessonToastComponent } from './components/lesson-toast/lesson-toast.component';
 import { LessonsHeaderComponent } from './components/lessons-header/lessons-header.component';
 import { LessonsTableComponent } from './components/lessons-table/lessons-table.component';
-import { LessonsToolbarComponent } from './components/lessons-toolbar/lessons-toolbar.component';
 import { AssistantLessonsService } from './services/assistant-lesson.service';
 
 @Component({
   selector: 'app-lessons-page',
   imports: [
+    NgIcon,
+    RouterLink,
+    TranslatePipe,
+    NgmMotionDirective,
+    SearchInputComponent,
     LessonsHeaderComponent,
-    LessonsToolbarComponent,
     LessonsTableComponent,
     DeleteLessonModalComponent,
-    LessonToastComponent,
   ],
+  viewProviders: [provideIcons({ bootstrapExclamationTriangle, bootstrapInbox, bootstrapPlusLg })],
   templateUrl: './lessons-page.component.html',
 })
 export class LessonsPageComponent implements OnInit {
   private readonly lessonsService = inject(AssistantLessonsService);
+  private readonly translate = inject(TranslateService);
+  private readonly destroyRef = inject(DestroyRef);
 
-  // Use the service's signal directly instead of converting Observable via toSignal
   private readonly lessons = this.lessonsService.lessons;
 
+  protected readonly spring = { type: 'spring', stiffness: 260, damping: 24 } as const;
+  protected readonly skeletonRows = [0, 1, 2, 3];
+
+  protected readonly loading = signal(true);
+  protected readonly loadError = signal(false);
   protected readonly searchQuery = signal('');
   protected readonly deleteTarget = signal<AssistantLessonDto | null>(null);
-  protected readonly toast = signal<{ message: string; visible: boolean }>({
-    message: '',
-    visible: false,
-  });
+  protected readonly deleting = signal(false);
 
   protected readonly filteredLessons = computed(() => {
     const query = this.searchQuery().trim().toLowerCase();
@@ -50,56 +68,56 @@ export class LessonsPageComponent implements OnInit {
   );
 
   public ngOnInit(): void {
-    this.lessonsService.loadAll().subscribe();
+    this.loadLessons();
   }
 
-  protected onSearch(query: string): void {
-    this.searchQuery.set(query);
+  protected loadLessons(): void {
+    this.loading.set(true);
+    this.loadError.set(false);
+    this.lessonsService
+      .loadAll()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => this.loading.set(false),
+        complete: () => this.loading.set(false),
+        error: () => {
+          this.loadError.set(true);
+          this.loading.set(false);
+        },
+      });
   }
 
-  onAddLesson(): void {
-    // TODO: route to the lesson editor (new lesson) once this page is wired into the router.
-  }
-
-  onUploadMaterials(): void {
-    // TODO: route to the lesson-upload feature.
-  }
-
-  onEdit(id: number): void {
-    // TODO: route to the lesson editor with this lesson's id.
-  }
-
-  onToggleStatus(lesson: AssistantLessonDto): void {
-    if (lesson.status === 'drafted') return;
-    this.lessonsService.toggleStatus(lesson.id);
-  }
-
-  onRequestDelete(lesson: AssistantLessonDto): void {
+  protected onRequestDelete(lesson: AssistantLessonDto): void {
     this.deleteTarget.set(lesson);
   }
 
-  onCancelDelete(): void {
+  protected onCancelDelete(): void {
+    if (this.deleting()) return;
     this.deleteTarget.set(null);
   }
 
-  onConfirmDelete(): void {
+  protected onConfirmDelete(): void {
     const lesson = this.deleteTarget();
-    if (!lesson) return;
+    if (!lesson || this.deleting()) return;
 
-    this.lessonsService.deleteLesson(lesson.id).subscribe({
-      next: () => {
-        this.deleteTarget.set(null);
-        this.showToast(`تم حذف "${lesson.title}"`);
-      },
-      error: () => {
-        this.deleteTarget.set(null);
-        this.showToast('حدث خطأ أثناء الحذف، حاول مرة أخرى');
-      },
-    });
-  }
-
-  private showToast(message: string): void {
-    this.toast.set({ message, visible: true });
-    setTimeout(() => this.toast.set({ message, visible: false }), 2400);
+    this.deleting.set(true);
+    this.lessonsService
+      .deleteLesson(lesson.id)
+      .pipe(
+        finalize(() => this.deleting.set(false)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: () => {
+          this.deleteTarget.set(null);
+          toast.success(
+            this.translate.instant('ASSISTANT.LESSONS.TOAST.DELETED', { title: lesson.title }),
+          );
+        },
+        error: () => {
+          this.deleteTarget.set(null);
+          toast.error(this.translate.instant('ASSISTANT.LESSONS.TOAST.DELETE_FAILED'));
+        },
+      });
   }
 }

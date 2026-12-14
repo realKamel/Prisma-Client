@@ -1,84 +1,109 @@
-<div class="overflow-x-auto">
+<!-- Cards: below xl -->
+<ul class="flex flex-col gap-3 xl:hidden">
+  @for (log of rows(); track log.id; let i = $index) {
+    <li
+      ngmMotion
+      [initial]="{ opacity: 0, y: 16 }"
+      [animate]="{ opacity: 1, y: 0 }"
+      [whileHover]="{ y: -2 }"
+      [transition]="cardTransition(i)"
+      class="bg-surface-subtle flex flex-col gap-3 rounded-2xl p-4"
+    >
+      <div class="flex items-center justify-between gap-3">
+        <span
+          class="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold whitespace-nowrap {{ log.actionPill }}"
+        >
+          <ng-icon
+            [name]="log.actionIcon"
+            class="text-sm"
+            aria-hidden="true"
+          />
+          {{ log.actionKey ? (log.actionKey | translate) : (log.action ?? '—') }}
+        </span>
+        <span class="text-muted text-xs font-semibold">
+          {{ 'ASSISTANT.LOGS.FILTERS.' + log.area.toUpperCase() | translate }}
+        </span>
+      </div>
+
+      <div class="flex flex-col gap-0.5">
+        <span class="text-ink font-semibold break-words">
+          {{ log.entityKey ? (log.entityKey | translate) : log.entity }}
+        </span>
+        @if (log.student) {
+          <span class="text-muted text-xs break-words">
+            {{ log.student }}{{ log.grade ? ' · ' + log.grade : '' }}
+          </span>
+        }
+      </div>
+
+      <span class="text-muted flex items-center gap-1.5 text-xs">
+        <ng-icon
+          name="bootstrapClock"
+          aria-hidden="true"
+        />
+        {{ log.time | date: 'medium' }} · {{ log.time | relativeTime }}
+      </span>
+    </li>
+  }
+</ul>
+
+<!-- Table: xl and up -->
+<div class="hidden overflow-x-auto xl:block">
   <table
     class="w-full text-start"
-    aria-label="سجل الأنشطة"
+    [attr.aria-label]="'ASSISTANT.LOGS.TABLE.ARIA_LABEL' | translate"
   >
     <thead>
-      <tr class="bg-surface-subtle text-muted border-border text-xs">
-        <th
-          class="rounded-be-2xl rounded-ss-2xl px-3 py-3.5 text-start font-semibold whitespace-nowrap"
-        >
-          الإجراء
+      <tr class="bg-surface-subtle text-muted text-xs">
+        <th class="rounded-ss-2xl rounded-es-2xl px-3 py-3.5 text-start font-semibold whitespace-nowrap">
+          {{ 'ASSISTANT.LOGS.TABLE.ACTION' | translate }}
         </th>
-        <th class="px-3 py-3.5 text-start font-semibold whitespace-nowrap">التفاصيل</th>
-        <th class="px-3 py-3.5 text-start font-semibold whitespace-nowrap">الطالب</th>
-        <th class="px-3 py-3.5 text-start font-semibold whitespace-nowrap">الوقت</th>
-        <th
-          class="rounded-bs-2xl rounded-se-2xl px-3 py-3.5 text-start font-semibold whitespace-nowrap"
-        >
-          الحالة
+        <th class="px-3 py-3.5 text-start font-semibold whitespace-nowrap">
+          {{ 'ASSISTANT.LOGS.TABLE.AREA' | translate }}
+        </th>
+        <th class="px-3 py-3.5 text-start font-semibold whitespace-nowrap">
+          {{ 'ASSISTANT.LOGS.TABLE.DETAILS' | translate }}
+        </th>
+        <th class="rounded-se-2xl rounded-ee-2xl px-3 py-3.5 text-start font-semibold whitespace-nowrap">
+          {{ 'ASSISTANT.LOGS.TABLE.TIME' | translate }}
         </th>
       </tr>
     </thead>
     <tbody>
-      @for (log of logs(); track log) {
-        <tr
-          class="border-border border-b transition-colors last:border-0 hover:bg-[rgba(var(--color-primary-rgb),0.04)]"
-        >
-          <!-- Action pill -->
+      @for (log of rows(); track log.id) {
+        <tr class="border-border hover:bg-primary/5 border-b transition-colors last:border-0">
           <td class="px-3 py-3.5">
             <span
-              class="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold whitespace-nowrap"
-              [class]="pillClass(log.type)"
+              class="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold whitespace-nowrap {{ log.actionPill }}"
             >
               <ng-icon
-                [name]="pillIcon(log.type)"
+                [name]="log.actionIcon"
                 class="text-sm"
-              ></ng-icon>
-              {{ typeLabel(log.type) }}
+                aria-hidden="true"
+              />
+              {{ log.actionKey ? (log.actionKey | translate) : (log.action ?? '—') }}
             </span>
           </td>
-          <!-- Detail -->
-          <td class="px-3 py-3.5">
-            <div class="flex flex-col gap-0.5">
-              <span class="text-ink font-semibold">{{ detailLabel(log.detail) }}</span>
-              <span class="text-muted text-xs">{{ subLabel(log.sub) }}</span>
-            </div>
+          <td class="text-muted px-3 py-3.5 text-sm font-semibold">
+            {{ 'ASSISTANT.LOGS.FILTERS.' + log.area.toUpperCase() | translate }}
           </td>
-          <!-- Student -->
           <td class="px-3 py-3.5">
             <div class="flex flex-col gap-0.5">
-              <span class="text-ink font-semibold">{{ log.student }}</span>
-              @if (log.grade) {
-                <span class="text-muted text-xs">{{ log.grade }}</span>
+              <span class="text-ink font-semibold">
+                {{ log.entityKey ? (log.entityKey | translate) : log.entity }}
+              </span>
+              @if (log.student) {
+                <span class="text-muted text-xs">
+                  {{ log.student }}{{ log.grade ? ' · ' + log.grade : '' }}
+                </span>
               }
             </div>
           </td>
-          <!-- Time -->
           <td class="px-3 py-3.5">
             <div class="flex flex-col gap-0.5">
               <span class="text-ink-subtle font-semibold">{{ log.time | date: 'medium' }}</span>
               <span class="text-muted text-xs">{{ log.time | relativeTime }}</span>
-              <!-- <span class="text-muted text-xs">{{ log.date }}</span> -->
             </div>
-          </td>
-          <!-- Status -->
-          <td class="px-3 py-3.5">
-            @if (log.ok) {
-              <span
-                class="text-mint bg-mint/10 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold"
-              >
-                <ng-icon name="bootstrapCheckLg"></ng-icon>
-                ناجح
-              </span>
-            } @else {
-              <span
-                class="text-coral bg-coral/10 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold"
-              >
-                <ng-icon name="bootstrapXLg"></ng-icon>
-                فشل
-              </span>
-            }
           </td>
         </tr>
       }
