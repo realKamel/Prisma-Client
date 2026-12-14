@@ -1,24 +1,15 @@
-import { Component, model } from '@angular/core';
+import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { NgmMotionDirective } from '@scripttype/ng-motion';
-import {
-  buttonTapTransition,
-  popEntranceAnimate,
-  popEntranceInitial,
-  popEntranceTransition,
-} from '../../../../../../shared/animations/navigation.animations';
 
+/**
+ * Guest call to action: a single Login pill. Registration is reachable from the
+ * hero CTA and from the login page, so it no longer lives in the bar.
+ * Takes its colour from `--nav-accent` (gold for guests).
+ */
 @Component({
   selector: 'app-auth-buttons',
-  imports: [RouterLink, TranslatePipe, NgmMotionDirective],
+  imports: [RouterLink, TranslatePipe],
   templateUrl: './auth-buttons.html',
-  styleUrl: './auth-buttons.css',
 })
-export class AuthButtons {
-  public readonly isSideBarOpen = model<boolean>();
-  protected readonly entranceInitial = popEntranceInitial;
-  protected readonly entranceAnimate = popEntranceAnimate;
-  protected readonly entranceTransition = popEntranceTransition;
-  protected readonly tapTransition = buttonTapTransition;
-}
+export class AuthButtons {}

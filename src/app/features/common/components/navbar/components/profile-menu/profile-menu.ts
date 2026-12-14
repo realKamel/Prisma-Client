@@ -1,84 +1,44 @@
-import { Component, ElementRef, computed, inject, input, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
-import {
-  bootstrapChevronDown,
-  bootstrapCreditCard,
-  bootstrapPerson,
-} from '@ng-icons/bootstrap-icons';
+import { CdkConnectedOverlay, ConnectedPosition } from '@angular/cdk/overlay';
+import { CdkTrapFocus } from '@angular/cdk/a11y';
+import { Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideCircleArrowOutUpRight } from '@ng-icons/lucide';
+import { lucideChevronDown } from '@ng-icons/lucide';
 import { TranslatePipe } from '@ngx-translate/core';
-import { NgmMotionDirective } from '@scripttype/ng-motion';
 import { AuthStoreService } from '../../../../../../core/services/auth/auth-store.service';
-import {
-  sidebarActionIconVariants,
-  sidebarActionVariants,
-} from '../../../../../../shared/animations/motion.animations';
-import { ProfileLink } from '../../../../../../shared/models/navigation.model';
+import { AccountCardComponent } from '../account-card/account-card';
 
+/**
+ * Tablet/desktop avatar + popover. Collapses to an initials circle when the bar
+ * is tight (container query on the navbar). Not mounted on phones, where the
+ * account card lives inside the expanding navbar instead.
+ */
 @Component({
   selector: 'app-profile-menu',
-  imports: [RouterLink, NgIcon, TranslatePipe, NgmMotionDirective],
+  imports: [CdkConnectedOverlay, CdkTrapFocus, NgIcon, TranslatePipe, AccountCardComponent],
+  viewProviders: [provideIcons({ lucideChevronDown })],
   templateUrl: './profile-menu.html',
-  styleUrl: './profile-menu.css',
-  viewProviders: [
-    provideIcons({
-      lucideCircleArrowOutUpRight,
-      bootstrapChevronDown,
-      bootstrapPerson,
-      bootstrapCreditCard,
-    }),
-  ],
-  host: {
-    '(document:click)': 'onDocumentClick($event)',
-    '(document:keydown.escape)': 'closeMenus()',
-  },
 })
 export class ProfileMenuComponent {
-  //injections
-  protected readonly authService = inject(AuthStoreService);
-  private readonly router = inject(Router);
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly auth = inject(AuthStoreService);
+  private readonly trigger = viewChild.required<ElementRef<HTMLElement>>('trigger');
 
-  readonly sidebarActionVariants = sidebarActionVariants;
-  readonly sidebarActionIconVariants = sidebarActionIconVariants;
-
-  //properties
-  readonly isSidebar = input<boolean>(false);
   protected readonly isOpen = signal(false);
-  protected readonly isExpanded = signal(false);
-  public readonly email = computed(() => this.authService.email());
-  public readonly name = computed(() => this.authService.name());
-  private readonly linkDefs: ProfileLink[] = [
-    { labelKey: 'NAVBAR.PROFILE', path: '/profile', icon: 'bootstrapPerson' },
-    { labelKey: 'NAVBAR.PAYMENT_HISTORY', path: '/subscriptions', icon: 'bootstrapCreditCard' },
+  protected readonly name = computed(() => this.auth.name());
+  protected readonly initial = computed(() => this.auth.name().at(0) ?? '');
+
+  protected readonly positions: ConnectedPosition[] = [
+    { originX: 'end', originY: 'bottom', overlayX: 'end', overlayY: 'top', offsetY: 12 },
+    { originX: 'end', originY: 'top', overlayX: 'end', overlayY: 'bottom', offsetY: -12 },
   ];
-  public readonly links = computed(() => this.linkDefs);
 
-  public readonly initial = computed(() => this.authService.name().at(0));
-
-  toggleDropdown() {
-    this.isOpen.update((v) => !v);
+  protected onOutsideClick(event: MouseEvent): void {
+    // The trigger toggles itself; every other outside click closes.
+    if (!this.trigger().nativeElement.contains(event.target as Node)) this.isOpen.set(false);
   }
 
-  toggleAccordion() {
-    this.isExpanded.update((v) => !v);
-  }
-
-  onDocumentClick(event: Event) {
-    const target = event.target as Node;
-    if (!this.host.nativeElement.contains(target)) {
-      this.closeMenus();
-    }
-  }
-
-  closeMenus() {
+  protected onKeydown(event: KeyboardEvent): void {
+    if (event.key !== 'Escape') return;
     this.isOpen.set(false);
-    this.isExpanded.set(false);
-  }
-
-  logout() {
-    this.closeMenus();
-    this.authService.logout();
+    this.trigger().nativeElement.focus();
   }
 }

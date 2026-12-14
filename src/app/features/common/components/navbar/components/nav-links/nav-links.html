@@ -1,18 +1,47 @@
-<div class="flex w-full flex-col items-stretch gap-2 md:flex-row md:items-center md:gap-4">
-  @for (link of links(); track link.path) {
-    <a
-      [routerLink]="link.path"
-      [fragment]="link.fragment"
-      routerLinkActive="bg-border-focus"
-      [routerLinkActiveOptions]="{ exact: true, matrixParams: 'exact', fragment: 'exact' }"
-      (click)="isSideBarOpen.set(false)"
-      class="nav-link text-ink hover:bg-surface flex w-full items-center gap-3 rounded-xl px-4 py-2.5 text-xs font-semibold no-underline transition-colors duration-200 md:w-auto md:gap-2 md:rounded-full md:px-4 md:py-2"
-    >
-      <ng-icon
-        [name]="link.icon"
-        class="shrink-0 text-lg md:text-xs"
-      />
-      <span>{{ link.labelKey | translate }}</span>
+@if (variant() === 'bar') {
+<ul class="m-0 flex list-none items-center gap-0.5 p-0">
+  @for (item of items(); track item.labelKey; let i = $index) {
+  <li>
+    <a routerLinkActive #rla="routerLinkActive" [routerLink]="item.path" [fragment]="item.fragment"
+      [routerLinkActiveOptions]="item.match" [attr.aria-current]="rla.isActive ? 'page' : null"
+      [attr.title]="item.labelKey | translate" [style.animation-delay.ms]="120 + i * 55"
+      class="animate-fade-slide-up text-ink-subtle hover:bg-surface-subtle hover:text-ink aria-[current=page]:text-ink relative flex items-center gap-2 rounded-[10px] px-3.5 py-2 text-[0.8rem] font-semibold whitespace-nowrap no-underline transition-colors duration-200 [animation-fill-mode:backwards] @max-[999px]/nav:px-3"
+      (click)="navigated.emit()">
+      <ng-icon [name]="item.icon" class="shrink-0 text-base" aria-hidden="true" />
+      <span [class]="rla.isActive ? '' : '@max-[999px]/nav:hidden'">
+        {{ item.labelKey | translate }}
+      </span>
+      @if (badge(item); as text) {
+      <span
+        class="bg-coral absolute -top-0.5 -inset-e-0.5 grid min-w-4 place-items-center rounded-full px-1 text-[0.62rem] leading-4 font-bold text-white"
+        aria-hidden="true">
+        {{ text }}
+      </span>
+      }
     </a>
+  </li>
   }
-</div>
+</ul>
+} @else {
+<ul class="m-0 grid list-none gap-0.5 p-0">
+  @for (item of items(); track item.labelKey; let i = $index) {
+  <li class="transition-[opacity,translate] duration-[350ms] ease-out motion-reduce:transition-none"
+    [class.opacity-0]="!revealed()" [class.-translate-y-2]="!revealed()"
+    [style.transition-delay.ms]="revealed() ? 100 + i * 45 : 0">
+    <a routerLinkActive #rla="routerLinkActive" [routerLink]="item.path" [fragment]="item.fragment"
+      [routerLinkActiveOptions]="item.match" [attr.aria-current]="rla.isActive ? 'page' : null"
+      class="text-ink-subtle hover:bg-surface-subtle aria-[current=page]:bg-primary/10 aria-[current=page]:text-ink flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold no-underline transition-colors duration-200"
+      (click)="navigated.emit()">
+      <ng-icon [name]="item.icon" class="shrink-0 text-lg" aria-hidden="true" />
+      <span class="min-w-0 flex-1 truncate">{{ item.labelKey | translate }}</span>
+      @if (badge(item); as text) {
+      <span
+        class="bg-coral grid min-w-4.5 place-items-center rounded-full px-1 text-[0.65rem] leading-4.5 font-bold text-white">
+        {{ text }}
+      </span>
+      }
+    </a>
+  </li>
+  }
+</ul>
+}

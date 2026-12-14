@@ -152,6 +152,12 @@
       "EDIT": "Edit My Profile",
       "ACCOUNT": "Account & Security"
     },
+    "SECTIONS":{
+      "OVERVIEW":"Overview",
+      "TEACHING": "Teaching",
+      "MANAGE": "Manage",
+      "WORK": "Work"
+    },
     "SUBSCRIPTION_MANAGEMENT": "Subscription Management",
     "LESSONS_REVIEW": "Review Lessons",
     "ACTIVITY_LOG": "Activity Log",
@@ -213,6 +219,16 @@
     "TEACHER": "Teacher"
   },
   "NAVBAR": {
+    "APPEARANCE": "Appearance",
+    "LANGUAGE": "Language",
+    "CONTINUE": "Continue",
+    "ACCOUNT": "Account",
+    "MAIN": "Main navigation",
+    "THEME_LIGHT": "Light",
+    "THEME_DARK": "Dark",
+    "LANG_AR": "العربية",
+    "LANG_EN": "English",
+
     "MENU": "Menu",
     "CLOSE": "Close",
     "LOGIN": "Sign In",

@@ -1,28 +1,88 @@
-.hamburger {
-  transition:
-    background 180ms ease,
-    border-color 180ms ease,
-    transform 180ms ease;
-}
-
-.hamburger:hover {
-  border-color: var(--border-focus);
-  transform: scale(1.02);
-}
-
-.hamburger:active {
-  transform: scale(0.98);
+/* The horizon: a hairline along the bottom edge that fades out at both ends. */
+.nav-horizon::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--color-border) 14%,
+    var(--color-border) 86%,
+    transparent
+  );
 }
 
 /*
-   The burger / close swap lives on the `ng-icon` hosts as Tailwind utilities
-   (`opacity-0` + `blur-xs` + `scale-75` state classes), so nothing here needs to
-   reach into the icons' internals. Note that Tailwind v4 writes the standalone
-   `scale` property — not `transform` — and the blur is a `filter`, which is why
-   the icons transition `[opacity,filter,scale]`.
+ * The star. Positioned with physical `left` + translateX because its offset is
+ * measured from layout rects, which already account for RTL. Colour comes from
+ * --nav-accent (primary for students, gold for guests); there is deliberately no
+ * white in it, so it reads the same in light and dark themes.
  */
+.nav-star {
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  z-index: 1;
+  height: 2px;
+  width: var(--star-w, 0);
+  opacity: var(--star-o, 0);
+  transform: translateX(var(--star-x, 0));
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--nav-accent) 30%,
+    var(--nav-accent) 70%,
+    transparent
+  );
+  filter: drop-shadow(0 0 3px var(--nav-accent)) drop-shadow(0 0 8px var(--nav-accent));
+  transition:
+    transform 0.6s cubic-bezier(0.34, 1.3, 0.5, 1),
+    width 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.3s;
+}
+
+/* soft halo above the line */
+.nav-star::before {
+  content: '';
+  position: absolute;
+  left: 10%;
+  top: -14px;
+  width: 80%;
+  height: 28px;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--nav-accent) 55%, transparent), transparent);
+  opacity: 0.3;
+}
+
+/* the four-point sparkle, centred on the line */
+.nav-star::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -7px;
+  width: 16px;
+  height: 16px;
+  margin-left: -8px;
+  background: var(--nav-accent);
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  animation: nav-star-twinkle 3.2s ease-in-out infinite;
+}
+
+@keyframes nav-star-twinkle {
+  50% {
+    transform: scale(0.82) rotate(18deg);
+    opacity: 0.85;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .hamburger {
-    transition-duration: 1ms;
+  .nav-star {
+    transition: opacity 0.3s;
+  }
+  .nav-star::after {
+    animation: none;
   }
 }

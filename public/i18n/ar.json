@@ -168,6 +168,12 @@
       "PUBLIC": "صفحتي للطلبة",
       "EDIT": "تعديل ملفي الشخصي",
       "ACCOUNT": "الحساب والأمان"
+    },
+    "SECTIONS": {
+      "OVERVIEW": "نظرة عامة",
+      "TEACHING": "التدريس",
+      "MANAGE": "الإدارة",
+      "WORK": "العمل"
     }
   },
   "ACTIVITY_LOG_PAGE": {
@@ -213,6 +219,15 @@
     "TEACHER": "معلم"
   },
   "NAVBAR": {
+    "APPEARANCE": "المظهر",
+    "LANGUAGE": "اللغة",
+    "CONTINUE": "كمّل من هنا",
+    "ACCOUNT": "الحساب",
+    "MAIN": "التنقل الرئيسي",
+    "THEME_LIGHT": "فاتح",
+    "THEME_DARK": "داكن",
+    "LANG_AR": "العربية",
+    "LANG_EN": "English",
     "MENU": "القائمة",
     "CLOSE": "إغلاق",
     "LOGIN": "سجّل دخولك",

@@ -15,7 +15,7 @@ import { ThemeService } from '../../../../../../core/services/theme/theme';
     [whileHover]="{ rotate: 20 }"
     [transition]="toggleTransition"
     [attr.aria-label]="'NAVBAR.TOGGLE_THEME' | translate"
-    class="border-border text-ink-subtle hover:border-border-focus hover:bg-primary relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border bg-transparent transition-colors duration-200 hover:text-white"
+    class="border-border text-ink-subtle hover:border-border-focus hover:bg-(--nav-accent) relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border bg-transparent transition-colors duration-200 hover:text-ink-inverse"
   >
     <ng-icon
       ngmMotion
