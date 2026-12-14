@@ -1,0 +1,8 @@
+<a [routerLink]="'/'"
+  class="nav-logo group text-ink flex min-w-0 items-center gap-2 text-base font-black whitespace-nowrap no-underline">
+  <img class="logo-for-light h-8 w-auto shrink-0" src="logo/wasla-logo.svg" alt="وصلة" />
+  <img class="logo-for-dark h-8 w-auto shrink-0" src="logo/wasla-logo-on-dark.svg" alt="وصلة" />
+  @if (!compact()) {
+  {{ 'NAVBAR.BRAND' | translate }}
+  }
+</a>

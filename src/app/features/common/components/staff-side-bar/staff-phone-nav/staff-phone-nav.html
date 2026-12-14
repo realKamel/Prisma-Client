@@ -1,0 +1,89 @@
+<header class="staff-sky bg-surface-subtle border-border fixed inset-x-0 top-0 z-300 flex h-14 items-center gap-2 border-b ps-4 pe-3">
+  <app-staff-brand class="flex-1" />
+  <app-notification-bell />
+  <button
+    type="button"
+    appTourStep="teacher-welcome-menu"
+    (click)="toggleMenu()"
+    [attr.aria-expanded]="menuOpen()"
+    aria-controls="staff-phone-panel"
+    [attr.aria-label]="'SIDEBAR.MENU' | translate"
+    class="text-ink flex size-10 cursor-pointer items-center justify-center rounded-xl border-0 bg-transparent"
+  >
+    <ng-icon [name]="menuOpen() ? 'lucideX' : 'lucideMenu'" size="24" />
+  </button>
+</header>
+
+<!-- Opens downward. `visibility` flips at the end of the close transition, so it animates both ways. -->
+<section
+  id="staff-phone-panel"
+  [attr.data-open]="menuOpen() ? '' : null"
+  [attr.inert]="menuOpen() ? null : ''"
+  class="staff-sky bg-surface border-border invisible fixed inset-x-0 top-14 bottom-0 z-290 overflow-y-auto overscroll-contain border-t p-3.5 transition-[clip-path,visibility] duration-300 ease-out [clip-path:inset(0_0_100%_0)] data-[open]:visible data-[open]:[clip-path:inset(0)] motion-reduce:transition-none"
+>
+  @if (accountView()) {
+    <button type="button" (click)="accountView.set(false)" class="text-ink flex h-11 cursor-pointer items-center gap-2 border-0 bg-transparent px-1 text-[0.95rem] font-bold">
+      <ng-icon name="lucideChevronRight" size="20" class="-scale-x-100 rtl:scale-x-100" />
+      {{ 'NAVBAR.MENU' | translate }}
+    </button>
+    <app-staff-account-menu (navigated)="close()" />
+  } @else {
+    @for (section of nav.sections(); track section.id) {
+      <div class="text-muted flex items-center gap-1.5 px-1 pt-3 pb-2 text-xs font-bold">
+        {{ section.labelKey | translate }}
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5 [grid-auto-flow:dense]">
+        @for (item of section.items; track item.id) {
+          @if (!item.children?.length) {
+            <a [routerLink]="item.route" (click)="close()" [attr.data-current]="nav.isCurrent(item) ? '' : null" [style.view-transition-name]="'t-' + item.id" [class]="tileClass">
+              <span [class]="iconChipClass"><ng-icon [name]="item.icon" size="20" /></span>
+              {{ item.labelKey | translate }}
+              @if (item.id === 'messages' && nav.chatUnread() > 0) {
+                <span class="bg-coral absolute end-3 top-3 grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-[0.65rem] font-bold text-white">
+                  {{ nav.chatUnread() > 99 ? '99+' : nav.chatUnread() }}
+                </span>
+              }
+            </a>
+          } @else if (openGroup() === item.id) {
+            <!-- Open group: the tile has morphed into a full-width card with its sub-pages. -->
+            <div
+              [style.view-transition-name]="'t-' + item.id"
+              class="border-primary bg-primary/10 col-span-full rounded-2xl border p-1.5 shadow-[0_0_20px_color-mix(in_oklab,var(--color-primary)_14%,transparent)]"
+            >
+              <button type="button" (click)="toggleGroup(item)" [attr.aria-expanded]="true" class="text-ink flex w-full cursor-pointer items-center gap-3 border-0 bg-transparent p-2 text-start text-[0.95rem] font-bold">
+                <span class="bg-primary flex size-9.5 items-center justify-center rounded-xl text-white shadow-[0_4px_14px_var(--color-primary-glow)]"><ng-icon [name]="item.icon" size="20" /></span>
+                <span class="flex-1">{{ item.labelKey | translate }}</span>
+                <ng-icon name="lucideChevronDown" size="18" class="rotate-180" />
+              </button>
+              <div class="ss-kids mt-1 mb-0.5">
+                @for (child of item.children; track child.id) {
+                  <a class="ss-kid ss-kid-lg" [routerLink]="child.route" (click)="close()" [attr.data-current]="nav.isChildCurrent(child) ? '' : null">
+                    {{ child.labelKey | translate }}
+                  </a>
+                }
+              </div>
+            </div>
+          } @else {
+            <button type="button" (click)="toggleGroup(item)" [attr.aria-expanded]="false" [attr.data-current]="nav.isCurrent(item) ? '' : null" [style.view-transition-name]="'t-' + item.id" [class]="tileClass">
+              <span [class]="iconChipClass"><ng-icon [name]="item.icon" size="20" /></span>
+              {{ item.labelKey | translate }}
+              <ng-icon name="lucideChevronRight" size="16" class="text-muted absolute end-3 bottom-3.5 rtl:-scale-x-100" />
+            </button>
+          }
+        }
+      </div>
+    }
+
+    <div class="border-border mt-3.5 rounded-2xl border p-1.5">
+      <button type="button" (click)="accountView.set(true)" class="hover:bg-primary/10 flex w-full cursor-pointer items-center gap-2.5 rounded-xl border-0 bg-transparent p-1.5 text-start">
+        <span class="from-primary ring-primary/20 flex size-9 shrink-0 items-center justify-center rounded-full bg-linear-to-br to-[#8a5bff] font-bold text-white ring-3">{{ nav.userInitial() }}</span>
+        <span class="grid min-w-0 flex-1 leading-tight">
+          <b class="text-ink truncate text-sm">{{ nav.userName() }}</b>
+          <small class="text-muted text-xs">{{ nav.roleLabelKey() | translate }}</small>
+        </span>
+        <ng-icon name="lucideChevronRight" size="18" class="text-muted rtl:-scale-x-100" />
+      </button>
+    </div>
+  }
+</section>
