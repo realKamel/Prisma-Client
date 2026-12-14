@@ -2680,6 +2680,245 @@
           "WEBSITE": "Website"
         }
       }
+    },
+    "QUIZZES": {
+      "PANEL": {
+        "KPI": {
+          "TOTAL_TITLE": "إجمالي الاختبارات",
+          "TOTAL_SUBTITLE": "اختبار",
+          "PENDING_TITLE": "قيد التصحيح",
+          "PENDING_SUBTITLE": "إجابة تنتظر مراجعتك",
+          "AVG_TITLE": "متوسط الدرجات",
+          "AVG_SUBTITLE": "من المصحَّح",
+          "SUBMITTED_TITLE": "إجمالي المحاولات",
+          "SUBMITTED_SUBTITLE": "طالب سلّم"
+        },
+        "TOOLBAR": {
+          "SEARCH_PLACEHOLDER": "ابحث عن اختبار...",
+          "CREATE_EXAM": "إنشاء اختبار جديد",
+          "CREATE_QUIZ": "إنشاء كويز جديد"
+        },
+        "STATUS": {
+          "ALL": "كل الحالات",
+          "ACTIVE": "نشط",
+          "PENDING_GRADING": "قيد التصحيح",
+          "COMPLETED": "مكتمل"
+        },
+        "STATES": {
+          "LOADING": "جاري التحميل...",
+          "ERROR": "حدث خطأ أثناء تحميل البيانات",
+          "RETRY": "إعادة المحاولة",
+          "EMPTY": "مفيش اختبارات بهذه المعايير"
+        },
+        "TABLE": {
+          "HEADERS": {
+            "TITLE": "عنوان الاختبار",
+            "AVAILABLE_FROM": "متاح من",
+            "DUE_DATE": "إلى",
+            "QUESTIONS_COUNT": "عدد الأسئلة",
+            "PENDING_GRADING": "قيد التصحيح",
+            "AVG_SCORE": "متوسط الدرجات",
+            "STATUS": "الحالة",
+            "ACTIONS": "الإجراءات"
+          },
+          "QUESTIONS_COUNT": "{{count}} سؤال",
+          "ACTIONS": {
+            "RESULTS": "النتائج",
+            "DELETE": "حذف"
+          }
+        },
+        "TOAST": {
+          "CREATED": "تم إنشاء الاختبار بنجاح",
+          "CREATE_FAILED": "حدث خطأ أثناء إنشاء الاختبار",
+          "DELETED": "تم حذف الاختبار بنجاح",
+          "DELETE_FAILED": "حدث خطأ أثناء الحذف"
+        }
+      },
+      "CREATE": {
+        "HEADER": {
+          "EXAM_TITLE": "Create comprehensive exam",
+          "QUIZ_TITLE": "Create quiz",
+          "CLOSE_ARIA": "Close"
+        },
+        "FORM": {
+          "TITLE_LABEL": "Quiz title",
+          "TITLE_PLACEHOLDER_EXAM": "e.g. Comprehensive Exam — Unit 3",
+          "TITLE_PLACEHOLDER_QUIZ": "e.g. Lesson 5 Quiz",
+          "TITLE_ERROR": "Please enter the quiz title",
+          "DESCRIPTION_LABEL": "Student instructions",
+          "DESCRIPTION_PLACEHOLDER": "Write any instructions or notes for students before starting...",
+          "TYPE_LABEL": "Type",
+          "TYPE_EXAM": "Comprehensive exam",
+          "TYPE_QUIZ": "Lesson quiz",
+          "ACADEMIC_YEAR": "Academic year",
+          "LESSON": "Lesson",
+          "AVAILABLE_FROM": "Available from",
+          "DUE_DATE": "To",
+          "DURATION": "Duration (minutes)"
+        },
+        "SOURCE": {
+          "LABEL": "Question source",
+          "MANUAL": "Write questions",
+          "FILE": "Generate from file"
+        },
+        "AI": {
+          "UPLOAD_CTA": "Click to upload a PDF file",
+          "UPLOAD_HINT": "PDF only · Max 10 MB",
+          "START_BTN": "Start AI question generation",
+          "EXTRACTING_QUESTION": "Extracting question...",
+          "CANCEL_BTN": "Cancel generation",
+          "COMPLETED_TITLE": "Extracted {{count}} questions successfully!",
+          "COMPLETED_DESC": "Questions were moved to the manual editor. You can review and edit them before submitting.",
+          "GO_TO_REVIEW": "Go to questions review",
+          "ERROR_TITLE": "An error occurred",
+          "RETRY_BTN": "Try again",
+          "UPLOAD_ANOTHER": "Upload another file",
+          "PHASES": {
+            "UPLOADING": "Uploading and processing file...",
+            "FAILED": "Extraction failed",
+            "NO_JOB_ID": "Job ID was not received",
+            "FETCHING": "Fetching questions...",
+            "DONE": "Completed!",
+            "NO_QUESTIONS": "No questions were found in the file",
+            "FETCH_FAILED": "Failed to fetch questions",
+            "CONNECTION_ERROR": "Connection error occurred"
+          }
+        },
+        "QUESTIONS": {
+          "TITLE": "Questions",
+          "TOTAL_DEGREE": "Total score: {{total}}",
+          "TEXT_PLACEHOLDER": "Write the question text here...",
+          "TYPES": {
+            "MCQ": "Multiple choice",
+            "TRUE_FALSE": "True or False",
+            "WRITTEN": "Written answer"
+          },
+          "CHOICE_PLACEHOLDER": "Option {{letter}}",
+          "CHOICE_LETTERS": ["A", "B", "C", "D"],
+          "CORRECT_LABEL": "Correct",
+          "MODEL_ANSWER_LABEL": "Model answer (optional)",
+          "MODEL_ANSWER_PLACEHOLDER": "Write the expected model answer...",
+          "DEGREE_LABEL": "Question score",
+          "ADD_BTN": "Add question"
+        },
+        "FOOTER": {
+          "CANCEL": "Cancel",
+          "SUBMITTING": "Submitting...",
+          "SUBMIT_EXAM": "Send exam to students",
+          "SUBMIT_QUIZ": "Send quiz to students"
+        }
+      },
+      "DELETE": {
+        "TITLE": "Confirm deletion",
+        "MESSAGE_PREFIX": "Are you sure you want to delete \"",
+        "MESSAGE_SUFFIX": "\"? This action cannot be undone.",
+        "CANCEL": "Cancel",
+        "CONFIRM": "Delete quiz"
+      },
+      "GRADING": {
+        "SIDEBAR": {
+          "TITLE": "Students",
+          "BACK": "Back to list",
+          "STATUS": {
+            "GRADED": "Graded",
+            "SECURITY_REVIEW": "Security review",
+            "PENDING_WRITTEN": "{{count}} pending questions",
+            "PENDING": "Pending grading"
+          }
+        },
+        "STATES": {
+          "LOADING": "Loading attempt...",
+          "EMPTY": "Select a student to start grading"
+        },
+        "HEADER": {
+          "SUBMITTED_AT": "Submitted: {{date}}",
+          "TOTAL_SCORE": "Total score"
+        },
+        "QUESTIONS": {
+          "TYPES": {
+            "MCQ": "MCQ",
+            "TRUE_FALSE": "True/False",
+            "WRITTEN": "Written"
+          },
+          "AUTO_GRADED": "Auto · {{score}}/{{degree}}",
+          "STUDENT_ANSWER": "Student answer",
+          "CORRECT_ANSWER": "Correct answer",
+          "MODEL_ANSWER": "Model answer",
+          "SCORE_LABEL": "Question score"
+        },
+        "SECURITY": {
+          "TITLE": "Security alerts",
+          "TAB_SWITCH": "Tab switches:",
+          "COPY_PASTE": "Copy/paste:",
+          "PENALTY_LABEL": "Penalty points",
+          "FINAL_SCORE": "Final score after penalty"
+        },
+        "FOOTER": {
+          "SAVING": "Saving...",
+          "CONFIRM_OVERRIDE": "Confirm score",
+          "SAVE_GRADE": "Save grading"
+        }
+      },
+      "HEADER": {
+        "TITLE": "Quizzes & Grading",
+        "SUBTITLE": "Create exams and grade student answers — all in one place"
+      },
+      "GRADING_PANEL": {
+        "KPI": {
+          "TOTAL_TITLE": "Total attempts",
+          "TOTAL_SUBTITLE": "on this page",
+          "PENDING_TITLE": "Pending grading",
+          "PENDING_SUBTITLE": "answers not graded yet",
+          "REVIEW_TITLE": "Security review",
+          "REVIEW_SUBTITLE": "attempts held for review",
+          "GRADED_TITLE": "Graded",
+          "GRADED_AVG": "Average {{avg}}%"
+        },
+        "FILTER": {
+          "ALL_RESULTS": "All results"
+        },
+        "TOOLBAR": {
+          "SEARCH_PLACEHOLDER": "Search by student or quiz name...",
+          "STATUS_ALL": "All statuses",
+          "STATUS_SUBMITTED": "Pending grading",
+          "STATUS_GRADED": "Graded"
+        },
+        "STATES": {
+          "LOADING": "Loading...",
+          "ERROR": "Something went wrong while loading data",
+          "RETRY": "Try again",
+          "EMPTY": "No results match these criteria"
+        },
+        "TABLE": {
+          "HEADERS": {
+            "STUDENT_NAME": "Student name",
+            "QUIZ_TITLE": "Quiz title",
+            "SUBMITTED_AT": "Submitted at",
+            "TAB_SWITCH": "Tab switches",
+            "COPY_PASTE": "Copy/paste",
+            "SCORE": "Score",
+            "STATUS": "Status",
+            "ACTIONS": "Actions"
+          },
+          "STATUS": {
+            "GRADED": "Graded",
+            "PENDING_WRITTEN": "{{count}} pending questions",
+            "PENDING": "Pending grading"
+          },
+          "ACTIONS": {
+            "GRADE": "Grade",
+            "SECURITY_REVIEW": "Security review",
+            "GRADED_CHECK": "Graded ✓"
+          }
+        },
+        "TOAST": {
+          "LOAD_ATTEMPT_FAILED": "Something went wrong while loading the attempt",
+          "GRADE_SAVED": "Grading saved successfully",
+          "GRADE_FAILED": "Something went wrong while saving grading",
+          "OVERRIDE_SAVED": "Score updated successfully",
+          "OVERRIDE_FAILED": "Something went wrong while updating the score"
+        }
+      }
     }
   },
   "PAYMENT": {

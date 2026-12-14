@@ -14,13 +14,18 @@
       <!-- ── Header ── -->
       <div class="border-border flex items-center justify-between border-b px-7 py-5">
         <div class="text-ink text-xl font-black">
-          {{ scope() === 'ComprehensiveExam' ? 'إنشاء اختبار دوري' : 'إنشاء كويز' }}
+          {{
+            (scope() === 'ComprehensiveExam'
+              ? 'TEACHER.QUIZZES.CREATE.HEADER.EXAM_TITLE'
+              : 'TEACHER.QUIZZES.CREATE.HEADER.QUIZ_TITLE'
+            ) | translate
+          }}
         </div>
         <button
           type="button"
           (click)="close.emit()"
           class="text-muted hover:text-coral flex h-9 w-9 items-center justify-center rounded-full bg-white/5 text-2xl transition-colors hover:bg-[color-mix(in_srgb,var(--color-coral)_12%,transparent)]"
-          aria-label="إغلاق"
+          aria-label="{{'TEACHER.QUIZZES.CREATE.HEADER.CLOSE' | translate }}"
         >
           <ng-icon name="bootstrapX" />
         </button>
@@ -31,32 +36,33 @@
         <!-- Title -->
         <div class="flex flex-col gap-2">
           <p class="text-ink flex items-center gap-1 text-xs font-bold">
-            عنوان الاختبار <span class="text-coral">*</span>
+            {{ 'TEACHER.QUIZZES.CREATE.FORM.TITLE_LABEL' | translate }} <span class="text-coral">*</span>
           </p>
           <input
             [ngModel]="title()"
             (ngModelChange)="title.set($event)"
             type="text"
             [placeholder]="
-              scope() === 'ComprehensiveExam'
-                ? 'مثال: اختبار دوري — الفصل الثالث'
-                : 'مثال: كويز الدرس الخامس'
+              (scope() === 'ComprehensiveExam'
+                ? 'TEACHER.QUIZZES.CREATE.FORM.TITLE_PLACEHOLDER_EXAM'
+                : 'TEACHER.QUIZZES.CREATE.FORM.TITLE_PLACEHOLDER_QUIZ'
+              ) | translate
             "
             class="bg-surface-subtle text-ink h-12 w-full rounded-2xl border-2 px-4 text-base font-semibold transition-colors outline-none"
             [class]="titleError() ? 'border-coral' : 'border-border focus:border-border-focus'"
           />
           @if (titleError()) {
-            <span class="text-coral text-xs font-bold">يرجى كتابة عنوان الاختبار</span>
+            <span class="text-coral text-xs font-bold">{{ 'TEACHER.QUIZZES.CREATE.FORM.TITLE_ERROR' | translate }}</span>
           }
         </div>
 
         <!-- Description -->
         <div class="flex flex-col gap-2">
-          <p class="text-ink text-xs font-bold">تعليمات للطلاب</p>
+          <p class="text-ink text-xs font-bold">{{ 'TEACHER.QUIZZES.CREATE.FORM.DESCRIPTION_LABEL' | translate }}</p>
           <textarea
             [ngModel]="description()"
             (ngModelChange)="description.set($event)"
-            placeholder="اكتب أي تعليمات أو ملاحظات للطلاب قبل بداية الاختبار..."
+            placeholder="{{'TEACHER.QUIZZES.CREATE.FORM.DESCRIPTION_PLACEHOLDER' | translate }}"
             class="border-border bg-surface-subtle text-ink focus:border-border-focus min-h-20 w-full resize-y rounded-2xl border-2 px-4 py-3 text-base leading-relaxed font-semibold outline-none"
           ></textarea>
         </div>
@@ -86,16 +92,15 @@
             </svg>
           </div>
           <div class="flex flex-col gap-0.5">
-            <span class="text-muted text-xs font-bold">النوع</span>
+            <span class="text-muted text-xs font-bold">{{ 'TEACHER.QUIZZES.CREATE.FORM.TYPE_LABEL' | translate }}</span>
             <span class="text-ink text-sm font-black">
-              {{ scope() === 'ComprehensiveExam' ? 'اختبار دوري شامل' : 'كويز على حصة' }}
+              {{ scope() === 'ComprehensiveExam' ?  "{{'TEACHER.QUIZZES.CREATE.FORM.TYPE_EXAM' | translate}}": "{{'TEACHER.QUIZZES.CREATE.FORM.TYPE_QUIZ' | translate}}" }}
             </span>
           </div>
-
           <!-- Academic year selector -->
           @if (scope() === 'ComprehensiveExam') {
             <div class="me-auto flex flex-col gap-1">
-              <label class="text-muted text-xs font-bold">العام الدراسي</label>
+              <label class="text-muted text-xs font-bold">{{ 'TEACHER.QUIZZES.CREATE.FORM.ACADEMIC_YEAR' | translate }}</label>
               <select
                 [ngModel]="academicYearId()"
                 (ngModelChange)="academicYearId.set(+$event)"
@@ -111,7 +116,7 @@
           <!-- Lesson selector -->
           @if (scope() === 'LessonQuiz') {
             <div class="me-auto flex flex-col gap-1">
-              <label class="text-muted text-xs font-bold">الحصة</label>
+              <label class="text-muted text-xs font-bold">{{ 'TEACHER.QUIZZES.CREATE.FORM.LESSON' | translate }}</label>
               <select
                 [ngModel]="lessonId()"
                 (ngModelChange)="lessonId.set(+$event)"
@@ -131,7 +136,7 @@
           @if (scope() === 'ComprehensiveExam') {
             <div class="flex flex-col gap-2">
               <p class="text-ink flex items-center gap-1 text-xs font-bold">
-                متاح من <span class="text-coral">*</span>
+                {{ 'TEACHER.QUIZZES.CREATE.FORM.AVAILABLE_FROM' | translate }} <span class="text-coral">*</span>
               </p>
               <input
                 [ngModel]="availableFrom()"
@@ -143,7 +148,7 @@
 
             <div class="flex flex-col gap-2">
               <p class="text-ink flex items-center gap-1 text-xs font-bold">
-                الي<span class="text-coral">*</span>
+                {{ 'TEACHER.QUIZZES.CREATE.FORM.DUE_DATE' | translate }} <span class="text-coral">*</span>
               </p>
               <input
                 [ngModel]="dueDate()"
@@ -155,7 +160,7 @@
           }
 
           <div class="flex flex-col gap-2">
-            <p class="text-ink text-xs font-bold">المدة (دقيقة)</p>
+            <p class="text-ink text-xs font-bold">{{ 'TEACHER.QUIZZES.CREATE.FORM.DURATION' | translate }}</p>
             <input
               [ngModel]="durationMinutes()"
               (ngModelChange)="durationMinutes.set($event)"
@@ -170,7 +175,7 @@
         <!-- ── Question source toggle ── -->
         <div class="border-border flex flex-col gap-4 border-t pt-5">
           <div class="flex flex-wrap items-center justify-between gap-3">
-            <span class="text-ink text-sm font-black">مصدر الأسئلة</span>
+            <span class="text-ink text-sm font-black">{{ 'TEACHER.QUIZZES.CREATE.SOURCE.LABEL' | translate }}</span>
             <div
               class="border-border bg-surface-subtle flex items-center gap-1 rounded-full border p-1"
             >
@@ -184,7 +189,7 @@
                     : 'text-muted hover:text-ink'
                 "
               >
-                كتابة الأسئلة
+                {{ 'TEACHER.QUIZZES.CREATE.SOURCE.MANUAL' | translate }}
               </button>
               <button
                 type="button"
@@ -196,7 +201,7 @@
                     : 'text-muted hover:text-ink'
                 "
               >
-                توليد من ملف
+                {{ 'TEACHER.QUIZZES.CREATE.SOURCE.FILE' | translate }}
               </button>
             </div>
           </div>
@@ -229,9 +234,9 @@
                       y2="15"
                     />
                   </svg>
-                  <span class="text-ink text-sm font-bold">اضغط لرفع ملف PDF</span>
+                  <span class="text-ink text-sm font-bold">{{ 'TEACHER.QUIZZES.CREATE.AI.UPLOAD_CTA' | translate }}</span>
                   <span class="text-muted text-xs font-semibold"
-                    >PDF فقط · الحد الأقصى 10 ميجا</span
+                    >{{ 'TEACHER.QUIZZES.CREATE.AI.UPLOAD_HINT' | translate }}</span
                   >
                   <input
                     type="file"
@@ -326,7 +331,7 @@
                     <path d="M2 17l10 5 10-5" />
                     <path d="M2 12l10 5 10-5" />
                   </svg>
-                  ابدأ توليد الأسئلة بالذكاء الاصطناعي
+                  {{ 'TEACHER.QUIZZES.CREATE.AI.START_BTN' | translate }}
                 </button>
               }
 
@@ -376,13 +381,15 @@
                         >
                           {{
                             current.type === QuestionType.MCQ
-                              ? 'اختيار من متعدد'
+                              ? "{{'TEACHER.QUIZZES.CREATE.QUESTIONS.TYPES.MCQ' | translate}}"
                               : current.type === QuestionType.TrueFalse
-                                ? 'صح أو غلط'
-                                : 'إجابة كتابية'
+                                ? "{{'TEACHER.QUIZZES.CREATE.QUESTIONS.TYPES.TRUE_FALSE' | translate}}"
+                                : "{{'TEACHER.QUIZZES.CREATE.QUESTIONS.TYPES.WRITTEN' | translate}}"
                           }}
                         </span>
-                        <span class="text-muted text-xs">جاري استخراج السؤال...</span>
+                        <span class="text-muted text-xs">
+                          {{ 'TEACHER.QUIZZES.CREATE.AI.EXTRACTING_QUESTION' | translate }}
+                        </span>
                       </div>
                       <p class="text-ink text-sm leading-relaxed font-semibold">
                         {{ current.text }}
@@ -396,7 +403,7 @@
                     (click)="cancelExtraction()"
                     class="border-coral text-coral self-center rounded-full border px-5 py-2 text-xs font-bold transition-colors hover:bg-[color-mix(in_srgb,var(--color-coral)_10%,transparent)]"
                   >
-                    إلغاء التوليد
+                    {{ 'TEACHER.QUIZZES.CREATE.AI.CANCEL_BTN' | translate }}
                   </button>
                 </div>
               }
@@ -420,19 +427,21 @@
                       <polyline points="20 6 9 17 4 12" />
                     </svg>
                     <span class="text-mint text-sm font-black">
-                      تم استخراج {{ extractedQuestionsBuffer().length | number }} سؤال بنجاح!
+                      {{
+                        'TEACHER.QUIZZES.CREATE.AI.COMPLETED_TITLE'
+                          | translate: { count: (extractedQuestionsBuffer().length | number) }
+                      }}
                     </span>
                   </div>
                   <p class="text-muted text-xs leading-relaxed">
-                    تم نقل الأسئلة إلى محرر الأسئلة اليدوي. يمكنك الآن مراجعتها وتعديلها قبل إرسال
-                    الاختبار.
+                    {{'TEACHER.QUIZZES.CREATE.AI.COMPLETED_DESC' | translate }}
                   </p>
                   <button
                     type="button"
                     (click)="questionSource.set('manual')"
                     class="bg-mint self-start rounded-full px-5 py-2 text-xs font-bold text-white transition-colors hover:opacity-90"
                   >
-                    الذهاب إلى مراجعة الأسئلة
+                    {{ 'TEACHER.QUIZZES.CREATE.AI.GO_TO_REVIEW' | translate }}
                   </button>
                 </div>
               }
@@ -470,7 +479,7 @@
                         y2="16"
                       />
                     </svg>
-                    <span class="text-coral text-sm font-black">حدث خطأ</span>
+                    <span class="text-coral text-sm font-black">{{ 'TEACHER.QUIZZES.CREATE.AI.ERROR_TITLE' | translate }}</span>
                   </div>
                   <p class="text-muted text-xs">{{ extractionPhase() }}</p>
                   <div class="flex gap-2">
@@ -479,14 +488,14 @@
                       (click)="startAiExtraction()"
                       class="bg-coral rounded-full px-5 py-2 text-xs font-bold text-white transition-colors hover:opacity-90"
                     >
-                      إعادة المحاولة
+                      {{ 'TEACHER.QUIZZES.CREATE.AI.RETRY_BTN' | translate }}
                     </button>
                     <button
                       type="button"
                       (click)="removeUploadedFile()"
                       class="border-border text-muted hover:text-ink rounded-full border px-5 py-2 text-xs font-bold transition-colors"
                     >
-                      رفع ملف آخر
+                      {{ 'TEACHER.QUIZZES.CREATE.AI.UPLOAD_ANOTHER' | translate }}
                     </button>
                   </div>
                 </div>
@@ -501,11 +510,14 @@
             <div class="flex flex-col gap-4">
               <div class="border-border flex items-center justify-between border-b pb-3">
                 <div class="flex items-center gap-3">
-                  <span class="text-ink text-sm font-black">الأسئلة</span>
+                  <span class="text-ink text-sm font-black">{{ 'TEACHER.QUIZZES.CREATE.QUESTIONS.TITLE' | translate }}</span>
                   <span
                     class="text-primary-light rounded-full bg-[color-mix(in_srgb,var(--color-primary-light)_12%,transparent)] px-2.5 py-0.5 text-xs font-black"
                   >
-                    إجمالي الدرجات: {{ totalDegree() | number }}
+                    {{
+                      'TEACHER.QUIZZES.CREATE.QUESTIONS.TOTAL_DEGREE'
+                        | translate: { total: (totalDegree() | number) }
+                    }}
                   </span>
                 </div>
               </div>
@@ -526,7 +538,7 @@
                         [ngModel]="q.text"
                         (ngModelChange)="updateQuestionText(q, $event)"
                         type="text"
-                        placeholder="اكتب نص السؤال هنا..."
+                        placeholder="{{ 'TEACHER.QUIZZES.CREATE.QUESTIONS.TEXT_PLACEHOLDER' | translate }}"
                         class="border-border bg-surface text-ink focus:border-border-focus h-10 flex-1 rounded-xl border px-3 text-sm font-semibold outline-none"
                       />
                       <button
@@ -540,14 +552,7 @@
 
                     <!-- Type selector -->
                     <div class="flex flex-wrap gap-2">
-                      @for (
-                        t of [
-                          { key: QuestionType.MCQ, label: 'اختيار من متعدد' },
-                          { key: QuestionType.TrueFalse, label: 'صح أو غلط' },
-                          { key: QuestionType.Written, label: 'إجابة كتابية' },
-                        ];
-                        track t.key
-                      ) {
+                      @for (t of questionTypes; track t.key) {
                         <button
                           type="button"
                           (click)="setQuestionType(q, $any(t.key))"
@@ -558,7 +563,7 @@
                               : 'border-border text-muted hover:border-primary-light hover:text-primary-light'
                           "
                         >
-                          {{ t.label }}
+                          {{ t.labelKey | translate }}
                         </button>
                       }
                     </div>
@@ -579,13 +584,16 @@
                               [ngModel]="choice.text"
                               (ngModelChange)="updateChoiceText(q, ci, $event)"
                               type="text"
-                              [placeholder]="'الإجابة ' + ['أ', 'ب', 'ج', 'د'][ci]"
+                              [placeholder]="
+                                'TEACHER.QUIZZES.CREATE.QUESTIONS.CHOICE_PLACEHOLDER'
+                                  | translate: { letter: choiceLetter(ci) }
+                              "
                               class="border-border bg-surface text-ink focus:border-border-focus h-9 flex-1 rounded-lg border px-3 text-sm font-semibold outline-none"
                             />
                             <span
                               class="text-xs font-bold"
                               [class]="choice.isCorrect ? 'text-mint' : 'text-muted'"
-                              >صحيحة</span
+                              >{{ 'TEACHER.QUIZZES.CREATE.QUESTIONS.CORRECT_LABEL' | translate }}</span
                             >
                           </div>
                         }
@@ -611,7 +619,7 @@
                             <span
                               class="text-xs font-bold"
                               [class]="choice.isCorrect ? 'text-mint' : 'text-muted'"
-                              >صحيحة</span
+                              >{{ 'TEACHER.QUIZZES.CREATE.QUESTIONS.CORRECT_LABEL' | translate }}</span
                             >
                           </div>
                         }
@@ -621,11 +629,11 @@
                     <!-- Written model answer -->
                     @if (q.type === QuestionType.Written) {
                       <div class="flex flex-col gap-1.5">
-                        <span class="text-muted text-xs font-bold">نموذج الإجابة (اختياري)</span>
+                        <span class="text-muted text-xs font-bold">{{ 'TEACHER.QUIZZES.CREATE.QUESTIONS.MODEL_ANSWER_LABEL' | translate }}</span>
                         <textarea
                           [ngModel]="q.modelAnswer"
                           (ngModelChange)="updateModelAnswer(q, $event)"
-                          placeholder="اكتب نموذج الإجابة المتوقعة..."
+                          placeholder="{{ 'TEACHER.QUIZZES.CREATE.QUESTIONS.MODEL_ANSWER_PLACEHOLDER' | translate }}"
                           class="border-border bg-surface text-ink focus:border-border-focus min-h-18 resize-y rounded-xl border p-3 text-sm leading-relaxed font-semibold outline-none"
                         >
                         </textarea>
@@ -634,7 +642,7 @@
 
                     <!-- Degree -->
                     <div class="border-border flex items-center gap-3 border-t pt-3">
-                      <span class="text-muted flex-1 text-xs font-bold">درجة هذا السؤال</span>
+                      <span class="text-muted flex-1 text-xs font-bold">{{ 'TEACHER.QUIZZES.CREATE.QUESTIONS.DEGREE_LABEL' | translate }}</span>
                       <input
                         [ngModel]="q.degree"
                         (ngModelChange)="updateDegree(q, $event)"
@@ -678,7 +686,7 @@
                     stroke-linecap="round"
                   />
                 </svg>
-                إضافة سؤال
+                {{ 'TEACHER.QUIZZES.CREATE.QUESTIONS.ADD_BTN' | translate }}
               </button>
             </div>
           }
@@ -692,7 +700,7 @@
           (click)="close.emit()"
           class="border-border text-muted hover:border-border-focus hover:text-ink rounded-full border px-6 py-2.5 text-sm font-bold transition-colors"
         >
-          إلغاء
+          {{ 'TEACHER.QUIZZES.CREATE.FOOTER.CANCEL' | translate }}
         </button>
         <button
           type="button"
@@ -720,10 +728,10 @@
                   stroke-linecap="round"
                 />
               </svg>
-              جارٍ الإرسال...
+              {{ 'TEACHER.QUIZZES.CREATE.FOOTER.SUBMITTING' | translate }}
             </span>
           } @else {
-            {{ scope() === 'ComprehensiveExam' ? 'إرسال الاختبار للطلاب' : 'إرسال الكويز للطلاب' }}
+            {{ scope() === 'ComprehensiveExam' ? "{{ 'TEACHER.QUIZZES.CREATE.FOOTER.SUBMIT_EXAM' | translate }}" : "{{ 'TEACHER.QUIZZES.CREATE.FOOTER.SUBMIT_QUIZ' | translate }}" }}
           }
         </button>
       </div>

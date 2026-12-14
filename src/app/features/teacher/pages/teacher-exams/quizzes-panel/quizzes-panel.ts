@@ -27,6 +27,7 @@ import { DeleteExamComponent } from '../delete-exam/delete-exam';
 import { ExamCreateComponent } from '../exam-create/exam-create';
 import { GradingHeaderComponent } from '../grading-header/grading-header';
 import { TeacherExamsStore } from '../teacher-exams-store';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 type QuizStatusFilter = 'all' | QuizStatus;
 
@@ -52,6 +53,7 @@ const SEARCH_DEBOUNCE_MS = 400;
     DeleteExamComponent,
     GradingHeaderComponent,
     CountUpDirective,
+    TranslatePipe
   ],
   templateUrl: './quizzes-panel.html',
   providers: [DecimalPipe],
@@ -63,6 +65,7 @@ export class QuizzesPanelComponent implements OnInit {
   private readonly store = inject(TeacherExamsStore);
   private readonly router = inject(Router);
   private readonly numberPipe = inject(DecimalPipe);
+  private readonly translate = inject(TranslateService);
 
   /** Route data — which scope this tab lists. */
   public readonly scope = input.required<number>();
@@ -78,6 +81,18 @@ export class QuizzesPanelComponent implements OnInit {
   /** Debounced mirror of {@link searchQuery} that the request actually reads. */
   private readonly appliedSearch = signal('');
   private readonly debouncedSearch = debounced(this.searchQuery, SEARCH_DEBOUNCE_MS);
+
+  // headers of table as translation keys
+  protected readonly tableHeaders = [
+  'TEACHER.QUIZZES.PANEL.TABLE.HEADERS.TITLE',
+  'TEACHER.QUIZZES.PANEL.TABLE.HEADERS.AVAILABLE_FROM',
+  'TEACHER.QUIZZES.PANEL.TABLE.HEADERS.DUE_DATE',
+  'TEACHER.QUIZZES.PANEL.TABLE.HEADERS.QUESTIONS_COUNT',
+  'TEACHER.QUIZZES.PANEL.TABLE.HEADERS.PENDING_GRADING',
+  'TEACHER.QUIZZES.PANEL.TABLE.HEADERS.AVG_SCORE',
+  'TEACHER.QUIZZES.PANEL.TABLE.HEADERS.STATUS',
+  'TEACHER.QUIZZES.PANEL.TABLE.HEADERS.ACTIONS',
+];
 
   // ── data ───────────────────────────────────────────────────────
   protected readonly quizzesResource = rxResource({
@@ -185,10 +200,10 @@ export class QuizzesPanelComponent implements OnInit {
     this.svc.createQuiz(payload).subscribe({
       next: () => {
         this.showCreateModal.set(false);
-        toast.success('تم إنشاء الاختبار بنجاح');
+        toast.success(this.translate.instant('TEACHER.QUIZZES.PANEL.TOAST.CREATED'));
         this.refresh();
       },
-      error: () => toast.error('حدث خطأ أثناء إنشاء الاختبار'),
+      error: () => toast.error(this.translate.instant('TEACHER.QUIZZES.PANEL.TOAST.CREATE_FAILED')),
     });
   }
 
@@ -212,10 +227,10 @@ export class QuizzesPanelComponent implements OnInit {
       next: () => {
         this.showDeleteModal.set(false);
         this.pendingDeleteId.set(null);
-        toast.success('تم حذف الاختبار بنجاح');
+        toast.success(this.translate.instant('TEACHER.QUIZZES.PANEL.TOAST.DELETED'));
         this.refresh();
       },
-      error: () => toast.error('حدث خطأ أثناء الحذف'),
+      error: () => toast.error(this.translate.instant('TEACHER.QUIZZES.PANEL.TOAST.DELETE_FAILED')),
     });
   }
 
@@ -233,8 +248,10 @@ export class QuizzesPanelComponent implements OnInit {
   }
 
   protected scoreText(score: number | null): string {
-    return score === null ? '—' : `${this.numberPipe.transform(score)}٪`;
-  }
+  if (score === null) return '—';
+  const symbol = this.translate.currentLang() === 'ar' ? '٪' : '%';
+  return `${this.numberPipe.transform(score)}${symbol}`;
+}
 
   protected statusPillClass(status: QuizStatus): string {
     const base = 'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold';
@@ -258,10 +275,9 @@ export class QuizzesPanelComponent implements OnInit {
 
   protected statusLabel(status: QuizStatus): string {
     const map: Record<QuizStatus, string> = {
-      active: 'نشط',
-      pending_grading: 'قيد التصحيح',
-      completed: 'مكتمل',
-    };
+    active: 'TEACHER.QUIZZES.PANEL.STATUS.ACTIVE',
+    pending_grading: 'TEACHER.QUIZZES.PANEL.STATUS.PENDING_GRADING',
+    completed: 'TEACHER.QUIZZES.PANEL.STATUS.COMPLETED',    };
     return map[status];
   }
 }

@@ -1,7 +1,9 @@
 import { Component, input, output } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-delete-exam',
+  imports: [TranslatePipe],
   templateUrl: './delete-exam.html',
 })
 export class DeleteExamComponent {

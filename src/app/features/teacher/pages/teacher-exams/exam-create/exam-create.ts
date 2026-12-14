@@ -14,6 +14,7 @@ import { FormsModule } from '@angular/forms';
 import { DecimalPipe } from '@angular/common';
 import { bootstrapX } from '@ng-icons/bootstrap-icons';
 import { NgIcon, provideIcons } from '@ng-icons/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { QuestionType } from '../../../../../core/enums/question-type';
 import { QuizScope } from '../../../../../core/enums/quiz-scope';
 import { IProblemDetails } from '../../../../../shared/models/problem-details';
@@ -31,7 +32,7 @@ let questionIdCounter = 0;
 
 @Component({
   selector: 'app-exam-create',
-  imports: [FormsModule, DecimalPipe, NgIcon],
+  imports: [FormsModule, DecimalPipe, NgIcon, TranslatePipe],
   templateUrl: './exam-create.html',
   viewProviders: [provideIcons({ bootstrapX })],
 })
@@ -46,7 +47,19 @@ export class ExamCreateComponent implements OnChanges {
 
   private readonly aiService = inject(AiExamExtractorService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly translate = inject(TranslateService);
   readonly QuestionType = QuestionType;
+
+  protected readonly questionTypes = [
+    { key: QuestionType.MCQ, labelKey: 'TEACHER.QUIZZES.CREATE.QUESTIONS.TYPES.MCQ' },
+    { key: QuestionType.TrueFalse, labelKey: 'TEACHER.QUIZZES.CREATE.QUESTIONS.TYPES.TRUE_FALSE' },
+    { key: QuestionType.Written, labelKey: 'TEACHER.QUIZZES.CREATE.QUESTIONS.TYPES.WRITTEN' },
+  ];
+
+  protected choiceLetter(index: number): string {
+    const letters = this.translate.instant('TEACHER.QUIZZES.CREATE.QUESTIONS.CHOICE_LETTERS');
+    return Array.isArray(letters) ? (letters[index] ?? '') : '';
+  }
 
   // ═══════════════════════════════════════════════════════
   // Form State
@@ -266,7 +279,7 @@ export class ExamCreateComponent implements OnChanges {
     this.extractionState.set('extracting');
     this.isExtracting.set(true);
     this.extractionProgress.set(10);
-    this.extractionPhase.set('جاري رفع ومعالجة الملف...');
+    this.extractionPhase.set(this.translate.instant('TEACHER.QUIZZES.CREATE.AI.PHASES.UPLOADING'));
 
     try {
       const formData = new FormData();
@@ -286,7 +299,11 @@ export class ExamCreateComponent implements OnChanges {
       if (!response.ok) {
         this.extractionState.set('error');
         const problem = result as IProblemDetails | undefined;
-        this.extractionPhase.set(problem?.detail ?? problem?.title ?? 'فشل الاستخراج');
+        this.extractionPhase.set(
+          problem?.detail ??
+            problem?.title ??
+            this.translate.instant('TEACHER.QUIZZES.CREATE.AI.PHASES.FAILED'),
+        );
         return;
       }
 
@@ -299,12 +316,14 @@ export class ExamCreateComponent implements OnChanges {
       const jobId: number = result.jobId;
       if (!jobId) {
         this.extractionState.set('error');
-        this.extractionPhase.set('لم يتم استلام معرّف المهمة');
+        this.extractionPhase.set(
+          this.translate.instant('TEACHER.QUIZZES.CREATE.AI.PHASES.NO_JOB_ID'),
+        );
         return;
       }
 
       this.extractionProgress.set(80);
-      this.extractionPhase.set('جاري جلب الأسئلة...');
+      this.extractionPhase.set(this.translate.instant('TEACHER.QUIZZES.CREATE.AI.PHASES.FETCHING'));
 
       const statusResponse = await fetch(`/api/v1/teacher/quizzes/extract/status/${jobId}`);
       const statusResult = await statusResponse.json();
@@ -312,7 +331,7 @@ export class ExamCreateComponent implements OnChanges {
 
       if (statusResult.completedQuestions?.length) {
         this.extractionProgress.set(100);
-        this.extractionPhase.set('تم الانتهاء!');
+        this.extractionPhase.set(this.translate.instant('TEACHER.QUIZZES.CREATE.AI.PHASES.DONE'));
         this.extractionState.set('completed');
 
         // Map backend DTOs → local ExtractedQuestion shape.
@@ -342,16 +361,20 @@ export class ExamCreateComponent implements OnChanges {
         this.extractionState.set('error');
         this.extractionPhase.set(
           statusResult.completedQuestions?.length === 0
-            ? 'لم يتم العثور على أسئلة في الملف'
+            ? this.translate.instant('TEACHER.QUIZZES.CREATE.AI.PHASES.NO_QUESTIONS')
             : !statusResponse.ok
-              ? ((statusResult as IProblemDetails)?.detail ?? 'فشل جلب الأسئلة')
-              : statusResult.error || 'فشل جلب الأسئلة',
+              ? ((statusResult as IProblemDetails)?.detail ??
+                this.translate.instant('TEACHER.QUIZZES.CREATE.AI.PHASES.FETCH_FAILED'))
+              : statusResult.error ||
+                this.translate.instant('TEACHER.QUIZZES.CREATE.AI.PHASES.FETCH_FAILED'),
         );
       }
     } catch (error) {
       console.error('Extraction error:', error);
       this.extractionState.set('error');
-      this.extractionPhase.set('حدث خطأ في الاتصال');
+      this.extractionPhase.set(
+        this.translate.instant('TEACHER.QUIZZES.CREATE.AI.PHASES.CONNECTION_ERROR'),
+      );
     } finally {
       this.isExtracting.set(false);
     }

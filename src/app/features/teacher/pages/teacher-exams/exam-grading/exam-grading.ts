@@ -10,10 +10,11 @@ import {
   GradingListItem,
   OverrideSubmitEvent,
 } from '../../../models/teacher-exams-model';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-exam-grading',
-  imports: [FormsModule, DatePipe, DecimalPipe],
+  imports: [FormsModule, DatePipe, DecimalPipe, TranslatePipe],
   templateUrl: './exam-grading.html',
 })
 export class ExamGrading {

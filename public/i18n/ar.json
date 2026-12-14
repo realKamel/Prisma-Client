@@ -2680,6 +2680,245 @@
           "WEBSITE": "الموقع"
         }
       }
+    },
+    "QUIZZES": {
+      "PANEL": {
+        "KPI": {
+          "TOTAL_TITLE": "إجمالي الاختبارات",
+          "TOTAL_SUBTITLE": "اختبار",
+          "PENDING_TITLE": "قيد التصحيح",
+          "PENDING_SUBTITLE": "إجابة تنتظر مراجعتك",
+          "AVG_TITLE": "متوسط الدرجات",
+          "AVG_SUBTITLE": "من المصحَّح",
+          "SUBMITTED_TITLE": "إجمالي المحاولات",
+          "SUBMITTED_SUBTITLE": "طالب سلّم"
+        },
+        "TOOLBAR": {
+          "SEARCH_PLACEHOLDER": "ابحث عن اختبار...",
+          "CREATE_EXAM": "إنشاء اختبار جديد",
+          "CREATE_QUIZ": "إنشاء كويز جديد"
+        },
+        "STATUS": {
+          "ALL": "كل الحالات",
+          "ACTIVE": "نشط",
+          "PENDING_GRADING": "قيد التصحيح",
+          "COMPLETED": "مكتمل"
+        },
+        "STATES": {
+          "LOADING": "جاري التحميل...",
+          "ERROR": "حدث خطأ أثناء تحميل البيانات",
+          "RETRY": "إعادة المحاولة",
+          "EMPTY": "مفيش اختبارات بهذه المعايير"
+        },
+        "TABLE": {
+          "HEADERS": {
+            "TITLE": "عنوان الاختبار",
+            "AVAILABLE_FROM": "متاح من",
+            "DUE_DATE": "إلى",
+            "QUESTIONS_COUNT": "عدد الأسئلة",
+            "PENDING_GRADING": "قيد التصحيح",
+            "AVG_SCORE": "متوسط الدرجات",
+            "STATUS": "الحالة",
+            "ACTIONS": "الإجراءات"
+          },
+          "QUESTIONS_COUNT": "{{count}} سؤال",
+          "ACTIONS": {
+            "RESULTS": "النتائج",
+            "DELETE": "حذف"
+          }
+        },
+        "TOAST": {
+          "CREATED": "تم إنشاء الاختبار بنجاح",
+          "CREATE_FAILED": "حدث خطأ أثناء إنشاء الاختبار",
+          "DELETED": "تم حذف الاختبار بنجاح",
+          "DELETE_FAILED": "حدث خطأ أثناء الحذف"
+        }
+      },
+      "CREATE": {
+        "HEADER": {
+          "EXAM_TITLE": "إنشاء اختبار دوري",
+          "QUIZ_TITLE": "إنشاء كويز",
+          "CLOSE_ARIA": "إغلاق"
+        },
+        "FORM": {
+          "TITLE_LABEL": "عنوان الاختبار",
+          "TITLE_PLACEHOLDER_EXAM": "مثال: اختبار دوري — الفصل الثالث",
+          "TITLE_PLACEHOLDER_QUIZ": "مثال: كويز الدرس الخامس",
+          "TITLE_ERROR": "يرجى كتابة عنوان الاختبار",
+          "DESCRIPTION_LABEL": "تعليمات للطلاب",
+          "DESCRIPTION_PLACEHOLDER": "اكتب أي تعليمات أو ملاحظات للطلاب قبل بداية الاختبار...",
+          "TYPE_LABEL": "النوع",
+          "TYPE_EXAM": "اختبار دوري شامل",
+          "TYPE_QUIZ": "كويز على حصة",
+          "ACADEMIC_YEAR": "العام الدراسي",
+          "LESSON": "الحصة",
+          "AVAILABLE_FROM": "متاح من",
+          "DUE_DATE": "إلى",
+          "DURATION": "المدة (دقيقة)"
+        },
+        "SOURCE": {
+          "LABEL": "مصدر الأسئلة",
+          "MANUAL": "كتابة الأسئلة",
+          "FILE": "توليد من ملف"
+        },
+        "AI": {
+          "UPLOAD_CTA": "اضغط لرفع ملف PDF",
+          "UPLOAD_HINT": "PDF فقط · الحد الأقصى 10 ميجا",
+          "START_BTN": "ابدأ توليد الأسئلة بالذكاء الاصطناعي",
+          "EXTRACTING_QUESTION": "جاري استخراج السؤال...",
+          "CANCEL_BTN": "إلغاء التوليد",
+          "COMPLETED_TITLE": "تم استخراج {{count}} سؤال بنجاح!",
+          "COMPLETED_DESC": "تم نقل الأسئلة إلى محرر الأسئلة اليدوي. يمكنك الآن مراجعتها وتعديلها قبل إرسال الاختبار.",
+          "GO_TO_REVIEW": "الذهاب إلى مراجعة الأسئلة",
+          "ERROR_TITLE": "حدث خطأ",
+          "RETRY_BTN": "إعادة المحاولة",
+          "UPLOAD_ANOTHER": "رفع ملف آخر",
+          "PHASES": {
+            "UPLOADING": "جاري رفع ومعالجة الملف...",
+            "FAILED": "فشل الاستخراج",
+            "NO_JOB_ID": "لم يتم استلام معرّف المهمة",
+            "FETCHING": "جاري جلب الأسئلة...",
+            "DONE": "تم الانتهاء!",
+            "NO_QUESTIONS": "لم يتم العثور على أسئلة في الملف",
+            "FETCH_FAILED": "فشل جلب الأسئلة",
+            "CONNECTION_ERROR": "حدث خطأ في الاتصال"
+          }
+        },
+        "QUESTIONS": {
+          "TITLE": "الأسئلة",
+          "TOTAL_DEGREE": "إجمالي الدرجات: {{total}}",
+          "TEXT_PLACEHOLDER": "اكتب نص السؤال هنا...",
+          "TYPES": {
+            "MCQ": "اختيار من متعدد",
+            "TRUE_FALSE": "صح أو غلط",
+            "WRITTEN": "إجابة كتابية"
+          },
+          "CHOICE_PLACEHOLDER": "الإجابة {{letter}}",
+          "CHOICE_LETTERS": ["أ", "ب", "ج", "د"],
+          "CORRECT_LABEL": "صحيحة",
+          "MODEL_ANSWER_LABEL": "نموذج الإجابة (اختياري)",
+          "MODEL_ANSWER_PLACEHOLDER": "اكتب نموذج الإجابة المتوقعة...",
+          "DEGREE_LABEL": "درجة هذا السؤال",
+          "ADD_BTN": "إضافة سؤال"
+        },
+        "FOOTER": {
+          "CANCEL": "إلغاء",
+          "SUBMITTING": "جارٍ الإرسال...",
+          "SUBMIT_EXAM": "إرسال الاختبار للطلاب",
+          "SUBMIT_QUIZ": "إرسال الكويز للطلاب"
+        }
+      },
+      "DELETE": {
+        "TITLE": "تأكيد الحذف",
+        "MESSAGE_PREFIX": "هل أنت متأكد إنك عايز تحذف اختبار \"",
+        "MESSAGE_SUFFIX": "\"؟ العملية دي مش هترجع.",
+        "CANCEL": "إلغاء",
+        "CONFIRM": "حذف الاختبار"
+      },
+      "GRADING": {
+        "SIDEBAR": {
+          "TITLE": "الطلاب",
+          "BACK": "رجوع للقائمة",
+          "STATUS": {
+            "GRADED": "مصحَّح",
+            "SECURITY_REVIEW": "مراجعة أمنية",
+            "PENDING_WRITTEN": "{{count}} سؤال منتظر",
+            "PENDING": "قيد التصحيح"
+          }
+        },
+        "STATES": {
+          "LOADING": "جاري تحميل الاختبار...",
+          "EMPTY": "اختر طالباً لبدء التصحيح"
+        },
+        "HEADER": {
+          "SUBMITTED_AT": "سُلِّم: {{date}}",
+          "TOTAL_SCORE": "الدرجة الإجمالية"
+        },
+        "QUESTIONS": {
+          "TYPES": {
+            "MCQ": "اختيار من متعدد",
+            "TRUE_FALSE": "صح/غلط",
+            "WRITTEN": "إجابة كتابية"
+          },
+          "AUTO_GRADED": "تلقائي · {{score}}/{{degree}}",
+          "STUDENT_ANSWER": "إجابة الطالب",
+          "CORRECT_ANSWER": "الإجابة الصحيحة",
+          "MODEL_ANSWER": "نموذج الإجابة",
+          "SCORE_LABEL": "الدرجة على هذا السؤال"
+        },
+        "SECURITY": {
+          "TITLE": "تنبيهات أمنية",
+          "TAB_SWITCH": "تبديل التبويب:",
+          "COPY_PASTE": "نسخ/لصق:",
+          "PENALTY_LABEL": "درجات الخصم",
+          "FINAL_SCORE": "الدرجة النهائية بعد الخصم"
+        },
+        "FOOTER": {
+          "SAVING": "جارٍ الحفظ...",
+          "CONFIRM_OVERRIDE": "تأكيد الدرجة",
+          "SAVE_GRADE": "حفظ التصحيح"
+        }
+      },
+      "HEADER": {
+        "TITLE": "الاختبارات والتصحيح",
+        "SUBTITLE": "أنشئ اختبارات دورية وصحّح إجابات الطلاب — كل شيء في مكان واحد"
+      },
+      "GRADING_PANEL": {
+        "KPI": {
+          "TOTAL_TITLE": "إجمالي المحاولات",
+          "TOTAL_SUBTITLE": "في هذه الصفحة",
+          "PENDING_TITLE": "تنتظر التصحيح",
+          "PENDING_SUBTITLE": "إجابة لم تُصحَّح بعد",
+          "REVIEW_TITLE": "مراجعة أمنية",
+          "REVIEW_SUBTITLE": "محاولة موقوفة للمراجعة",
+          "GRADED_TITLE": "تم التصحيح",
+          "GRADED_AVG": "متوسط {{avg}}٪"
+        },
+        "FILTER": {
+          "ALL_RESULTS": "كل النتائج"
+        },
+        "TOOLBAR": {
+          "SEARCH_PLACEHOLDER": "ابحث باسم الطالب أو الاختبار...",
+          "STATUS_ALL": "كل الحالات",
+          "STATUS_SUBMITTED": "قيد التصحيح",
+          "STATUS_GRADED": "مصحَّح"
+        },
+        "STATES": {
+          "LOADING": "جاري التحميل...",
+          "ERROR": "حدث خطأ أثناء تحميل البيانات",
+          "RETRY": "إعادة المحاولة",
+          "EMPTY": "مفيش نتائج بهذه المعايير"
+        },
+        "TABLE": {
+          "HEADERS": {
+            "STUDENT_NAME": "اسم الطالب",
+            "QUIZ_TITLE": "اسم الاختبار",
+            "SUBMITTED_AT": "تاريخ التسليم",
+            "TAB_SWITCH": "تبديل التبويب",
+            "COPY_PASTE": "نسخ/لصق",
+            "SCORE": "الدرجة",
+            "STATUS": "الحالة",
+            "ACTIONS": "الإجراءات"
+          },
+          "STATUS": {
+            "GRADED": "مصحَّح",
+            "PENDING_WRITTEN": "{{count}} سؤال منتظر",
+            "PENDING": "قيد التصحيح"
+          },
+          "ACTIONS": {
+            "GRADE": "تصحيح",
+            "SECURITY_REVIEW": "مراجعة أمنية",
+            "GRADED_CHECK": "مصحَّح ✓"
+          }
+        },
+        "TOAST": {
+          "LOAD_ATTEMPT_FAILED": "حدث خطأ أثناء تحميل بيانات الاختبار",
+          "GRADE_SAVED": "تم حفظ التصحيح بنجاح",
+          "GRADE_FAILED": "حدث خطأ أثناء حفظ التصحيح",
+          "OVERRIDE_SAVED": "تم تعديل الدرجة بنجاح",
+          "OVERRIDE_FAILED": "حدث خطأ أثناء تعديل الدرجة"
+        }
+      }
     }
   },
   "PAYMENT": {

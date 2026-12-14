@@ -16,6 +16,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronDown } from '@ng-icons/lucide';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { NgmMotionDirective } from '@scripttype/ng-motion';
 import { toast } from 'ngx-sonner';
 import { map } from 'rxjs';
@@ -58,6 +59,7 @@ const SEARCH_DEBOUNCE_MS = 400;
     ExamGrading,
     GradingHeaderComponent,
     CountUpDirective,
+    TranslatePipe,
   ],
   templateUrl: './grading-panel.html',
   providers: [DecimalPipe],
@@ -70,6 +72,7 @@ export class GradingPanelComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly numberPipe = inject(DecimalPipe);
+  private readonly translate = inject(TranslateService);
 
   /** Route data — which scope this tab lists. */
   public readonly scope = input.required<number>();
@@ -85,6 +88,17 @@ export class GradingPanelComponent implements OnInit {
   /** Debounced mirror of {@link searchQuery} that the request actually reads. */
   private readonly appliedSearch = signal('');
   private readonly debouncedSearch = debounced(this.searchQuery, SEARCH_DEBOUNCE_MS);
+
+  protected readonly tableHeaders = [
+  'TEACHER.QUIZZES.GRADING_PANEL.TABLE.HEADERS.STUDENT_NAME',
+  'TEACHER.QUIZZES.GRADING_PANEL.TABLE.HEADERS.QUIZ_TITLE',
+  'TEACHER.QUIZZES.GRADING_PANEL.TABLE.HEADERS.SUBMITTED_AT',
+  'TEACHER.QUIZZES.GRADING_PANEL.TABLE.HEADERS.TAB_SWITCH',
+  'TEACHER.QUIZZES.GRADING_PANEL.TABLE.HEADERS.COPY_PASTE',
+  'TEACHER.QUIZZES.GRADING_PANEL.TABLE.HEADERS.SCORE',
+  'TEACHER.QUIZZES.GRADING_PANEL.TABLE.HEADERS.STATUS',
+  'TEACHER.QUIZZES.GRADING_PANEL.TABLE.HEADERS.ACTIONS',
+];
 
   // ── data ───────────────────────────────────────────────────────
   protected readonly gradingResource = rxResource({
@@ -178,7 +192,7 @@ export class GradingPanelComponent implements OnInit {
     effect(() => {
       if (this.attemptResource.status() !== 'error') return;
       untracked(() => {
-        toast.error('حدث خطأ أثناء تحميل بيانات الاختبار');
+        toast.error(this.translate.instant('TEACHER.QUIZZES.GRADING_PANEL.TOAST.LOAD_ATTEMPT_FAILED'));
         this.closeGradingModal();
       });
     });
@@ -259,10 +273,10 @@ export class GradingPanelComponent implements OnInit {
   protected onGradeSubmitted(event: GradeSubmitEvent): void {
     this.gradingSaving.set(true);
     this.svc.submitGrade(event.attemptId, { grades: event.grades }).subscribe({
-      next: () => this.onSaved('تم حفظ التصحيح بنجاح'),
+      next: () => this.onSaved(this.translate.instant('TEACHER.QUIZZES.GRADING_PANEL.TOAST.GRADE_SAVED')),
       error: () => {
         this.gradingSaving.set(false);
-        toast.error('حدث خطأ أثناء حفظ التصحيح');
+        toast.error(this.translate.instant('TEACHER.QUIZZES.GRADING_PANEL.TOAST.GRADE_FAILED'));
       },
     });
   }
@@ -270,20 +284,21 @@ export class GradingPanelComponent implements OnInit {
   protected onOverrideSubmitted(event: OverrideSubmitEvent): void {
     this.gradingSaving.set(true);
     this.svc.overrideScore(event.attemptId, event.penaltyScore).subscribe({
-      next: () => this.onSaved('تم تعديل الدرجة بنجاح'),
+      next: () => this.onSaved(this.translate.instant('TEACHER.QUIZZES.GRADING_PANEL.TOAST.OVERRIDE_SAVED')),
       error: () => {
         this.gradingSaving.set(false);
-        toast.error('حدث خطأ أثناء تعديل الدرجة');
+        toast.error(this.translate.instant('TEACHER.QUIZZES.GRADING_PANEL.TOAST.OVERRIDE_FAILED'));
       },
     });
   }
 
   // ── display helpers ────────────────────────────────────────────
-  protected gradingScoreText(item: GradingListItem): string {
-    if (item.score === null) return '—';
-    const pct = Math.round((item.score / item.totalDegree) * 100);
-    return `${this.numberPipe.transform(pct)}٪`;
-  }
+protected gradingScoreText(item: GradingListItem): string {
+  if (item.score === null) return '—';
+  const pct = Math.round((item.score / item.totalDegree) * 100);
+  const symbol = this.translate.currentLang() === 'ar' ? '٪' : '%';
+  return `${this.numberPipe.transform(pct)}${symbol}`;
+}
 
   protected gradingScoreClass(item: GradingListItem): string {
     if (item.score === null) return 'text-muted text-sm font-semibold';

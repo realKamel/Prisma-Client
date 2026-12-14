@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { NgmMotionDirective } from '@scripttype/ng-motion';
 
 /**
@@ -9,7 +10,7 @@ import { NgmMotionDirective } from '@scripttype/ng-motion';
  */
 @Component({
   selector: 'app-grading-header',
-  imports: [NgmMotionDirective],
+  imports: [NgmMotionDirective, TranslatePipe],
   templateUrl: './grading-header.html',
   host: { class: 'block' },
 })
