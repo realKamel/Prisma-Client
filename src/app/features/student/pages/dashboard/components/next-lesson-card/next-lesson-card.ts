@@ -20,11 +20,10 @@ import { ImagePlaceholderDirective } from '../../../../../../shared/directives/I
 export class NextLessonCardComponent {
   public readonly lesson = input<NextLessonDto>();
   isLoading = signal(false);
-  protected readonly progressPercent = computed(() => {
-    const l = this.lesson();
-    if (!l?.totalChapters) return 0;
-    return Math.min(100, Math.round((l.currentChapter * 100) / l.totalChapters));
-  });
+  
+  protected readonly progressPercent = computed(() =>
+    Math.min(100, Math.round(this.lesson()?.progressPercent ?? 0)),
+  );
 
   protected readonly progressWidth = computed(() => `${this.progressPercent()}%`);
   protected readonly isComplete = computed(() => this.progressPercent() >= 100);

@@ -70,6 +70,7 @@ import { buildWatermarkText } from './components/player-watermark/player-waterma
 import { QuizTab } from './components/quiz-tab/quiz-tab';
 import { SectionSidebarComponent } from './components/section-sidebar/section-sidebar';
 import { VideoJsPlayerComponent } from './components/videojs-player/videojs-player';
+import { ContinueLearningStore } from '../../../common/components/navbar/components/continue-chip/continue-learning.store';
 
 interface TabDef {
   id: 'about' | 'materials';
@@ -124,6 +125,7 @@ export class LessonPlayerPageComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly injector = inject(Injector);
   private readonly translate = inject(TranslateService);
+  private readonly continueStore = inject(ContinueLearningStore);
 
   protected readonly bookmarks = inject(BookmarksState);
   private readonly player = viewChild(VideoJsPlayerComponent);
@@ -279,6 +281,32 @@ export class LessonPlayerPageComponent implements OnInit {
 
   constructor() {
     this.destroyRef.onDestroy(() => clearTimeout(this.justCompletedTimer));
+
+    effect(() => {
+      const lesson = this.lesson();
+      if (!lesson) return;
+
+      const sections = lesson.sections;
+      const seconds = (s: Section) => s.duration?.seconds ?? 0;
+      // 1 for a completed section, otherwise the watched fraction
+      const watched = (s: Section) =>
+        s.isCompleted ? 1 : Math.min(100, Math.max(0, s.progress ?? 0)) / 100;
+
+      const totalSeconds = sections.reduce((sum, s) => sum + seconds(s), 0);
+      const ratio = totalSeconds
+        ? sections.reduce((sum, s) => sum + seconds(s) * watched(s), 0) / totalSeconds
+        : sections.reduce((sum, s) => sum + watched(s), 0) / (sections.length || 1);
+
+      const target = lesson.isEnrollmentCompleted
+        ? null
+        : {
+          title: lesson.title,
+          route: ['/lessons', this.id(), 'watch'],
+          progress: Math.min(99, Math.round(ratio * 100)),
+        };
+
+      untracked(() => this.continueStore.target.set(target));
+    });
 
     // New lecture → new player → new bookmark list.
     effect(() => {

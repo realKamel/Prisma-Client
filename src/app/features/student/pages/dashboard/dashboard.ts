@@ -21,6 +21,7 @@ import { TourStep } from '../../../../core/models/tour.model';
 import { TOUR_KEYS } from '../../../../core/models/tour.model';
 import { TourStepDirective } from '../../../../shared/directives/tour-step/tour-step.directive';
 import { autoStartTour } from '../../../../core/services/tours/auto-start-tour';
+import { ContinueLearningStore } from '../../../common/components/navbar/components/continue-chip/continue-learning.store';
 
 @Component({
   selector: 'app-dashboard',
@@ -43,6 +44,7 @@ import { autoStartTour } from '../../../../core/services/tours/auto-start-tour';
 })
 export class DashboardPageComponent implements OnInit {
   private readonly dashboardService = inject(DashboardService);
+  private readonly continueStore = inject(ContinueLearningStore);
   private readonly router = inject(Router);
   protected readonly data = signal<DashboardResponse>({} as DashboardResponse);
   protected readonly loading = signal(true);
@@ -107,6 +109,16 @@ export class DashboardPageComponent implements OnInit {
       next: (res) => {
         if (res != null) {
           this.data.set(res);
+          const next = res.nextLesson;
+          this.continueStore.target.set(
+            next && next.progressPercent < 100
+              ? {
+                title: next.title,
+                route: ['/lessons', next.lessonPublicId, 'watch'],
+                progress: next.progressPercent,
+              }
+              : null,
+          );
         }
         this.loading.set(false);
       },
