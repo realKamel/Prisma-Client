@@ -1,0 +1,88 @@
+<div
+      class="rounded-2xl p-1"
+      [class.border]="collapsible()"
+      [class.border-border]="collapsible()"
+    >
+      @if (collapsible()) {
+        <button
+          type="button"
+          class="hover:bg-surface-subtle flex w-full cursor-pointer items-center gap-3 rounded-xl border-0 bg-transparent p-2 text-start transition-colors duration-200"
+          aria-controls="account-body"
+          [attr.aria-expanded]="expanded()"
+          (click)="expanded.set(!expanded())"
+        >
+          <ng-container [ngTemplateOutlet]="identity" />
+          <ng-icon
+            name="lucideChevronDown"
+            class="text-muted shrink-0 transition-transform duration-300 motion-reduce:transition-none"
+            [class.rotate-180]="expanded()"
+            aria-hidden="true"
+          />
+        </button>
+      } @else {
+        <div class="flex items-center gap-3 p-2">
+          <ng-container [ngTemplateOutlet]="identity" />
+        </div>
+      }
+
+      <ng-template #identity>
+        <span
+          class="bg-primary grid size-9 shrink-0 place-items-center rounded-full font-extrabold text-white"
+          aria-hidden="true"
+        >
+          {{ initial() }}
+        </span>
+        <span class="min-w-0 flex-1">
+          <span class="text-ink block truncate text-sm font-bold">{{ name() }}</span>
+          <span class="text-muted block truncate text-xs">{{ email() }}</span>
+        </span>
+      </ng-template>
+
+      <div
+        id="account-body"
+        [appCollapse]="bodyOpen()"
+      >
+        <div class="grid gap-0.5 px-1 pt-2">
+          <a
+            routerLink="/profile"
+            [class]="rowClass"
+            (click)="navigated.emit()"
+          >
+            <ng-icon
+              name="lucideUser"
+              class="shrink-0 text-base"
+              aria-hidden="true"
+            />
+            <span class="min-w-0 truncate">{{ 'NAVBAR.PROFILE' | translate }}</span>
+          </a>
+          <a
+            routerLink="/subscriptions"
+            [class]="rowClass"
+            (click)="navigated.emit()"
+          >
+            <ng-icon
+              name="lucideCreditCard"
+              class="shrink-0 text-base"
+              aria-hidden="true"
+            />
+            <span class="min-w-0 truncate">{{ 'NAVBAR.PAYMENT_HISTORY' | translate }}</span>
+          </a>
+          <app-preferences-rows />
+        </div>
+      </div>
+
+      <div class="border-border mt-2 border-t px-1 pt-2 pb-1">
+        <button
+          type="button"
+          class="border-coral/45 bg-coral/10 text-coral hover:bg-coral/20 flex h-9.5 w-full cursor-pointer items-center justify-center gap-2 rounded-full border text-sm font-bold transition-[background-color,scale] duration-200 active:scale-[0.97] motion-reduce:transition-none"
+          (click)="logout()"
+        >
+          <ng-icon
+            name="lucideLogOut"
+            class="text-base"
+            aria-hidden="true"
+          />
+          {{ 'NAVBAR.LOGOUT' | translate }}
+        </button>
+      </div>
+    </div>

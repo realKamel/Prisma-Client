@@ -1,0 +1,173 @@
+<div
+  class="rounded-2xl border-2 p-6 transition-all duration-200"
+  [style.border-color]="isAnswered ? 'rgba(var(--color-primary-rgb),0.35)' : 'var(--color-border)'"
+  [attr.style]="'user-select: none; background: var(--color-surface); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08)'"
+  (contextmenu)="preventContextMenu($event)"
+  ngmMotion
+  [initial]="{ opacity: 0, y: 18, scale: 0.98 }"
+  [animate]="{ opacity: 1, y: 0, scale: 1 }"
+  [whileHover]="{ y: -2 }"
+  [transition]="{ type: 'spring', stiffness: 300, damping: 25, delay: index() * 0.06 }"
+>
+  <!-- Question header -->
+  <div class="mb-5 flex items-start gap-3">
+    <div
+      class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-black"
+      style="background: rgba(var(--color-primary-rgb), 0.12); color: var(--color-primary-light)"
+    >
+      {{ index() + 1 | number }}
+    </div>
+    <div
+      class="text-base leading-relaxed font-bold"
+      style="color: var(--color-ink)"
+    >
+      {{ question().text }}
+      <span class="me-2 text-xs font-bold opacity-50">{{
+        'STUDENT.QUIZZES.QUESTION.DEGREE' | translate: { degree: (question().degree | number) }
+      }}</span>
+    </div>
+  </div>
+
+  <!-- ── MCQ ── -->
+  @if (question().type === QuestionType.MCQ) {
+    <div class="flex flex-col gap-2">
+      @for (choice of question().choices; track choice.choiceId) {
+        <button
+          type="button"
+          class="flex w-full items-center gap-3 rounded-xl border-2 px-4 py-3 text-end text-sm font-semibold transition-all duration-200 hover:opacity-80"
+          [style]="
+            isSelected(choice.choiceId)
+              ? 'border-color:var(--color-primary); background:rgba(var(--color-primary-rgb),0.08); color:var(--color-ink);'
+              : 'border-color:var(--color-border); background:transparent; color:var(--color-ink);'
+          "
+          (click)="selectChoice(choice.choiceId)"
+        >
+          <!-- Radio dot -->
+          <span
+            class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition-all"
+            [style]="
+              isSelected(choice.choiceId)
+                ? 'border-color:var(--color-primary); background:var(--color-primary);'
+                : 'border-color:var(--color-border);'
+            "
+          >
+            @if (isSelected(choice.choiceId)) {
+              <span class="block h-1.5 w-1.5 rounded-full bg-white"></span>
+            }
+          </span>
+          {{ choice.text }}
+        </button>
+      }
+    </div>
+  }
+
+  <!-- ── TRUE / FALSE ── -->
+  @if (question().type === QuestionType.TrueFalse) {
+    <div class="flex gap-3">
+      @for (choice of question().choices; track choice.choiceId) {
+        <button
+          type="button"
+          class="flex flex-1 items-center justify-center gap-2 rounded-xl border-2 px-4 py-3 text-sm font-bold transition-all duration-200 hover:opacity-80"
+          [style]="
+            isSelected(choice.choiceId)
+              ? 'border-color:var(--color-primary); background:rgba(var(--color-primary-rgb),0.08); color:var(--color-ink);'
+              : 'border-color:var(--color-border);'
+          "
+          (click)="selectChoice(choice.choiceId)"
+        >
+          <!-- صح icon -->
+          @if (choice.text === 'صح') {
+            <svg
+              class="h-4 w-4"
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M5 14L9 18L19 7"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          }
+          <!-- غلط icon -->
+          @if (choice.text === 'غلط') {
+            <svg
+              class="h-4 w-4"
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M15 9L9 15M9 9L15 15"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          }
+          {{ choice.text }}
+        </button>
+      }
+    </div>
+  }
+
+  <!-- ── WRITTEN ── -->
+  @if (question().type === QuestionType.Written) {
+    <textarea
+      [attr.maxlength]="maxTextLength"
+      (copy)="preventCopyPaste($event)"
+      (paste)="preventCopyPaste($event)"
+      (cut)="preventCopyPaste($event)"
+      (contextmenu)="preventContextMenu($event)"
+      rows="5"
+      [placeholder]="'STUDENT.QUIZZES.QUESTION.WRITTEN_PLACEHOLDER' | translate"
+      class="w-full resize-none rounded-xl border-2 px-4 py-3 text-sm leading-relaxed font-medium transition-all duration-200 outline-none"
+      [style]="
+        (answer()?.textAnswer?.trim()?.length ?? 0) > 0
+          ? 'border-color:rgba(var(--color-primary-rgb),0.35); background:rgba(var(--color-primary-rgb),0.04); color:var(--color-ink);'
+          : 'border-color:var(--color-border); background:transparent; color:var(--color-ink);'
+      "
+      [value]="answer()?.textAnswer ?? ''"
+      (input)="onTextInput($event)"
+      style="font-family: var(--font)"
+    ></textarea>
+    <div
+      class="mt-2 text-xs"
+      style="color: var(--color-muted)"
+    >
+      {{
+        'STUDENT.QUIZZES.QUESTION.CHAR_COUNT'
+          | translate: { count: (answer()?.textAnswer?.trim()?.length ?? 0 | number) }
+      }}
+    </div>
+  }
+
+  <!-- ── Save status ── -->
+  @if (saveStatus() !== 'saved') {
+    <div
+      class="mt-3 flex items-center gap-2 text-xs font-bold"
+      role="status"
+      aria-live="polite"
+    >
+      @if (saveStatus() === 'failed') {
+        <span style="color: #ef4444">{{ 'STUDENT.QUIZZES.QUESTION.SAVE_FAILED' | translate }}</span>
+        <button
+          type="button"
+          class="underline"
+          style="color: var(--color-primary-light)"
+          (click)="retrySave.emit(question().questionId)"
+        >
+          {{ 'STUDENT.QUIZZES.QUESTION.RETRY' | translate }}
+        </button>
+      } @else {
+        <span style="color: var(--color-muted)">{{
+          'STUDENT.QUIZZES.QUESTION.SAVING' | translate
+        }}</span>
+      }
+    </div>
+  }
+</div>

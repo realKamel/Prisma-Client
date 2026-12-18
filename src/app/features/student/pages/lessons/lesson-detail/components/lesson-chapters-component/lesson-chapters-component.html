@@ -1,0 +1,51 @@
+<section class="bg-surface border-border rounded-card relative border p-6 shadow-sm md:p-8">
+  <div class="mb-5 flex items-center justify-between gap-4">
+    <h2 class="text-ink text-lg font-black">{{ 'LESSON.DETAILS.CHAPTERS.TITLE' | translate }}</h2>
+    <div class="text-muted text-xs font-semibold">
+      <span>{{ 'LESSON.DETAILS.CHAPTERS.COUNT' | translate: { count: chapters().length } }}</span>
+      ·
+      <span>{{ duration() | duration }}</span>
+    </div>
+  </div>
+
+  <div class="flex flex-col gap-3">
+    @for (chapter of chapters(); track $index) {
+      <div
+        class="flex items-center gap-4 rounded-2xl border p-4 transition-all duration-200"
+        [class]="
+          chapter.isPreview
+            ? 'border-mint/20 bg-mint/10 hover:border-mint/30 hover:bg-mint/15 cursor-pointer hover:shadow-sm'
+            : 'bg-surface-subtle border-transparent'
+        "
+      >
+        <span
+          class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-black"
+          [class]="
+            chapter.isPreview ? 'bg-mint/20 text-mint' : 'bg-primary/20 text-primary-light'
+          "
+        >
+          {{ $index + 1 }}
+        </span>
+
+        <span class="text-ink flex-1 text-sm font-bold">{{ chapter.title }}</span>
+        <span class="text-muted shrink-0 text-xs">{{
+          chapter.duration.seconds | duration: 'human'
+        }}</span>
+
+        @if (chapter.isPreview) {
+          <span
+            class="text-mint bg-mint/10 border-mint/20 rounded-pill border px-2 py-1 text-xs font-bold whitespace-nowrap"
+          >
+            {{ 'LESSON.DETAILS.CHAPTERS.FREE_PREVIEW' | translate }}
+          </span>
+        } @else {
+          <ng-icon
+            name="bootstrapLockFill"
+            class="text-muted/50 shrink-0 text-sm"
+            aria-hidden="true"
+          ></ng-icon>
+        }
+      </div>
+    }
+  </div>
+</section>

@@ -1,0 +1,1064 @@
+<div
+  class="text-ink relative overflow-hidden p-4 pt-20 font-['Cairo'] md:p-6 lg:p-8"
+  ngmMotion
+  [initial]="{ opacity: 0, y: 16 }"
+  [animate]="{ opacity: 1, y: 0 }"
+  [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
+>
+  <!-- Error Toast -->
+  @if (showErrorToast()) {
+    <div
+      class="pointer-events-none fixed inset-x-0 top-6 z-1000 flex justify-center p-4"
+      role="alert"
+      aria-live="assertive"
+      ngmMotion
+      [initial]="{ opacity: 0, y: -20, scale: 0.95 }"
+      [animate]="{ opacity: 1, y: 0, scale: 1 }"
+      [exit]="{ opacity: 0, y: -16, scale: 0.95 }"
+      [transition]="{ type: 'spring', stiffness: 280, damping: 24 }"
+    >
+      <div
+        class="bg-surface-subtle rounded-14 border-coral pointer-events-auto flex w-full max-w-90 flex-col items-center justify-center gap-2 border px-3 py-3 shadow-[0_24px_48px_-12px_rgba(0,0,0,0.4)]"
+      >
+        <button
+          (click)="dismissToast()"
+          class="text-muted hover:text-coral absolute inset-e-2 top-2 rounded-md p-1 transition-colors"
+        >
+          <svg
+            class="h-3.5 w-3.5"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.5"
+              d="M6 18L18 6M6 6l12 12"
+            />
+          </svg>
+        </button>
+        <div class="bg-coral/10 flex h-9 w-10 items-center justify-center rounded-full">
+          <svg
+            class="text-coral h-10 w-10"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"
+            />
+          </svg>
+        </div>
+        <div class="flex w-full flex-col items-center px-1 text-center">
+          <h3 class="text-coral m-0 mb-0.5 text-base font-extrabold">تعذّر إتمام العملية</h3>
+          <p class="text-muted m-0 text-base leading-snug font-bold">{{ errorToastMessage() }}</p>
+        </div>
+      </div>
+    </div>
+  }
+
+  <div class="relative z-10 mx-auto max-w-7xl">
+    <!-- Header -->
+    <div
+      class="mb-6"
+      ngmMotion
+      [initial]="{ opacity: 0, y: -8 }"
+      [animate]="{ opacity: 1, y: 0 }"
+      [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
+    >
+      <h1 class="text-ink mb-2 text-2xl font-extrabold md:text-3xl">
+        {{ isEditMode() ? 'تعديل بيانات المستخدم' : 'إضافة مستخدم جديد' }}
+      </h1>
+      <p class="text-muted text-sm">
+        {{
+          isEditMode()
+            ? 'عدّل البيانات المطلوبة ثم احفظ التغييرات'
+            : 'أدخل بيانات المستخدم واختر
+        الدور المناسب'
+        }}
+      </p>
+    </div>
+
+    <!-- Loading skeleton -->
+    @if (loadingUser() || loadingOptions()) {
+      <div
+        class="bg-surface border-border animate-pulse rounded-3xl border p-6 shadow-[0_32px_80px_rgba(0,0,0,0.27)] md:p-8"
+      >
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+          @for (_ of [1, 2, 3, 4, 5, 6, 7, 8]; track _) {
+            <div class="bg-surface-subtle h-12 rounded-xl"></div>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- Card -->
+    @if (!loadingUser() && !loadingOptions()) {
+      <div
+        class="bg-surface border-border rounded-3xl border p-6 md:p-8"
+        ngmMotion
+        [initial]="{ opacity: 0, y: 16, scale: 0.98 }"
+        [animate]="{ opacity: 1, y: 0, scale: 1 }"
+        [transition]="{ type: 'spring', stiffness: 280, damping: 26, delay: 0.05 }"
+      >
+        <!-- ── FORM ── -->
+        @if (!showSuccess()) {
+          <form
+            [formGroup]="form"
+            (ngSubmit)="onSubmit()"
+            class="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5"
+            novalidate
+          >
+            <!-- ═══════ ROLE SELECTOR (Full Width) ═══════ -->
+            <div class="md:col-span-2">
+              <label
+                for="role"
+                class="text-ink-subtle mb-3 block flex items-center gap-2 text-xs font-bold"
+              >
+                <span>نوع المستخدم</span><span class="text-coral text-xs leading-none">*</span>
+              </label>
+              <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
+                @for (r of roleOptions; track r) {
+                  <label
+                    class="group relative cursor-pointer"
+                    [class.opacity-50]="loading() || isRoleLocked()"
+                  >
+                    <input
+                      type="radio"
+                      formControlName="role"
+                      id="role"
+                      [value]="r.value"
+                      (change)="onRoleChange()"
+                      class="peer sr-only"
+                      [disabled]="loading()"
+                    />
+                    <div
+                      class="bg-surface-subtle border-border peer-checked:border-primary hover:border-border-focus flex flex-col items-center gap-2 rounded-2xl border-2 p-4 transition-all peer-checked:bg-[rgba(var(--color-primary-rgb),0.08)] peer-checked:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)] hover:bg-[rgba(var(--color-primary-rgb),0.04)]"
+                    >
+                      <div
+                        class="flex h-10 w-10 items-center justify-center rounded-full text-sm font-bold text-white shadow-[0_2px_8px_rgba(0,0,0,0.2)]"
+                        [class]="r.color"
+                      >
+                        {{ r.label.split(' ')[0][0] }}
+                      </div>
+                      <span class="text-ink text-xs font-bold">{{ r.label.split(' ')[0] }}</span>
+                      <span class="text-muted text-xs">{{ r.value }}</span>
+                    </div>
+                    <!-- Checkmark -->
+                    <div
+                      class="bg-primary absolute inset-s-2 top-2 flex h-5 w-5 items-center justify-center rounded-full text-white opacity-0 transition-opacity peer-checked:opacity-100"
+                    >
+                      <svg
+                        class="h-3 w-3"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        stroke-width="3"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <polyline points="20 6 9 17 4 12" />
+                      </svg>
+                    </div>
+                  </label>
+                }
+              </div>
+              @if (isRoleLocked()) {
+                <div class="text-muted mt-2 text-xs">نوع المستخدم لا يمكن تغييره بعد الإنشاء</div>
+              }
+              @if (f['role'].invalid && (f['role'].touched || submitted())) {
+                <div class="text-coral mt-2 flex items-center gap-1 text-xs">
+                  <svg
+                    class="h-3 w-3"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path
+                      d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"
+                    />
+                  </svg>
+                  اختر نوع المستخدم
+                </div>
+              }
+            </div>
+            <!-- Divider after role -->
+            <div class="my-1 flex items-center gap-3 md:col-span-2">
+              <div class="bg-border h-px flex-1"></div>
+              <span class="text-muted text-xs tracking-wider whitespace-nowrap"
+                >البيانات الأساسية</span
+              >
+              <div class="bg-border h-px flex-1"></div>
+            </div>
+            <!-- Full Name -->
+            <div class="md:col-span-2">
+              <label
+                for=""
+                class="text-ink-subtle mb-2 block flex items-center gap-2 text-xs font-bold"
+              >
+                <span>الاسم بالكامل</span><span class="text-coral text-xs leading-none">*</span>
+              </label>
+              <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
+                @for (
+                  field of ['firstName', 'secondName', 'thirdName', 'lastName'];
+                  track field;
+                  let i = $index
+                ) {
+                  <div class="relative">
+                    <input
+                      [formControlName]="field"
+                      [id]="field"
+                      [placeholder]="['الاسم الأول', 'اسم الأب', 'اسم الجد', 'العائلة'][i]"
+                      class="bg-surface-subtle text-ink placeholder-muted focus:border-border-focus h-12 w-full rounded-xl border-2 ps-4 pe-10 text-base font-semibold transition-all focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)] focus:outline-none"
+                      [class]="
+                        f[field].invalid && (f[field].touched || submitted())
+                          ? 'border-coral'
+                          : f[field].valid && (f[field].touched || submitted())
+                            ? 'border-mint'
+                            : 'border-border'
+                      "
+                    />
+                    <span
+                      class="text-muted pointer-events-none absolute inset-e-3 top-1/2 -translate-y-1/2"
+                    >
+                      <svg
+                        class="h-4 w-4"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <path
+                          d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"
+                        />
+                      </svg>
+                    </span>
+                  </div>
+                }
+              </div>
+              @if (
+                getFullNameError() &&
+                (submitted() ||
+                  f['firstName'].touched ||
+                  f['secondName'].touched ||
+                  f['thirdName'].touched ||
+                  f['lastName'].touched)
+              ) {
+                <div class="text-coral mt-2 flex items-center gap-1 text-xs">
+                  <svg
+                    class="h-3 w-3"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path
+                      d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"
+                    />
+                  </svg>
+                  {{ getFullNameError() }}
+                </div>
+              }
+              @for (field of ['firstName', 'secondName', 'thirdName', 'lastName']; track field) {
+                @if (serverErrorOf(f[field]) && (f[field].touched || submitted())) {
+                  <div
+                    class="text-coral mt-2 flex items-center gap-1 text-xs"
+                    role="alert"
+                  >
+                    <svg
+                      class="h-3 w-3"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path
+                        d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"
+                      />
+                    </svg>
+                    {{ serverErrorOf(f[field]) }}
+                  </div>
+                }
+              }
+            </div>
+            <!-- Mobile -->
+            <div class="md:col-span-2">
+              <label
+                for="mobile"
+                class="text-ink-subtle mb-2 block flex items-center gap-2 text-xs font-bold"
+              >
+                <span>رقم الموبايل</span><span class="text-coral text-xs leading-none">*</span>
+              </label>
+              <div class="relative">
+                <span
+                  class="text-muted pointer-events-none absolute inset-s-4 top-1/2 -translate-y-1/2"
+                >
+                  <svg
+                    class="h-4 w-4"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path
+                      d="M10.5 1.5H8.25A2.25 2.25 0 006 3.75v16.5a2.25 2.25 0 002.25 2.25h7.5A2.25 2.25 0 0018 20.25V3.75a2.25 2.25 0 00-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3"
+                    />
+                  </svg>
+                </span>
+                <input
+                  formControlName="mobile"
+                  id="mobile"
+                  type="tel"
+                  inputmode="numeric"
+                  pattern="[0-9]*"
+                  placeholder="01xxxxxxxxx"
+                  dir="ltr"
+                  (input)="onPhoneInput($event, 'mobile')"
+                  class="bg-surface-subtle text-ink placeholder-muted focus:border-border-focus h-12 w-full rounded-xl border-2 ps-4 pe-10 text-start text-base font-semibold transition-all focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)] focus:outline-none"
+                  [class]="
+                    f['mobile'].invalid && (f['mobile'].touched || submitted())
+                      ? 'border-coral'
+                      : f['mobile'].valid && (f['mobile'].touched || submitted())
+                        ? 'border-mint'
+                        : 'border-border'
+                  "
+                />
+              </div>
+              @if (f['mobile'].invalid && (f['mobile'].touched || submitted())) {
+                <div class="text-coral mt-2 flex items-center gap-1 text-xs">
+                  <svg
+                    class="h-3 w-3"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path
+                      d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"
+                    />
+                  </svg>
+                  اكتب رقم موبايل مصري صحيح (11 رقم يبدأ بـ 01)
+                </div>
+              }
+            </div>
+            <!-- Email -->
+            <div class="md:col-span-2">
+              <label
+                for="email"
+                class="text-ink-subtle mb-2 block flex items-center gap-2 text-xs font-bold"
+              >
+                <span>البريد الإلكتروني</span><span class="text-coral text-xs leading-none">*</span>
+              </label>
+              <p class="text-muted mb-2 text-xs">يجب أن يكون بريد جوجل فقط (@gmail.com)</p>
+              <div class="relative">
+                <span
+                  class="text-muted pointer-events-none absolute inset-s-4 top-1/2 -translate-y-1/2"
+                >
+                  <svg
+                    class="h-4 w-4"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path
+                      d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75"
+                    />
+                  </svg>
+                </span>
+                <input
+                  formControlName="email"
+                  id="email"
+                  type="email"
+                  placeholder="yourname@gmail.com"
+                  dir="ltr"
+                  (input)="onEmailInput()"
+                  class="bg-surface-subtle text-ink placeholder-muted focus:border-border-focus h-12 w-full rounded-xl border-2 ps-4 pe-10 text-start text-base font-semibold transition-all focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)] focus:outline-none"
+                  [class]="
+                    f['email'].invalid && (f['email'].touched || submitted())
+                      ? 'border-coral'
+                      : f['email'].valid && (f['email'].touched || submitted())
+                        ? 'border-mint'
+                        : 'border-border'
+                  "
+                />
+              </div>
+              @if (f['email'].errors?.['invalidGmail'] && (f['email'].touched || submitted())) {
+                <div class="text-coral mt-2 flex items-center gap-1 text-xs">
+                  <svg
+                    class="h-3 w-3"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path
+                      d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"
+                    />
+                  </svg>
+                  البريد الإلكتروني يجب أن ينتهي بـ @gmail.com
+                </div>
+              }
+              @if (f['email'].errors?.['required'] && (f['email'].touched || submitted())) {
+                <div class="text-coral mt-2 flex items-center gap-1 text-xs">
+                  <svg
+                    class="h-3 w-3"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path
+                      d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"
+                    />
+                  </svg>
+                  البريد الإلكتروني مطلوب
+                </div>
+              }
+            </div>
+            <!-- Password -->
+            <div>
+              <label
+                for="password"
+                class="text-ink-subtle mb-2 block flex items-center gap-2 text-xs font-bold"
+              >
+                <span>كلمة المرور</span>
+                @if (!isEditMode()) {
+                  <span class="text-coral text-xs leading-none">*</span>
+                } @else {
+                  <span class="text-muted text-xs">(اتركها فارغة للإبقاء على الحالية)</span>
+                }
+              </label>
+              <div class="relative">
+                <span
+                  class="text-muted pointer-events-none absolute inset-e-4 top-1/2 -translate-y-1/2"
+                >
+                  <svg
+                    class="h-4 w-4"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path
+                      d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"
+                    />
+                  </svg>
+                </span>
+                <input
+                  formControlName="password"
+                  id="password"
+                  dir="ltr"
+                  [type]="showPassword() ? 'text' : 'password'"
+                  placeholder="على الأقل 8 حروف"
+                  (input)="onPasswordInput()"
+                  class="bg-surface-subtle text-ink placeholder-muted focus:border-border-focus h-12 w-full rounded-xl border-2 ps-10 pe-10 text-base font-semibold transition-all focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)] focus:outline-none"
+                  [class]="
+                    f['password'].invalid && (f['password'].touched || submitted())
+                      ? 'border-coral'
+                      : f['password'].valid && (f['password'].touched || submitted())
+                        ? 'border-mint'
+                        : 'border-border'
+                  "
+                />
+                <button
+                  type="button"
+                  (click)="showPassword.set((prev) => !prev)"
+                  class="text-muted hover:text-ink absolute inset-s-4 top-1/2 -translate-y-1/2 transition-colors"
+                >
+                  @if (!showPassword()) {
+                    <svg
+                      class="h-4 w-4"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path
+                        d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"
+                      />
+                      <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                  } @else {
+                    <svg
+                      class="h-4 w-4"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path
+                        d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88"
+                      />
+                    </svg>
+                  }
+                </button>
+              </div>
+              <!-- Strength bar -->
+              @if (form.get('password')?.value) {
+                <div class="mt-2">
+                  <div class="mb-1 h-1 overflow-hidden rounded-full bg-[rgba(255,255,255,0.07)]">
+                    <div
+                      class="h-full rounded-full transition-all duration-400"
+                      [class.w-1/3]="passwordStrength() === 'weak'"
+                      [class.w-2/3]="passwordStrength() === 'medium'"
+                      [class.w-full]="passwordStrength() === 'strong'"
+                      [class.bg-coral]="passwordStrength() === 'weak'"
+                      [class.bg-star]="passwordStrength() === 'medium'"
+                      [class.bg-mint]="passwordStrength() === 'strong'"
+                    ></div>
+                  </div>
+                  <span
+                    class="text-xs font-bold"
+                    [class.text-coral]="passwordStrength() === 'weak'"
+                    [class.text-star]="passwordStrength() === 'medium'"
+                    [class.text-mint]="passwordStrength() === 'strong'"
+                  >
+                    {{
+                      passwordStrength() === 'weak'
+                        ? 'ضعيفة — زوّدها بأرقام وحروف'
+                        : passwordStrength() === 'medium'
+                          ? 'متوسطة — تمام، ممكن تحسّنها'
+                          : passwordStrength() === 'strong'
+                            ? 'قوية'
+                            : ''
+                    }}
+                  </span>
+                </div>
+              }
+              @if (f['password'].invalid && (f['password'].touched || submitted())) {
+                <div class="text-coral mt-2 flex items-center gap-1 text-xs">
+                  <svg
+                    class="h-3 w-3"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path
+                      d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"
+                    />
+                  </svg>
+                  {{ getPasswordError() }}
+                </div>
+              }
+            </div>
+            <!-- Confirm Password -->
+            <div>
+              <label
+                for="confirmPassword"
+                class="text-ink-subtle mb-2 block flex items-center gap-2 text-xs font-bold"
+              >
+                <span>تأكيد كلمة المرور</span>
+                @if (!isEditMode()) {
+                  <span class="text-coral text-xs leading-none">*</span>
+                } @else {
+                  <span class="text-muted text-xs">(إذا غيّرت كلمة المرور)</span>
+                }
+              </label>
+              <div class="relative">
+                <span
+                  class="text-muted pointer-events-none absolute inset-e-4 top-1/2 -translate-y-1/2"
+                >
+                  <svg
+                    class="h-4 w-4"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </span>
+                <input
+                  formControlName="confirmPassword"
+                  id="confirmPassword"
+                  dir="ltr"
+                  [type]="showConfirmPassword() ? 'text' : 'password'"
+                  placeholder="أعد كتابة كلمة المرور"
+                  class="bg-surface-subtle text-ink placeholder-muted focus:border-border-focus h-12 w-full rounded-xl border-2 ps-10 pe-10 text-base font-semibold transition-all focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)] focus:outline-none"
+                  [class]="
+                    (f['confirmPassword'].invalid || showPasswordMismatch()) &&
+                    (f['confirmPassword'].touched || submitted())
+                      ? 'border-coral'
+                      : f['confirmPassword'].valid &&
+                          !showPasswordMismatch() &&
+                          (f['confirmPassword'].touched || submitted())
+                        ? 'border-mint'
+                        : 'border-border'
+                  "
+                />
+                <button
+                  type="button"
+                  (click)="showConfirmPassword.set((prev) => !prev)"
+                  class="text-muted hover:text-ink absolute inset-s-4 top-1/2 -translate-y-1/2 transition-colors"
+                >
+                  @if (!showConfirmPassword()) {
+                    <svg
+                      class="h-4 w-4"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path
+                        d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"
+                      />
+                      <path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                  } @else {
+                    <svg
+                      class="h-4 w-4"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path
+                        d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88"
+                      />
+                    </svg>
+                  }
+                </button>
+              </div>
+              @if (showPasswordMismatch() && (f['confirmPassword'].touched || submitted())) {
+                <div class="text-coral mt-2 flex items-center gap-1 text-xs">
+                  <svg
+                    class="h-3 w-3"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path
+                      d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"
+                    />
+                  </svg>
+                  كلمة المرور غير متطابقة
+                </div>
+              }
+            </div>
+            <!-- ═══════ CONDITIONAL FIELDS ═══════ -->
+            <!-- Subject (Teacher only) -->
+            @if (showSubject()) {
+              <div class="md:col-span-2">
+                <label
+                  for="subject"
+                  class="text-ink-subtle mb-2 block flex items-center gap-2 text-xs font-bold"
+                >
+                  <span>المادة</span><span class="text-coral text-xs leading-none">*</span>
+                </label>
+                <div class="relative">
+                  <span
+                    class="text-muted pointer-events-none absolute inset-e-4 top-1/2 -translate-y-1/2"
+                  >
+                    <svg
+                      class="h-4 w-4"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path
+                        d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"
+                      />
+                    </svg>
+                  </span>
+                  <input
+                    formControlName="subject"
+                    id="subject"
+                    placeholder="مثال: رياضيات"
+                    class="bg-surface-subtle text-ink placeholder-muted focus:border-border-focus h-12 w-full rounded-xl border-2 ps-4 pe-10 text-base font-semibold transition-all focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)] focus:outline-none"
+                    [class]="
+                      f['subject'].invalid && (f['subject'].touched || submitted())
+                        ? 'border-coral'
+                        : f['subject'].valid && (f['subject'].touched || submitted())
+                          ? 'border-mint'
+                          : 'border-border'
+                    "
+                  />
+                </div>
+                @if (f['subject'].invalid && (f['subject'].touched || submitted())) {
+                  <div class="text-coral mt-2 flex items-center gap-1 text-xs">
+                    <svg
+                      class="h-3 w-3"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path
+                        d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"
+                      />
+                    </svg>
+                    اكتب المادة اللي بيدرّسها المعلم
+                  </div>
+                }
+              </div>
+            }
+            <!-- Grade (Student only) -->
+            @if (showGrade()) {
+              <div class="md:col-span-2">
+                <label
+                  for="gradeId"
+                  class="text-ink-subtle mb-2 block flex items-center gap-2 text-xs font-bold"
+                >
+                  <span>الصف الدراسي</span><span class="text-coral text-xs leading-none">*</span>
+                </label>
+                <div class="relative">
+                  <select
+                    formControlName="gradeId"
+                    id="gradeId"
+                    class="bg-surface-subtle text-ink focus:border-border-focus h-12 w-full cursor-pointer appearance-none rounded-xl border-2 ps-4 pe-10 text-base font-semibold transition-all focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)] focus:outline-none"
+                    [class]="
+                      f['gradeId'].invalid && (f['gradeId'].touched || submitted())
+                        ? 'border-coral'
+                        : f['gradeId'].valid && (f['gradeId'].touched || submitted())
+                          ? 'border-mint'
+                          : 'border-border'
+                    "
+                  >
+                    <option
+                      [ngValue]="null"
+                      disabled
+                    >
+                      اختر الصف الدراسي
+                    </option>
+                    @for (g of gradeOptions(); track g) {
+                      <option [ngValue]="g.id">{{ g.name }}</option>
+                    }
+                  </select>
+                  <span
+                    class="text-muted pointer-events-none absolute inset-s-4 top-1/2 -translate-y-1/2"
+                  >
+                    <svg
+                      class="h-3 w-3"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </span>
+                </div>
+                @if (f['gradeId'].invalid && (f['gradeId'].touched || submitted())) {
+                  <div class="text-coral mt-2 flex items-center gap-1 text-xs">
+                    <svg
+                      class="h-3 w-3"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path
+                        d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"
+                      />
+                    </svg>
+                    اختر الصف الدراسي
+                  </div>
+                }
+              </div>
+            }
+            <!-- Teacher Select (Assistant only) -->
+            @if (showTeacherSelect()) {
+              <div class="md:col-span-2">
+                <label
+                  for="teacherId"
+                  class="text-ink-subtle mb-2 block flex items-center gap-2 text-xs font-bold"
+                >
+                  <span>{{ teacherSelectLabel() }}</span
+                  ><span class="text-coral text-xs leading-none">*</span>
+                </label>
+                <div class="relative">
+                  <select
+                    formControlName="teacherId"
+                    id="teacherId"
+                    class="bg-surface-subtle text-ink focus:border-border-focus h-12 w-full cursor-pointer appearance-none rounded-xl border-2 ps-4 pe-10 text-base font-semibold transition-all focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)] focus:outline-none"
+                    [class]="
+                      f['teacherId'].invalid && (f['teacherId'].touched || submitted())
+                        ? 'border-coral'
+                        : f['teacherId'].valid && (f['teacherId'].touched || submitted())
+                          ? 'border-mint'
+                          : 'border-border'
+                    "
+                  >
+                    <option
+                      [ngValue]="null"
+                      disabled
+                    >
+                      {{ teacherSelectPlaceholder() }}
+                    </option>
+                    @for (t of teacherOptions(); track t) {
+                      <option [ngValue]="t.id">{{ t.name }}</option>
+                    }
+                  </select>
+                  <span
+                    class="text-muted pointer-events-none absolute inset-s-4 top-1/2 -translate-y-1/2"
+                  >
+                    <svg
+                      class="h-3 w-3"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </span>
+                </div>
+                @if (f['teacherId'].invalid && (f['teacherId'].touched || submitted())) {
+                  <div class="text-coral mt-2 flex items-center gap-1 text-xs">
+                    <svg
+                      class="h-3 w-3"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path
+                        d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"
+                      />
+                    </svg>
+                    {{ isAssistant() ? 'اختر المعلم المساعد له' : 'اختر المعلم الخاص بالطالب' }}
+                  </div>
+                }
+              </div>
+            }
+            <!-- Parent Mobile (Student only) -->
+            @if (showParentMobile()) {
+              <div class="md:col-span-2">
+                <label
+                  for="parentMobile"
+                  class="text-ink-subtle mb-2 items-center gap-2 text-xs font-bold"
+                >
+                  <span>واتساب ولي الأمر</span>
+                  ><span class="text-coral text-xs leading-none">*</span>
+                </label>
+                <div class="relative">
+                  <span
+                    class="text-muted pointer-events-none absolute inset-s-4 top-1/2 -translate-y-1/2"
+                  >
+                    <svg
+                      class="h-4 w-4"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path
+                        d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                      />
+                    </svg>
+                  </span>
+                  <input
+                    formControlName="parentMobile"
+                    id="parentMobile"
+                    type="tel"
+                    inputmode="numeric"
+                    pattern="[0-9]*"
+                    placeholder="01xxxxxxxxx"
+                    dir="ltr"
+                    (input)="onPhoneInput($event, 'parentMobile')"
+                    class="bg-surface-subtle text-ink placeholder-muted focus:border-border-focus h-12 w-full rounded-xl border-2 ps-4 pe-10 text-start text-base font-semibold transition-all focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)] focus:outline-none"
+                    [class]="
+                      (f['parentMobile'].invalid || form.errors?.['samePhoneNumbers']) &&
+                      (f['parentMobile'].touched || f['mobile'].touched || submitted())
+                        ? 'border-coral'
+                        : f['parentMobile'].valid &&
+                            !form.errors?.['samePhoneNumbers'] &&
+                            (f['parentMobile'].touched || submitted())
+                          ? 'border-mint'
+                          : 'border-border'
+                    "
+                  />
+                </div>
+                @if (f['parentMobile'].invalid && (f['parentMobile'].touched || submitted())) {
+                  <div class="text-coral mt-2 flex items-center gap-1 text-xs">
+                    <svg
+                      class="h-3 w-3"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path
+                        d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"
+                      />
+                    </svg>
+                    اكتب رقم واتساب ولي الأمر صحيح
+                  </div>
+                }
+                @if (
+                  form.errors?.['samePhoneNumbers'] &&
+                  (f['mobile'].touched || f['parentMobile'].touched || submitted())
+                ) {
+                  <div class="text-coral mt-2 flex items-center gap-1 text-xs">
+                    <svg
+                      class="h-3 w-3"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path
+                        d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"
+                      />
+                    </svg>
+                    رقم الموبايل ورقم ولي الأمر لا يمكن أن يكونا متطابقين
+                  </div>
+                }
+                <p class="text-muted mt-2 text-xs">هيوصله تقارير تقدم ابنه على واتساب أسبوعياً</p>
+              </div>
+            }
+            <!-- Submit Bar -->
+            <div
+              class="border-border mt-4 flex items-center justify-end gap-3 border-t pt-6 md:col-span-2"
+            >
+              <a
+                routerLink="/dashboard/users"
+                ngmMotion
+                [whileTap]="{ scale: 0.98 }"
+                class="border-border bg-surface-subtle text-ink hover:border-border-focus flex h-12 items-center justify-center rounded-xl border px-6 text-sm font-bold transition-colors"
+                >إلغاء</a
+              >
+              <button
+                type="submit"
+                [disabled]="loading()"
+                ngmMotion
+                [whileTap]="loading() ? {} : { scale: 0.98 }"
+                class="bg-primary flex h-12 items-center gap-2 rounded-xl px-8 text-sm font-bold text-white shadow-[0_6px_24px_var(--color-primary-glow)] transition-all hover:shadow-[0_10px_36px_rgba(var(--color-primary-rgb),0.5)] disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                @if (!loading()) {
+                  <span>{{ isEditMode() ? 'حفظ التعديلات' : 'حفظ المستخدم' }}</span>
+                }
+                @if (loading()) {
+                  <span
+                    class="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white"
+                  ></span>
+                }
+                @if (loading()) {
+                  <span>جاري الحفظ...</span>
+                }
+              </button>
+            </div>
+          </form>
+        }
+        <!-- ── SUCCESS ── -->
+        @if (showSuccess()) {
+          <div
+            class="flex flex-col items-center gap-4 py-12 text-center"
+            ngmMotion
+            [initial]="{ opacity: 0, scale: 0.94 }"
+            [animate]="{ opacity: 1, scale: 1 }"
+            [transition]="{ type: 'spring', stiffness: 280, damping: 24 }"
+          >
+            <div
+              class="text-mint flex h-16 w-16 items-center justify-center rounded-full bg-[rgba(78,203,141,0.14)]"
+            >
+              <svg
+                class="h-8 w-8"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            </div>
+            <div class="text-ink text-2xl font-extrabold">
+              {{ isEditMode() ? 'تم حفظ التعديلات!' : 'تم إضافة المستخدم!' }}
+            </div>
+            <div class="text-muted max-w-sm text-base font-semibold">
+              {{
+                isEditMode()
+                  ? 'تم تحديث بيانات المستخدم بنجاح.'
+                  : 'تم حفظ بيانات المستخدم بنجاح
+          وإضافته لقائمة المستخدمين.'
+              }}
+            </div>
+            <div class="flex flex-wrap justify-center gap-3">
+              <button
+                (click)="backToList()"
+                ngmMotion
+                [whileTap]="{ scale: 0.97 }"
+                class="bg-primary flex h-12 items-center justify-center rounded-xl px-6 text-sm font-bold text-white shadow-[0_6px_24px_var(--color-primary-glow)] transition-all hover:shadow-[0_10px_36px_rgba(var(--color-primary-rgb),0.5)]"
+              >
+                العودة للقائمة
+              </button>
+              @if (!isEditMode()) {
+                <button
+                  (click)="addAnother()"
+                  ngmMotion
+                  [whileTap]="{ scale: 0.97 }"
+                  class="border-border bg-surface-subtle text-ink hover:border-border-focus flex h-12 items-center justify-center rounded-xl border px-6 text-sm font-bold transition-colors"
+                >
+                  إضافة مستخدم آخر
+                </button>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>

@@ -1,0 +1,294 @@
+<section class="mb-14">
+  <div class="mb-5 flex items-end justify-between gap-4">
+    <h2 class="text-2xl font-black tracking-tight">{{ 'DASHBOARD.STATS.TITLE' | translate }}</h2>
+    @if (!isOpen()) {
+      <span class="text-muted text-xs">{{ 'DASHBOARD.STATS.HINT' | translate }}</span>
+    }
+  </div>
+
+  <!--
+    One layout, two states. Closed: tiles in a row. Open: tiles collapse into a column on the
+    start side (a compact row on phones) and the chart panel takes the rest.
+    Every tile and the panel carry a view-transition-name, so the browser morphs them between
+    the two layouts instead of us animating anything by hand.
+  -->
+  <div
+    [class]="
+      isOpen()
+        ? 'grid grid-cols-1 gap-4 lg:grid-cols-[minmax(240px,300px)_1fr]'
+        : 'grid grid-cols-1 gap-4'
+    "
+  >
+    <div
+      [class]="
+        isOpen()
+          ? 'grid grid-cols-4 gap-2 lg:grid-cols-1 lg:grid-rows-4 lg:gap-3'
+          : 'grid grid-cols-4 gap-4 max-[880px]:grid-cols-2'
+      "
+    >
+      @for (tile of tiles; track tile.key; let i = $index) {
+        <button
+          type="button"
+          class="stat-tile group bg-surface border-border rounded-20 ease-spring relative flex min-w-0 cursor-pointer overflow-hidden border transition-[translate,scale,border-color,background-color,box-shadow] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent) active:scale-[0.97] data-[active=true]:border-(--accent) data-[active=true]:bg-[color-mix(in_srgb,var(--accent)_9%,var(--color-surface))] data-[active=true]:shadow-[0_12px_28px_-16px_var(--accent)] motion-reduce:transition-none"
+          [class]="
+            isOpen()
+              ? 'flex-col items-center justify-center gap-1.5 p-2.5 text-center lg:h-full lg:flex-row lg:justify-start lg:gap-4 lg:p-4 lg:text-start'
+              : 'flex-col items-center justify-center gap-3 p-5 text-center hover:-translate-y-1 hover:border-[color-mix(in_srgb,var(--accent)_45%,var(--color-border))] hover:shadow-[0_14px_30px_-20px_var(--accent)] sm:p-6'
+          "
+          [style.--accent]="tile.color"
+          [style.view-transition-name]="'stat-tile-' + i"
+          [attr.data-active]="activeKey() === tile.key"
+          [attr.aria-expanded]="activeKey() === tile.key"
+          aria-controls="stats-panel"
+          (click)="toggle(tile.key)"
+        >
+          <!-- "expand" hint, only while the tiles are in their closed row -->
+          @if (!isOpen()) {
+            <span
+              class="bg-surface-subtle text-muted absolute inset-e-3 top-3 grid size-7 place-items-center rounded-full transition-colors duration-200 group-hover:bg-[color-mix(in_srgb,var(--accent)_16%,transparent)] group-hover:text-(--accent)"
+            >
+              <ng-icon
+                name="bootstrapChevronDown"
+                class="flex items-center text-xs"
+              ></ng-icon>
+            </span>
+          }
+
+          <!-- icon chip -->
+          <div
+            class="flex shrink-0 items-center justify-center rounded-2xl bg-[color-mix(in_srgb,var(--accent)_16%,transparent)] text-(--accent) transition-[scale,background-color] duration-300 group-hover:scale-105 group-data-[active=true]:scale-110 group-data-[active=true]:bg-[color-mix(in_srgb,var(--accent)_28%,transparent)] motion-reduce:transition-none"
+            [class]="isOpen() ? 'size-9 lg:size-11' : 'size-12'"
+          >
+            <ng-icon
+              [name]="tile.icon"
+              class="flex items-center text-xl"
+            ></ng-icon>
+          </div>
+
+          <!-- number + label -->
+          <div class="flex max-w-full min-w-0 flex-col gap-1">
+            <div
+              class="text-ink leading-none font-black tracking-tight transition-colors duration-200 group-data-[active=true]:text-(--accent)"
+              [class]="isOpen() ? 'text-lg lg:text-2xl' : 'text-3xl'"
+              [appCountUp]="stats()[tile.key]"
+              [mode]="tile.mode"
+            >
+              0
+            </div>
+            <div
+              class="text-muted group-data-[active=true]:text-ink font-semibold transition-colors duration-200"
+              [class]="isOpen() ? 'truncate text-xs lg:text-sm' : 'text-sm'"
+            >
+              @if (isOpen()) {
+                <span class="lg:hidden">{{ tile.short | translate }}</span>
+                <span class="hidden lg:inline">{{ tile.label | translate }}</span>
+              } @else {
+                {{ tile.label | translate }}
+              }
+            </div>
+          </div>
+
+          <!-- active marker: bottom line on phones, line on the panel-facing edge on desktop -->
+          <span
+            class="pointer-events-none absolute inset-x-4 bottom-0 h-0.5 origin-center scale-x-0 rounded-full bg-(--accent) transition-[scale] duration-300 group-data-[active=true]:scale-x-100 motion-reduce:transition-none lg:hidden"
+          ></span>
+          <span
+            class="pointer-events-none absolute inset-y-4 inset-e-0 hidden w-1 origin-center scale-y-0 rounded-full bg-(--accent) transition-[scale] duration-300 group-data-[active=true]:scale-y-100 motion-reduce:transition-none lg:block"
+          ></span>
+        </button>
+      }
+    </div>
+
+    @if (isOpen()) {
+      <div
+        id="stats-panel"
+        role="region"
+        [attr.aria-label]="'DASHBOARD.STATS.PANEL_ARIA' | translate"
+        class="bg-surface border-border rounded-card relative min-w-0 overflow-hidden border p-5 sm:p-7 lg:min-h-[30rem]"
+        [class.stat-panel-enter]="fallbackEnter()"
+        style="view-transition-name: stat-panel"
+      >
+        @if (activeTile(); as tile) {
+          <!-- accent bar sweeps in on open and re-sweeps (new colour) when switching tiles -->
+          @for (k of [chartKey()]; track k) {
+            <span
+              class="stat-bar absolute inset-x-0 top-0 h-1 ltr:origin-left rtl:origin-right"
+              [style.background]="tile.color"
+            ></span>
+          }
+
+          <div class="flex flex-wrap items-start justify-between gap-4">
+            <div class="min-w-0">
+              <p class="text-muted text-sm">
+                {{ tile.label | translate }} ·
+                {{ 'DASHBOARD.STATS.LAST_DAYS' | translate: { days: fmt(range()) } }}
+              </p>
+
+              @if (view(); as v) {
+                @for (k of [totalKey()]; track k) {
+                  <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
+                    <div class="flex items-baseline gap-2">
+                      <span class="text-muted text-sm font-bold">{{ tile.totalLabel | translate }}</span>
+                      <div
+                        class="text-4xl leading-none font-black sm:text-5xl"
+                        [style.color]="tile.color"
+                        [appCountUp]="v.total"
+                        [mode]="tile.mode"
+                      >
+                        0
+                      </div>
+                      @if (tile.unit) {
+                        <span class="text-muted text-sm font-bold">{{ tile.unit | translate }}</span>
+                      }
+                    </div>
+
+                    @if (v.delta !== null) {
+                      @let d = deltaView(v.delta);
+                      <span
+                        class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold"
+                        [class]="d.chip"
+                      >
+                        {{ d.arrow }} {{ v.deltaKey | translate: { value: fmt(d.value) } }}
+                      </span>
+                    }
+                  </div>
+
+                  @if (v.extra) {
+                    <p class="text-muted mt-2 text-xs">≈ {{ v.extra }}</p>
+                  }
+                }
+              }
+            </div>
+
+            <!-- Range pills -->
+            <div
+              class="bg-surface-subtle border-border inline-flex rounded-full border p-1"
+              role="group"
+              [attr.aria-label]="'DASHBOARD.STATS.RANGE_ARIA' | translate"
+            >
+              @for (r of ranges; track r) {
+                <button
+                  type="button"
+                  class="rounded-full px-4 py-1.5 text-xs font-bold transition-colors duration-300 motion-reduce:transition-none"
+                  [class]="range() === r ? 'bg-primary text-white' : 'text-muted hover:text-ink'"
+                  [attr.aria-pressed]="range() === r"
+                  (click)="range.set(r)"
+                >
+                  {{ 'DASHBOARD.STATS.DAYS' | translate: { n: fmt(r) } }}
+                </button>
+              }
+            </div>
+          </div>
+
+          <!-- Chart area -->
+          <div class="-mx-2 mt-4 min-h-[16rem] sm:mx-0 sm:min-h-[20.5rem]">
+            @if (view(); as v) {
+              @if (v.hasData) {
+                <!-- Legend: one card per period (line style, dates, headline value) -->
+                <div class="mb-3 flex flex-wrap gap-2 px-2 sm:px-0">
+                  <div
+                    class="bg-surface-subtle border-border flex min-w-0 items-center gap-2.5 rounded-xl border px-3 py-2 text-xs sm:text-xs"
+                  >
+                    <span
+                      class="h-0.5 w-5 shrink-0 rounded-full"
+                      [style.background]="tile.color"
+                    ></span>
+                    <span class="min-w-0">
+                      <span class="text-ink block font-bold">{{ 'DASHBOARD.STATS.CURRENT_PERIOD' | translate }}</span>
+                      <span class="text-muted block">{{ v.range }}</span>
+                    </span>
+                    <span
+                      class="font-black"
+                      [style.color]="tile.color"
+                    >
+                      {{ v.currentValue }}
+                    </span>
+                  </div>
+
+                  @if (v.hasPrevious) {
+                    <div
+                      class="bg-surface-subtle border-border flex min-w-0 items-center gap-2.5 rounded-xl border px-3 py-2 text-xs sm:text-xs"
+                    >
+                      <span class="border-muted w-5 shrink-0 border-t-2 border-dashed"></span>
+                      <span class="min-w-0">
+                        <span class="text-ink block font-bold">{{ 'DASHBOARD.STATS.PREVIOUS_PERIOD' | translate }}</span>
+                        <span class="text-muted block">{{ v.prevRange }}</span>
+                      </span>
+                      <span class="text-muted font-black">
+                        {{ v.previousValue }}
+                      </span>
+                    </div>
+                  }
+
+                  @if (v.maxIndex !== null) {
+                    <div
+                      class="bg-surface-subtle border-border flex items-center gap-2.5 rounded-xl border px-3 py-2 text-xs sm:text-xs"
+                    >
+                      <span class="bg-star size-2.5 shrink-0 rounded-full"></span>
+                      <span class="text-ink font-bold">{{ 'DASHBOARD.STATS.TOP_RESULT' | translate }}</span>
+                    </div>
+                  }
+                </div>
+
+                @if (chartReady()) {
+                  @for (k of [chartKey()]; track k) {
+                    <apx-chart
+                      [series]="series()"
+                      [chart]="chart()"
+                      [colors]="colors()"
+                      [stroke]="stroke()"
+                      [fill]="fill"
+                      [markers]="markers()"
+                      [legend]="legend"
+                      [dataLabels]="dataLabels()"
+                      [xaxis]="xaxis()"
+                      [yaxis]="yaxis()"
+                      [grid]="grid()"
+                      [tooltip]="tooltip()"
+                      [states]="states"
+                      [responsive]="responsive"
+                    ></apx-chart>
+                  }
+                } @else {
+                  <!-- same height as the chart, so nothing shifts when it mounts -->
+                  <div class="h-[210px] sm:h-[280px]"></div>
+                }
+                <!-- dir=ltr: Apex always draws oldest → newest left to right -->
+                <div
+                  dir="ltr"
+                  class="text-muted mt-2 flex justify-between px-2 text-xs sm:px-0"
+                >
+                  <span>{{ v.from }}</span>
+                  <span>{{ v.to }}</span>
+                </div>
+              } @else {
+                <div
+                  class="text-muted flex h-[16rem] items-center justify-center text-sm sm:h-[20.5rem]"
+                >
+                  {{ 'DASHBOARD.STATS.EMPTY' | translate }}
+                </div>
+              }
+            } @else if (historyLoading()) {
+              <div
+                class="bg-surface-subtle h-[16rem] animate-pulse rounded-2xl sm:h-[20.5rem]"
+              ></div>
+            } @else {
+              <div
+                class="text-muted flex h-[16rem] flex-col items-center justify-center gap-3 text-sm sm:h-[20.5rem]"
+              >
+                <p>{{ 'DASHBOARD.STATS.ERROR' | translate }}</p>
+                <button
+                  type="button"
+                  class="bg-primary rounded-full px-5 py-2 text-xs font-bold text-white transition-opacity hover:opacity-90"
+                  (click)="retry()"
+                >
+                  {{ 'DASHBOARD.STATS.RETRY' | translate }}
+                </button>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    }
+  </div>
+</section>

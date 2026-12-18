@@ -1,0 +1,10 @@
+@if (variant() === 'circle') {
+<button type="button"
+    class="border-border text-ink-subtle hover:border-border-focus hover:text-ink grid size-10 cursor-pointer place-items-center rounded-full border bg-transparent text-xs font-bold transition-[color,border-color,scale] duration-200 hover:scale-105 active:scale-95 motion-reduce:transition-none"
+    [attr.aria-label]="'NAVBAR.LANGUAGE' | translate" (click)="set(next())">
+    {{ next() === 'ar' ? 'ع' : 'EN' }}
+</button>
+} @else {
+<app-segmented-switch [options]="options" [value]="current()" [label]="'NAVBAR.LANGUAGE' | translate"
+    (valueChange)="set($event)" />
+}

@@ -1,0 +1,528 @@
+<div class="text-ink mx-auto min-h-dvh max-w-7xl p-4 pt-20 md:p-6 lg:p-8">
+  <!-- Back -->
+  <a
+    routerLink="/dashboard/mystudents"
+    class="text-primary-light hover:text-lavender mb-5 inline-flex min-h-10 items-center gap-2 text-sm font-bold transition-colors"
+  >
+    <ng-icon
+      name="bootstrapArrowRight"
+      class="ltr:rotate-180"
+    />
+    {{ 'TEACHER.STUDENT_PROFILE.NAV.BACK' | translate }}
+  </a>
+
+  @if (loading()) {
+    <!-- Skeleton -->
+    <div
+      role="status"
+      aria-busy="true"
+      class="flex animate-pulse flex-col gap-6"
+    >
+      <span class="sr-only">{{ 'TEACHER.STUDENT_PROFILE.LOADING.LABEL' | translate }}</span>
+
+      <div
+        class="bg-surface border-border rounded-card flex flex-col gap-5 border p-6 shadow-sm md:flex-row md:items-center md:p-8"
+      >
+        <div class="flex items-center gap-4 md:flex-1">
+          <div class="bg-surface-subtle h-16 w-16 shrink-0 rounded-full md:h-20 md:w-20"></div>
+          <div class="flex-1 space-y-3">
+            <div class="bg-surface-subtle h-5 w-40 max-w-full rounded"></div>
+            <div class="bg-surface-subtle h-4 w-56 max-w-full rounded"></div>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2 md:flex">
+          <div class="bg-surface-subtle h-12 rounded-xl md:w-28"></div>
+          <div class="bg-surface-subtle h-12 rounded-xl md:w-28"></div>
+          <div class="bg-surface-subtle col-span-2 h-12 rounded-xl md:col-auto md:w-32"></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
+        @for (n of skeletonTiles; track n) {
+          <div class="bg-surface border-border rounded-card h-24 border shadow-sm"></div>
+        }
+      </div>
+
+      <div class="bg-surface border-border rounded-card border p-6 shadow-sm md:p-8">
+        <div class="bg-surface-subtle mb-5 h-5 w-40 rounded"></div>
+        <div class="flex flex-col gap-3">
+          @for (n of skeletonRows; track n) {
+            <div class="bg-surface-subtle h-28 rounded-2xl lg:h-16"></div>
+          }
+        </div>
+      </div>
+    </div>
+  } @else if (failed()) {
+    <!-- Failed -->
+    <div
+      role="alert"
+      class="bg-surface border-coral rounded-card border p-6 text-center shadow-sm md:p-8"
+      ngmMotion
+      [initial]="{ opacity: 0, scale: 0.95 }"
+      [animate]="{ opacity: 1, scale: 1 }"
+      [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
+    >
+      <div
+        class="bg-surface-subtle text-coral rounded-20 mx-auto mb-4 flex h-16 w-16 items-center justify-center"
+        ngmMotion
+        [initial]="{ opacity: 0, scale: 0.4, rotate: -15 }"
+        [animate]="{ opacity: 1, scale: 1, rotate: 0 }"
+        [transition]="{ type: 'spring', stiffness: 260, damping: 16, delay: 0.1 }"
+      >
+        <ng-icon
+          name="bootstrapExclamationTriangle"
+          class="text-3xl"
+        />
+      </div>
+      <h2 class="text-ink text-lg font-black">
+        {{ 'TEACHER.STUDENT_PROFILE.ERROR.TITLE' | translate }}
+      </h2>
+      <p class="text-muted mt-1 mb-5 text-sm">
+        {{ 'TEACHER.STUDENT_PROFILE.ERROR.MESSAGE' | translate }}
+      </p>
+      <button
+        type="button"
+        class="fp-btn w-auto! px-6 py-2"
+        (click)="retry()"
+      >
+        {{ 'TEACHER.STUDENT_PROFILE.ERROR.RETRY' | translate }}
+      </button>
+    </div>
+  } @else if (student(); as s) {
+    <!-- Hero -->
+    <section
+      class="from-primary/10 via-surface to-surface border-border rounded-card mb-6 flex flex-col gap-5 border bg-linear-to-br p-6 shadow-sm md:flex-row md:items-center md:p-8"
+      ngmMotion
+      [initial]="{ opacity: 0, y: 16 }"
+      [animate]="{ opacity: 1, y: 0 }"
+      [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
+    >
+      <div class="flex min-w-0 items-center gap-4 md:flex-1 md:gap-5">
+        <div
+          class="from-primary to-primary/60 flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-linear-to-br text-xl font-extrabold text-white shadow-[0_6px_18px_rgba(var(--color-primary-rgb),0.30)] md:h-20 md:w-20 md:text-2xl"
+          ngmMotion
+          [initial]="{ opacity: 0, scale: 0.4, rotate: -20 }"
+          [animate]="{ opacity: 1, scale: 1, rotate: 0 }"
+          [transition]="{ type: 'spring', stiffness: 260, damping: 16, delay: 0.1 }"
+        >
+          {{ getInitials(s.name) }}
+        </div>
+        <div class="min-w-0 flex-1">
+          <h1 class="text-ink mb-2 text-xl font-extrabold break-words md:text-2xl">
+            {{ s.name }}
+          </h1>
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+            <span
+              class="text-mint bg-mint/15 inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-bold"
+            >
+              <span class="bg-mint h-2 w-2 rounded-full"></span>
+              {{ s.grade }}
+            </span>
+            @if (s.phone) {
+              <span class="text-muted inline-flex items-center gap-1.5">
+                <ng-icon name="bootstrapTelephone" />
+                <span dir="ltr">{{ s.phone }}</span>
+              </span>
+            }
+            @if (s.parentPhone) {
+              <span class="text-muted inline-flex items-center gap-1.5">
+                <ng-icon name="bootstrapPeople" />
+                {{ 'TEACHER.STUDENT_PROFILE.HERO.PARENT' | translate }}:
+                <span dir="ltr">{{ s.parentPhone }}</span>
+              </span>
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 md:flex md:shrink-0 md:flex-wrap md:justify-end">
+        <a
+          routerLink="/dashboard/mystudents/grant"
+          [queryParams]="{ student: s.id }"
+          class="bg-primary flex h-12 items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold whitespace-nowrap text-white shadow-[0_6px_18px_rgba(var(--color-primary-rgb),0.30)] transition-opacity hover:opacity-90 active:scale-95 md:h-11"
+          ngmMotion
+          [whileHover]="{ scale: 1.04 }"
+          [transition]="{ type: 'spring', stiffness: 400, damping: 22 }"
+        >
+          <ng-icon name="bootstrapPlusLg" />
+          {{ 'TEACHER.STUDENT_PROFILE.HERO.GRANT' | translate }}
+        </a>
+        <a
+          routerLink="/dashboard/mystudents/report"
+          [queryParams]="{ student: s.id }"
+          class="border-border bg-surface-subtle text-ink hover:border-border-focus flex h-12 items-center justify-center gap-2 rounded-xl border-2 px-4 text-sm font-bold whitespace-nowrap transition-colors active:scale-95 md:h-11"
+          ngmMotion
+          [whileHover]="{ scale: 1.04 }"
+          [transition]="{ type: 'spring', stiffness: 400, damping: 22 }"
+        >
+          <ng-icon name="bootstrapFileEarmarkText" />
+          {{ 'TEACHER.STUDENT_PROFILE.HERO.REPORT' | translate }}
+        </a>
+        @if (whatsappLink(); as wa) {
+          <a
+            [href]="wa"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-mint border-mint/40 bg-mint/10 hover:border-mint/65 hover:bg-mint/15 col-span-2 flex h-12 items-center justify-center gap-2 rounded-xl border-2 px-4 text-sm font-bold whitespace-nowrap transition-colors active:scale-95 md:col-auto md:h-11"
+            ngmMotion
+            [whileHover]="{ scale: 1.04 }"
+            [transition]="{ type: 'spring', stiffness: 400, damping: 22 }"
+          >
+            <ng-icon name="bootstrapWhatsapp" />
+            {{
+              (whatsappTargetsParent()
+                ? 'TEACHER.STUDENT_PROFILE.HERO.WHATSAPP_PARENT'
+                : 'TEACHER.STUDENT_PROFILE.HERO.WHATSAPP_STUDENT'
+              ) | translate
+            }}
+          </a>
+        }
+      </div>
+    </section>
+
+    <!-- Stats -->
+    <section
+      class="mb-6 grid grid-cols-2 gap-3 md:grid-cols-4"
+      [attr.aria-label]="'TEACHER.STUDENT_PROFILE.STATS.TITLE' | translate"
+    >
+      <div
+        class="bg-surface border-border rounded-card border p-4 text-center shadow-sm"
+        ngmMotion
+        [initial]="{ opacity: 0, scale: 0.9, y: 10 }"
+        [animate]="{ opacity: 1, scale: 1, y: 0 }"
+        [transition]="{ type: 'spring', stiffness: 300, damping: 24, delay: 0.05 }"
+      >
+        <div class="text-primary-light text-2xl font-black">{{ stats().lessons | number }}</div>
+        <div class="text-muted mt-1 text-xs">
+          {{ 'TEACHER.STUDENT_PROFILE.STATS.LESSONS' | translate }}
+        </div>
+      </div>
+      <div
+        class="bg-surface border-border rounded-card border p-4 text-center shadow-sm"
+        ngmMotion
+        [initial]="{ opacity: 0, scale: 0.9, y: 10 }"
+        [animate]="{ opacity: 1, scale: 1, y: 0 }"
+        [transition]="{ type: 'spring', stiffness: 300, damping: 24, delay: 0.1 }"
+      >
+        <div
+          [appCountUp]="stats().avgQuiz"
+          mode="percent"
+          class="text-mint text-2xl font-black"
+        ></div>
+        <div class="text-muted mt-1 text-xs">
+          {{ 'TEACHER.STUDENT_PROFILE.STATS.AVG_QUIZ' | translate }}
+        </div>
+      </div>
+      <div
+        class="bg-surface border-border rounded-card border p-4 text-center shadow-sm"
+        ngmMotion
+        [initial]="{ opacity: 0, scale: 0.9, y: 10 }"
+        [animate]="{ opacity: 1, scale: 1, y: 0 }"
+        [transition]="{ type: 'spring', stiffness: 300, damping: 24, delay: 0.15 }"
+      >
+        <div
+          [appCountUp]="stats().hours"
+          class="text-star text-2xl font-black"
+        ></div>
+        <div class="text-muted mt-1 text-xs">
+          {{ 'TEACHER.STUDENT_PROFILE.STATS.HOURS' | translate }}
+        </div>
+      </div>
+      <div
+        class="bg-surface border-border rounded-card border p-4 text-center shadow-sm"
+        ngmMotion
+        [initial]="{ opacity: 0, scale: 0.9, y: 10 }"
+        [animate]="{ opacity: 1, scale: 1, y: 0 }"
+        [transition]="{ type: 'spring', stiffness: 300, damping: 24, delay: 0.2 }"
+      >
+        <div
+          [appCountUp]="stats().pending"
+          class="text-coral text-2xl font-black"
+        ></div>
+        <div class="text-muted mt-1 text-xs">
+          {{ 'TEACHER.STUDENT_PROFILE.STATS.PENDING' | translate }}
+        </div>
+      </div>
+    </section>
+
+    <!-- Lessons -->
+    <section
+      class="bg-surface border-border rounded-card mb-6 border p-6 shadow-sm md:p-8"
+      ngmMotion
+      [initial]="{ opacity: 0, y: 16 }"
+      [animate]="{ opacity: 1, y: 0 }"
+      [transition]="{ type: 'spring', stiffness: 280, damping: 26, delay: 0.1 }"
+    >
+      <div class="mb-4 flex items-center justify-between gap-3">
+        <h2 class="text-ink text-lg font-black">
+          {{ 'TEACHER.STUDENT_PROFILE.LESSONS.TITLE' | translate }}
+        </h2>
+        @if (lessons().length > 0) {
+          <span class="text-muted text-xs whitespace-nowrap">
+            {{ lessonsCountKey() | translate: { count: (lessons().length | number) } }}
+          </span>
+        }
+      </div>
+
+      @if (lessons().length === 0) {
+        <div
+          class="py-8 text-center"
+          ngmMotion
+          [initial]="{ opacity: 0, scale: 0.95 }"
+          [animate]="{ opacity: 1, scale: 1 }"
+          [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
+        >
+          <div
+            class="bg-surface-subtle text-muted rounded-20 mx-auto mb-4 flex h-16 w-16 items-center justify-center"
+            ngmMotion
+            [initial]="{ opacity: 0, scale: 0.4, rotate: -15 }"
+            [animate]="{ opacity: 1, scale: 1, rotate: 0 }"
+            [transition]="{ type: 'spring', stiffness: 260, damping: 16, delay: 0.1 }"
+          >
+            <ng-icon
+              name="bootstrapInbox"
+              class="text-3xl"
+            />
+          </div>
+          <p class="text-ink text-base font-black">
+            {{ 'TEACHER.STUDENT_PROFILE.LESSONS.EMPTY.TITLE' | translate }}
+          </p>
+          <p class="text-muted mt-1 text-sm">
+            {{ 'TEACHER.STUDENT_PROFILE.LESSONS.EMPTY.MESSAGE' | translate }}
+          </p>
+        </div>
+      } @else {
+        <!-- Column headers (lg only) -->
+        <div
+          aria-hidden="true"
+          class="border-border text-muted hidden border-b pb-3 text-xs font-bold lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,1.1fr)_minmax(0,1.1fr)_minmax(0,1.8fr)_5rem] lg:gap-4"
+        >
+          <span>{{ 'TEACHER.STUDENT_PROFILE.LESSONS.COLUMNS.LESSON' | translate }}</span>
+          <span>{{ 'TEACHER.STUDENT_PROFILE.LESSONS.COLUMNS.METHOD' | translate }}</span>
+          <span>{{ 'TEACHER.STUDENT_PROFILE.LESSONS.COLUMNS.GRANTED_BY' | translate }}</span>
+          <span>{{ 'TEACHER.STUDENT_PROFILE.LESSONS.COLUMNS.STATUS' | translate }}</span>
+          <span>{{ 'TEACHER.STUDENT_PROFILE.LESSONS.COLUMNS.ACTION' | translate }}</span>
+        </div>
+
+        <ul class="flex flex-col gap-3 lg:gap-0 lg:divide-y lg:divide-[var(--color-border)]">
+          @for (l of lessons(); track l.id; let i = $index) {
+            <li
+              class="bg-surface-subtle grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-3 rounded-2xl p-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1.1fr)_minmax(0,1.1fr)_minmax(0,1.8fr)_5rem] lg:items-center lg:gap-4 lg:rounded-none lg:bg-transparent lg:px-0 lg:py-4"
+              ngmMotion
+              [initial]="{ opacity: 0, y: 12 }"
+              [animate]="{ opacity: 1, y: 0 }"
+              [transition]="{ type: 'spring', stiffness: 300, damping: 28, delay: i * 0.04 }"
+            >
+              <!-- Title -->
+              <div class="text-ink min-w-0 font-bold break-words">{{ l.title }}</div>
+
+              <!-- Method + granted by -->
+              <div
+                class="col-span-2 flex flex-wrap items-center gap-x-3 gap-y-1 lg:contents"
+              >
+                <span
+                  class="bg-surface text-ink border-border inline-flex w-fit rounded-full border px-3 py-1 text-xs font-bold"
+                >
+                  {{ l.method }}
+                </span>
+                <span class="text-muted min-w-0 text-xs">
+                  <span class="lg:sr-only">
+                    {{ 'TEACHER.STUDENT_PROFILE.LESSONS.COLUMNS.GRANTED_BY' | translate }}:
+                  </span>
+                  {{ l.grantedBy }}
+                </span>
+              </div>
+
+              <!-- Status + progress -->
+              <div class="col-span-2 flex items-center gap-3 lg:col-span-1">
+                <span
+                  class="inline-flex shrink-0 rounded-full px-3 py-1 text-xs font-bold whitespace-nowrap"
+                  [class]="l.statusColor"
+                >
+                  {{ l.status }}
+                </span>
+                <div
+                  class="bg-border/60 h-1.5 min-w-0 flex-1 overflow-hidden rounded-full"
+                  role="progressbar"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  [attr.aria-valuenow]="progressPct(l)"
+                >
+                  <div
+                    class="h-full w-full rounded-full ltr:origin-left rtl:origin-right"
+                    [class]="l.progressColor || 'bg-primary'"
+                    ngmMotion
+                    [initial]="{ scaleX: 0 }"
+                    [animate]="{ scaleX: progressPct(l) / 100 }"
+                    [transition]="{
+                      type: 'spring',
+                      stiffness: 120,
+                      damping: 20,
+                      delay: i * 0.04 + 0.2,
+                    }"
+                  ></div>
+                </div>
+                <span class="text-muted w-11 shrink-0 text-end text-xs font-bold">
+                  {{ 'TEACHER.STUDENT_PROFILE.PROGRESS.VALUE' | translate: { value: (progressPct(l) | number) } }}
+                </span>
+              </div>
+
+              <!-- Remove -->
+              <button
+                type="button"
+                (click)="openRemoveModal(l)"
+                class="text-coral border-coral/40 bg-coral/10 hover:bg-coral/15 col-start-2 row-start-1 inline-flex min-h-10 items-center justify-center rounded-xl border px-3 text-xs font-bold transition-colors active:scale-95 lg:col-auto lg:row-auto lg:min-h-9"
+              >
+                {{ 'TEACHER.STUDENT_PROFILE.LESSONS.REMOVE' | translate }}
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+    <!-- Activity -->
+    <section
+      class="bg-surface border-border rounded-card border p-6 shadow-sm md:p-8"
+      ngmMotion
+      [initial]="{ opacity: 0, y: 16 }"
+      [animate]="{ opacity: 1, y: 0 }"
+      [transition]="{ type: 'spring', stiffness: 280, damping: 26, delay: 0.15 }"
+    >
+      <h2 class="text-ink mb-4 text-lg font-black">
+        {{ 'TEACHER.STUDENT_PROFILE.ACTIVITY.TITLE' | translate }}
+      </h2>
+
+      @if (activities().length === 0) {
+        <div
+          class="py-8 text-center"
+          ngmMotion
+          [initial]="{ opacity: 0, scale: 0.95 }"
+          [animate]="{ opacity: 1, scale: 1 }"
+          [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
+        >
+          <div
+            class="bg-surface-subtle text-muted rounded-20 mx-auto mb-4 flex h-16 w-16 items-center justify-center"
+            ngmMotion
+            [initial]="{ opacity: 0, scale: 0.4, rotate: -15 }"
+            [animate]="{ opacity: 1, scale: 1, rotate: 0 }"
+            [transition]="{ type: 'spring', stiffness: 260, damping: 16, delay: 0.1 }"
+          >
+            <ng-icon
+              name="bootstrapInbox"
+              class="text-3xl"
+            />
+          </div>
+          <p class="text-ink text-base font-black">
+            {{ 'TEACHER.STUDENT_PROFILE.ACTIVITY.EMPTY.TITLE' | translate }}
+          </p>
+          <p class="text-muted mt-1 text-sm">
+            {{ 'TEACHER.STUDENT_PROFILE.ACTIVITY.EMPTY.MESSAGE' | translate }}
+          </p>
+        </div>
+      } @else {
+        <ol class="flex flex-col">
+          @for (a of activities(); track $index; let i = $index) {
+            <li
+              class="before:bg-border relative flex gap-4 pb-5 before:absolute before:inset-s-1.5 before:top-5 before:bottom-0 before:w-px last:pb-0 last:before:hidden"
+              ngmMotion
+              [initial]="{ opacity: 0, y: 10 }"
+              [animate]="{ opacity: 1, y: 0 }"
+              [transition]="{ type: 'spring', stiffness: 300, damping: 28, delay: i * 0.05 }"
+            >
+              <span
+                class="ring-surface relative mt-1.5 h-3 w-3 shrink-0 rounded-full ring-4"
+                [class]="a.dotColor || 'bg-primary'"
+                ngmMotion
+                [initial]="{ scale: 0 }"
+                [animate]="{ scale: 1 }"
+                [transition]="{ type: 'spring', stiffness: 400, damping: 18, delay: i * 0.05 + 0.1 }"
+              ></span>
+              <div class="min-w-0">
+                <div class="text-ink text-sm font-bold break-words">{{ a.message }}</div>
+                <div class="text-muted mt-1 text-xs">{{ a.time | relativeTime }}</div>
+              </div>
+            </li>
+          }
+        </ol>
+      }
+    </section>
+  }
+
+  <!-- Remove modal (bottom sheet on phones) -->
+  @if (lessonToRemove(); as target) {
+    <div
+      class="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="remove-title"
+    >
+      <button
+        type="button"
+        tabindex="-1"
+        aria-hidden="true"
+        class="absolute inset-0 cursor-default bg-black/60 backdrop-blur-sm"
+        (click)="closeRemoveModal()"
+        ngmMotion
+        [initial]="{ opacity: 0 }"
+        [animate]="{ opacity: 1 }"
+        [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
+      ></button>
+      <div
+        class="bg-surface border-border relative z-10 w-full rounded-t-3xl border p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-xl sm:max-w-md sm:rounded-3xl sm:pb-6"
+        ngmMotion
+        [initial]="{ opacity: 0, y: 48 }"
+        [animate]="{ opacity: 1, y: 0 }"
+        [transition]="{ type: 'spring', stiffness: 300, damping: 26 }"
+      >
+        <div
+          class="bg-coral/10 text-coral rounded-20 mb-4 flex h-12 w-12 items-center justify-center"
+          ngmMotion
+          [initial]="{ scale: 0.4, rotate: -15 }"
+          [animate]="{ scale: 1, rotate: 0 }"
+          [transition]="{ type: 'spring', stiffness: 260, damping: 16, delay: 0.1 }"
+        >
+          <ng-icon
+            name="bootstrapExclamationTriangle"
+            class="text-2xl"
+          />
+        </div>
+        <h2
+          id="remove-title"
+          class="text-ink mb-2 text-xl font-extrabold"
+        >
+          {{ 'TEACHER.STUDENT_PROFILE.MODAL.TITLE' | translate }}
+        </h2>
+        <p class="text-muted mb-6 text-sm">
+          {{
+            'TEACHER.STUDENT_PROFILE.MODAL.MESSAGE'
+              | translate: { name: student()?.name ?? '', lesson: target.title }
+          }}
+        </p>
+        <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+          <button
+            type="button"
+            (click)="closeRemoveModal()"
+            [disabled]="removing()"
+            class="border-border bg-surface-subtle text-ink hover:border-border-focus h-12 w-full rounded-xl border px-5 text-sm font-bold transition-colors disabled:opacity-60 sm:h-11 sm:w-auto"
+          >
+            {{ 'TEACHER.STUDENT_PROFILE.MODAL.CANCEL' | translate }}
+          </button>
+          <button
+            type="button"
+            (click)="confirmRemove()"
+            [disabled]="removing()"
+            class="bg-coral h-12 w-full rounded-xl px-5 text-sm font-bold text-white shadow-[0_4px_16px_rgba(240,106,106,0.28)] transition-opacity hover:opacity-90 disabled:opacity-60 sm:h-11 sm:w-auto"
+          >
+            {{
+              (removing()
+                ? 'TEACHER.STUDENT_PROFILE.MODAL.REMOVING'
+                : 'TEACHER.STUDENT_PROFILE.MODAL.CONFIRM'
+              ) | translate
+            }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

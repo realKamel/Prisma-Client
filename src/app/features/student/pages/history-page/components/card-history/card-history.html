@@ -1,0 +1,151 @@
+<article
+  [attr.data-status]="lesson().status"
+  [attr.data-tour-step]="tourAnchor()"
+  class="group border-border bg-surface hover:border-border-focus rounded-card relative flex flex-col gap-4 overflow-hidden border p-4 transition-colors duration-200 sm:flex-row sm:items-center sm:p-5"
+  ngmMotion
+  [initial]="{ opacity: 0, y: 26, scale: 0.97, filter: 'blur(6px)' }"
+  [animate]="{
+    opacity: lesson().status === 'Expired' ? 0.75 : 1,
+    y: 0,
+    scale: 1,
+    filter: 'blur(0px)',
+  }"
+  [whileHover]="{ y: -3 }"
+  [transition]="{ type: 'spring', stiffness: 260, damping: 24, delay: animationDelay() }"
+>
+  <!-- Thumbnail + status -->
+  <div
+    class="from-primary/30 to-mint/30 relative aspect-video w-full shrink-0 overflow-hidden rounded-xl bg-linear-to-br sm:w-44"
+  >
+    <div
+      class="size-full"
+      ngmMotion
+      [initial]="{ scale: 1.18 }"
+      [animate]="{ scale: 1 }"
+      [whileHover]="{ scale: 1.06 }"
+      [transition]="{ type: 'spring', stiffness: 120, damping: 22, delay: animationDelay() + 0.1 }"
+    >
+      @if (lesson().imageUrl && !imageError()) {
+        <img
+          appImagePlaceholder
+          [src]="lesson().imageUrl"
+          [alt]="lesson().title"
+          class="size-full object-cover"
+          (error)="imageError.set(true)"
+        />
+      } @else {
+        <span class="grid size-full place-items-center text-3xl font-black text-white/80 select-none">
+          {{ lesson().title.charAt(0) }}
+        </span>
+      }
+    </div>
+    <span
+      ngmMotion
+      [initial]="{ opacity: 0, scale: 0.5 }"
+      [animate]="{ opacity: 1, scale: 1 }"
+      [transition]="{ type: 'spring', stiffness: 420, damping: 18, delay: animationDelay() + 0.3 }"
+      class="bg-surface/85 absolute start-2 top-2 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold backdrop-blur"
+      [class]="ui().chip"
+    >
+      <span class="size-1.5 rounded-full" [class]="ui().dot"></span>
+      {{ ui().label | translate }}
+    </span>
+  </div>
+
+  <!-- Body -->
+  <div class="min-w-0 flex-1">
+    <span
+      class="bg-primary/10 text-primary-light inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold"
+    >
+      {{ lesson().subject || ('STUDENT.HISTORY.CARD.NO_SUBJECT' | translate) }}
+    </span>
+
+    <h2 class="text-ink mt-2 truncate text-base font-black sm:text-lg">{{ lesson().title }}</h2>
+
+    <div class="text-muted mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold">
+      <span class="flex items-center gap-1.5">
+        <span
+          class="from-primary to-primary-light flex size-5 items-center justify-center rounded-full bg-linear-to-br text-[10px] font-black text-white"
+        >
+          {{ lesson().teacherName?.charAt(0) }}
+        </span>
+        @if (lesson().teacherName) {
+          {{ 'STUDENT.HISTORY.CARD.TEACHER' | translate: { NAME: lesson().teacherName } }}
+        } @else {
+          {{ 'STUDENT.HISTORY.CARD.NO_TEACHER' | translate }}
+        }
+      </span>
+      <span>
+        {{
+          dateInfo().key | translate: { DATE: (dateInfo().date | date: 'd MMMM yyyy' : '' : lang()) }
+        }}
+      </span>
+    </div>
+
+    @if (lesson().status === 'Active') {
+      <div class="mt-4">
+        <div class="text-muted mb-1.5 flex items-center justify-between text-xs font-bold">
+          <span>{{ 'STUDENT.HISTORY.CARD.PROGRESS' | translate }}</span>
+          <span class="text-primary-light">{{ lesson().lessonPercentage }}%</span>
+        </div>
+        <div class="bg-surface-subtle h-1.5 overflow-hidden rounded-full">
+          <div
+            class="from-primary to-primary-light relative h-full overflow-hidden rounded-full bg-linear-to-r rtl:bg-linear-to-l"
+            ngmMotion
+            [initial]="{ width: '0%' }"
+            [animate]="{ width: lesson().lessonPercentage + '%' }"
+            [transition]="{ type: 'spring', stiffness: 70, damping: 18, delay: animationDelay() + 0.35 }"
+          >
+            <div
+              class="absolute inset-0 animate-[shimmer_2.2s_linear_infinite] bg-linear-to-r from-transparent via-white/20 to-transparent bg-size-[200%_100%]"
+            ></div>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Quiz + action -->
+  <div class="flex shrink-0 items-center justify-between gap-3 sm:flex-col sm:items-end">
+    <span
+      class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold"
+      ngmMotion
+      [initial]="{ opacity: 0, scale: 0.7 }"
+      [animate]="{ opacity: 1, scale: 1 }"
+      [transition]="{ type: 'spring', stiffness: 400, damping: 20, delay: animationDelay() + 0.4 }"
+      [class]="lesson().status === 'Done' ? 'bg-mint/10 text-mint' : 'bg-surface-subtle text-muted'"
+    >
+      <ng-icon name="bootstrapPencil" class="size-3.5" />
+      @switch (lesson().status) {
+        @case ('Done') {
+          {{ lesson().quizDegree }} / {{ lesson().quizScore }}
+        }
+        @case ('Active') {
+          {{ 'STUDENT.HISTORY.CARD.QUIZ_PENDING' | translate }}
+        }
+        @default {
+          {{ 'STUDENT.HISTORY.CARD.QUIZ_NOT_COMPLETED' | translate }}
+        }
+      }
+    </span>
+
+    <a
+      [routerLink]="['/lessons', lesson().lessonId, ui().route]"
+      class="inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold"
+      [class]="ui().cta"
+      ngmMotion
+      [whileHover]="{ scale: 1.07 }"
+      [whileTap]="{ scale: 0.94 }"
+      [transition]="{ type: 'spring', stiffness: 500, damping: 22 }"
+    >
+      <ng-icon
+        [name]="ui().ctaIcon"
+        class="size-3.5"
+        ngmMotion
+        [animate]="lesson().status === 'Active' ? { scale: [1, 1.25, 1] } : { scale: 1 }"
+        [transition]="{ duration: 1.4, repeat: infinite, repeatDelay: 1.6, ease: 'easeInOut' }"
+      />
+      {{ ui().ctaLabel | translate }}
+    </a>
+  </div>
+</article>

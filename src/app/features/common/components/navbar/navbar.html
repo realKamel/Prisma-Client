@@ -1,0 +1,156 @@
+<header
+  #header
+  class="nav-horizon @container/nav fixed inset-x-0 top-0 z-200 grid h-(--app-navbar-height) items-center gap-3 px-[clamp(0.75rem,3vw,3rem)] transition-[background-color,backdrop-filter] duration-300"
+  [class]="headerClass()"
+  [style.--nav-accent]="accent()"
+  ngmMotion
+  [initial]="{ opacity: 0 }"
+  [animate]="{ opacity: 1 }"
+  [transition]="navbarEntranceTransition"
+>
+  <!-- Start: logo -->
+  <app-nav-logo class="col-start-1 justify-self-start" />
+
+  <!-- Centre: links. Lives in its own grid column, so nothing on either side can move it. -->
+  @if (!isCompact()) {
+    <nav
+      class="col-start-2"
+      [attr.aria-label]="'NAVBAR.MAIN' | translate"
+    >
+      <app-nav-links
+        variant="bar"
+        [isLoggedIn]="isLoggedIn()"
+      />
+    </nav>
+  }
+
+  <!-- End: actions -->
+  <div
+    class="flex items-center gap-2 justify-self-end"
+    [class]="isCompact() ? 'col-start-2' : 'col-start-3'"
+  >
+    @if (isLoggedIn()) {
+      <app-continue-chip />
+      <app-notification-bell />
+      @if (!isCompact()) {
+        <app-profile-menu />
+      }
+    } @else {
+      @if (!isCompact()) {
+        <app-language-switch class="@max-[999px]/nav:hidden" />
+        <app-language-switch
+          variant="circle"
+          class="hidden @max-[999px]/nav:inline-flex"
+        />
+        <app-theme-toggle />
+      }
+      <app-auth-buttons />
+    }
+
+    @if (isCompact()) {
+      <button
+        type="button"
+        class="rounded-10 border-border relative grid h-10 w-10 cursor-pointer place-items-center border bg-transparent"
+        aria-controls="nav-panel"
+        [attr.aria-expanded]="isSidebarOpen()"
+        [attr.aria-label]="(isSidebarOpen() ? 'NAVBAR.CLOSE' : 'NAVBAR.MENU') | translate"
+        (click)="toggleMenu()"
+      >
+        <span class="relative flex h-6 w-6 shrink-0 items-center justify-center">
+          <ng-icon
+            name="bootstrapList"
+            class="absolute inset-0 m-auto flex items-center justify-center text-3xl transition-[opacity,filter,scale] duration-220 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+            [class.opacity-0]="isSidebarOpen()"
+            [class.blur-xs]="isSidebarOpen()"
+            [class.scale-75]="isSidebarOpen()"
+            aria-hidden="true"
+          />
+          <ng-icon
+            name="bootstrapX"
+            class="absolute inset-0 m-auto flex items-center justify-center text-4xl transition-[opacity,filter,scale] duration-220 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+            [class.opacity-0]="!isSidebarOpen()"
+            [class.blur-xs]="!isSidebarOpen()"
+            [class.scale-75]="!isSidebarOpen()"
+            aria-hidden="true"
+          />
+        </span>
+
+        <!-- Unread messages live inside the menu now, so the button carries a hint. -->
+        @if (isLoggedIn() && chatUnread() > 0 && !isSidebarOpen()) {
+          <span
+            class="bg-coral absolute -top-1 -inset-e-1 size-3 rounded-full ring-2 ring-surface"
+            aria-hidden="true"
+          ></span>
+        }
+      </button>
+    }
+  </div>
+
+  <!-- The star: one glow that slides along the hairline to the active link. -->
+  @if (!isCompact()) {
+    <span
+      class="nav-star"
+      aria-hidden="true"
+      [style.--star-x]="star().x + 'px'"
+      [style.--star-w]="star().w + 'px'"
+      [style.--star-o]="star().visible ? 1 : 0"
+    ></span>
+  }
+
+  <!-- Phone: the navbar itself grows downward. -->
+  @if (isCompact()) {
+    <div
+      id="nav-panel"
+      class="absolute inset-x-0 top-full"
+      [appCollapse]="isSidebarOpen()"
+    >
+      <div class="border-border bg-surface rounded-b-[22px] border-b">
+        <div
+          class="max-h-[min(30rem,calc(100dvh-var(--app-navbar-height)-1.5rem))] overflow-y-auto overscroll-contain p-3.5"
+        >
+          @if (isLoggedIn()) {
+            <!-- Links and the account card take turns, so the menu never grows tall. -->
+            <div [appCollapse]="!accountExpanded()">
+              <div>
+                <app-nav-links
+                  variant="list"
+                  [isLoggedIn]="true"
+                  [revealed]="isSidebarOpen()"
+                  (navigated)="closeMenu()"
+                />
+              </div>
+            </div>
+            <div class="bg-border my-2 h-px"></div>
+            <app-account-card
+              [collapsible]="true"
+              [(expanded)]="accountExpanded"
+              (navigated)="closeMenu()"
+            />
+          } @else {
+            <app-nav-links
+              variant="list"
+              [isLoggedIn]="false"
+              [revealed]="isSidebarOpen()"
+              (navigated)="closeMenu()"
+            />
+            <div class="bg-border my-2 h-px"></div>
+            <app-preferences-rows />
+          }
+        </div>
+      </div>
+    </div>
+  }
+</header>
+
+@if (isCompact() && isSidebarOpen()) {
+  <div
+    class="fixed inset-x-0 top-(--app-navbar-height) bottom-0 z-190 bg-black/50 backdrop-blur-[2px]"
+    aria-hidden="true"
+    (click)="closeMenu()"
+    ngmMotion
+    [initial]="{ opacity: 0 }"
+    [animate]="{ opacity: 1 }"
+    [exit]="{ opacity: 0 }"
+    [transition]="overlayTransition"
+  ></div>
+}

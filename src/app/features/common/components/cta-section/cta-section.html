@@ -1,0 +1,88 @@
+<section
+  class="relative z-10 overflow-hidden px-6 py-32 text-center md:px-14"
+  ngmMotion
+  [initial]="false"
+  [animate]="fadeInitial"
+  [whileInView]="fadeVisible"
+  [viewport]="viewport"
+  [transition]="entranceTransition"
+>
+  <!-- Glow effect using Primary Purple -->
+  <div
+    class="pointer-events-none absolute inset-s-1/2 bottom-0 z-0 h-125 w-175 -translate-x-1/2 bg-[radial-gradient(ellipse,rgba(var(--color-primary-rgb),0.12)_0%,transparent_68%)]"
+  ></div>
+
+  <div class="pointer-events-none absolute inset-0 z-0 flex items-center justify-center">
+    <div
+      class="border-border absolute h-30 w-30 animate-[ping_4s_infinite] rounded-full border"
+    ></div>
+    <div
+      class="border-border absolute h-52 w-52 animate-[ping_4.8s_infinite] rounded-full border"
+    ></div>
+    <div class="border-border absolute h-78 w-78 rounded-full border opacity-40"></div>
+  </div>
+
+  <div class="relative z-10 mx-auto max-w-2xl">
+    <h2
+      class="mb-6 text-4xl leading-tight font-black tracking-tight md:text-6xl"
+      ngmMotion
+      [initial]="false"
+      [animate]="blurInitial"
+      [whileInView]="blurVisible"
+      [viewport]="viewport"
+      [transition]="blurTransition"
+    >
+      <!-- Gradient using Main Text -> Primary Light -> Primary -->
+      <span
+        ngmMotion
+        [initial]="blurInitial"
+        [animate]="blurVisible"
+        [transition]="blurTransition"
+        class="from-ink via-primary-light to-primary bg-linear-to-b bg-clip-text text-transparent"
+        >ابنك يستاهل<br />أكثر من كده <ng-icon icon="lucideRocket"></ng-icon
+      ></span>
+    </h2>
+
+    <!-- <p class="text-sm md:text-base text-lavender mb-10 max-w-md mx-auto leading-relaxed">
+      سجّل الآن وابدأ أول درس مجاناً — بدون أي التزام.
+    </p> -->
+
+    <div
+      class="mx-auto flex max-w-sm flex-col items-stretch justify-center gap-4 sm:max-w-none sm:flex-row sm:items-center"
+      ngmMotion
+      [initial]="false"
+      [animate]="entranceInitial"
+      [whileInView]="entranceVisible"
+      [viewport]="viewport"
+      [transition]="{ ...entranceTransition, delay: 0.12 }"
+    >
+      <!-- Primary Button (Purple) -->
+      <a
+        class="bg-primary rounded-full px-8 py-3.5 font-bold text-white shadow-[0_6px_28px_rgba(var(--color-primary-rgb),0.3)] transition-transform duration-150 hover:scale-105 active:scale-95"
+        routerLink="/register"
+        ngmMotion
+        [initial]="blurInitial"
+        [animate]="blurVisible"
+        [whileHover]="{ scale: 1.05 }"
+        [whileTap]="{ scale: 0.96 }"
+        [transition]="{ ...blurTransition, delay: 1 }"
+      >
+        سجّل ابنك مجاناً
+      </a>
+
+      <!-- Secondary Button (Outline) -->
+      <button
+        routerLink="/contact-us"
+        class="text-ink hover:border-primary border-primary-glow/10 rounded-full border bg-transparent px-8 py-3.5 font-semibold transition-all hover:bg-[rgba(var(--color-primary-rgb),0.1)]"
+        ngmMotion
+        [initial]="blurInitial"
+        [animate]="blurVisible"
+        [whileHover]="{ scale: 1.03 }"
+        [whileTap]="{ scale: 0.96 }"
+        [transition]="{ ...blurTransition, delay: 0.8 }"
+      >
+        عندك سؤال؟ كلّمنا
+      </button>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,189 @@
+<div class="animate-[fadeSlideUp_440ms_var(--ease-out-custom)_both]">
+  <!-- Logo -->
+  <!-- <div class="mb-7 flex items-center justify-center gap-3">
+    <div
+      class="flex h-12 w-12 items-center justify-center rounded-2xl text-2xl font-black text-white"
+      style="background: var(--color-primary); box-shadow: 0 0 24px var(--color-primary-glow)"
+    >
+      أ
+    </div>
+    <span
+      class="text-2xl font-black"
+      style="color: var(--color-ink)"
+      >وصلة أكاديمي</span
+    >
+  </div> -->
+
+  <!-- Sent badge (Using Chat/Message SVG Icon) -->
+  <div
+    class="bg-mint/10 border-mint/10 text-mint mb-7 flex items-center justify-center gap-2 rounded-full border px-4 py-2 text-xs"
+  >
+    <svg
+      class="h-4 w-4"
+      fill="none"
+      viewBox="0 0 24 24"
+      stroke="currentColor"
+    >
+      <path
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="1.5"
+        d="M22 11.5667C22 16.8499 17.5222 21.1334 12 21.1334C11.3507 21.1343 10.7032 21.0742 10.0654 20.9545C9.60633 20.8682 9.37678 20.8251 9.21653 20.8496C9.05627 20.8741 8.82918 20.9948 8.37499 21.2364C7.09014 21.9197 5.59195 22.161 4.15111 21.893C4.69874 21.2194 5.07275 20.4112 5.23778 19.5448C5.33778 19.0148 5.09 18.5 4.71889 18.1231C3.03333 16.4115 2 14.1051 2 11.5667C2 6.28357 6.47778 2 12 2C17.5222 2 22 6.28357 22 11.5667Z"
+      />
+      <path
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="1.5"
+        d="M11.9955 12H12.0045M15.991 12H16M8 12H8.00897"
+      />
+    </svg>
+    <span
+      >{{ 'FORGOT_PASSWORD.OTP_SENT_TO' | translate }} <strong>{{ contactValue() }}</strong></span
+    >
+  </div>
+
+  <h2 class="text-ink mb-1.5 text-center text-2xl font-black tracking-tight">
+    {{ 'FORGOT_PASSWORD.OTP_TITLE' | translate }}
+  </h2>
+  <p class="text-muted mb-7 text-center text-xs leading-relaxed">
+    {{ 'FORGOT_PASSWORD.OTP_HINT' | translate }}
+  </p>
+
+  <div
+    class="otp-wrapper"
+    [class.otp-shake]="shaking()"
+    role="group"
+    [attr.aria-label]="'FORGOT_PASSWORD.OTP_ARIA_GROUP' | translate"
+  >
+    <input
+      #hiddenInput
+      class="otp-hidden-input"
+      type="text"
+      inputmode="numeric"
+      autocomplete="one-time-code"
+      maxlength="6"
+      dir="ltr"
+      (input)="onHiddenInput($event)"
+      (keydown)="onHiddenKeydown($event)"
+      (focus)="onFocus()"
+      (blur)="onBlur()"
+      [attr.aria-label]="'FORGOT_PASSWORD.OTP_ARIA_INPUT' | translate"
+    />
+
+    <!-- Each box is now clickable independently -->
+    @for (d of digits(); track d; let i = $index) {
+      <div
+        class="otp-digit"
+        [class.otp-digit--filled]="!!d"
+        [class.otp-digit--active]="focused() && activeIndex() === i"
+        [class.otp-digit--error]="hasError()"
+        (click)="focusAt(i)"
+      >
+        {{ d }}
+        @if (focused() && activeIndex() === i) {
+          <span
+            class="otp-cursor"
+            aria-hidden="true"
+          >
+          </span>
+        }
+      </div>
+    }
+  </div>
+
+  <!-- OTP error (Using Warning SVG Icon) -->
+  <div class="mt-2.5 flex justify-center">
+    <span
+      class="flex items-center gap-1 overflow-hidden text-xs transition-all duration-200"
+      [style.font-family]="'var(--mono)'"
+      [style.color]="'var(--color-coral)'"
+      [style.max-height]="hasError() ? '40px' : '0'"
+      [style.opacity]="hasError() ? '1' : '0'"
+    >
+      <svg
+        class="h-4 w-4 shrink-0"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="1.5"
+          d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"
+        />
+      </svg>
+      {{ 'VALIDATION.OTP_INVALID' | translate }}
+    </span>
+  </div>
+
+  <!-- Resend row -->
+  <!-- <div
+          class="flex items-center justify-center gap-2 text-xs mt-4"
+          [style.font-family]="'var(--mono)'"
+          style="color:var(--color-muted)">
+          <span>ما استلمتش الرسالة؟</span>
+          <button
+            class="bg-transparent border-none p-0 text-xs font-bold transition-colors duration-150"
+            [style.font-family]="'var(--mono)'"
+            [style.color]="resendDisabled ? 'var(--color-muted)' : 'var(--color-primary-light)'"
+            [style.cursor]="resendDisabled ? 'not-allowed' : 'pointer'"
+            [disabled]="resendDisabled"
+            (click)="resend()">
+            إعادة إرسال
+          </button>
+          <span [style.font-family]="'var(--mono)'" style="color:var(--color-muted)">{{ countdown }}</span>
+        </div> -->
+
+  <button
+    class="fp-btn mt-6"
+    [disabled]="loading()"
+    (click)="verify()"
+  >
+    <span [style.opacity]="loading() ? '0' : '1'">{{
+      'FORGOT_PASSWORD.OTP_CONFIRM' | translate
+    }}</span>
+    <!-- Loading Spinner SVG -->
+    @if (loading()) {
+      <span
+        class="absolute inset-0 flex items-center justify-center"
+        aria-hidden="true"
+      >
+        <svg
+          class="h-5 w-5 animate-spin text-white"
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          viewBox="0 0 24 24"
+        >
+          <circle
+            class="opacity-25"
+            cx="12"
+            cy="12"
+            r="10"
+            stroke="currentColor"
+            stroke-width="4"
+          ></circle>
+          <path
+            class="opacity-75"
+            fill="currentColor"
+            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+          ></path>
+        </svg>
+      </span>
+    }
+  </button>
+
+  <p
+    class="mt-6 text-center text-xs"
+    style="color: var(--color-muted)"
+  >
+    <button
+      class="cursor-pointer border-none bg-transparent p-0 text-xs font-bold transition-colors duration-150"
+      [style.font-family]="'var(--font)'"
+      style="color: var(--color-primary-light)"
+      (click)="back.emit()"
+    >
+      {{ 'FORGOT_PASSWORD.OTP_CHANGE_METHOD' | translate }}
+    </button>
+  </p>
+</div>

@@ -1,0 +1,40 @@
+<nav
+  class="mb-5 sm:mb-6"
+  [attr.aria-label]="'COMMON.BREADCRUMB.LABEL' | translate"
+>
+  <ol
+    class="text-muted m-0 flex list-none flex-wrap items-center gap-x-2 gap-y-1 p-0 text-xs font-semibold"
+  >
+    @for (item of items(); track $index; let last = $last) {
+      @let text = item.labelKey ? (item.labelKey | translate) : item.label;
+
+      <li class="flex min-w-0 items-center gap-2">
+        @if (item.link && !last) {
+          <a
+            [routerLink]="item.link"
+            class="hover:text-primary-light block max-w-32 truncate transition-colors sm:max-w-40"
+          >
+            {{ text }}
+          </a>
+        } @else {
+          <span
+            class="block max-w-32 truncate sm:max-w-40"
+            [class.text-ink]="last"
+            [class.font-bold]="last"
+            [attr.aria-current]="last ? 'page' : null"
+          >
+            {{ text }}
+          </span>
+        }
+
+        @if (!last) {
+          <ng-icon
+            name="bootstrapChevronRight"
+            class="shrink-0 text-[10px] rtl:rotate-180"
+            aria-hidden="true"
+          ></ng-icon>
+        }
+      </li>
+    }
+  </ol>
+</nav>

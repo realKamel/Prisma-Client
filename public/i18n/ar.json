@@ -1,0 +1,3212 @@
+{
+  "COMMON": {
+    "ERRORS": {
+      "CONFIG_LOAD_FAILED": "فشل تحميل إعدادات المنصة.",
+      "AUTH_CHECK_FAILED": "فشل التحقق من هوية تسجيل الدخول.",
+      "ACCENT_LOAD_FAILED": "فشل تحميل إعدادات اللون.",
+      "NETWORK_ERROR": "حدث خطأ في الشبكة. يرجى التحقق من اتصالك بالإنترنت.",
+      "SERVER_ERROR": "حدث خطأ غير متوقع في الخادم. يرجى المحاولة مرة أخرى لاحقًا.",
+      "BAD_REQUEST": "تعذر معالجة الطلب. يرجى التحقق من البيانات المدخلة والمحاولة مرة أخرى.",
+      "UNAUTHORIZED": "انتهت صلاحية الجلسة أو البيانات غير صحيحة. يرجى تسجيل الدخول مرة أخرى.",
+      "PAYMENT_REQUIRED": "الدفع مطلوب لإتمام هذا الإجراء.",
+      "FORBIDDEN": "لا تمتلك الصلاحية لتنفيذ هذا الإجراء.",
+      "NOT_FOUND": "لم يتم العثور على المورد المطلوب.",
+      "METHOD_NOT_ALLOWED": "هذا الإجراء غير مدعوم.",
+      "NOT_ACCEPTABLE": "لا يمكن للخادم إرجاع الاستجابة بالصيغة المطلوبة.",
+      "REQUEST_TIMEOUT": "انتهت مهلة الطلب. يرجى المحاولة مرة أخرى.",
+      "CONFLICT": "يتعارض هذا الطلب مع الحالة الحالية للمورد.",
+      "GONE": "هذا المورد لم يعد متاحًا.",
+      "UNSUPPORTED_MEDIA_TYPE": "صيغة الملف أو البيانات المرسلة غير مدعومة.",
+      "UNPROCESSABLE_ENTITY": "البيانات المرسلة غير صحيحة. يرجى مراجعتها والمحاولة مرة أخرى.",
+      "TOO_MANY_REQUESTS": "عدد كبير جدًا من الطلبات. يرجى الانتظار قليلاً والمحاولة مرة أخرى.",
+      "UNEXPECTED_ERROR": "حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى لاحقًا."
+    },
+    "OFFLINE": {
+      "TITLE": "لا يوجد اتصال بالإنترنت",
+      "SUBTITLE": "تم إيقاف التفاعل مؤقتاً لحين عودة الاتصال"
+    },
+    "DELETE_MODAL": {
+      "TITLE": "تأكيد الحذف",
+      "MESSAGE": "هل أنت متأكد إنك عايز تحذف \"{{title}}\"؟ العملية دي مش هترجع.",
+      "CANCEL": "إلغاء",
+      "CONFIRM": "تأكيد"
+    },
+    "CURRENCY_EGP": "جنيه",
+    "LOADING": "جارٍ التحميل...",
+    "UNSAVED": {
+      "MESSAGE": "عندك تعديلات لسه ماتحفظتش. عايز تخرج من غير ما تحفظ؟"
+    },
+    "PAGINATOR": {
+      "LABEL": "التنقل بين الصفحات",
+      "SHOWING": "عرض {{from}} إلى {{to}} من {{total}}",
+      "PREVIOUS": "الصفحة السابقة",
+      "NEXT": "الصفحة التالية"
+    },
+    "BREADCRUMB": {
+      "LABEL": "مسار التنقل",
+      "HOME": "الرئيسية",
+      "LESSONS": "مكتبة الدروس"
+    }
+  },
+  "TITLES": {
+    "HOME": "الصفحة الرئيسية",
+    "CONTACT_US": "اتصل بنا",
+    "LOGIN": "تسجيل الدخول",
+    "REGISTER": "إنشاء حساب",
+    "FORGOT_PASSWORD": "استعادة كلمة المرور",
+    "STUDENT_DASHBOARD": "لوحة تحكم الطالب",
+    "STUDENT_LESSONS": "دروسي",
+    "LESSON_DETAILS": "تفاصيل الدرس",
+    "WATCH_LESSON": "مشاهدة الدرس",
+    "CHECKOUT": "الدفع والاشتراك",
+    "PAYMENT_CARD": "الدفع بالبطاقة",
+    "REDEEM_CODE": "شحن كود",
+    "LESSON_EXPIRED": "انتهت صلاحية الدرس",
+    "QUIZZES": "الاختبارات",
+    "QUIZ_DETAIL": "تفاصيل الاختبار",
+    "PAYMENT_CALLBACK": "تأكيد عملية الدفع",
+    "USER_PROFILE": "الملف الشخصي",
+    "TEACHER_PROFILE": "ملف المدرس",
+    "HISTORY": "سجل المشاهدة",
+    "SUBSCRIPTIONS": "اشتراكاتي",
+    "TEACHER_DASHBOARD": "لوحة تحكم المعلم",
+    "MANAGE_USERS": "إدارة المستخدمين",
+    "ADD_USER": "إضافة مستخدم جديد",
+    "EDIT_USER": "تعديل بيانات المستخدم",
+    "ADMIN_USER_PROFILE": "ملف المستخدم",
+    "ADMIN_DASHBOARD": "لوحة تحكم المشرف",
+    "MY_COURSES": "دوراتي التدريبية",
+    "MY_LESSONS": "إدارة الدروس",
+    "EDIT_LESSON": "تعديل الدرس",
+    "ADD_LESSON": "إضافة درس جديد",
+    "LESSON_STATUS": "حالة الدرس",
+    "UPLOAD_MATERIALS": "رفع الملفات والمرفقات",
+    "MY_EXAMS": "الاختبارات والتقييمات",
+    "MY_FINANCES": "الحسابات المالية",
+    "MY_STUDENTS": "طلابنا",
+    "MY_PREFERENCES": "الإعدادات والتفضيلات",
+    "MY_CODES": "أكواد الشحن",
+    "GENERATE_CODES": "توليد أكواد جديدة",
+    "CODES_BATCH": "تفاصيل دفعة الأكواد",
+    "ADD_STUDENT": "تسجيل طالب جديد",
+    "EDIT_STUDENT": "تعديل بيانات الطالب",
+    "GRANT_LESSON": "منح صلاحية الوصول",
+    "SEND_REPORT": "إرسال تقرير الطالب",
+    "STUDENT_PROFILE_DETAIL": "ملف أداء الطالب",
+    "MY_ASSISTANTS": "المساعدين الخاصين بي",
+    "SUPPORT_TICKETS": "تذاكر الدعم الفني",
+    "ASSISTANT_DASHBOARD": "لوحة تحكم المساعد",
+    "ASSISTANT_LESSONS": "مراجعة المحتوى الدراسي",
+    "SYSTEM_ACTIVITY_LOG": "سجل عمليات النظام",
+    "ASSISTANT_ADD_LESSON": "مساعد - إضافة درس",
+    "ASSISTANT_UPLOAD_MATERIALS": "مساعد - رفع المرفقات",
+    "ASSISTANT_EDIT_LESSON": "مساعد - تعديل درس",
+    "MY_ACTIVITY_LOG": "سجل العمليات الخاص بي",
+    "NOT_FOUND": "الصفحة غير موجودة",
+    "STUDENT": {
+      "TEACHERS": "المدرسون",
+      "TEACHER_LESSONS": "دروس المدرس"
+    },
+    "MESSAGES": "الرسائل",
+    "TEACHER_PUBLIC_PROFILE": "صفحتي للطلبة",
+    "TEACHER_ACCOUNT": "الحساب والأمان",
+    "PRACTICE": "مراجعة"
+  },
+  "SIDEBAR": {
+    "DASHBOARD": "لوحة التحكم",
+    "LESSONS": {
+      "MENU": "قائمة الدروس",
+      "ALL_LESSONS": "كل الدروس",
+      "ADD_LESSON": "إضافة درس",
+      "UPLOAD_MATERIALS": "رفع الملفات والمرفقات"
+    },
+    "MY_STUDENTS": {
+      "MENU": "قائمة الطلاب",
+      "ALL_STUDENTS": "كل الطلاب",
+      "ADD_STUDENT": "تسجيل طالب جديد"
+    },
+    "CODES": {
+      "MENU": "قائمة الأكواد",
+      "ALL_CODES": "كل الأكواد",
+      "CREATE_NEW_CODE": "إضافة كود جديد"
+    },
+    "EXAMS": "التصحيح والتقييم",
+    "GRADING": {
+      "EXAMS": "الاختبارات الدورية",
+      "QUIZZES": "الكويزات",
+      "EXAM_RESULTS": "نتائج الاختبارات",
+      "QUIZ_RESULTS": "نتائج الكويزات",
+      "ASSIGNMENTS": "الواجبات"
+    },
+    "FINANCES": "الحسابات والأرباح",
+    "ASSISTANTS": "المساعدون",
+    "PREFERENCES": "التخصيص",
+    "USERS": {
+      "TITLE": "إدارة المستخدمين",
+      "MENU": "قائمة المستخدمين",
+      "ADD": "إضافة مستخدم جديد"
+    },
+    "LESSONS_REVIEW": "مراجعة الدروس",
+    "ACTIVITY_LOG": "سجل الأنشطة",
+    "FINANCE": "المالية",
+    "TEACHER_MANAGEMENT": "إدارة المعلمين",
+    "SUBSCRIPTION_MANAGEMENT": "إدارة الاشتراكات",
+    "SETTINGS": "الإعدادات",
+    "CONTENT": "إدارة المحتوى",
+    "SEND_REPORTS": "إرسال التقارير",
+    "LIGHT_MODE": "الوضع المضيء",
+    "DARK_MODE": "الوضع المظلم",
+    "COLLAPSE": "تصغير الشريط الجانبي",
+    "EXPAND": "توسيع الشريط الجانبي",
+    "LOGOUT": "تسجيل الخروج",
+    "ENGLISH": "English",
+    "ARABIC": "العربية",
+    "MESSAGES": "الرسائل",
+    "NAVIGATION": "قائمة التنقل",
+    "PROFILE": {
+      "MENU": "ملفي",
+      "PUBLIC": "صفحتي للطلبة",
+      "EDIT": "تعديل ملفي الشخصي",
+      "ACCOUNT": "الحساب والأمان"
+    },
+    "SECTIONS": {
+      "OVERVIEW": "نظرة عامة",
+      "TEACHING": "التدريس",
+      "MANAGE": "الإدارة",
+      "WORK": "العمل"
+    }
+  },
+  "ACTIVITY_LOG_PAGE": {
+    "TITLE": "سجل الأنشطة",
+    "SUBTITLE": "جميع أحداث المنصة من المعلمين والمساعدين والطلاب والنظام",
+    "SEARCH_PLACEHOLDER": "ابحث باسم المستخدم أو الحدث...",
+    "FILTERS_LABEL": "تصفية الأحداث",
+    "CHIPS": {
+      "ALL": "الكل",
+      "TEACHER": "معلمون",
+      "ASSISTANT": "مساعدون",
+      "STUDENT": "طلاب",
+      "ADMIN": "مدير",
+      "SYSTEM": "النظام"
+    },
+    "KPI": {
+      "TOTAL_EVENTS": "إجمالي الأحداث",
+      "TOTAL_EVENTS_SUB": "آخر ٧ أيام",
+      "TODAY_EVENTS": "أحداث اليوم",
+      "TODAY_EVENTS_SUB": "منذ منتصف الليل",
+      "ACTIVE_USERS": "مستخدمون نشطون",
+      "ACTIVE_USERS_SUB": "هذا الأسبوع",
+      "ALERTS": "تنبيهات",
+      "ALERTS_SUB": "تحذيرات وأخطاء"
+    },
+    "TABLE": {
+      "TIME": "الوقت",
+      "USER": "المستخدم",
+      "EVENT": "الحدث",
+      "CATEGORY": "التصنيف",
+      "STATUS": "الحالة"
+    },
+    "STATES": {
+      "EMPTY": "لسه مفيش أحداث متسجلة",
+      "NO_RESULTS": "مفيش نتائج مطابقة للبحث",
+      "ERROR": "حصلت مشكلة في تحميل السجل",
+      "RETRY": "حاول تاني"
+    }
+  },
+  "ROLES": {
+    "ASSISTANT": "مساعد تدريس",
+    "ADMIN": "مدير النظام",
+    "TEACHER": "معلم"
+  },
+  "NAVBAR": {
+    "APPEARANCE": "المظهر",
+    "LANGUAGE": "اللغة",
+    "CONTINUE": "كمّل من هنا",
+    "ACCOUNT": "الحساب",
+    "MAIN": "التنقل الرئيسي",
+    "THEME_LIGHT": "فاتح",
+    "THEME_DARK": "داكن",
+    "LANG_AR": "العربية",
+    "LANG_EN": "English",
+    "MENU": "القائمة",
+    "CLOSE": "إغلاق",
+    "LOGIN": "سجّل دخولك",
+    "REGISTER": "سجّل حساب جديد",
+    "LESSONS": "الدروس",
+    "TEACHERS": "المدرسون",
+    "HOW_TO_SUBSCRIBE": "كيف تشترك؟",
+    "CONTACT_US": "تواصل معنا",
+    "HOME": "الرئيسية",
+    "HISTORY": "السجل",
+    "QUIZZES": "الإختبارات",
+    "PROFILE": "الملف الشخصي",
+    "PAYMENT_HISTORY": "سجل المدفوعات",
+    "LOGOUT": "تسجيل الخروج",
+    "TOGGLE_THEME": "تبديل الوضع",
+    "BRAND": "وصلة أكاديمي",
+    "MESSAGES": "الرسائل"
+  },
+  "AUTH": {
+    "LOGIN_TITLE": "سجّل دخولك",
+    "LOGIN_SUBTITLE": "يلّا ندخل ونكمّل المذاكرة",
+    "PHONE": "موبايل",
+    "EMAIL": "بريد إلكتروني",
+    "MOBILE_NUMBER": "رقم الموبايل",
+    "FORGOT_PASSWORD": "نسيت كلمة المرور؟",
+    "LOGIN_BUTTON": "دخول",
+    "NO_ACCOUNT": "مفيش حساب؟",
+    "REGISTER_FREE": "سجّل مجاناً",
+    "REGISTER_TITLE": "إنشاء حساب جديد",
+    "FULL_NAME": "الاسم بالكامل",
+    "FIRST_NAME": "الاسم الأول",
+    "PASSWORD": "كلمة المرور",
+    "CONFIRM_PASSWORD": "تأكيد كلمة المرور",
+    "GRADE": "الصف الدراسي",
+    "PARENT_INFO": "بيانات ولي الأمر",
+    "PARENT_WHATSAPP": "واتساب ولي الأمر",
+    "REGISTER_SUCCESS": "تم التسجيل بنجاح",
+    "WELCOME": "أهلاً وسهلاً بك",
+    "LOGIN_NOW": "تسجيل الدخول الآن",
+    "GUEST_MODE": "الدخول كزائر",
+    "SIGN_IN": "تسجيل الدخول",
+    "SIGN_OUT": "تسجيل الخروج",
+    "OR": "أو",
+    "REGISTER_SUBTITLE": "سجّل مجاناً وابدأ أول درس دلوقتي",
+    "REGISTER_FAILED_TITLE": "تعذّر إتمام التسجيل",
+    "REGISTER_FAILED": "تعذر إنشاء الحساب، حاول مرة أخرى",
+    "LOGIN_FAILED": "تعذر تسجيل الدخول، حاول مرة أخرى",
+    "ACCOUNT_READY": "حسابك جاهز دلوقتي. اتبعتلك ايميل لتأكيد حسابك!",
+    "START_JOURNEY": "سجّل دخولك وابدأ رحلتك معنا.",
+    "REDIRECT_IN": "يتم التحويل تلقائياً خلال",
+    "SECOND": "ثانية",
+    "SECONDS": "ثوان",
+    "HAVE_ACCOUNT": "عندك حساب بالفعل؟",
+    "SECOND_NAME": "اسم الأب",
+    "THIRD_NAME": "اسم الجد",
+    "FAMILY_NAME": "العائلة",
+    "PARENT_WHATSAPP_HINT": "هيوصله تقارير تقدم ابنك على واتساب أسبوعياً",
+    "GRADE_PLACEHOLDER": "اختار صفك الدراسي",
+    "GRADE_STAGE_PREP": "المرحلة الإعدادية",
+    "GRADE_STAGE_SECONDARY": "المرحلة الثانوية",
+    "GRADE_PREP_1": "الصف الأول الإعدادي",
+    "GRADE_PREP_2": "الصف الثاني الإعدادي",
+    "GRADE_PREP_3": "الصف الثالث الإعدادي",
+    "GRADE_SEC_1": "الصف الأول الثانوي",
+    "GRADE_SEC_2": "الصف الثاني الثانوي",
+    "GRADE_SEC_3": "الصف الثالث الثانوي",
+    "WIZARD": {
+      "BACK": "رجوع",
+      "NEXT": "التالي",
+      "CHANGE": "غيّر",
+      "CREATE_ACCOUNT": "اعمل الحساب",
+      "VERIFY": "أكّد الكود",
+      "GRADE_TITLE": "إنت في سنة كام؟",
+      "GRADE_SUB": "هنجهّزلك مواد سنتك بس، وتقدر تغيّرها بعدين.",
+      "NAME_TITLE": "اسمك إيه؟",
+      "NAME_GREETING": "أهلاً يا {{name}}",
+      "NAME_SUB": "اكتب اسمك الرباعي.",
+      "PHONES_TITLE": "أرقام التواصل",
+      "PHONES_SUB": "رقمك، ورقم ولي الأمر على الواتساب.",
+      "ACCOUNT_TITLE": "حسابك",
+      "ACCOUNT_SUB": "هنبعتلك كود التأكيد على الإيميل.",
+      "VERIFY_TITLE": "اكتب الكود",
+      "VERIFY_SUB": "بعتنا كود من 6 أرقام على",
+      "CODE_INVALID": "الكود غلط أو انتهت صلاحيته. جرّب تاني.",
+      "TOO_MANY": "محاولات كتير. استنى شوية وجرّب تاني.",
+      "RESEND_IN": "ابعت الكود تاني بعد {{s}} ثانية",
+      "RESEND": "ابعت الكود تاني",
+      "CODE_SENT": "بعتنالك كود جديد.",
+      "WRONG_EMAIL": "الإيميل غلط؟ غيّره",
+      "ACCOUNT_EXISTS": "الإيميل ده مسجّل قبل كده. سجّل دخول بدل ما تعمل حساب جديد.",
+      "SUCCESS_TITLE": "حسابك جاهز",
+      "SUCCESS_SUB": "هنوديك لتسجيل الدخول...",
+      "NAME_PLACEHOLDER": "اكتب اسمك الرباعي"
+    }
+  },
+  "VALIDATION": {
+    "MOBILE_REQUIRED": "رقم الموبايل مطلوب",
+    "EGYPTIAN_MOBILE": "اكتب رقم موبايل مصري صحيح (11 رقم يبدأ بـ 01)",
+    "GMAIL_ONLY_HINT": "يجب أن يكون بريد جوجل فقط (@gmail.com)",
+    "EMAIL_MUST_BE_GMAIL": "البريد الإلكتروني يجب أن ينتهي بـ @gmail.com",
+    "EMAIL_INVALID": "اكتب بريد إلكتروني صحيح",
+    "EMAIL_REQUIRED": "البريد الإلكتروني مطلوب",
+    "EMAIL_MAX_LENGTH": "البريد الإلكتروني لا يتجاوز 254 حرفاً",
+    "PASSWORD_REQUIRED": "اكتب كلمة المرور",
+    "PASSWORD_MIN_LENGTH": "كلمة المرور لازم تكون 8 حروف على الأقل",
+    "PASSWORD_MAX_LENGTH": "كلمة المرور لا يمكن أن تتجاوز 128 حرفاً",
+    "PASSWORD_NO_SPACES": "كلمة المرور لا يجب أن تحتوي على مسافات",
+    "PASSWORD_UPPERCASE": "كلمة المرور لازم تحتوي على حرف كبير واحد على الأقل",
+    "PASSWORD_LOWERCASE": "كلمة المرور لازم تحتوي على حرف صغير واحد على الأقل",
+    "PASSWORD_DIGIT": "كلمة المرور لازم تحتوي على رقم واحد على الأقل",
+    "PASSWORD_SPECIAL": "كلمة المرور لازم تحتوي على رمز خاص (مثل: @، #، !)",
+    "PASSWORDS_MISMATCH": "كلمة المرور غير متطابقة",
+    "CONFIRM_PASSWORD_REQUIRED": "تأكيد كلمة المرور مطلوب",
+    "NAME_LETTERS_ONLY": "الاسم يجب أن يحتوي على حروف فقط (بدون أرقام أو رموز)",
+    "NAME_PART_MAX_LENGTH": "كل جزء من الاسم لا يتجاوز 20 حرفاً",
+    "NAME_PARTS_REQUIRED": "جميع أجزاء الاسم مطلوبة (حرفين على الأقل لكل جزء)",
+    "PARENT_WHATSAPP_INVALID": "اكتب رقم واتساب ولي الأمر صحيح",
+    "PHONE_SAME_AS_PARENT": "رقم الموبايل ورقم ولي الأمر لا يمكن أن يكونا متطابقين",
+    "OTP_INVALID": "الكود غلط — تأكد من الرسالة وحاول تاني",
+    "PASSWORD_STRENGTH": {
+      "WEAK": "ضعيفة — زوّدها بأرقام وحروف",
+      "MEDIUM": "متوسطة — تمام، ممكن تحسّنها",
+      "STRONG": "قوية ✓"
+    },
+    "REQUIRED": "الخانة دي مطلوبة",
+    "MIN_LENGTH": "{{requiredLength}} حروف على الأقل",
+    "MAX_LENGTH": "مينفعش يزيد عن {{requiredLength}} حرف",
+    "MIN_VALUE": "القيمة لازم تكون {{min}} على الأقل",
+    "MAX_VALUE": "القيمة مينفعش تزيد عن {{max}}",
+    "INVALID_FORMAT": "الصيغة مش صح",
+    "INVALID": "قيمة غير صالحة",
+    "LINK_INVALID": "اكتب رابط صحيح أو اسم مستخدم",
+    "LINK_WRONG_SITE": "الرابط ده مش بتاع المنصة دي",
+    "WHOLE_NUMBER": "اكتب رقم صحيح",
+    "NAME_FOUR_PARTS": "اكتب اسمك الرباعي: أربع أسماء على الأقل.",
+    "NAME_PART_MIN_LENGTH": "كل اسم لازم يكون حرفين على الأقل."
+  },
+  "FORGOT_PASSWORD": {
+    "CHOOSE_METHOD_HINT": "اختار طريقة الاسترداد وهنبعتلك كود",
+    "MOBILE_DISABLED_TITLE": "خدمة الموبايل متوقفة حالياً",
+    "MOBILE_DISABLED_HINT": "يرجى استخدام البريد الإلكتروني لاسترداد كلمة المرور",
+    "SEND_CODE": "ابعت الكود",
+    "SENDING": "يتم الإرسال...",
+    "REMEMBER_PASSWORD": "فاكر كلمة المرور؟",
+    "BACK_TO_LOGIN": "ارجع وسجل دخول",
+    "SUCCESS_TITLE": "تم تغيير كلمة المرور!",
+    "SUCCESS_SUBTITLE": "دلوقتي تقدر تسجل دخولك بالكلمة الجديدة",
+    "GO_TO_LOGIN": "سجّل دخولك دلوقتي",
+    "OTP_SENT_TO": "كود اتبعت على",
+    "OTP_TITLE": "ادخل كود التحقق",
+    "OTP_HINT": "الكود مكوّن من 6 أرقام وصالح لمدة 10 دقائق",
+    "OTP_ARIA_GROUP": "كود التحقق",
+    "OTP_ARIA_INPUT": "أدخل كود التحقق المكون من 6 أرقام",
+    "OTP_CONFIRM": "تأكيد الكود",
+    "OTP_CHANGE_METHOD": "غيّر وسيلة الاستلام",
+    "NEW_PASSWORD_TITLE": "كلمة مرور جديدة",
+    "NEW_PASSWORD_HINT": "اختار كلمة مرور قوية ومش هتنساها",
+    "NEW_PASSWORD_LABEL": "كلمة المرور الجديدة",
+    "NEW_PASSWORD_PLACEHOLDER": "على الأقل 8 حروف",
+    "TOGGLE_PASSWORD": "إظهار كلمة المرور",
+    "CONFIRM_PASSWORD_PLACEHOLDER": "نفس كلمة المرور",
+    "SAVE_PASSWORD": "حفظ كلمة المرور"
+  },
+  "STUDENT": {
+    "PROFILE": {
+      "BREADCRUMB": {
+        "CURRENT": "الملف الشخصي"
+      },
+      "TITLE": "الملف الشخصي",
+      "LOADING": "جاري تحميل بياناتك...",
+      "ERROR": {
+        "TITLE": "مقدرناش نحمّل ملفك الشخصي",
+        "DESCRIPTION": "حصلت مشكلة، جرب تاني كمان شوية",
+        "RETRY": "حاول تاني"
+      },
+      "INFO": {
+        "TITLE": "بياناتي الشخصية",
+        "SUBTITLE": "المعلومات المرتبطة بحسابك",
+        "EDIT": "تعديل البيانات",
+        "CANCEL": "إلغاء",
+        "SAVE": "حفظ التغييرات",
+        "SAVING": "جاري الحفظ...",
+        "FIELDS": {
+          "FULL_NAME": {
+            "LABEL": "الاسم بالكامل"
+          },
+          "FIRST_NAME": {
+            "LABEL": "الاسم الأول",
+            "ERROR": "اكتب الاسم الأول"
+          },
+          "SECOND_NAME": {
+            "LABEL": "اسم الأب",
+            "ERROR": "اكتب اسم الأب"
+          },
+          "THIRD_NAME": {
+            "LABEL": "اسم الجد",
+            "ERROR": "اكتب اسم الجد"
+          },
+          "LAST_NAME": {
+            "LABEL": "اسم العائلة",
+            "ERROR": "اكتب اسم العائلة"
+          },
+          "MOBILE": {
+            "LABEL": "رقم الموبايل",
+            "ERROR": "اكتب رقم موبايل مصري صحيح"
+          },
+          "EMAIL": {
+            "LABEL": "البريد الإلكتروني",
+            "ERROR": "اكتب بريد إلكتروني صحيح"
+          },
+          "GRADE": {
+            "LABEL": "الصف الدراسي",
+            "ERROR": "اختار صفك الدراسي"
+          },
+          "PARENT_MOBILE": {
+            "LABEL": "واتساب ولي الأمر",
+            "ERROR": "اكتب رقم واتساب صحيح"
+          }
+        },
+        "TOAST": {
+          "SAVED": "بياناتك اتحفظت بنجاح",
+          "FAILED": "معرفناش نحفظ بياناتك، حاول تاني"
+        }
+      }
+    },
+    "TEACHERS_CATALOG": {
+      "LESSONS": "الدروس"
+    },
+    "HISTORY": {
+      "BREADCRUMB": "مسار التنقل",
+      "HOME": "الرئيسية",
+      "TITLE": "سجل دروسك",
+      "SUBTITLE": "كل الدروس اللي اشتريتها وتقدمك فيها",
+      "FILTERS_LABEL": "تصفية الدروس",
+      "STATS": {
+        "LABEL": "ملخص تقدمك",
+        "COMPLETION": "نسبة الإنجاز",
+        "COMPLETED_OF": "{{COMPLETED}} من {{TOTAL}} دروس مكتملة",
+        "PURCHASED": "دروس مشتراة",
+        "HOURS": "ساعة مذاكرة",
+        "QUIZ_AVG": "متوسط الكويزات"
+      },
+      "STATUS": {
+        "ALL": "الكل",
+        "ACTIVE": "في التقدم",
+        "DONE": "مكتمل",
+        "EXPIRED": "منتهي"
+      },
+      "DEMO": {
+        "TITLE": "درس تجريبي: أساسيات الجبر",
+        "SUBJECT": "رياضيات",
+        "TEACHER": "أ. أحمد"
+      },
+      "CARD": {
+        "NO_SUBJECT": "مفيش اسم للمادة",
+        "NO_TEACHER": "مفيش اسم للمدرس",
+        "TEACHER": "أ. {{NAME}}",
+        "PURCHASED_ON": "اشتريته في {{DATE}}",
+        "COMPLETED_ON": "خلصته في {{DATE}}",
+        "EXPIRED_ON": "انتهى في {{DATE}}",
+        "QUIZ_PENDING": "الكويز: لسه",
+        "QUIZ_NOT_COMPLETED": "لم يكتمل",
+        "PROGRESS": "التقدم في الدرس",
+        "CONTINUE": "كمل من هنا",
+        "REVIEW": "راجع الدرس",
+        "RENEW": "جدد الدرس"
+      },
+      "EMPTY": {
+        "ALL_TITLE": "لسه مفيش دروس",
+        "ALL_TEXT": "أي درس تشتريه هيظهر هنا مع تقدمك فيه.",
+        "GO_HOME": "روح للرئيسية",
+        "FILTER_TITLE": "مفيش دروس هنا",
+        "FILTER_TEXT": "مفيش دروس بالحالة دي في الصفحة دي.",
+        "SHOW_ALL": "اعرض الكل"
+      },
+      "FAILED": {
+        "TITLE": "معرفناش نحمل سجلك",
+        "TEXT": "في مشكلة في الاتصال. اتأكد من النت وحاول تاني.",
+        "RETRY": "حاول تاني"
+      }
+    },
+    "QUIZZES": {
+      "BREADCRUMB": {
+        "ARIA_LABEL": "مسار التنقل",
+        "HOME": "الرئيسية",
+        "CURRENT": "الاختبارات الدورية"
+      },
+      "TITLE": "الاختبارات الدورية",
+      "SUBTITLE": "الاختبارات — ادخل وأجب أو راجع نتيجتك",
+      "ERROR": {
+        "NETWORK": "تعذر الاتصال بالسيرفر، تحقق من الإنترنت",
+        "GENERIC": "حدث خطأ أثناء تحميل الاختبارات، حاول مرة أخرى",
+        "RETRY": "إعادة المحاولة"
+      },
+      "STATS": {
+        "TOTAL": "إجمالي الاختبارات",
+        "AVG_SCORE": "متوسط الدرجات (%)",
+        "BEST_SCORE": "أعلى نتيجة (%)",
+        "NEW": "اختبارات جديدة"
+      },
+      "FILTERS": {
+        "ARIA_LABEL": "تصفية الاختبارات",
+        "ALL": "الكل",
+        "NEW": "جديد",
+        "PENDING": "تحت التصحيح",
+        "DONE": "مكتمل",
+        "MISSED": "فائت",
+        "UPCOMING": "قادم",
+        "IN_PROGRESS": "قيد التنفيذ"
+      },
+      "EMPTY": {
+        "TITLE": "مفيش اختبارات بالفلتر ده",
+        "DESCRIPTION": "جرب فلتر تاني"
+      },
+      "CARD": {
+        "STATUS": {
+          "NEW": "جديد",
+          "PENDING": "تحت التصحيح",
+          "IN_PROGRESS": "قيد التنفيذ",
+          "DONE": "مكتمل",
+          "MISSED": "فائت",
+          "UPCOMING": "قريباً"
+        },
+        "META": {
+          "SUBMITTED_AT": "سُلِّم {{date}}",
+          "AVAILABLE_RANGE": "متاح من {{from}} إلى {{to}}",
+          "QUESTIONS_COUNT": "{{count}} أسئلة",
+          "DURATION_MINUTES": "{{minutes}} دقيقة",
+          "MISSED_AT": "آخر موعد للاختبار كان في {{date}}",
+          "STARTS_AT": "هيبدأ {{date}}"
+        },
+        "ACTIONS": {
+          "START": "ابدأ الاختبار",
+          "CONTINUE": "استمر في الاختبار",
+          "VIEW_STATUS": "عرض الحالة",
+          "VIEW_RESULT": "عرض النتيجة"
+        }
+      },
+      "PENDING_MODAL": {
+        "TITLE": "الاختبار تحت التصحيح",
+        "DESCRIPTION": "إجاباتك اتبعتت بنجاح وبننتظر التصحيح. هتشوف نتيجتك هنا لما تخلص.",
+        "CONFIRM": "تمام، فهمت"
+      },
+      "DETAIL": {
+        "BREADCRUMB": {
+          "ARIA_LABEL": "مسار التنقل",
+          "HOME": "الرئيسية",
+          "QUIZZES": "الاختبارات",
+          "RESULT": "نتيجة الاختبار"
+        },
+        "HEADER": {
+          "QUESTIONS_COUNT": "{{count}} أسئلة"
+        },
+        "PROGRESS": {
+          "ANSWERED": "أجبت",
+          "OF": "من {{total}}"
+        },
+        "SAVE_STATUS": {
+          "ALL_SAVED": "تم حفظ كل الإجابات ✓",
+          "SAVING": "جاري حفظ إجاباتك…"
+        },
+        "SUBMIT_BAR": {
+          "INCOMPLETE": "أجب على كل الأسئلة عشان تقدر تسلّم",
+          "READY": "ممتاز! أجبت على كل الأسئلة — جاهز للتسليم",
+          "SUBMIT": "سلّم الاختبار"
+        },
+        "CONFIRM_MODAL": {
+          "TITLE": "تأكيد التسليم",
+          "MESSAGE": "متأكد/ة إنك عايز تسلم الاختبار؟",
+          "CANCEL": "إلغاء",
+          "CONFIRM": "تسليم الاختبار"
+        },
+        "SUBMITTED": {
+          "SUCCESS_TITLE": "تم تسليم الاختبار بنجاح",
+          "SUCCESS_DESCRIPTION": "هتقدر تشوف نتيجتك بعد ما يخلص موعد الاختبار للكل",
+          "CHECK_STATUS": "شوف الحالة",
+          "LOCKED_TITLE": "النتيجة لسه مقفولة",
+          "LOCKED_DESCRIPTION": "هتتاح النتيجة لكل الطلاب بعد انتهاء موعد الاختبار",
+          "PENDING_TITLE": "تحت التصحيح",
+          "PENDING_DESCRIPTION": "فيه أسئلة محتاجة تصحيح يدوي من المدرس، هتوصلك النتيجة لما يخلص",
+          "BACK": "رجوع للاختبارات"
+        },
+        "GRADED": {
+          "OF_TOTAL": "من {{total}}",
+          "SCORE_HIGH": "ممتاز! أداء قوي جداً",
+          "SCORE_MID": "كويس! في مجال للتحسين",
+          "SCORE_LOW": "محتاج مراجعة تاني",
+          "CORRECT_COUNT": "{{count}} إجابة صحيحة",
+          "WRONG_COUNT": "{{count}} إجابة خاطئة",
+          "GRADED_AT": "صُحِّح {{date}}",
+          "REVIEW_TITLE": "مراجعة الإجابات",
+          "CORRECT_ANSWER": "الإجابة الصحيحة",
+          "YOUR_ANSWER": "إجابتك",
+          "YOUR_ANSWER_LABEL": "إجابتك:",
+          "BACK": "رجّع لاختباراتي"
+        },
+        "ERRORS": {
+          "LOAD_QUIZ": "حدث خطأ أثناء تحميل الاختبار",
+          "LOAD_RESULT": "حدث خطأ أثناء تحميل النتيجة",
+          "SAVE_FAILED": "تعذر حفظ الإجابة",
+          "SUBMIT_FAILED": "تعذر تسليم الاختبار، حاول تاني",
+          "TIME_OVER": "انتهى وقت الاختبار، هيتم تسليمه تلقائياً عند فتح صفحة الاختبارات",
+          "LATE_NOTICE": "تم تسليم الاختبار بعد انتهاء الوقت، وتم تصحيح الإجابات المحفوظة فقط"
+        },
+        "LEAVE_CONFIRM": "بعض إجاباتك لم تُحفظ بعد. لو خرجت دلوقتي ممكن تضيع. هل تريد الخروج؟"
+      },
+      "QUESTION": {
+        "DEGREE": "({{degree}} درجة)",
+        "WRITTEN_PLACEHOLDER": "اكتب إجابتك هنا...",
+        "CHAR_COUNT": "{{count}} حرف",
+        "SAVE_FAILED": "تعذر حفظ الإجابة",
+        "RETRY": "إعادة المحاولة",
+        "SAVING": "جاري الحفظ…"
+      }
+    }
+  },
+  "TEACHER_DASHBOARD_PAGE": {
+    "DASHBOARD_LABEL": "// لوحة التحكم",
+    "GREETING_PREFIX": "أهلاً، أ.",
+    "SUBTITLE": "نظرة عامة على أداء دروسك وأرباحك لهذا الأسبوع",
+    "TOTAL_EARNINGS": "إجمالي الإيرادات",
+    "PERCENT_SIGN": "٪",
+    "PERCENT_SUFFIX": "٪ عن الشهر الماضي",
+    "VS_LAST_MONTH": "عن الشهر الماضي",
+    "ACTIVE_STUDENTS": "الطلاب النشطين",
+    "ACTIVE_STUDENTS_NOTE": "طلاب نشطين حالياً",
+    "ACTIVE_LESSONS": "دروس نشطة",
+    "COMPLETED_LESSONS_SUFFIX": "درس مكتمل هذا الشهر",
+    "COMPLETION_RATE": "معدل الإتمام",
+    "WEEKLY_EARNINGS_TITLE": "الإيرادات — آخر ٧ أيام",
+    "WEEKLY_TOTAL_PREFIX": "إجمالي هذا الأسبوع:",
+    "LIVE": "مباشر",
+    "LOADING_CHART": "جارٍ تحميل البيانات...",
+    "BEST_SELLING_LESSONS": "الدروس الأكثر مبيعاً",
+    "BEST_SELLING_SUBTITLE": "الترتيب بحسب الإيرادات المحححة",
+    "NO_DATA": "لا توجد بيانات متاحة",
+    "LESSON_PREFIX": "درس #",
+    "STUDENTS_SUFFIX": "طالب",
+    "ACTIVITY_LOG_TITLE": "آخر النشاطات والتنبيهات",
+    "ACTIVITY_LOG_SUBTITLE": "متابعة فورية لحالة المساعدين والطلاب",
+    "NO_ACTIVITY": "لا توجد نشاطات حديثة",
+    "IN_CONNECTOR": "في",
+    "RANGE_7": "7 أيام",
+    "RANGE_30": "30 يوم",
+    "EARNINGS_LAST_DAYS": "الأرباح آخر {{days}} يوم",
+    "VS_PREVIOUS_PERIOD": "عن الفترة السابقة",
+    "PREVIOUS_PERIOD": "الفترة السابقة",
+    "CHART_ARIA": "رسم بياني للأرباح مقارنة بالفترة السابقة",
+    "NEW_ENROLLMENTS": "اشتراك جديد",
+    "TASKS_TITLE": "مهامك اليوم",
+    "TASKS_EMPTY": "كل شيء تمام، لا توجد مهام معلّقة",
+    "TASK_NO_ENROLLMENTS": "دروس بدون اشتراكات هذا الشهر",
+    "TASK_DRAFTS": "دروس غير منشورة",
+    "LESSONS_PERFORMANCE_TITLE": "أداء الدروس",
+    "LESSONS_PERFORMANCE_SUBTITLE": "أكثر دروسك اشتراكًا",
+    "COMPLETION_LABEL": "إتمام",
+    "RECENT_SALES_TAB": "آخر الاشتراكات",
+    "MY_ACTIVITY_TAB": "نشاطي",
+    "NO_RECENT_SALES": "لا توجد اشتراكات حديثة",
+    "NEW_ENROLLMENT_IN": "اشترك طالب جديد في «{{lesson}}»",
+    "ACTIONS": {
+      "CREATED": "تمت إضافة",
+      "UPDATED": "تم تعديل",
+      "DELETED": "تم حذف"
+    },
+    "ENTITIES": {
+      "LESSONS": "درس",
+      "SECTIONS": "قسم",
+      "QUIZZES": "اختبار",
+      "ASSIGNMENTS": "واجب",
+      "ENROLLMENTS": "اشتراك",
+      "STUDENTS": "طالب",
+      "PAYMENTS": "عملية دفع"
+    },
+    "CURRENT_PERIOD": "هذه الفترة",
+    "TASK_ASSIGNMENTS_TO_GRADE": "واجبات تنتظر التصحيح",
+    "TASK_QUIZZES_TO_GRADE": "اختبارات تنتظر التصحيح",
+    "TASK_UNREAD_MESSAGES": "رسائل غير مقروءة",
+    "TASK_GRADE_CTA": "ابدأ التصحيح",
+    "TASK_MESSAGES_CTA": "افتح الرسائل",
+    "TASK_LESSONS_CTA": "راجع الدروس",
+    "TASK_PUBLISH_CTA": "أكمل النشر",
+    "TASKS_TOTAL": "{{COUNT}} مستنيين",
+    "FAILED_TITLE": "مش قادرين نحمّل لوحة التحكم",
+    "FAILED_MESSAGE": "حصلت مشكلة وإحنا بنحمّل لوحة التحكم. اتأكد من اتصالك بالإنترنت وحاول تاني.",
+    "RETRY": "حاول تاني",
+    "RETRYING": "بنحاول تاني..."
+  },
+  "TEACHER_LESSONS_PAGE": {
+    "TITLE": "دروسي",
+    "SUBTITLE": "إدارة جميع الدروس · إجمالي الدروس:",
+    "LESSONS_TOOLBAR": {
+      "SEARCH_PLACEHOLDER": "ابحث عن درس...",
+      "SORT_LABEL": "ترتيب:",
+      "SORT_ARIA_LABEL": "ترتيب الدروس: {{value}}",
+      "SORT": {
+        "NEWEST": "الأحدث",
+        "MOST_STUDENTS": "الأكثر طلابًا",
+        "HIGHEST_REVENUE": "الأعلى إيرادًا",
+        "PRICE_HIGH": "السعر: من الأعلى",
+        "PRICE_LOW": "السعر: من الأقل"
+      },
+      "FILTER_LABEL": "الحالة:",
+      "FILTER_ARIA_LABEL": "تصفية الدروس حسب الحالة: {{value}}",
+      "FILTER": {
+        "ALL": "الكل",
+        "ACTIVE": "نشط",
+        "HIDDEN": "مخفي",
+        "DRAFTED": "مسودة"
+      },
+      "ADD_LESSON": "إضافة درس جديد"
+    },
+    "DELETE_MODAL": {
+      "TITLE": "تأكيد الحذف",
+      "MESSAGE_BEFORE_NAME": "هل أنت متأكد إنك عايز تحذف درس",
+      "MESSAGE_AFTER_NAME": "؟ العملية دي مش هترجع.",
+      "CANCEL": "إلغاء",
+      "CONFIRM": "حذف الدرس"
+    },
+    "LESSONS_TABLE": {
+      "ERROR": {
+        "TITLE": "تعذر تحميل الدروس",
+        "MESSAGE": "حصلت مشكلة أثناء الاتصال بالخادم. جرب تاني.",
+        "RETRYING": "جارٍ المحاولة...",
+        "RETRY": "إعادة المحاولة"
+      },
+      "EMPTY": {
+        "FILTERED_TITLE": "مفيش دروس مطابقة",
+        "FILTERED_MESSAGE": "جرب تغير معايير البحث أو الفلتر",
+        "TITLE": "لسه ماضفتش أي درس",
+        "MESSAGE": "ابدأ بأول درس وهيظهر هنا",
+        "ADD_LESSON": "إضافة درس جديد"
+      },
+      "COLUMNS": {
+        "LESSON": "الدرس",
+        "PRICE": "السعر",
+        "STUDENTS": "الطلاب",
+        "REVENUE": "الإيراد (أونلاين)",
+        "REVENUE_TOOLTIP": "مجموع المدفوعات الأونلاين المكتملة، ولا يشمل الدروس المفتوحة بالأكواد",
+        "STATUS": "الحالة",
+        "ACTIONS": "الإجراءات"
+      },
+      "STATUS": {
+        "ACTIVE": "نشط",
+        "HIDDEN": "مخفي",
+        "DRAFTED": "مسودة"
+      },
+      "ACTIONS": {
+        "EDIT": "تعديل",
+        "MORE": "المزيد من الإجراءات",
+        "SHOW": "إظهار",
+        "HIDE": "إخفاء",
+        "DELETE": "حذف"
+      },
+      "META": {
+        "SECTIONS_NONE": "بدون أقسام",
+        "SECTIONS_ONE": "قسم واحد",
+        "SECTIONS_TWO": "قسمان",
+        "SECTIONS_FEW": "{{count}} أقسام",
+        "SECTIONS_MANY": "{{count}} قسم",
+        "SEPARATOR": "، ",
+        "DURATION_UNDER_MINUTE": "أقل من دقيقة",
+        "DURATION_MINUTES": "{{minutes}} د",
+        "DURATION_HOURS": "{{hours}} س",
+        "DURATION_HOURS_MINUTES": "{{hours}} س {{minutes}} د"
+      },
+      "STUDENTS_SUFFIX": "طالب",
+      "LAST_UPDATED": "آخر تعديل",
+      "COMPLETION_SUFFIX": "أكملوا"
+    }
+  },
+  "ADMIN_DASHBOARD": {
+    "LATEST_ACTIVITIES": {
+      "TITLE": "آخر نشاطات المنصة",
+      "TODAY": "اليوم",
+      "NO_ACTIVITIES": "لا يوجد نشاطات"
+    },
+    "KPI": {
+      "STUDENTS": "إجمالي الطلاب",
+      "REVENUE_THIS_MONTH": "الإيرادات هذا الشهر",
+      "LESSONS_SOLD": "الدروس المباعة",
+      "UPTIME": "وقت التشغيل",
+      "PERCENT": "٪"
+    },
+    "PAGE_HEADER": {
+      "TITLE": "نظرة عامة على المنصة",
+      "SUBTITLE_PREFIX": "إحصائيات المنصة الكاملة ليوم"
+    },
+    "REVENUE_CHART": {
+      "TITLE": "الإيرادات — آخر ٧ أيام",
+      "WEEKLY_TOTAL_PREFIX": "إجمالي الأسبوع:",
+      "WEEKLY_TOTAL_SCOPE": "(جميع المعلمين)",
+      "LIVE": "مباشر",
+      "LOADING": "جارٍ تحميل البيانات...",
+      "SERIES_NAME": "الإيرادات",
+      "TODAY_SUFFIX": "(اليوم)"
+    },
+    "SECTIONS": {
+      "HEADING": "الأقسام الرئيسية",
+      "FINANCES_TITLE": "المالية والأرباح",
+      "FINANCES_SUBTITLE": "الإيرادات الإجمالية، صرف المستحقات، نزاعات الاسترداد",
+      "USERS_TITLE": "إدارة المستخدمين",
+      "USERS_SUBTITLE": "الحسابات، الصلاحيات، الأدوار والتفعيل",
+      "PENDING_WITHDRAWALS": "{{count}} طلب سحب معلّق",
+      "ACTIVE_ALERTS": "{{count}} تحذير نشط"
+    }
+  },
+  "PLAYER": {
+    "SETTINGS": "الإعدادات",
+    "QUALITY": "الجودة",
+    "SPEED": "سرعة التشغيل",
+    "CAPTIONS": "الترجمة والشرح"
+  },
+  "CHAT": {
+    "TITLE": "الرسائل",
+    "SUBTITLE": "كل محادثاتك في مكان واحد",
+    "NEW_MESSAGES": "رسالة غير مقروءة",
+    "NEW_MESSAGE": "رسالة جديدة",
+    "SEARCH_PLACEHOLDER": "ابحث في المحادثات",
+    "CLEAR_SEARCH": "مسح البحث",
+    "FILTERS": {
+      "ALL": "الكل",
+      "UNREAD": "غير مقروءة"
+    },
+    "EMPTY": {
+      "TITLE": "لا توجد محادثات بعد",
+      "DESCRIPTION": "ابدأ محادثة جديدة وستظهر هنا.",
+      "NO_RESULTS": "لا توجد نتائج مطابقة",
+      "NO_RESULTS_HINT": "جرّب اسمًا آخر أو أزل عوامل التصفية.",
+      "RESET": "عرض كل المحادثات"
+    },
+    "NEW_CHAT": {
+      "TITLE": "رسالة جديدة",
+      "DESCRIPTION": "اختر الشخص الذي تريد التحدث معه.",
+      "SEARCH_PLACEHOLDER": "ابحث عن شخص",
+      "EMPTY_TITLE": "لا يوجد جهات اتصال",
+      "EMPTY_DESCRIPTION": "لا يوجد أحد مطابق لهذا البحث حاليًا.",
+      "POLICY_NOTE": "يمكن لأعضاء هيئة التدريس مراسلة أي شخص، بينما يستطيع الطالب بدء محادثة مع المدرسين والمساعدين والمشرفين فقط.",
+      "CLOSE": "إغلاق"
+    },
+    "THREAD": {
+      "EMPTY_TITLE": "اختر محادثة",
+      "EMPTY_DESCRIPTION": "اختر محادثة من القائمة لقراءتها والرد عليها.",
+      "START_TITLE": "ابدأ التحية",
+      "START_DESCRIPTION": "هذه بداية محادثتكما.",
+      "BACK": "العودة إلى المحادثات",
+      "CLOSE": "إغلاق المحادثة",
+      "JUMP_TO_LATEST": "أحدث الرسائل",
+      "LOADING_OLDER": "جارٍ تحميل رسائل أقدم…",
+      "START_OF_CONVERSATION": "هذه بداية المحادثة"
+    },
+    "COMPOSER": {
+      "PLACEHOLDER": "اكتب رسالة…",
+      "SEND": "إرسال الرسالة",
+      "HINT": "Enter للإرسال، وShift + Enter لسطر جديد"
+    },
+    "PRESENCE": {
+      "ONLINE": "متصل الآن",
+      "OFFLINE": "غير متصل"
+    },
+    "CONNECTION": {
+      "OFFLINE": "جارٍ إعادة الاتصال…",
+      "RETRY": "إعادة المحاولة"
+    },
+    "TYPING": {
+      "SINGLE": "{{name}} يكتب…",
+      "MULTIPLE": "{{count}} أشخاص يكتبون…"
+    },
+    "ROLES": {
+      "TEACHER": "مدرس",
+      "ASSISTANT": "مساعد",
+      "ADMIN": "مشرف",
+      "STUDENT": "طالب"
+    },
+    "UNKNOWN_CONTACT": "جهة اتصال غير معروفة",
+    "YOU_PREFIX": "أنت: ",
+    "NO_MESSAGES": "لا توجد رسائل بعد",
+    "MEMBERS": "أعضاء",
+    "TODAY": "اليوم",
+    "YESTERDAY": "أمس",
+    "READ": "تمت القراءة",
+    "SENT": "تم الإرسال",
+    "ERRORS": {
+      "LOAD_CONVERSATIONS": "تعذّر تحميل المحادثات.",
+      "LOAD_MESSAGES": "تعذّر تحميل الرسائل.",
+      "SEND": "تعذّر إرسال الرسالة.",
+      "CREATE": "تعذّر إنشاء المحادثة.",
+      "OFFLINE": "انقطع الاتصال بالمحادثة. تحقّق من الشبكة وحاول مرة أخرى."
+    },
+    "DELIVERY": {
+      "SENDING": "جارٍ الإرسال",
+      "FAILED": "لم تُرسل",
+      "RETRY": "إعادة المحاولة"
+    }
+  },
+  "TEACHER_PROFILE_PAGE": {
+    "PUBLIC": {
+      "TITLE": "صفحتك للطلبة",
+      "SUBTITLE": "ده اللي الطلبة بيشوفوه في صفحتك. أي تعديل بيظهر لهم فورًا بعد ما تحفظ."
+    },
+    "PREVIEW": {
+      "LABEL": "معاينة مباشرة",
+      "NAME_PLACEHOLDER": "اسمك هنا",
+      "SUBJECT_PLACEHOLDER": "المادة اللي بتدرّسها",
+      "EMPTY_BIO": "هنا هتظهر نبذة عنك",
+      "YEARS": "{{count}} سنة خبرة"
+    },
+    "COMPLETENESS": {
+      "TITLE": "اكتمال صفحتك",
+      "DONE": "صفحتك كاملة، تمام كده",
+      "PICTURE": "ضيف صورتك",
+      "BIO": "اكتب نبذة عنك مش أقل من {{min}} حرف",
+      "EXPERIENCE": "ضيف سنين خبرتك",
+      "LINKS": "ضيف وسيلة تواصل واحدة على الأقل"
+    },
+    "PICTURE": {
+      "TITLE": "صورتك",
+      "HINT": "استخدم صورة واضحة لوشك. الصورة المفرّغة (PNG بخلفية شفافة) بتطلع أحلى فوق لون صفحتك.",
+      "CHOOSE": "اختار صورة",
+      "CHANGE": "غيّر الصورة",
+      "REMOVE": "امسح",
+      "FORMATS": "PNG أو JPG أو WebP، لحد {{max}} ميجا. هتتقص مربعة.",
+      "NOT_IMAGE": "الملف لازم يكون صورة PNG أو JPG أو WebP",
+      "TOO_LARGE": "حجم الصورة لازم يكون أقل من {{max}} ميجا",
+      "UNREADABLE": "معرفناش نقرا الصورة دي، جرّب صورة تانية",
+      "PROCESS_FAILED": "حصلت مشكلة وإحنا بنجهّز الصورة، جرّب تاني",
+      "CROP_ARIA": "قص الصورة",
+      "ZOOM": "تكبير الصورة",
+      "CROP_HINT": "اسحب الإطار عشان تحرّكه، واسحب الأركان عشان تغيّر حجمه. الناتج دايمًا مربع.",
+      "CONFIRM": "تأكيد القص",
+      "CANCEL": "إلغاء"
+    },
+    "PICTURE_STATUS": {
+      "UPLOADS_ON_SAVE": "الصورة الجديدة هتترفع أول ما تدوس حفظ.",
+      "UPLOADING": "بنرفع صورتك…",
+      "SCANNING": "بنفحص الصورة. الطلبة لسه شايفين الصورة القديمة لحد ما تتوافق.",
+      "SCANNING_SLOW": "الفحص واخد وقت أطول من المعتاد. الصورة هتظهر لوحدها أول ما يخلص.",
+      "REJECTED": "الصورة دي اترفضت. اختار صورة تانية.",
+      "FAILED": "معرفناش نرفع الصورة.",
+      "RETRY": "حاول تاني",
+      "DISMISS": "إخفاء"
+    },
+    "COLOR": {
+      "TITLE": "لون صفحتك",
+      "HINT": "الطلبة هيشوفوا اللون ده ورا صورتك. ده مش لون لوحة التحكم بتاعتك.",
+      "NAMES": {
+        "OCEAN": "محيطي",
+        "MIDNIGHT": "منتصف الليل",
+        "VIOLET": "بنفسجي",
+        "TEAL": "تركواز",
+        "EMERALD": "زمردي",
+        "GRAPHITE": "رمادي غامق",
+        "ROSE": "وردي",
+        "SUNSET": "غروب"
+      }
+    },
+    "IDENTITY": {
+      "TITLE": "الاسم والمادة",
+      "HINT": "اسمك زي ما هيظهر للطلبة.",
+      "SUBJECT": "المادة",
+      "SUBJECT_HINT": "مثلًا: رياضيات، فيزياء. بتظهر تحت اسمك."
+    },
+    "BIO": {
+      "TITLE": "نبذة عنك",
+      "LABEL": "النبذة",
+      "PLACEHOLDER": "احكي للطلبة عن أسلوبك في الشرح وخبرتك وهيستفيدوا إيه معاك…",
+      "HINT": "من ٢ لـ ٤ جمل كفاية. اتكلم عن خبرتك وطريقتك في الشرح.",
+      "COUNTER": "{{count}} / {{max}}"
+    },
+    "EXPERIENCE": {
+      "LABEL": "سنين الخبرة",
+      "HINT": "اختياري. سيبه فاضي لو مش عايز تظهره."
+    },
+    "LINKS": {
+      "TITLE": "وسائل التواصل",
+      "HINT": "اختيارية. الصق الرابط أو اكتب اسم المستخدم بس. إيميلك ورقم تليفونك مش بيظهروا للطلبة أبدًا.",
+      "WHATSAPP": "واتساب",
+      "WHATSAPP_HINT": "رقم الواتساب بتاعك، مثلًا 01012345678",
+      "FACEBOOK": "فيسبوك",
+      "INSTAGRAM": "إنستجرام",
+      "YOUTUBE": "يوتيوب",
+      "TELEGRAM": "تليجرام",
+      "TIKTOK": "تيك توك",
+      "WEBSITE": "موقع إلكتروني"
+    },
+    "VISIBILITY": {
+      "TITLE": "إيه اللي الطلبة يشوفوه",
+      "HINT": "اسمك وصورتك والمادة والنبذة بيظهروا دايمًا. اقفل أي حاجة تانية مش عايز تظهرها.",
+      "NOW": "دلوقتي: {{value}}",
+      "YEARS": "سنين الخبرة",
+      "LINKS": "وسائل التواصل",
+      "STUDENTS": "عدد الطلبة",
+      "LESSONS": "عدد الدروس",
+      "POPULAR": "أكتر الدروس طلبًا"
+    },
+    "SAVE_BAR": {
+      "UNSAVED": "عندك تعديلات لسه ماتحفظتش",
+      "DISCARD": "تجاهل",
+      "SAVE": "حفظ التعديلات",
+      "SAVING": "بنحفظ…"
+    },
+    "LOAD": {
+      "ERROR_TITLE": "معرفناش نحمّل صفحتك",
+      "ERROR_MESSAGE": "حصلت مشكلة وإحنا بنحمّل بياناتك. اتأكد من النت وحاول تاني.",
+      "RETRY": "حاول تاني"
+    },
+    "TOAST": {
+      "SAVED": "تم حفظ صفحتك",
+      "SAVE_FAILED": "معرفناش نحفظ التعديلات",
+      "FIX_ERRORS": "صحّح الخانات المعلّمة قبل ما تحفظ."
+    },
+    "ACCOUNT": {
+      "TITLE": "الحساب والأمان",
+      "SUBTITLE": "غيّر كلمة السر عشان تحافظ على أمان حسابك.",
+      "PASSWORD_TITLE": "تغيير كلمة السر",
+      "HINT": "٨ حروف على الأقل، فيها حرف كبير وحرف صغير ورقم ورمز.",
+      "CURRENT": "كلمة السر الحالية",
+      "NEW": "كلمة السر الجديدة",
+      "CONFIRM": "تأكيد كلمة السر الجديدة",
+      "SHOW": "إظهار كلمة السر",
+      "HIDE": "إخفاء كلمة السر",
+      "SUBMIT": "تحديث كلمة السر",
+      "SUBMITTING": "بنحدّث…",
+      "SUCCESS": "تم تحديث كلمة السر",
+      "FAILED": "معرفناش نحدّث كلمة السر",
+      "WRONG_PASSWORD": "كلمة السر الحالية غلط",
+      "SAME_AS_OLD": "كلمة السر الجديدة لازم تختلف عن الحالية"
+    },
+    "ANNOUNCEMENT": {
+      "TITLE": "إعلان مثبّت",
+      "HINT": "رسالة قصيرة تظهر أعلى صفحتك، مثل فتح الحجز لترم جديد. يستطيع الزائر إغلاقها، وتظهر له من جديد إذا غيّرت نصها.",
+      "LABEL": "نص الإعلان",
+      "PLACEHOLDER": "مثال: الحجز مفتوح للترم الثاني",
+      "TEXT_HINT": "اتركه فارغًا لإخفاء الإعلان.",
+      "END_DATE": "ينتهي في (اختياري)",
+      "END_DATE_HINT": "بعد هذا اليوم يختفي الإعلان تلقائيًا.",
+      "EXPIRED": "هذا التاريخ مضى، فالإعلان غير ظاهر للطلاب."
+    }
+  },
+  "DASHBOARD": {
+    "GREETING": "أهلاً يا",
+    "STREAK": {
+      "ARIA": "سلسلة المذاكرة",
+      "SUBTITLE": "سلسلة متواصلة",
+      "MILESTONE": "إنجاز جديد!",
+      "NEXT_GOAL": "الهدف الجاي: {{goal}} يوم",
+      "DAYS_LEFT": "فاضل {{left}}",
+      "DAY_ONE": "يوم",
+      "DAY_FEW": "أيام",
+      "DAY_MANY": "يوم",
+      "WEEKDAYS": {
+        "SAT": "السبت",
+        "SUN": "الأحد",
+        "MON": "الاثنين",
+        "TUE": "الثلاثاء",
+        "WED": "الأربعاء",
+        "THU": "الخميس",
+        "FRI": "الجمعة"
+      },
+      "WEEKDAYS_SHORT": {
+        "SAT": "سبت",
+        "SUN": "أحد",
+        "MON": "اثنين",
+        "TUE": "ثلاثاء",
+        "WED": "أربعاء",
+        "THU": "خميس",
+        "FRI": "جمعة"
+      },
+      "PANEL_SAFE": "سلسلتك في أمان النهاردة",
+      "PANEL_KEEP": "خلّص مهمة واحدة النهاردة عشان تحافظ على سلسلتك",
+      "PANEL_EMPTY": "مفيش مهام متاحة دلوقتي",
+      "TYPE_QUIZ": "اختبار",
+      "TYPE_LESSONQUIZ": "اختبار",
+      "TYPE_ASSIGNMENT": "واجب",
+      "TYPE_PRACTICE": "مراجعة",
+      "PRACTICE_TITLE": "مراجعة يومية سريعة"
+    },
+    "NEXT_LESSON": {
+      "TITLE_LEAD": "كمل اللي",
+      "TITLE_ACCENT": "بدأته",
+      "VIEW_ALL": "شوف كل الدروس",
+      "LAST_STOPPED": "آخر مرة وقفت هنا",
+      "UNTITLED": "درس بدون عنوان",
+      "PERCENT": "{{value}}٪",
+      "COMPLETE": "مكتمل",
+      "CHAPTER": "الفصل {{current}} من {{total}}",
+      "CONTINUE": "كمل من هنا",
+      "LOADING": "جاري التحميل",
+      "EMPTY": {
+        "LABEL": "لسه ما بدأتش",
+        "TITLE": "ابدأ أول درس ليك",
+        "BODY": "اختار مدرس وابدأ أي درس، ولو وقفت في النص هتلاقيه هنا.",
+        "CTA": "اختار مدرسك"
+      }
+    },
+    "LESSONS_GRID": {
+      "TITLE": "دروسك المشتراة",
+      "MORE": "المزيد",
+      "FILTERS": {
+        "ALL": "الكل",
+        "PROGRESS": "في التقدم",
+        "NEW": "ما اتفتحش",
+        "DONE": "مكتمل",
+        "EXPIRED": "منتهي"
+      },
+      "FILTER_EMPTY": {
+        "TITLE": "مفيش دروس في التصنيف ده",
+        "SHOW_ALL": "اعرض كل الدروس"
+      },
+      "EMPTY": {
+        "TITLE": "لسه ما اشتريتش أي درس",
+        "BODY": "أي درس تشتريه هيظهر هنا، وتقدر تفلتره وتتابع تقدمك فيه.",
+        "CTA": "اختار مدرسك"
+      }
+    },
+    "DISCOVER_BANNER": {
+      "TITLE": "دروس جديدة متاحة الآن",
+      "BODY": "اتصفح مكتبة الدروس الكاملة، اختار اللي يناسب مستواك، وابدأ التعلم في أي وقت.",
+      "CTA": "اتصفح المكتبة"
+    },
+    "LESSON_CARD": {
+      "STATUS": {
+        "NEW": "ما اتفتحش",
+        "PROGRESS": "في التقدم",
+        "DONE": "مكتمل",
+        "WARN": "يخلص بعد {{days}} أيام",
+        "EXPIRED": "منتهي الصلاحية"
+      },
+      "CTA": {
+        "NEW": "ابدأ",
+        "PROGRESS": "كمل",
+        "DONE": "راجع",
+        "WARN": "كمل بسرعة",
+        "EXPIRED": "جدد الاشتراك"
+      },
+      "EXPIRES_ON": "ينتهي في {{date}}",
+      "EXPIRED_ON": "انتهى في {{date}}"
+    },
+    "STATS": {
+      "TITLE": "كل رقم في سطر",
+      "HINT": "اضغط على أي رقم تشوف تفاصيله",
+      "PANEL_ARIA": "تفاصيل الإحصائية",
+      "RANGE_ARIA": "الفترة",
+      "LAST_DAYS": "آخر {{days}} يوم",
+      "DAYS": "{{n}} يوم",
+      "CURRENT_PERIOD": "الفترة الحالية",
+      "PREVIOUS_PERIOD": "الفترة اللي قبلها",
+      "TOP_RESULT": "أعلى نتيجة",
+      "HIGHEST_VALUE": "الأعلى {{value}}",
+      "DELTA_PERCENT": "{{value}}٪ عن الفترة اللي قبلها",
+      "DELTA_POINTS": "{{value}} نقطة عن الفترة اللي قبلها",
+      "EMPTY": "لسه مفيش بيانات في الفترة دي",
+      "ERROR": "حصل خطأ أثناء تحميل البيانات",
+      "RETRY": "حاول تاني",
+      "UNITS": {
+        "LESSON": "درس",
+        "MINUTE": "دقيقة"
+      },
+      "FORMAT": {
+        "LESSONS": "{{n}} درس",
+        "MINUTES": "{{n}} دقيقة",
+        "HOURS": "{{n}} ساعة",
+        "HOURS_MINUTES": "{{h}} ساعة و{{m}} دقيقة",
+        "PERCENT": "{{n}}٪"
+      },
+      "TILES": {
+        "PURCHASED_LESSONS": {
+          "LABEL": "دروس مشتراة",
+          "SHORT": "مشتراة",
+          "TOTAL": "اشتريت"
+        },
+        "COMPLETED_LESSONS": {
+          "LABEL": "دروس مكتملة",
+          "SHORT": "مكتملة",
+          "TOTAL": "خلّصت"
+        },
+        "STUDY_HOURS": {
+          "LABEL": "ساعات مذاكرة",
+          "SHORT": "مذاكرة",
+          "TOTAL": "ذاكرت"
+        },
+        "TOP_QUIZ_SCORE": {
+          "LABEL": "أعلى نتيجة كويز",
+          "SHORT": "الكويز",
+          "TOTAL": "أعلى نتيجة"
+        }
+      }
+    }
+  },
+  "PRACTICE": {
+    "CLOSE": "إغلاق",
+    "QUESTION_OF": "سؤال {{n}} من {{total}}",
+    "RIGHT": "برافو! إجابة صح.",
+    "WRONG": "معلش، الإجابة الصح باللون الأخضر",
+    "NEXT": "التالي",
+    "FINISH": "إنهاء",
+    "STREAK_COUNTED": "تم حساب يومك في السلسلة",
+    "SCORE": "{{score}} من {{total}} إجابات صح",
+    "DONE_HIGH": "ممتاز! مراجعتك جامدة",
+    "DONE_MID": "كويس! كمّل وهتبقى أحسن",
+    "DONE_LOW": "الأهم إنك راجعت، بكرة أحسن",
+    "BACK": "رجوع للرئيسية",
+    "EMPTY_TITLE": "لسه مفيش مراجعة",
+    "EMPTY_TEXT": "حل كام اختبار الأول وهنجهزلك مراجعة يومية من أسئلتك",
+    "ERROR": "حصلت مشكلة، حاول تاني",
+    "PRACTICED_TITLE": "خلصت مراجعة النهاردة",
+    "PRACTICED_TEXT": "ارجع بكرة لمراجعة جديدة"
+  },
+  "LESSON_PLAYER": {
+    "TABS": {
+      "ABOUT": "عن الفصل",
+      "MATERIALS": "المواد التعليمية"
+    },
+    "SIDEBAR": {
+      "CONTENTS": "محتويات الدرس",
+      "BOOKMARKS": "علاماتي",
+      "SHOW_BOOKMARKS": "عرض علاماتي",
+      "SHOW_SECTIONS": "عرض محتويات الدرس",
+      "PROGRESS": "تقدمك في الدرس ده",
+      "PERCENT_DONE": "{{percent}} مكتمل",
+      "VIDEO_LECTURE": "محاضرة فيديو"
+    },
+    "BREADCRUMB": {
+      "LESSONS": "مكتبة الدروس"
+    },
+    "LOADING": "جاري تحميل الدرس...",
+    "ERROR": {
+      "TITLE": "حصلت مشكلة وإحنا بنحمّل الدرس",
+      "DESCRIPTION": "اتأكد من اتصالك بالإنترنت وحاول تاني",
+      "RETRY": "حاول تاني"
+    },
+    "HEADER": {
+      "VALIDITY": "صلاحية الدرس: {{days}} يوم",
+      "COMPLETED": "خلصت الدرس ده"
+    },
+    "EMPTY": {
+      "NO_SECTIONS": {
+        "TITLE": "مفيش محاضرات في الدرس ده لسه",
+        "DESCRIPTION": "هتظهر هنا أول ما المدرس يضيفها"
+      },
+      "NO_VIDEO": {
+        "TITLE": "مفيش فيديو للمحاضرة دي",
+        "DESCRIPTION": "شوف المواد المرفقة"
+      },
+      "MATERIALS": {
+        "TITLE": "مفيش مواد مرفقة",
+        "DESCRIPTION": "المواد التعليمية هتظهر هنا لما تتضاف للدرس"
+      }
+    },
+    "CELEBRATION": {
+      "CLOSE": "إغلاق",
+      "TITLE": "مبروك! خلصت الدرس كله",
+      "DESCRIPTION": "كملت كل المحاضرات ومتطلبات الدرس، برافو عليك"
+    },
+    "TOAST": {
+      "SECTION_DONE": "برافو! خلصت المحاضرة دي",
+      "ALL_DONE_QUIZ_ASSIGNMENT": "خلصت كل المحاضرات! الاختبار والواجب اتفتحوا",
+      "ALL_DONE_QUIZ": "خلصت كل المحاضرات! الاختبار اتفتح",
+      "ALL_DONE_ASSIGNMENT": "خلصت كل المحاضرات! الواجب اتفتح",
+      "ALL_DONE": "خلصت كل محاضرات الدرس، برافو",
+      "FINISH_CURRENT": "خلّص المحاضرة الحالية الأول",
+      "FINISH_ALL_FIRST": "خلّص كل المحاضرات الأول عشان تفتح القسم ده"
+    },
+    "EXTRAS": {
+      "QUIZ": {
+        "TITLE": "اختبر نفسك",
+        "LABEL": "اختبار تقييمي"
+      },
+      "ASSIGNMENT": {
+        "TITLE": "الواجب المنزلي",
+        "LABEL": "واجب منزلي"
+      }
+    },
+    "MATERIALS": {
+      "DOWNLOAD": "تحميل"
+    },
+    "QUIZ": {
+      "TITLE": "الاختبار التقييمي للمحاضرة",
+      "DESCRIPTION": "الاختبار ده بيقيس قد إيه فاهم الشرح اللي في الدرس",
+      "QUESTIONS": "عدد الأسئلة",
+      "TIME": "الوقت المتاح",
+      "MINUTES_SHORT": "{{count}} د",
+      "PASSING_SCORE": "درجة الامتحان",
+      "START": "ابدأ الاختبار دلوقتي",
+      "LOADING": "جاري التحميل...",
+      "ATTEMPTS": "المحاولات المتاحة: محاولة واحدة بس لكل طالب",
+      "COMPLETED_BADGE": "الاختبار خلص",
+      "ALREADY_SOLVED": "حليت الامتحان قبل كده",
+      "REVIEW": "راجع نموذج الإجابة"
+    },
+    "ASSIGNMENT": {
+      "TITLE": "واجب الدرس",
+      "INSTRUCTIONS": "حل المسائل اللي في ملف المحاضرة على ورق، وصوّر الحل بوضوح وارفعه PDF أو صور واضحة عشان المدرس يراجعه ويقيّمه.",
+      "DEADLINE": "الموعد النهائي: {{date}}",
+      "FILE": {
+        "TITLE": "ملف الواجب",
+        "HINT": "اضغط لفتح الملف في نافذة جديدة"
+      },
+      "UPLOAD": {
+        "TITLE": "اسحب ملف الحل وسيبه هنا",
+        "BROWSE_HINT": "أو اضغط واختار ملف من جهازك من خلال",
+        "BROWSE_LINK": "مستعرض الملفات",
+        "MAX_SIZE": "الحد الأقصى لحجم الملف: {{size}} ميجا",
+        "CHANGE_HINT": "اضغط أو اسحب ملف جديد عشان تغيّر اختيارك"
+      },
+      "SUBMIT": "ابعت الواجب دلوقتي للمراجعة",
+      "SUBMITTING": "جاري الإرسال...",
+      "SUBMITTED": "الملف اتسلّم بنجاح",
+      "GRADE": "درجة الواجب",
+      "EDIT": "تعديل",
+      "LOCKED": "الموعد النهائي خلص، ومينفعش تعدّل الملف المرفوع",
+      "NOTES": "ملاحظات المدرس",
+      "TOAST": {
+        "FILE_UNAVAILABLE": "ملف الواجب مش متاح دلوقتي",
+        "UNSUPPORTED_TYPE": "نوع الملف مش مدعوم. الصيغ المسموحة: PDF أو JPG أو PNG",
+        "TOO_LARGE": "حجم الملف كبير أوي. الحد الأقصى {{size}} ميجا",
+        "SUBMIT_FAILED": "حصلت مشكلة وإحنا بنبعت الواجب، حاول تاني",
+        "DELETE_FAILED": "معرفناش نمسح الملف المرفوع، حاول تاني"
+      }
+    }
+  },
+  "BOOKMARKS": {
+    "QUICK_ADD": "أضف علامة هنا",
+    "QUICK": {
+      "ADDED": "تمت إضافة علامة عند {{time}}",
+      "DUPLICATE": "عندك علامة في هذه اللحظة بالفعل",
+      "FULL": "وصلت للحد الأقصى من العلامات",
+      "ERROR": "تعذّرت إضافة العلامة"
+    },
+    "PANEL": {
+      "FOR_LECTURE": "علامات المحاضرة",
+      "EMPTY": "لسه ما أضفتش علامات في هذه المحاضرة.",
+      "EMPTY_HINT": "اضغط على أيقونة العلامة في شريط المشغّل لحفظ اللحظة.",
+      "ADD": "ضيف علامة هنا",
+      "LOADING": "جاري تحميل العلامات..."
+    },
+    "NOTE_PLACEHOLDER": "ملاحظة اختيارية",
+    "NO_NOTE": "بدون ملاحظة",
+    "EDIT": "تعديل الملاحظة",
+    "DELETE": "حذف العلامة",
+    "SAVE": "حفظ",
+    "CANCEL": "إلغاء",
+    "JUMP_TO": "اذهب إلى {{time}}",
+    "LIMIT_REACHED": "وصلت للحد الأقصى من العلامات في هذه المحاضرة. احذف علامة لإضافة غيرها.",
+    "LOAD_ERROR": "تعذّر تحميل العلامات",
+    "RETRY": "إعادة المحاولة",
+    "ERRORS": {
+      "GENERIC": "حدث خطأ، حاول مرة أخرى."
+    }
+  },
+  "TOUR": {
+    "COMMON": {
+      "NEXT": "التالي",
+      "PREVIOUS": "السابق",
+      "DONE": "يلا بينا",
+      "SKIP": "تخطي الجولة",
+      "PROGRESS": "الخطوة {{current}} من {{total}}"
+    },
+    "STUDENT": {
+      "WELCOME": {
+        "HERO": {
+          "TITLE": "أهلاً بيك!",
+          "DESCRIPTION": "دي صفحتك الرئيسية. من أول نظرة هتشوف أيامك المتتالية وفين وصلت."
+        },
+        "NEXT_LESSON": {
+          "TITLE": "كمّل من مكان ما وقفت",
+          "DESCRIPTION": "الدرس الجاي مستنيك هنا. دوس عليه وكمّل على طول من غير ما تدور."
+        },
+        "STATS": {
+          "TITLE": "أرقامك",
+          "DESCRIPTION": "دوس على أي رقم وهتشوف تفاصيله ومقارنته بالفترة اللي فاتت."
+        },
+        "LESSONS": {
+          "TITLE": "دروسك",
+          "DESCRIPTION": "كل الدروس اللي اشتركت فيها هنا، وتقدر تشوف وصلت لفين في كل درس."
+        },
+        "DISCOVER": {
+          "TITLE": "عايز تتعلم حاجة جديدة؟",
+          "DESCRIPTION": "من هنا تستكشف دروس ومدرسين جداد وتضيف اللي يناسبك."
+        }
+      },
+      "TEACHERS": {
+        "TOOLBAR": {
+          "TITLE": "البحث والفلاتر",
+          "DESCRIPTION": "دوّر على مدرس بالاسم أو المادة، أو فلتر القائمة."
+        },
+        "CARD": {
+          "TITLE": "كارت المدرس",
+          "DESCRIPTION": "دوس على الكارت تشوف ملفه، أو على زرار الدروس تفتح دروسه."
+        }
+      },
+      "LESSONS": {
+        "FILTERS": {
+          "TITLE": "البحث والفلاتر",
+          "DESCRIPTION": "دوّر على أي درس أو فلتر الدروس حسب حالتها."
+        },
+        "CARD": {
+          "TITLE": "حالة الدرس",
+          "DESCRIPTION": "متاح: تشتريه. نشط: تدخله. مقفول: لازم تخلّص درس قبله. منتهي: تجدده. والزرار في آخر الكارت بيتغير على حسبها."
+        }
+      },
+      "PURCHASE": {
+        "PRICE": {
+          "TITLE": "اشتري الدرس",
+          "DESCRIPTION": "من هنا تدفع وتفتح الدرس على طول، أو تستخدم كود لو معاك."
+        },
+        "CHAPTERS": {
+          "TITLE": "محتوى الدرس",
+          "DESCRIPTION": "هنا فصول الدرس بالترتيب، تقدر تراجعها قبل ما تشتري."
+        }
+      },
+      "PLAYER": {
+        "VIDEO": {
+          "TITLE": "تحكّم أسرع في الفيديو",
+          "DESCRIPTION": "على الكيبورد: اضغط مطوّلاً على Space والفيديو يشتغل ٢× لحد ما تسيبه، والأسهم أو J وL بتقدّم وترجّع."
+        },
+        "SECTIONS": {
+          "TITLE": "محاضرات الدرس",
+          "DESCRIPTION": "المحاضرات بتتفتح بالترتيب: خلّص الحالية عشان تفتح اللي بعدها."
+        },
+        "BOOKMARKS": {
+          "TITLE": "علامات الفيديو",
+          "DESCRIPTION": "دوس على أيقونة العلامة في المشغّل تحفظ اللحظة، وكل علاماتك هتلاقيها هنا."
+        },
+        "EXTRAS": {
+          "TITLE": "الاختبار والواجب",
+          "DESCRIPTION": "لو الدرس فيه اختبار أو واجب هيظهروا هنا ويتفتحوا لما تخلّص كل المحاضرات."
+        },
+        "TABS": {
+          "TITLE": "عن الدرس والمواد",
+          "DESCRIPTION": "هنا وصف الدرس والملفات اللي تقدر تحمّلها."
+        }
+      },
+      "QUIZ": {
+        "FILTERS": {
+          "TITLE": "فلاتر الحالة",
+          "DESCRIPTION": "صفّي الاختبارات حسب حالتها: جديد، تحت التصحيح، مكتمل، وغيرها."
+        },
+        "CARD": {
+          "TITLE": "الاختبار",
+          "DESCRIPTION": "دوس على الاختبار تدخل وتجاوب، أو تراجع نتيجتك لو خلّصته."
+        }
+      },
+      "HISTORY": {
+        "FILTERS": {
+          "TITLE": "فلتر دروسك",
+          "DESCRIPTION": "بدّل بين الدروس الشغالة والمكتملة والمنتهية بضغطة واحدة."
+        },
+        "CARD": {
+          "TITLE": "كارت الدرس",
+          "DESCRIPTION": "الحالة والتقدم ودرجة الكويز كلهم هنا. الزرار بيكمّل الدرس أو يراجعه، ولو خلص اشتراكك بيجددهولك."
+        }
+      }
+    },
+    "TEACHER": {
+      "WELCOME": {
+        "HERO": {
+          "TITLE": "أرباحك",
+          "DESCRIPTION": "أرباحك والاشتراكات الجديدة والطلاب النشطين. من فوق بدّل بين 7 و30 يوم، والخط المقطّع هو الفترة اللي قبلها."
+        },
+        "TASKS": {
+          "TITLE": "اللي مستنيك",
+          "DESCRIPTION": "التصحيح والرسايل اللي ما اتقرتش والدروس المسودة، والأهم الأول."
+        },
+        "INSIGHTS": {
+          "TITLE": "دروسك ونشاطك",
+          "DESCRIPTION": "أكتر دروسك مبيعاً، وآخر المبيعات وسجل التعديلات اللي عملتها."
+        },
+        "PROFILE": {
+          "TITLE": "بروفايلك",
+          "DESCRIPTION": "دوس هنا تعدّل البروفايل اللي الطلاب بيشوفوه: صورتك والنبذة عنك وبياناتك."
+        },
+        "SIDEBAR": {
+          "TITLE": "قايمتك",
+          "DESCRIPTION": "الدروس والطلاب والأكواد والامتحانات والماليات والرسايل وإعدادات الحساب. اللي جنبه سهم بيفتح صفحات أكتر. وتحت: طي القايمة والوضع الداكن وتسجيل الخروج."
+        },
+        "MENU": {
+          "TITLE": "قايمتك",
+          "DESCRIPTION": "دوس هنا تفتح القايمة: بروفايلك والدروس والطلاب والأكواد والامتحانات والماليات والرسايل."
+        }
+      }
+    },
+    "ASSISTANT": {
+      "WELCOME": {
+        "HERO": {
+          "TITLE": "أهلاً بيك في لوحتك",
+          "DESCRIPTION": "هنا بتتابع شغلك كمساعد. اللي بيظهر ليك بيتحدد حسب الصلاحيات اللي المدرس فعّلها."
+        },
+        "KPIS": {
+          "TITLE": "أرقامك",
+          "DESCRIPTION": "أرقام الأسبوع في لمحة. بتظهر بس الأرقام اللي تخص صلاحياتك."
+        },
+        "ACTIVITY": {
+          "TITLE": "آخر نشاطك",
+          "DESCRIPTION": "آخر حاجات عملتها على المنصة. اضغط «عرض الكل» عشان تشوف السجل كامل."
+        },
+        "MENU": {
+          "TITLE": "القايمة",
+          "DESCRIPTION": "من هنا تفتح قايمة صفحاتك."
+        },
+        "SIDEBAR": {
+          "TITLE": "صفحاتك",
+          "DESCRIPTION": "هنا الصفحات اللي تقدر تفتحها. القايمة بتتغير حسب صلاحياتك."
+        },
+        "TASKS": {
+          "TITLE": "مهامك",
+          "DESCRIPTION": "اللي مستنيك: حاجات للتصحيح ورسايل مش مقروءة. دوس على أي واحدة وهتروح لها على طول."
+        }
+      }
+    }
+  },
+  "ASSISTANT": {
+    "DASHBOARD": {
+      "STATE": {
+        "LOADING": "بنحمّل الداشبورد…",
+        "ERROR_TITLE": "مقدرناش نحمّل البيانات",
+        "ERROR_DESCRIPTION": "اتأكد من النت وجرّب تاني",
+        "RETRY": "جرّب تاني"
+      },
+      "HEADER": {
+        "GREETING": "أهلاً، {{NAME}}",
+        "SUBTITLE_WITH_TEACHER": "نظرة سريعة على شغلك كمساعد لـ {{TEACHER}}",
+        "SUBTITLE": "نظرة سريعة على شغلك كمساعد"
+      },
+      "EMPTY": {
+        "TITLE": "مفيش إحصائيات لسه",
+        "DESCRIPTION": "الإحصائيات بتظهر حسب الصلاحيات اللي المدرس فعّلها ليك"
+      },
+      "KPI": {
+        "STUDENTS": {
+          "LABEL": "الطلاب النشطين",
+          "UNIT": "طالب",
+          "UP": "+{{N}} عن الأسبوع اللي فات",
+          "DOWN": "-{{N}} عن الأسبوع اللي فات"
+        },
+        "QUIZZES": {
+          "LABEL": "كويزات الأسبوع ده",
+          "UNIT": "كويز",
+          "UP": "نسبة النجاح زادت {{N}}٪",
+          "DOWN": "نسبة النجاح قلّت {{N}}٪"
+        },
+        "LESSONS": {
+          "LABEL": "إجمالي الدروس",
+          "UNIT": "درس",
+          "UP": "+{{N}} الأسبوع ده"
+        }
+      },
+      "ACTIVITY": {
+        "TITLE": "آخر الأنشطة",
+        "SUBTITLE": "آخر حاجات عملتها على المنصة",
+        "VIEW_ALL": "عرض الكل",
+        "EMPTY_TITLE": "لسه مفيش أنشطة",
+        "EMPTY_DESCRIPTION": "أي حاجة هتعملها على المنصة هتظهر هنا",
+        "ACTIONS": {
+          "INSERT": "إضافة في {{TABLE}}",
+          "UPDATE": "تعديل في {{TABLE}}",
+          "DELETE": "حذف من {{TABLE}}",
+          "SELECT": "اطلاع على {{TABLE}}",
+          "OTHER": "نشاط على {{TABLE}}"
+        },
+        "TABLES": {
+          "ACADEMICYEAR": "السنة الدراسية",
+          "ACADEMICYEARLESSON": "دروس السنة الدراسية",
+          "ACADEMICYEARTEACHER": "مدرسين السنة الدراسية",
+          "ASSIGNMENT": "الواجبات",
+          "ASSIGNMENTSUBMISSION": "تسليمات الواجبات",
+          "ATTEMPTANSWER": "إجابات الكويز",
+          "CHOICE": "الاختيارات",
+          "ENROLLMENT": "التسجيلات",
+          "LESSON": "الدروس",
+          "LESSONMATERIAL": "مواد الدرس",
+          "PAYMENT": "المدفوعات",
+          "QUESTION": "الأسئلة",
+          "QUESTIONLESSONQUIZ": "أسئلة الكويز",
+          "QUIZ": "الكويزات",
+          "QUIZATTEMPT": "محاولات الكويز",
+          "REDEEMCODE": "أكواد الاسترداد",
+          "REPORT": "التقارير",
+          "SECTION": "الأقسام",
+          "SECTIONPROGRESS": "تقدم الأقسام",
+          "USER": "المستخدمين",
+          "OTHER": "المنصة"
+        }
+      },
+      "TASKS": {
+        "TITLE": "مهامي",
+        "SUBTITLE": "اللي مستنيك",
+        "ASSIGNMENTS": "واجبات للتصحيح",
+        "QUIZZES": "محاولات كويز للتصحيح",
+        "MESSAGES": "رسايل مش مقروءة",
+        "EMPTY_TITLE": "خلصت كل حاجة",
+        "EMPTY_DESCRIPTION": "مفيش حاجة مستنياك دلوقتي"
+      }
+    },
+    "LESSONS": {
+      "HEADER": {
+        "TITLE": "إدارة المحتوى",
+        "SUBTITLE": "تابع دروس المدرس وعدّلها"
+      },
+      "STATS": {
+        "TOTAL": "كل الدروس",
+        "ACTIVE": "منشورة",
+        "DRAFTED": "مسودة",
+        "HIDDEN": "مخفية"
+      },
+      "ACTIONS": {
+        "UPLOAD": "رفع مواد",
+        "ADD": "إضافة درس جديد"
+      },
+      "SEARCH": {
+        "PLACEHOLDER": "دوّر على درس...",
+        "LABEL": "بحث في الدروس"
+      },
+      "TABLE": {
+        "LESSON": "اسم الدرس",
+        "CHAPTERS": "الفصول",
+        "STUDENTS": "الطلاب",
+        "UPDATED": "آخر تحديث",
+        "STATUS": "الحالة",
+        "ACTIONS": "الإجراءات",
+        "EDIT": "تعديل",
+        "DELETE": "حذف",
+        "CHAPTERS_COUNT_ONE": "فصل واحد",
+        "CHAPTERS_COUNT_MANY": "{{count}} فصل",
+        "STUDENTS_COUNT_ONE": "طالب واحد",
+        "STUDENTS_COUNT_MANY": "{{count}} طالب"
+      },
+      "STATUS": {
+        "ACTIVE": "منشورة",
+        "DRAFTED": "مسودة",
+        "HIDDEN": "مخفية"
+      },
+      "LOADING": "جاري تحميل الدروس",
+      "ERROR": {
+        "TITLE": "معرفناش نحمّل الدروس",
+        "MESSAGE": "حصلت مشكلة. جرّب تاني كمان شوية.",
+        "RETRY": "حاول تاني"
+      },
+      "EMPTY": {
+        "TITLE": "مفيش دروس لسه",
+        "MESSAGE": "ابدأ بإضافة أول درس."
+      },
+      "NO_RESULTS": {
+        "TITLE": "مفيش دروس مطابقة",
+        "MESSAGE": "جرّب كلمة بحث تانية."
+      },
+      "SHOWING_ONE": "بيتعرض درس واحد",
+      "SHOWING_MANY": "بيتعرض {{count}} درس",
+      "DELETE_MODAL": {
+        "TITLE": "حذف الدرس",
+        "MESSAGE": "متأكد إنك عايز تحذف الدرس ده؟",
+        "WARNING": "الإجراء ده مينفعش يتراجع عنه.",
+        "CANCEL": "إلغاء",
+        "CONFIRM": "حذف الدرس",
+        "DELETING": "جاري الحذف..."
+      },
+      "TOAST": {
+        "DELETED": "تم حذف \"{{title}}\"",
+        "DELETE_FAILED": "حصل خطأ أثناء الحذف، جرّب تاني"
+      }
+    },
+    "LOGS": {
+      "HEADER": {
+        "TITLE": "سجل الأنشطة",
+        "SUBTITLE": "كل التعديلات اللي عملتها على المنصة"
+      },
+      "LOADING": "جاري تحميل السجل",
+      "ERROR": {
+        "TITLE": "معرفناش نحمّل السجل",
+        "MESSAGE": "حصلت مشكلة. اتأكد من الاتصال وجرّب تاني.",
+        "RETRY": "حاول تاني"
+      },
+      "CARD": {
+        "TITLE": "سجل الإجراءات",
+        "COUNT_ONE": "إجراء واحد",
+        "COUNT_MANY": "{{count}} إجراء"
+      },
+      "FILTERS": {
+        "LABEL": "تصفية الإجراءات",
+        "ALL": "الكل",
+        "ENROLLMENTS": "الطلاب والأكواد",
+        "CONTENT": "المحتوى",
+        "EVALUATION": "التقييم",
+        "REPORTS": "التقارير"
+      },
+      "TABLE": {
+        "ARIA_LABEL": "سجل الأنشطة",
+        "ACTION": "الإجراء",
+        "AREA": "القسم",
+        "DETAILS": "التفاصيل",
+        "TIME": "الوقت"
+      },
+      "ACTION": {
+        "CREATE": "إضافة",
+        "UPDATE": "تعديل",
+        "DELETE": "حذف"
+      },
+      "ENTITY": {
+        "STUDENT": "طالب",
+        "REDEEM_CODE": "كود تفعيل",
+        "LESSON": "درس",
+        "ASSIGNMENT": "واجب",
+        "QUIZ": "كويز",
+        "QUIZ_ATTEMPT": "محاولة كويز",
+        "ASSIGNMENT_SUBMISSION": "تسليم واجب",
+        "REPORT": "تقرير"
+      },
+      "EMPTY": {
+        "TITLE": "مفيش أنشطة لسه",
+        "MESSAGE": "أي تعديل تعمله على المنصة هيظهر هنا."
+      },
+      "NO_RESULTS": {
+        "TITLE": "مفيش إجراءات في القسم ده",
+        "MESSAGE": "جرّب قسم تاني."
+      }
+    }
+  },
+  "NOTIFICATIONS": {
+    "TITLE": "الإشعارات",
+    "OPEN": "فتح الإشعارات",
+    "OPEN_UNREAD": "فتح الإشعارات، {{count}} غير مقروء",
+    "UNREAD": "غير مقروء",
+    "MARK_ALL_READ": "تحديد الكل كمقروء",
+    "LOAD_MORE": "تحميل إشعارات أقدم",
+    "LOADING": "جارٍ تحميل الإشعارات…",
+    "EMPTY": "لا توجد إشعارات جديدة",
+    "EMPTY_HINT": "ستظهر الإشعارات الجديدة هنا."
+  },
+  "CHECKOUT": {
+    "BREADCRUMB": {
+      "PAYMENT_METHOD": "طريقة الدفع",
+      "CARD": "بطاقة بنكية",
+      "FAWRY": "الدفع بفوري"
+    },
+    "PAGE": {
+      "TITLE": "شراء {{title}}",
+      "TITLE_FALLBACK": "اختار طريقة الدفع",
+      "SUBTITLE": "اختار الطريقة اللي تناسبك عشان تفتح الدرس وتبدأ على طول",
+      "CONTINUE": "متابعة",
+      "BACK_TO_LESSON": "رجّع لتفاصيل الدرس"
+    },
+    "FEATURES": {
+      "SECURE": "دفع آمن ومشفر ١٠٠٪",
+      "INSTANT_ACCESS": "الدرس بيتفتحلك على طول",
+      "INSTANT_RECEIPT": "إيصال إلكتروني فوري",
+      "CARD_TYPES": "فيزا، ماستر وميزة"
+    },
+    "METHODS": {
+      "FAWRY": {
+        "NAME": "ادفع بفوري أونلاين",
+        "BADGE": "الأسرع",
+        "DESC": "ادفع بأمان عن طريق فوري وافتح الدرس فوراً بعد الدفع"
+      },
+      "CARD": {
+        "NAME": "بطاقة بنكية",
+        "BADGE": "فيزا · ماستر",
+        "DESC": "ادفع مباشرة ببطاقتك الائتمانية أو المدينة وافتح الدرس على طول"
+      }
+    },
+    "CARD": {
+      "LABEL": "// بطاقة بنكية",
+      "TITLE": "ادفع بـ",
+      "TITLE_HIGHLIGHT": "بطاقتك",
+      "SUBTITLE": "هيتحولك لصفحة الدفع الآمنة دلوقتي",
+      "PREPARING": "جاري تجهيز صفحة الدفع…",
+      "ERROR_TITLE": "حصل خطأ",
+      "ERROR_DESC": "حصل خطأ، حاول تاني",
+      "RETRY": "حاول تاني",
+      "BACK_TO_METHODS": "رجّع لطريقة الدفع"
+    },
+    "FAWRY": {
+      "LABEL": "// الدفع بفوري",
+      "TITLE": "ادفع وافتح",
+      "TITLE_HIGHLIGHT": "الدرس",
+      "SUBTITLE": "هيتحولك لصفحة الدفع دلوقتي وتاخد كود فوري",
+      "PREPARING": "جاري تجهيز صفحة الدفع…",
+      "ERROR_TITLE": "حصل خطأ",
+      "ERROR_DESC": "حصل خطأ، حاول تاني",
+      "RETRY": "حاول تاني",
+      "BACK_TO_METHODS": "رجّع لاختيار طريقة الدفع"
+    },
+    "CALLBACK": {
+      "SUCCESS_TITLE": "تم الدفع بنجاح!",
+      "SUCCESS_DESC": "الدرس اتفتحلك — ابدأ على طول وذاكر بقى",
+      "TRANSACTION_ID": "رقم العملية",
+      "START_LESSON": "ابدأ الدرس",
+      "FAILED_TITLE": "فشلت عملية الدفع",
+      "FAILED_DESC": "حصل مشكلة في الدفع. تأكد من بياناتك وجرب تاني",
+      "TRY_AGAIN": "جرب تاني",
+      "HOME": "رجّع للرئيسية"
+    }
+  },
+  "LESSON_CARD": {
+    "NO_TEACHER": "مدرس غير محدد",
+    "LOCKED": "الدرس مقفول",
+    "EXPIRES_AT": "ينتهي في {{date}}",
+    "CTA": {
+      "BUY": "اشتري",
+      "ENTER": "ادخل الدرس",
+      "LOCKED": "مغلق",
+      "RENEW": "جدد",
+      "DONE": "مكتمل",
+      "SUSPENDED": "معلق"
+    }
+  },
+  "LESSON_CONTEXT": {
+    "NO_TEACHER": "مدرس غير محدد",
+    "NO_DURATION": "مدة غير محددة",
+    "NO_CHAPTERS": "عدد الفصول غير محدد",
+    "CHAPTERS": "{{count}} فصول",
+    "ERROR": "مقدرناش نحمّل بيانات الدرس",
+    "RETRY": "حاول تاني"
+  },
+  "REDEEM": {
+    "BREADCRUMB": {
+      "CURRENT": "أدخل الكود"
+    },
+    "TITLE": "أدخل الكود لفتح الدرس",
+    "SUBTITLE": "اكتب الكود اللي وصلك من المدرسة أو اشتريته",
+    "CODE_LABEL": "كود الدرس",
+    "LENGTH_HINT": "٦ إلى ١٢ حرف أو رقم",
+    "PLACEHOLDER": "مثال: PHY-2024-001",
+    "CLEAR": "مسح الكود",
+    "EXAMPLE": "مثال: {{code}}",
+    "OR": "أو",
+    "ACTIVATE": "فعّل الكود",
+    "VERIFYING": "جاري التحقق…",
+    "ERRORS": {
+      "WRONG": "الكود ده غلط — تأكد إنك كتبته صح",
+      "USED": "الكود ده اتستخدم قبل كده — لو في مشكلة تواصل مع المدرسة",
+      "EXPIRED": "الكود ده منتهي الصلاحية — اطلب كود جديد من المدرسة",
+      "LESSON": "الكود ده صح بس مش للدرس ده — تأكد إنك بتستخدم الكود الصح للدرس الصح",
+      "YEAR": "الكود ده مش للسنة الدراسية بتاعتك — تواصل مع المدرسة",
+      "NETWORK": "مفيش اتصال بالإنترنت — اتأكد من النت وحاول تاني"
+    },
+    "SUCCESS": {
+      "TITLE": "اتفتح الدرس!",
+      "DESC": "فعّلت كودك وفتحت درس {{title}}",
+      "VALID_UNTIL": "الدرس صالح لغاية: {{date}}",
+      "OPEN_LESSON": "ادخل الدرس دلوقتي",
+      "HOME": "رجّع للرئيسية"
+    },
+    "BACK_TO_METHODS": "رجّع لاختيار طريقة الدفع",
+    "NO_CODE": "مش عندك كود؟",
+    "BUY_ONLINE": "اشتري الدرس أونلاين بفوري أو الفيزا"
+  },
+  "LESSON": {
+    "DETAILS": {
+      "LOADING": "بنحمّل الدرس",
+      "BREADCRUMB": {
+        "HOME": "الرئيسية",
+        "LESSONS": "مكتبة الدروس"
+      },
+      "ERROR": {
+        "TITLE": "حصلت مشكلة",
+        "DESCRIPTION": "مقدرناش نجيب بيانات الدرس دلوقتي، جرّب تاني.",
+        "RETRY": "جرّب تاني"
+      },
+      "EMPTY": {
+        "TITLE": "مش لاقيين الدرس ده",
+        "DESCRIPTION": "ممكن يكون الدرس مش متاح أو اتمسح.",
+        "ACTION": "تصفّح مكتبة الدروس"
+      },
+      "HERO": {
+        "AVAILABLE": "متاح للشراء",
+        "CHAPTERS": "{{count}} فصول",
+        "STUDENTS": "{{count}} طالب اشتروا الدرس ده"
+      },
+      "ABOUT": {
+        "TITLE": "عن الدرس"
+      },
+      "OUTCOMES": {
+        "TITLE": "هتتعلم إيه"
+      },
+      "PREREQUISITES": {
+        "TITLE": "متطلبات الدرس",
+        "DONE": "مكتمل",
+        "NOT_DONE": "لسه مكتملش"
+      },
+      "CHAPTERS": {
+        "TITLE": "محتوى الدرس",
+        "COUNT": "{{count}} فصول",
+        "FREE_PREVIEW": "معاينة مجانية",
+        "EMPTY": "لسه مفيش فصول مضافة للدرس ده."
+      },
+      "PRICE": {
+        "LABEL": "سعر الدرس",
+        "VALIDITY": "{{duration}} صلاحية بعد الشراء",
+        "BUY": "اشتري الدرس",
+        "PROMO": "معاك كود خاص؟",
+        "CHAPTERS": "عدد الفصول: {{count}} فصول",
+        "DURATION": "مدة الدرس: {{duration}}",
+        "ACCESS": "وصول كامل للفيديو والملفات",
+        "QUIZ": "كويز تفاعلي في آخر الدرس"
+      }
+    },
+    "EXPIRED": {
+      "LOADING": "بنحمّل الدرس",
+      "BREADCRUMB": {
+        "HOME": "الرئيسية",
+        "LESSONS": "مكتبة الدروس",
+        "EXPIRED": "انتهت الصلاحية"
+      },
+      "ERROR": {
+        "TITLE": "حصلت مشكلة",
+        "DESCRIPTION": "مقدرناش نجيب بيانات الدرس دلوقتي، جرّب تاني.",
+        "RETRY": "جرّب تاني"
+      },
+      "EMPTY": {
+        "TITLE": "مش لاقيين الدرس ده",
+        "DESCRIPTION": "ممكن يكون الدرس مش متاح أو اتمسح.",
+        "ACTION": "تصفّح مكتبة الدروس"
+      },
+      "CARD": {
+        "TITLE": "الدرس ده انتهت صلاحيته",
+        "SUBTITLE": "مش هتقدر تشوف الفيديوهات أو المحتوى لحد ما تجدّد",
+        "EXPIRED_TODAY": "انتهت النهارده",
+        "EXPIRED_DAYS_AGO": "انتهت من {{count}} يوم",
+        "STATS": {
+          "VIDEOS": "{{count}} فيديو",
+          "FILES": "{{count}} ملف PDF",
+          "QUIZ": "درجة الكويز: {{score}}%"
+        },
+        "PROGRESS": {
+          "LABEL": "تقدمك في الدرس",
+          "INCOMPLETE": "لسه ماخلصتش الدرس — جدّد وكمّل من حيث وقفت",
+          "COMPLETE": "خلّصت الدرس! — جدّد لو عايز تراجع من الأول"
+        }
+      },
+      "PLAN": {
+        "EYEBROW": "تجديد الوصول",
+        "TITLE": "رجّع وصولك للدرس ده",
+        "DESCRIPTION": "جدّد وكمّل من حيث وقفت بكل محتواك القديم.",
+        "VALIDITY": "{{days}} يوم صلاحية بعد التجديد",
+        "RENEW": "جدّد الوصول",
+        "PROMO": "معاك كود خاص؟",
+        "BROWSE": "تصفّح دروس تانية",
+        "FAILED": "معرفناش نفتح الصفحة دلوقتي، جرّب تاني.",
+        "FEATURES": {
+          "ACCESS": "وصول كامل للفيديوهات",
+          "FILES": "ملفات PDF وملخصات مراجعة",
+          "QUIZ": "كويز تفاعلي بنتيجة فورية",
+          "PROGRESS": "تقدمك السابق محفوظ"
+        }
+      }
+    },
+    "LIST": {
+      "LOADING": "بنحمّل الدروس",
+      "TITLE": "مكتبة الدروس",
+      "TOTAL": "{{count}} درس",
+      "BREADCRUMB": {
+        "HOME": "الرئيسية",
+        "LESSONS": "مكتبة الدروس"
+      },
+      "FILTERS": {
+        "ALL": "الكل",
+        "ACTIVE": "متاح",
+        "PURCHASED": "مشتري",
+        "LOCKED": "مقفول",
+        "EXPIRED": "منتهي الصلاحية",
+        "DONE": "مكتمل",
+        "SUSPENDED": "معلّق"
+      },
+      "ERROR": {
+        "TITLE": "حصلت مشكلة",
+        "DESCRIPTION": "مقدرناش نجيب الدروس دلوقتي، جرّب تاني.",
+        "RETRY": "جرّب تاني"
+      },
+      "EMPTY": {
+        "TITLE": "مفيش دروس لسه",
+        "DESCRIPTION": "أول ما تتضاف دروس هتلاقيها هنا."
+      },
+      "FILTER_EMPTY": {
+        "TITLE": "مفيش دروس في التصنيف ده",
+        "DESCRIPTION": "جرّب تصنيف تاني",
+        "ACTION": "اعرض الكل"
+      }
+    }
+  },
+  "TEACHER": {
+    "LESSONS": {
+      "BREADCRUMB": {
+        "TEACHERS": "المدرسون"
+      },
+      "TITLE": "دروس {{name}}",
+      "SUBTITLE": "تصفح مكتبة الدروس المتاحة من المدرس ده",
+      "FALLBACK_NAME": "المدرس",
+      "COUNT_ONE": "{{count}} درس",
+      "COUNT_MANY": "{{count}} دروس",
+      "LOADING": "جاري تحميل الدروس...",
+      "SEARCH": {
+        "PLACEHOLDER": "ابحث عن درس…",
+        "LABEL": "ابحث عن درس"
+      },
+      "FILTERS": {
+        "ALL": "الكل",
+        "AVAILABLE": "متاح",
+        "ACTIVE": "نشط",
+        "LOCKED": "مقفول",
+        "EXPIRED": "منتهي الصلاحية"
+      },
+      "EMPTY": {
+        "TITLE": "مفيش دروس في التصنيف ده",
+        "DESCRIPTION": "جرب تصنيف تاني أو كلمة بحث مختلفة"
+      },
+      "ERROR": {
+        "TITLE": "مقدرناش نحمّل الدروس",
+        "DESCRIPTION": "حصلت مشكلة، جرب تاني كمان شوية",
+        "RETRY": "حاول تاني"
+      }
+    },
+    "STUDENTS": {
+      "HEADER": {
+        "TITLE": "الطلاب",
+        "SUMMARY_ONE": "طالب واحد مسجل — إجمالي الدروس المشتراة: {{lessons}}",
+        "SUMMARY_MANY": "{{count}} طالب مسجل — إجمالي الدروس المشتراة: {{lessons}}"
+      },
+      "TOOLBAR": {
+        "SEARCH_PLACEHOLDER": "ابحث باسم الطالب...",
+        "LESSON_FILTER_LABEL": "فلتر الدروس",
+        "LESSON_ALL": "كل الدروس",
+        "GRADE_FILTER_LABEL": "فلتر الصفوف",
+        "GRADE_ALL": "كل الصفوف",
+        "ADD": "إضافة طالب"
+      },
+      "LIST": {
+        "LOADING": "جاري تحميل الطلاب..."
+      },
+      "COLUMNS": {
+        "NAME": "اسم الطالب",
+        "GRADE": "الصف",
+        "LAST_ACTIVE": "آخر نشاط",
+        "LESSONS": "الدروس المشتراة",
+        "AVG_QUIZ": "متوسط الكويزات",
+        "STATUS": "الحالة",
+        "ACTIONS": "الإجراءات"
+      },
+      "STATUS": {
+        "ACTIVE": "نشط",
+        "INACTIVE": "غير نشط"
+      },
+      "ACTIONS": {
+        "PROFILE": "الملف",
+        "EDIT": "تعديل",
+        "GRANT": "منح درس"
+      },
+      "SCORE": "{{value}}٪",
+      "ERROR": {
+        "TITLE": "حصلت مشكلة",
+        "MESSAGE": "معرفناش نحمّل الطلاب. جرب تاني.",
+        "RETRY": "حاول تاني"
+      },
+      "EMPTY": {
+        "TITLE": "مفيش طلاب مطابقين",
+        "MESSAGE": "جرب تغير معايير البحث أو الفلتر"
+      }
+    },
+    "STUDENT_PROFILE": {
+      "NAV": {
+        "BACK": "العودة للطلاب"
+      },
+      "LOADING": {
+        "LABEL": "جاري تحميل بيانات الطالب..."
+      },
+      "HERO": {
+        "PARENT": "ولي الأمر",
+        "GRANT": "منح درس",
+        "REPORT": "إرسال تقرير",
+        "WHATSAPP_PARENT": "راسل ولي الأمر",
+        "WHATSAPP_STUDENT": "راسل الطالب"
+      },
+      "STATS": {
+        "TITLE": "إحصائيات الطالب",
+        "LESSONS": "دروس",
+        "AVG_QUIZ": "متوسط الكويزات",
+        "HOURS": "ساعات مذاكرة",
+        "PENDING": "واجب معلق"
+      },
+      "LESSONS": {
+        "TITLE": "الدروس — الوصول والتقدم",
+        "COUNT_ONE": "درس واحد",
+        "COUNT_MANY": "{{count}} دروس",
+        "COLUMNS": {
+          "LESSON": "الدرس",
+          "METHOD": "طريقة الوصول",
+          "GRANTED_BY": "مُنح بواسطة",
+          "STATUS": "الحالة",
+          "ACTION": "إجراء"
+        },
+        "REMOVE": "إزالة",
+        "EMPTY": {
+          "TITLE": "مفيش دروس لسه",
+          "MESSAGE": "الطالب ملوش وصول لأي درس دلوقتي"
+        }
+      },
+      "PROGRESS": {
+        "VALUE": "{{value}}٪"
+      },
+      "ACTIVITY": {
+        "TITLE": "آخر النشاطات",
+        "EMPTY": {
+          "TITLE": "مفيش نشاط لسه",
+          "MESSAGE": "هيظهر هنا أي نشاط جديد للطالب"
+        }
+      },
+      "MODAL": {
+        "TITLE": "إزالة وصول الدرس",
+        "MESSAGE": "متأكد إنك عايز تشيل وصول {{name}} لدرس «{{lesson}}»؟ مش هيقدر يفتح المحتوى تاني.",
+        "CANCEL": "إلغاء",
+        "CONFIRM": "إزالة الوصول",
+        "REMOVING": "جاري الإزالة..."
+      },
+      "TOAST": {
+        "REMOVED": "اتشال وصول الدرس",
+        "REMOVE_FAILED": "معرفناش نشيل الوصول. جرب تاني."
+      },
+      "ERROR": {
+        "TITLE": "حصلت مشكلة",
+        "MESSAGE": "معرفناش نحمّل بيانات الطالب. جرب تاني.",
+        "RETRY": "حاول تاني"
+      }
+    },
+    "STUDENT_FORM": {
+      "NAV": {
+        "BACK": "قائمة الطلاب"
+      },
+      "HEADER": {
+        "TITLE_ADD": "إضافة طالب جديد",
+        "TITLE_EDIT": "تعديل بيانات الطالب",
+        "SUBTITLE_ADD": "اكتب بيانات الطالب وهيظهر فورًا في القائمة",
+        "SUBTITLE_EDIT": "عدّل البيانات اللي عايزها وبعدين احفظ التغييرات"
+      },
+      "LOADING": {
+        "LABEL": "جاري تحميل النموذج..."
+      },
+      "FIELDS": {
+        "FULL_NAME": "الاسم بالكامل",
+        "FIRST_NAME": "الاسم الأول",
+        "SECOND_NAME": "اسم الأب",
+        "THIRD_NAME": "اسم الجد",
+        "LAST_NAME": "العائلة",
+        "MOBILE": "رقم الموبايل",
+        "EMAIL": "البريد الإلكتروني",
+        "EMAIL_HINT": "لازم يكون بريد جوجل بس (@gmail.com)",
+        "PASSWORD": "كلمة المرور",
+        "PASSWORD_PLACEHOLDER": "8 حروف على الأقل",
+        "PASSWORD_KEEP": "(سيبها فاضية عشان تفضل الحالية)",
+        "CONFIRM_PASSWORD": "تأكيد كلمة المرور",
+        "CONFIRM_PLACEHOLDER": "اكتب كلمة المرور تاني",
+        "CONFIRM_IF_CHANGED": "(لو غيّرت كلمة المرور)",
+        "SHOW_PASSWORD": "إظهار كلمة المرور",
+        "HIDE_PASSWORD": "إخفاء كلمة المرور",
+        "GRADE": "الصف الدراسي",
+        "GRADE_PLACEHOLDER": "اختار الصف الدراسي",
+        "PARENT_SECTION": "بيانات ولي الأمر",
+        "PARENT_MOBILE": "واتساب ولي الأمر",
+        "PARENT_HINT": "هيوصله تقرير تقدم ابنه على واتساب كل أسبوع"
+      },
+      "STRENGTH": {
+        "WEAK": "ضعيفة — زوّدها بأرقام وحروف",
+        "MEDIUM": "متوسطة — تمام، وممكن تحسّنها",
+        "STRONG": "قوية"
+      },
+      "ACTIONS": {
+        "CANCEL": "إلغاء",
+        "SAVE_ADD": "حفظ الطالب",
+        "SAVE_EDIT": "حفظ التعديلات",
+        "SAVING": "جاري الحفظ..."
+      },
+      "SUCCESS": {
+        "TITLE_ADD": "تمت إضافة الطالب!",
+        "TITLE_EDIT": "تم حفظ التعديلات!",
+        "MESSAGE_ADD": "اتحفظت بيانات الطالب واتضاف لقائمة الطلاب.",
+        "MESSAGE_EDIT": "اتحدّثت بيانات الطالب بنجاح.",
+        "BACK": "العودة للقائمة",
+        "ADD_ANOTHER": "إضافة طالب آخر"
+      },
+      "ERRORS": {
+        "NAME_REQUIRED": "كل أجزاء الاسم مطلوبة (حرفين على الأقل لكل جزء)",
+        "NAME_INVALID": "الاسم لازم يحتوي على حروف بس",
+        "NAME_MAX": "كل جزء من الاسم مينفعش يعدّي 20 حرف",
+        "MOBILE": "اكتب رقم موبايل مصري صحيح (11 رقم بيبدأ بـ 01)",
+        "PARENT_MOBILE": "اكتب رقم واتساب ولي الأمر صح",
+        "SAME_PHONES": "رقم الموبايل ورقم ولي الأمر لازم يكونوا مختلفين",
+        "EMAIL_REQUIRED": "البريد الإلكتروني مطلوب",
+        "EMAIL_GMAIL": "البريد الإلكتروني لازم ينتهي بـ @gmail.com",
+        "EMAIL_MAX": "البريد الإلكتروني طويل أوي",
+        "PASSWORD_REQUIRED": "كلمة المرور مطلوبة",
+        "PASSWORD_MIN": "كلمة المرور لازم تكون 8 حروف على الأقل",
+        "PASSWORD_MAX": "كلمة المرور مينفعش تعدّي 128 حرف",
+        "PASSWORD_SPACES": "كلمة المرور مينفعش فيها مسافات",
+        "PASSWORD_UPPER": "كلمة المرور لازم فيها حرف كبير واحد على الأقل",
+        "PASSWORD_LOWER": "كلمة المرور لازم فيها حرف صغير واحد على الأقل",
+        "PASSWORD_DIGIT": "كلمة المرور لازم فيها رقم واحد على الأقل",
+        "PASSWORD_SPECIAL": "كلمة المرور لازم فيها رمز خاص (زي @ أو # أو !)",
+        "CONFIRM_REQUIRED": "اكتب تأكيد كلمة المرور",
+        "MISMATCH": "كلمة المرور مش متطابقة",
+        "GRADE_REQUIRED": "اختار الصف الدراسي"
+      },
+      "TOAST": {
+        "FIX_ERRORS": "صحّح الأخطاء في النموذج الأول",
+        "CREATE_FAILED": "حصلت مشكلة وإحنا بنحفظ الطالب. جرب تاني.",
+        "UPDATE_FAILED": "حصلت مشكلة وإحنا بنحفظ التعديلات. جرب تاني."
+      },
+      "ERROR": {
+        "TITLE": "حصلت مشكلة",
+        "MESSAGE": "معرفناش نحمّل النموذج. جرب تاني.",
+        "RETRY": "حاول تاني"
+      }
+    },
+    "GRANT_LESSON": {
+      "NAV": {
+        "BACK": "قائمة الطلاب"
+      },
+      "HEADER": {
+        "TITLE": "منح وصول للدروس",
+        "SUBTITLE": "دوّر على الطالب واختار الدرس اللي عايزه يوصله"
+      },
+      "LOADING": {
+        "LABEL": "جاري التحميل..."
+      },
+      "STUDENT": {
+        "TITLE": "اختار الطالب",
+        "SEARCH_PLACEHOLDER": "ابحث بالاسم أو رقم الموبايل...",
+        "CHANGE": "تغيير",
+        "NO_RESULTS": "مفيش نتائج للبحث ده",
+        "EMPTY": {
+          "TITLE": "مفيش طلاب لسه",
+          "MESSAGE": "ضيف طالب الأول وبعدين تقدر تمنحه دروس",
+          "ADD": "إضافة طالب"
+        }
+      },
+      "LESSONS": {
+        "TITLE": "اختار الدرس",
+        "CHAPTERS_ONE": "فصل واحد",
+        "CHAPTERS_MANY": "{{count}} فصول",
+        "GRANTED_BADGE": "مُنح",
+        "EMPTY": {
+          "TITLE": "مفيش دروس لسه",
+          "MESSAGE": "اعمل درس الأول وبعدين تقدر تمنحه للطلاب"
+        }
+      },
+      "SETTINGS": {
+        "TITLE": "إعدادات المنح",
+        "ACTION_LABEL": "نوع الإجراء",
+        "MODE_GRANT": "منح الدرس",
+        "MODE_REVOKE": "إلغاء المنح",
+        "MODE_NONE": "اختار درس الأول",
+        "DAYS": "مدة الصلاحية (أيام)",
+        "DAYS_ERROR": "اكتب عدد أيام من 1 لـ 365",
+        "NOTE": "ملاحظة (اختياري)",
+        "NOTE_PLACEHOLDER": "سبب المنح أو أي ملاحظة..."
+      },
+      "SUMMARY": {
+        "EMPTY": "اختار طالب ودرس الأول",
+        "PICK_LESSON": "{{name}} — اختار الدرس اللي عايز تمنحه",
+        "GRANT": "منح «{{lesson}}» لـ {{name}}",
+        "REVOKE": "إلغاء منح «{{lesson}}» لـ {{name}}",
+        "META_GRANT": "صلاحية {{days}} يوم",
+        "META_REVOKE": "الوصول هيتلغي فورًا"
+      },
+      "ACTIONS": {
+        "GRANT": "منح الدرس",
+        "REVOKE": "إلغاء المنح",
+        "SAVING": "جاري التنفيذ..."
+      },
+      "SUCCESS": {
+        "TITLE_GRANT": "تم منح الدرس!",
+        "TITLE_REVOKE": "تم إلغاء المنح!",
+        "MESSAGE_GRANT": "تم منح درس «{{lesson}}» لـ {{name}} بنجاح. الدرس شغّال لمدة {{days}} يوم.",
+        "MESSAGE_REVOKE": "تم إلغاء وصول {{name}} لدرس «{{lesson}}».",
+        "ANOTHER": "منح درس آخر",
+        "BACK": "قائمة الطلاب"
+      },
+      "TOAST": {
+        "GRANT_FAILED": "معرفناش نمنح الدرس. جرب تاني.",
+        "REVOKE_FAILED": "معرفناش نلغي المنح. جرب تاني.",
+        "ENROLLED_FAILED": "معرفناش نحمّل دروس الطالب. جرب تاني."
+      },
+      "ERROR": {
+        "TITLE": "حصلت مشكلة",
+        "MESSAGE": "معرفناش نحمّل الطلاب والدروس. جرب تاني.",
+        "RETRY": "حاول تاني"
+      }
+    },
+    "SEND_REPORT": {
+      "NAV": {
+        "BACK": "قائمة الطلاب"
+      },
+      "HEADER": {
+        "TITLE": "إرسال التقارير",
+        "SUBTITLE": "اختار الطلاب ونوع التقرير وابعته لأولياء الأمور على واتساب"
+      },
+      "LOADING": {
+        "LABEL": "جاري تحميل الطلاب..."
+      },
+      "STUDENTS": {
+        "TITLE": "اختار الطلاب",
+        "SEARCH_PLACEHOLDER": "ابحث باسم الطالب...",
+        "SELECT_ALL": "تحديد الكل",
+        "SELECTED": "{{count}} محدد",
+        "NO_RESULTS": "مفيش نتائج للبحث ده",
+        "EMPTY": {
+          "TITLE": "مفيش طلاب لسه",
+          "MESSAGE": "ضيف طالب الأول وبعدين تقدر تبعتله تقارير",
+          "ADD": "إضافة طالب"
+        }
+      },
+      "TYPES": {
+        "TITLE": "نوع التقرير",
+        "GRADES": {
+          "LABEL": "تقرير درجات",
+          "DESC": "متوسط الكويزات والأداء"
+        },
+        "PROGRESS": {
+          "LABEL": "تقرير تقدم عام",
+          "DESC": "الدرجات والدروس المكتملة"
+        }
+      },
+      "PERIOD": {
+        "TITLE": "الفترة الزمنية",
+        "FROM": "من تاريخ",
+        "TO": "إلى تاريخ",
+        "ERROR": "اختار فترة صحيحة: البداية قبل النهاية، والنهاية مش بعد النهارده"
+      },
+      "PREVIEW": {
+        "TITLE": "معاينة التقرير",
+        "EMPTY": "اختار الطلاب ونوع التقرير عشان تشوف المعاينة",
+        "STUDENTS": "الطلاب",
+        "MORE": "و{{count}} آخرين",
+        "COUNT": "عدد التقارير",
+        "COUNT_ONE": "تقرير واحد",
+        "COUNT_MANY": "{{count}} تقارير",
+        "PERIOD": "الفترة",
+        "CHANNEL": "الإرسال",
+        "CHANNEL_VALUE": "واتساب ولي الأمر",
+        "INCLUDES": "التقرير بيشمل:"
+      },
+      "INCLUDES": {
+        "QUIZ_AVG": "متوسط درجات الكويزات",
+        "HIGH_LOW": "أعلى وأدنى درجة",
+        "CLASS_COMPARE": "المقارنة بمتوسط الفصل",
+        "COMPLETED_LESSONS": "الدروس المكتملة",
+        "TEACHER_NOTES": "ملاحظات المعلم"
+      },
+      "ACTIONS": {
+        "SEND": "إرسال عبر واتساب",
+        "SENDING": "جاري الإرسال..."
+      },
+      "SUCCESS": {
+        "TITLE": "تم الإرسال!",
+        "MESSAGE_ONE": "تم إرسال تقرير واحد لولي الأمر على واتساب بنجاح",
+        "MESSAGE_MANY": "تم إرسال {{count}} تقارير لأولياء الأمور على واتساب بنجاح",
+        "AGAIN": "إرسال تقارير تانية",
+        "BACK": "قائمة الطلاب"
+      },
+      "TOAST": {
+        "SEND_FAILED": "معرفناش نبعت التقارير. جرب تاني."
+      },
+      "ERROR": {
+        "TITLE": "حصلت مشكلة",
+        "MESSAGE": "معرفناش نحمّل الطلاب. جرب تاني.",
+        "RETRY": "حاول تاني"
+      }
+    },
+    "CODES": {
+      "HEADER": {
+        "TITLE": "أكواد الدروس",
+        "SUBTITLE": "اعمل وأدّر أكواد الوصول للدروس"
+      },
+      "TOOLBAR": {
+        "SEARCH_PLACEHOLDER": "ابحث باسم الدرس...",
+        "YEAR_FILTER_LABEL": "فلتر السنة الدراسية",
+        "YEAR_ALL": "كل السنوات الدراسية",
+        "STATUS_FILTER_LABEL": "فلتر الحالة",
+        "STATUS_ALL": "كل الحالات",
+        "STATUS_ACTIVE": "أكواد متاحة",
+        "STATUS_USED": "أكواد مستخدمة",
+        "LESSON_FILTER_LABEL": "فلتر الدروس",
+        "LESSON_ALL": "كل الدروس",
+        "CREATE": "إنشاء أكواد جديدة"
+      },
+      "LIST": {
+        "LOADING": "جاري تحميل الأكواد..."
+      },
+      "CARD": {
+        "TOTAL": "إجمالي الأكواد",
+        "USED": "مستخدم",
+        "AVAILABLE": "مُتاح",
+        "USAGE": "نسبة الاستخدام",
+        "VIEW": "عرض الأكواد",
+        "ADD": "إضافة أكواد"
+      },
+      "EMPTY": {
+        "NONE_TITLE": "مفيش أكواد",
+        "NONE_MESSAGE": "ابدأ بإنشاء أول دفعة أكواد لدرسك",
+        "FILTERED_TITLE": "مفيش دفعات مطابقة",
+        "FILTERED_MESSAGE": "جرب تغير البحث أو الفلتر"
+      },
+      "ERROR": {
+        "TITLE": "حصلت مشكلة",
+        "MESSAGE": "معرفناش نحمّل الأكواد. جرب تاني.",
+        "RETRY": "حاول تاني"
+      }
+    },
+    "CODES_GENERATE": {
+      "NAV": {
+        "BACK": "قائمة الأكواد"
+      },
+      "HEADER": {
+        "TITLE": "إنشاء أكواد جديدة",
+        "SUBTITLE": "اختار السنة الدراسية والدرس وحدد عدد الأكواد اللي عايزها"
+      },
+      "LOADING": {
+        "LABEL": "جاري التحميل..."
+      },
+      "FIELDS": {
+        "YEAR": "السنة الدراسية",
+        "YEAR_PLACEHOLDER": "اختار السنة الدراسية...",
+        "LESSON": "الدرس",
+        "LESSON_PLACEHOLDER": "اختار الدرس...",
+        "LESSON_PICK_YEAR": "اختار السنة الدراسية الأول",
+        "LESSON_NONE": "مفيش دروس في السنة دي",
+        "COUNT": "عدد الأكواد",
+        "COUNT_DEC": "قلّل العدد",
+        "COUNT_INC": "زوّد العدد",
+        "PREFIX": "بادئة الكود",
+        "OPTIONAL": "(اختياري)",
+        "PREFIX_PLACEHOLDER": "مثال: STAT"
+      },
+      "ERRORS": {
+        "YEAR": "اختار السنة الدراسية",
+        "LESSON": "اختار الدرس الأول",
+        "COUNT": "العدد لازم يكون بين 1 و100",
+        "PREFIX": "البادئة لازم تكون من 3 لـ 6 حروف إنجليزي"
+      },
+      "ACTIONS": {
+        "CANCEL": "إلغاء",
+        "GENERATE": "إنشاء الأكواد",
+        "GENERATING": "جاري الإنشاء..."
+      },
+      "SUCCESS": {
+        "TITLE": "تم إنشاء الأكواد!",
+        "MESSAGE_ONE": "تم إنشاء كود واحد لدرس «{{lesson}}» بنجاح.",
+        "MESSAGE_MANY": "تم إنشاء {{count}} كود لدرس «{{lesson}}» بنجاح.",
+        "VIEW_LIST": "عرض قائمة الأكواد",
+        "AGAIN": "إنشاء أكواد تانية"
+      },
+      "TOAST": {
+        "CREATE_FAILED": "معرفناش ننشئ الأكواد. جرب تاني."
+      },
+      "EMPTY": {
+        "TITLE": "مفيش دروس لسه",
+        "MESSAGE": "اعمل درس الأول وبعدين تقدر تنشئ له أكواد"
+      },
+      "ERROR": {
+        "TITLE": "حصلت مشكلة",
+        "MESSAGE": "معرفناش نحمّل السنوات والدروس. جرب تاني.",
+        "RETRY": "حاول تاني"
+      }
+    },
+    "CODES_BATCH": {
+      "NAV": {
+        "BACK": "قائمة الأكواد"
+      },
+      "LOADING": {
+        "LABEL": "جاري تحميل الأكواد..."
+      },
+      "HEADER": {
+        "META_ONE": "تم الإنشاء: {{date}} — كود واحد",
+        "META_MANY": "تم الإنشاء: {{date}} — {{count}} كود"
+      },
+      "STATS": {
+        "TITLE": "إحصائيات الدفعة",
+        "TOTAL": "إجمالي الأكواد",
+        "USED": "مستخدم",
+        "AVAILABLE": "مُتاح",
+        "USAGE": "نسبة الاستخدام",
+        "PERCENT": "{{value}}٪"
+      },
+      "TOOLBAR": {
+        "SEARCH_PLACEHOLDER": "ابحث بالكود أو اسم الطالب...",
+        "STATUS_LABEL": "فلتر الحالة",
+        "STATUS_ALL": "كل الأكواد",
+        "STATUS_USED": "مستخدمة بس",
+        "STATUS_AVAILABLE": "مُتاحة بس",
+        "COPY_ALL": "نسخ كل الأكواد",
+        "COPIED": "تم النسخ!"
+      },
+      "COLUMNS": {
+        "CODE": "الكود",
+        "STATUS": "الحالة",
+        "USED_BY": "مستخدم بواسطة",
+        "COPY": "نسخ"
+      },
+      "STATUS": {
+        "USED": "مستخدم",
+        "AVAILABLE": "مُتاح"
+      },
+      "ROW": {
+        "COPY": "نسخ",
+        "COPIED": "تم النسخ"
+      },
+      "EMPTY": {
+        "TITLE": "مفيش أكواد مطابقة",
+        "MESSAGE": "جرب تغير البحث أو الفلتر"
+      },
+      "NOT_FOUND": {
+        "TITLE": "الدفعة مش موجودة",
+        "BACK": "رجوع للقائمة"
+      },
+      "TOAST": {
+        "COPY_FAILED": "معرفناش ننسخ. جرب تاني."
+      },
+      "ERROR": {
+        "TITLE": "حصلت مشكلة",
+        "MESSAGE": "معرفناش نحمّل الدفعة. جرب تاني.",
+        "RETRY": "حاول تاني"
+      }
+    },
+    "FINANCES": {
+      "HEADER": {
+        "TITLE": "الأرباح",
+        "SUBTITLE": "ملخص إيراداتك وصافي أرباحك بعد رسوم المنصة"
+      },
+      "LOADING": {
+        "LABEL": "جاري تحميل الأرباح..."
+      },
+      "SUMMARY": {
+        "TITLE": "ملخص الأرباح",
+        "TOTAL_LABEL": "إجمالي الإيرادات",
+        "TOTAL_SUB": "من أول الحساب",
+        "MONTH_LABEL": "الشهر ده",
+        "MONTH_SUB_UP": "+{{value}} عن الشهر اللي فات",
+        "MONTH_SUB_DOWN": "-{{value}} عن الشهر اللي فات",
+        "FEE_LABEL": "رسوم المنصة ({{value}})",
+        "FEE_SUB": "{{value}} من الإجمالي",
+        "NET_LABEL": "صافي الأرباح",
+        "NET_SUB": "بعد خصم رسوم المنصة"
+      },
+      "CHART": {
+        "TITLE": "الإيرادات الشهرية",
+        "SUBTITLE": "إجمالي إيراداتك بعد خصم رسوم المنصة",
+        "SERIES": "الإيرادات",
+        "ARIA": "رسم بياني بالإيرادات الشهرية",
+        "EMPTY": {
+          "TITLE": "مفيش إيرادات شهرية لسه",
+          "MESSAGE": "هتظهر هنا بعد أول عملية شراء"
+        }
+      },
+      "TRANSACTIONS": {
+        "TITLE": "المعاملات",
+        "SUBTITLE_ONE": "معاملة واحدة",
+        "SUBTITLE_MANY": "{{count}} معاملات",
+        "LOADING": "جاري تحميل المعاملات...",
+        "COLUMNS": {
+          "STUDENT": "الطالب والدرس",
+          "AMOUNT": "المبلغ",
+          "FEE": "رسوم المنصة",
+          "NET": "الصافي",
+          "DATE": "التاريخ"
+        },
+        "PAGE_ERROR": {
+          "MESSAGE": "معرفناش نحمّل المعاملات. جرب تاني.",
+          "RETRY": "حاول تاني"
+        },
+        "EMPTY": {
+          "TITLE": "مفيش معاملات لسه",
+          "MESSAGE": "المعاملات هتظهر هنا بعد أول عملية شراء"
+        }
+      },
+      "ERROR": {
+        "TITLE": "حصلت مشكلة",
+        "MESSAGE": "معرفناش نحمّل الأرباح. جرب تاني.",
+        "RETRY": "حاول تاني"
+      }
+    },
+    "ASSISTANTS": {
+      "HEADER": {
+        "TITLE": "المساعدون",
+        "SUBTITLE": "إدارة صلاحيات المساعدين اللي بيساعدوك على المنصة",
+        "ADD": "إضافة مساعد"
+      },
+      "LOADING": {
+        "LABEL": "جاري تحميل المساعدين..."
+      },
+      "CARD": {
+        "EDIT": "تعديل",
+        "DELETE": "حذف"
+      },
+      "PERMISSIONS": {
+        "MANAGE_CONTENT": "إدارة محتوى الدروس",
+        "EVALUATE_STUDENTS": "التصحيح والتقييم",
+        "MANAGE_ENROLLMENTS": "إدارة الطلاب",
+        "VIEW_REPORTS": "إدارة التقارير"
+      },
+      "FORM": {
+        "TITLE_ADD": "بيانات المساعد الجديد",
+        "TITLE_EDIT": "تعديل بيانات المساعد",
+        "FIELDS": {
+          "FIRST_NAME": "الاسم الأول",
+          "FIRST_NAME_PLACEHOLDER": "مثال: أحمد",
+          "SECOND_NAME": "الاسم الأخير",
+          "SECOND_NAME_PLACEHOLDER": "مثال: سامي",
+          "PHONE": "رقم الموبايل",
+          "EMAIL": "الإيميل",
+          "PASSWORD": "كلمة المرور",
+          "PASSWORD_PLACEHOLDER_ADD": "اختار كلمة مرور قوية",
+          "PASSWORD_PLACEHOLDER_EDIT": "سيبها فاضية لو مش هتغيرها",
+          "CONFIRM": "تأكيد كلمة المرور",
+          "CONFIRM_PLACEHOLDER": "اكتب كلمة المرور تاني",
+          "OPTIONAL": "(اختياري)",
+          "SHOW_PASSWORD": "إظهار كلمة المرور",
+          "HIDE_PASSWORD": "إخفاء كلمة المرور",
+          "PERMISSIONS": "الصلاحيات"
+        },
+        "ACTIONS": {
+          "CANCEL": "إلغاء",
+          "SAVE_ADD": "إضافة المساعد",
+          "SAVE_EDIT": "حفظ التغييرات",
+          "SAVING": "جاري الحفظ..."
+        }
+      },
+      "ERRORS": {
+        "NAME_REQUIRED": "الاسم مطلوب",
+        "NAME_INVALID": "الاسم لازم يحتوي على حروف بس",
+        "PHONE": "اكتب رقم موبايل صح بالصيغة الدولية (زي +201012345678)",
+        "EMAIL_REQUIRED": "الإيميل مطلوب",
+        "EMAIL_INVALID": "اكتب إيميل صح",
+        "PASSWORD_REQUIRED": "كلمة المرور مطلوبة",
+        "PASSWORD_WEAK": "كلمة المرور ضعيفة (8 حروف أو أكتر، حروف كبيرة وصغيرة، رقم، ورمز)",
+        "CONFIRM_REQUIRED": "اكتب تأكيد كلمة المرور",
+        "MISMATCH": "كلمتا المرور مش متطابقتين"
+      },
+      "DELETE": {
+        "TITLE": "حذف المساعد",
+        "MESSAGE": "متأكد إنك عايز تحذف «{{name}}» من المساعدين؟ هيتم إلغاء كل صلاحياته فورًا.",
+        "CANCEL": "إلغاء",
+        "CONFIRM": "حذف المساعد",
+        "DELETING": "جاري الحذف..."
+      },
+      "EMPTY": {
+        "TITLE": "مفيش مساعدين حاليًا",
+        "MESSAGE": "اضغط على «إضافة مساعد» عشان تضيف أول مساعد للفريق"
+      },
+      "TOAST": {
+        "ADDED": "تمت إضافة المساعد",
+        "UPDATED": "تم تحديث بيانات المساعد",
+        "DELETED": "تم حذف المساعد",
+        "PERMISSIONS_UPDATED": "الصلاحيات اتعدلت",
+        "PERMISSIONS_FAILED": "معرفناش نعدّل الصلاحيات. جرب تاني.",
+        "SAVE_FAILED": "معرفناش نحفظ المساعد. جرب تاني.",
+        "DELETE_FAILED": "معرفناش نحذف المساعد. جرب تاني.",
+        "FIX_ERRORS": "صحّح الأخطاء في النموذج الأول"
+      },
+      "ERROR": {
+        "TITLE": "حصلت مشكلة",
+        "MESSAGE": "معرفناش نحمّل المساعدين. جرب تاني.",
+        "RETRY": "حاول تاني"
+      }
+    },
+    "LIST": {
+      "LOADING": "بنحمّل المدرسين",
+      "BREADCRUMB": {
+        "HOME": "الرئيسية",
+        "TEACHERS": "المدرسين"
+      },
+      "TITLE": "نخبة من المدرسين",
+      "COUNT": "{{count}} مدرس على المنصة",
+      "RESULTS": "{{count}} نتيجة",
+      "SEARCH": {
+        "PLACEHOLDER": "دوّر على مدرس أو مادة"
+      },
+      "FILTERS": {
+        "LABEL": "تصفية المدرسين",
+        "ALL": "الكل",
+        "FEATURED": "مميز",
+        "MY_YEAR": "بيدرّس سنتي"
+      },
+      "ERROR": {
+        "TITLE": "حصلت مشكلة",
+        "DESCRIPTION": "اتأكد من الاتصال بالنت وجرّب تاني.",
+        "RETRY": "جرّب تاني"
+      },
+      "EMPTY": {
+        "TITLE": "مفيش مدرسين دلوقتي",
+        "DESCRIPTION": "المدرسين هيظهروا هنا أول ما يتضافوا."
+      },
+      "NO_MATCH": {
+        "TITLE": "مفيش مدرسين مطابقين",
+        "DESCRIPTION": "جرّب كلمة بحث تانية أو شيل التصفية.",
+        "ACTION": "امسح البحث والتصفية"
+      }
+    },
+    "CARD": {
+      "TEACHES_MY_YEAR": "بيدرّس سنتك",
+      "FEATURED": "مميز",
+      "LESSON_ONE": "درس",
+      "LESSON_MANY": "دروس",
+      "YEARS_SEPARATOR": "، ",
+      "YEARS_MORE": "و{{count}} تانيين",
+      "VIEW_PROFILE": "شوف الملف الشخصي",
+      "VIEW_PROFILE_OF": "شوف الملف الشخصي لـ {{name}}"
+    },
+    "PROFILE": {
+      "LOADING": "بنحمّل الملف الشخصي",
+      "LESSON_CARD": {
+        "SECTIONS": "{{count}} أقسام",
+        "STUDENTS": "{{count}} طالب",
+        "FREE": "مجاني",
+        "VIEW": "شوف الدرس"
+      },
+      "BREADCRUMB": {
+        "HOME": "الرئيسية",
+        "TEACHERS": "المدرسين"
+      },
+      "ERROR": {
+        "TITLE": "حصلت مشكلة",
+        "DESCRIPTION": "مقدرناش نجيب الملف الشخصي دلوقتي، جرّب تاني.",
+        "RETRY": "جرّب تاني",
+        "BACK": "الرجوع للمدرسين"
+      },
+      "EMPTY": {
+        "TITLE": "مش لاقيين المدرس ده",
+        "DESCRIPTION": "ممكن يكون الملف الشخصي مش متاح أو اتمسح.",
+        "ACTION": "تصفّح المدرسين"
+      },
+      "HERO": {
+        "FEATURED": "مميز",
+        "BROWSE": "تصفّح الدروس",
+        "CONTACT": "تواصل مع المدرس"
+      },
+      "STATS": {
+        "LABEL": "إحصائيات",
+        "STUDENTS": "طالب",
+        "LESSONS": "درس",
+        "EXPERIENCE": "سنة خبرة",
+        "YEARS": "سنة دراسية"
+      },
+      "ANNOUNCEMENT": {
+        "UNTIL": "متاح لحد {{date}}",
+        "CLOSE": "إغلاق الإعلان"
+      },
+      "YEARS": {
+        "TITLE": "السنوات الدراسية"
+      },
+      "LESSONS": {
+        "TITLE": "أحدث الدروس",
+        "VIEW_ALL": "شوف كل الدروس"
+      },
+      "HOW": {
+        "TITLE": "تبدأ إزاي؟"
+      },
+      "STEPS": {
+        "AUTH": {
+          "TITLE": "سجّل حسابك",
+          "TEXT": "سجّل دخولك أو اعمل حساب جديد عشان تشترك في الدروس وتتواصل مع المدرس.",
+          "LOGIN": "تسجيل الدخول",
+          "REGISTER": "اعمل حساب"
+        },
+        "CHOOSE": {
+          "TITLE": "اختار الدرس",
+          "TEXT": "تصفّح دروس المدرس واختار اللي يناسب سنتك الدراسية."
+        },
+        "SUBSCRIBE": {
+          "TITLE": "اشترك في الدرس",
+          "TEXT": "ادفع أونلاين أو فعّل كود الدرس."
+        },
+        "START": {
+          "TITLE": "ابدأ التعلّم",
+          "TEXT": "شوف الأقسام بالترتيب، حلّ الاختبار وتابع تقدمك."
+        }
+      },
+      "ABOUT": {
+        "TITLE": "عن المدرس"
+      },
+      "CONTACT": {
+        "TITLE": "تواصل معايا",
+        "START_CHAT": "ابدأ محادثة مع المدرس",
+        "PLATFORMS": {
+          "WHATSAPP": "واتساب",
+          "TELEGRAM": "تيليجرام",
+          "YOUTUBE": "يوتيوب",
+          "FACEBOOK": "فيسبوك",
+          "INSTAGRAM": "إنستجرام",
+          "TIKTOK": "تيك توك",
+          "WEBSITE": "الموقع"
+        }
+      }
+    },
+    "QUIZZES": {
+      "PANEL": {
+        "KPI": {
+          "TOTAL_TITLE": "إجمالي الاختبارات",
+          "TOTAL_SUBTITLE": "اختبار",
+          "PENDING_TITLE": "قيد التصحيح",
+          "PENDING_SUBTITLE": "إجابة تنتظر مراجعتك",
+          "AVG_TITLE": "متوسط الدرجات",
+          "AVG_SUBTITLE": "من المصحَّح",
+          "SUBMITTED_TITLE": "إجمالي المحاولات",
+          "SUBMITTED_SUBTITLE": "طالب سلّم"
+        },
+        "TOOLBAR": {
+          "SEARCH_PLACEHOLDER": "ابحث عن اختبار...",
+          "CREATE_EXAM": "إنشاء اختبار جديد",
+          "CREATE_QUIZ": "إنشاء كويز جديد"
+        },
+        "STATUS": {
+          "ALL": "كل الحالات",
+          "ACTIVE": "نشط",
+          "PENDING_GRADING": "قيد التصحيح",
+          "COMPLETED": "مكتمل"
+        },
+        "STATES": {
+          "LOADING": "جاري التحميل...",
+          "ERROR": "حدث خطأ أثناء تحميل البيانات",
+          "RETRY": "إعادة المحاولة",
+          "EMPTY": "مفيش اختبارات بهذه المعايير"
+        },
+        "TABLE": {
+          "HEADERS": {
+            "TITLE": "عنوان الاختبار",
+            "AVAILABLE_FROM": "متاح من",
+            "DUE_DATE": "إلى",
+            "QUESTIONS_COUNT": "عدد الأسئلة",
+            "PENDING_GRADING": "قيد التصحيح",
+            "AVG_SCORE": "متوسط الدرجات",
+            "STATUS": "الحالة",
+            "ACTIONS": "الإجراءات"
+          },
+          "QUESTIONS_COUNT": "{{count}} سؤال",
+          "ACTIONS": {
+            "RESULTS": "النتائج",
+            "DELETE": "حذف"
+          }
+        },
+        "TOAST": {
+          "CREATED": "تم إنشاء الاختبار بنجاح",
+          "CREATE_FAILED": "حدث خطأ أثناء إنشاء الاختبار",
+          "DELETED": "تم حذف الاختبار بنجاح",
+          "DELETE_FAILED": "حدث خطأ أثناء الحذف"
+        }
+      },
+      "CREATE": {
+        "HEADER": {
+          "EXAM_TITLE": "إنشاء اختبار دوري",
+          "QUIZ_TITLE": "إنشاء كويز",
+          "CLOSE_ARIA": "إغلاق"
+        },
+        "FORM": {
+          "TITLE_LABEL": "عنوان الاختبار",
+          "TITLE_PLACEHOLDER_EXAM": "مثال: اختبار دوري — الفصل الثالث",
+          "TITLE_PLACEHOLDER_QUIZ": "مثال: كويز الدرس الخامس",
+          "TITLE_ERROR": "يرجى كتابة عنوان الاختبار",
+          "DESCRIPTION_LABEL": "تعليمات للطلاب",
+          "DESCRIPTION_PLACEHOLDER": "اكتب أي تعليمات أو ملاحظات للطلاب قبل بداية الاختبار...",
+          "TYPE_LABEL": "النوع",
+          "TYPE_EXAM": "اختبار دوري شامل",
+          "TYPE_QUIZ": "كويز على حصة",
+          "ACADEMIC_YEAR": "العام الدراسي",
+          "LESSON": "الحصة",
+          "AVAILABLE_FROM": "متاح من",
+          "DUE_DATE": "إلى",
+          "DURATION": "المدة (دقيقة)"
+        },
+        "SOURCE": {
+          "LABEL": "مصدر الأسئلة",
+          "MANUAL": "كتابة الأسئلة",
+          "FILE": "توليد من ملف"
+        },
+        "AI": {
+          "UPLOAD_CTA": "اضغط لرفع ملف PDF",
+          "UPLOAD_HINT": "PDF فقط · الحد الأقصى 10 ميجا",
+          "START_BTN": "ابدأ توليد الأسئلة بالذكاء الاصطناعي",
+          "EXTRACTING_QUESTION": "جاري استخراج السؤال...",
+          "CANCEL_BTN": "إلغاء التوليد",
+          "COMPLETED_TITLE": "تم استخراج {{count}} سؤال بنجاح!",
+          "COMPLETED_DESC": "تم نقل الأسئلة إلى محرر الأسئلة اليدوي. يمكنك الآن مراجعتها وتعديلها قبل إرسال الاختبار.",
+          "GO_TO_REVIEW": "الذهاب إلى مراجعة الأسئلة",
+          "ERROR_TITLE": "حدث خطأ",
+          "RETRY_BTN": "إعادة المحاولة",
+          "UPLOAD_ANOTHER": "رفع ملف آخر",
+          "PHASES": {
+            "UPLOADING": "جاري رفع ومعالجة الملف...",
+            "FAILED": "فشل الاستخراج",
+            "NO_JOB_ID": "لم يتم استلام معرّف المهمة",
+            "FETCHING": "جاري جلب الأسئلة...",
+            "DONE": "تم الانتهاء!",
+            "NO_QUESTIONS": "لم يتم العثور على أسئلة في الملف",
+            "FETCH_FAILED": "فشل جلب الأسئلة",
+            "CONNECTION_ERROR": "حدث خطأ في الاتصال"
+          }
+        },
+        "QUESTIONS": {
+          "TITLE": "الأسئلة",
+          "TOTAL_DEGREE": "إجمالي الدرجات: {{total}}",
+          "TEXT_PLACEHOLDER": "اكتب نص السؤال هنا...",
+          "TYPES": {
+            "MCQ": "اختيار من متعدد",
+            "TRUE_FALSE": "صح أو غلط",
+            "WRITTEN": "إجابة كتابية"
+          },
+          "CHOICE_PLACEHOLDER": "الإجابة {{letter}}",
+          "CHOICE_LETTERS": ["أ", "ب", "ج", "د"],
+          "CORRECT_LABEL": "صحيحة",
+          "MODEL_ANSWER_LABEL": "نموذج الإجابة (اختياري)",
+          "MODEL_ANSWER_PLACEHOLDER": "اكتب نموذج الإجابة المتوقعة...",
+          "DEGREE_LABEL": "درجة هذا السؤال",
+          "ADD_BTN": "إضافة سؤال"
+        },
+        "FOOTER": {
+          "CANCEL": "إلغاء",
+          "SUBMITTING": "جارٍ الإرسال...",
+          "SUBMIT_EXAM": "إرسال الاختبار للطلاب",
+          "SUBMIT_QUIZ": "إرسال الكويز للطلاب"
+        }
+      },
+      "DELETE": {
+        "TITLE": "تأكيد الحذف",
+        "MESSAGE_PREFIX": "هل أنت متأكد إنك عايز تحذف اختبار \"",
+        "MESSAGE_SUFFIX": "\"؟ العملية دي مش هترجع.",
+        "CANCEL": "إلغاء",
+        "CONFIRM": "حذف الاختبار"
+      },
+      "GRADING": {
+        "SIDEBAR": {
+          "TITLE": "الطلاب",
+          "BACK": "رجوع للقائمة",
+          "STATUS": {
+            "GRADED": "مصحَّح",
+            "SECURITY_REVIEW": "مراجعة أمنية",
+            "PENDING_WRITTEN": "{{count}} سؤال منتظر",
+            "PENDING": "قيد التصحيح"
+          }
+        },
+        "STATES": {
+          "LOADING": "جاري تحميل الاختبار...",
+          "EMPTY": "اختر طالباً لبدء التصحيح"
+        },
+        "HEADER": {
+          "SUBMITTED_AT": "سُلِّم: {{date}}",
+          "TOTAL_SCORE": "الدرجة الإجمالية"
+        },
+        "QUESTIONS": {
+          "TYPES": {
+            "MCQ": "اختيار من متعدد",
+            "TRUE_FALSE": "صح/غلط",
+            "WRITTEN": "إجابة كتابية"
+          },
+          "AUTO_GRADED": "تلقائي · {{score}}/{{degree}}",
+          "STUDENT_ANSWER": "إجابة الطالب",
+          "CORRECT_ANSWER": "الإجابة الصحيحة",
+          "MODEL_ANSWER": "نموذج الإجابة",
+          "SCORE_LABEL": "الدرجة على هذا السؤال"
+        },
+        "SECURITY": {
+          "TITLE": "تنبيهات أمنية",
+          "TAB_SWITCH": "تبديل التبويب:",
+          "COPY_PASTE": "نسخ/لصق:",
+          "PENALTY_LABEL": "درجات الخصم",
+          "FINAL_SCORE": "الدرجة النهائية بعد الخصم"
+        },
+        "FOOTER": {
+          "SAVING": "جارٍ الحفظ...",
+          "CONFIRM_OVERRIDE": "تأكيد الدرجة",
+          "SAVE_GRADE": "حفظ التصحيح"
+        }
+      },
+      "HEADER": {
+        "TITLE": "الاختبارات والتصحيح",
+        "SUBTITLE": "أنشئ اختبارات دورية وصحّح إجابات الطلاب — كل شيء في مكان واحد"
+      },
+      "GRADING_PANEL": {
+        "KPI": {
+          "TOTAL_TITLE": "إجمالي المحاولات",
+          "TOTAL_SUBTITLE": "في هذه الصفحة",
+          "PENDING_TITLE": "تنتظر التصحيح",
+          "PENDING_SUBTITLE": "إجابة لم تُصحَّح بعد",
+          "REVIEW_TITLE": "مراجعة أمنية",
+          "REVIEW_SUBTITLE": "محاولة موقوفة للمراجعة",
+          "GRADED_TITLE": "تم التصحيح",
+          "GRADED_AVG": "متوسط {{avg}}٪"
+        },
+        "FILTER": {
+          "ALL_RESULTS": "كل النتائج"
+        },
+        "TOOLBAR": {
+          "SEARCH_PLACEHOLDER": "ابحث باسم الطالب أو الاختبار...",
+          "STATUS_ALL": "كل الحالات",
+          "STATUS_SUBMITTED": "قيد التصحيح",
+          "STATUS_GRADED": "مصحَّح"
+        },
+        "STATES": {
+          "LOADING": "جاري التحميل...",
+          "ERROR": "حدث خطأ أثناء تحميل البيانات",
+          "RETRY": "إعادة المحاولة",
+          "EMPTY": "مفيش نتائج بهذه المعايير"
+        },
+        "TABLE": {
+          "HEADERS": {
+            "STUDENT_NAME": "اسم الطالب",
+            "QUIZ_TITLE": "اسم الاختبار",
+            "SUBMITTED_AT": "تاريخ التسليم",
+            "TAB_SWITCH": "تبديل التبويب",
+            "COPY_PASTE": "نسخ/لصق",
+            "SCORE": "الدرجة",
+            "STATUS": "الحالة",
+            "ACTIONS": "الإجراءات"
+          },
+          "STATUS": {
+            "GRADED": "مصحَّح",
+            "PENDING_WRITTEN": "{{count}} سؤال منتظر",
+            "PENDING": "قيد التصحيح"
+          },
+          "ACTIONS": {
+            "GRADE": "تصحيح",
+            "SECURITY_REVIEW": "مراجعة أمنية",
+            "GRADED_CHECK": "مصحَّح ✓"
+          }
+        },
+        "TOAST": {
+          "LOAD_ATTEMPT_FAILED": "حدث خطأ أثناء تحميل بيانات الاختبار",
+          "GRADE_SAVED": "تم حفظ التصحيح بنجاح",
+          "GRADE_FAILED": "حدث خطأ أثناء حفظ التصحيح",
+          "OVERRIDE_SAVED": "تم تعديل الدرجة بنجاح",
+          "OVERRIDE_FAILED": "حدث خطأ أثناء تعديل الدرجة"
+        }
+      }
+    },
+    "ASSIGNMENTS": {
+      "PANEL": {
+        "KPI": {
+          "TOTAL_TITLE": "إجمالي الواجبات",
+          "TOTAL_SUBTITLE": "في هذه الصفحة",
+          "PENDING_TITLE": "منتظر التصحيح",
+          "PENDING_SUBTITLE": "واجب لم يُصحَّح بعد",
+          "GRADING_TITLE": "قيد التصحيح",
+          "GRADING_SUBTITLE": "يصحَّح الآن",
+          "GRADED_TITLE": "تم التصحيح",
+          "GRADED_AVG": "متوسط {{avg}}٪"
+        },
+        "TOOLBAR": {
+          "SEARCH_PLACEHOLDER": "ابحث باسم الطالب...",
+          "ALL_LESSONS": "كل الدروس",
+          "STATUS_ALL": "كل الحالات",
+          "STATUS_PENDING": "منتظر التصحيح",
+          "STATUS_GRADING": "قيد التصحيح",
+          "STATUS_GRADED": "مصحَّح",
+          "STATUS_NOT_SUBMITTED": "لم يُسلَّم"
+        },
+        "STATES": {
+          "LOADING": "جاري التحميل...",
+          "ERROR": "حدث خطأ أثناء تحميل الواجبات",
+          "RETRY": "إعادة المحاولة",
+          "EMPTY": "مفيش واجبات بهذه المعايير"
+        },
+        "TABLE": {
+          "HEADERS": {
+            "STUDENT_NAME": "اسم الطالب",
+            "LESSON": "الدرس",
+            "FILE": "الملف",
+            "SUBMITTED_AT": "تاريخ التسليم",
+            "SCORE": "الدرجة",
+            "STATUS": "الحالة",
+            "ACTIONS": "الإجراءات"
+          },
+          "VIEW_FILE": "عرض",
+          "GRADING_BY": "{{name}} يصحح الآن",
+          "STATUS": {
+            "NOT_SUBMITTED": "لم يُسلَّم",
+            "PENDING": "منتظر التصحيح",
+            "GRADING": "قيد التصحيح",
+            "GRADED": "مصحَّح"
+          },
+          "ACTIONS": {
+            "GRADED_CHECK": "مصحَّح ✓",
+            "LOCKED": "مقفول",
+            "GRADE": "تصحيح"
+          }
+        },
+        "TOAST": {
+          "LOAD_DETAIL_FAILED": "حدث خطأ أثناء تحميل بيانات الواجب",
+          "OPEN_FILE_FAILED": "حدث خطأ أثناء فتح الملف",
+          "GRADE_SAVED": "تم حفظ التصحيح بنجاح",
+          "GRADE_FAILED": "حدث خطأ أثناء حفظ التصحيح"
+        }
+      },
+      "GRADING": {
+        "SIDEBAR": {
+          "TITLE": "الطلاب",
+          "BACK": "رجوع للقائمة",
+          "STATUS_PENDING": "منتظر التصحيح",
+          "STATUS_GRADING": "قيد التصحيح",
+          "EMPTY": "مفيش واجبات للتصحيح"
+        },
+        "STATES": {
+          "LOADING": "جاري تحميل الواجب...",
+          "EMPTY": "اختر طالباً لبدء التصحيح"
+        },
+        "HEADER": {
+          "SUBMITTED_AT": "سُلِّم: {{date}}",
+          "DUE_DATE": "الموعد النهائي: {{date}}",
+          "LATE": "تسليم متأخر",
+          "ON_TIME": "في الموعد"
+        },
+        "FILE": {
+          "TITLE": "ملف الواجب",
+          "OPENING": "جاري فتح الملف...",
+          "HINT": "اضغط للعرض أو التحميل"
+        },
+        "SCORE": {
+          "LABEL": "الدرجة",
+          "PERCENT": "{{percent}}٪",
+          "OUT_OF": "من {{max}} درجة"
+        },
+        "NOTE": {
+          "LABEL": "ملاحظة للطالب (اختياري)",
+          "PLACEHOLDER": "اكتب ملاحظة أو تعليق على الواجب..."
+        },
+        "FOOTER": {
+          "SAVING": "جارٍ الحفظ...",
+          "SAVE_GRADE": "حفظ التصحيح"
+        },
+        "TOAST": {
+          "OPEN_FILE_FAILED": "حدث خطأ أثناء فتح الملف"
+        }
+      }
+    }
+  },
+  "PAYMENT": {
+    "HISTORY": {
+      "BREADCRUMB": {
+        "CURRENT": "سجل المدفوعات"
+      },
+      "TITLE": "سجل المدفوعات",
+      "SUBTITLE": "كل عمليات الشراء اللي عملتها",
+      "LOADING": "جاري تحميل المدفوعات...",
+      "STATS": {
+        "TOTAL": "إجمالي المدفوعات (جنيه)",
+        "PURCHASED": "دروس مشتراة",
+        "ACTIVE": "دروس نشطة",
+        "EXPIRED": "دروس منتهية"
+      },
+      "FILTERS": {
+        "LABEL": "تصفية المدفوعات",
+        "ALL": "الكل",
+        "ONLINE": "أونلاين",
+        "CODE": "كود",
+        "TEACHER_GRANT": "منح معلم"
+      },
+      "CARD": {
+        "CURRENCY": "جنيه",
+        "RENEW": "جدد الدرس",
+        "ENTER": "ادخل الدرس",
+        "STATUS": {
+          "PAID": "مدفوع",
+          "EXPIRED": "منتهية الصلاحية"
+        },
+        "METHOD": {
+          "CODE": "كود",
+          "ONLINE": "أونلاين",
+          "TEACHER_GRANT": "منح معلم"
+        }
+      },
+      "EMPTY": {
+        "NONE": {
+          "TITLE": "لسه معملتش أي عملية شراء",
+          "DESCRIPTION": "أول ما تشتري درس هيظهر هنا"
+        },
+        "FILTERED": {
+          "TITLE": "مفيش مدفوعات بالطريقة دي",
+          "DESCRIPTION": "جرب فلتر تاني"
+        }
+      },
+      "ERROR": {
+        "TITLE": "مقدرناش نحمّل سجل المدفوعات",
+        "DESCRIPTION": "حصلت مشكلة، جرب تاني كمان شوية",
+        "RETRY": "حاول تاني"
+      }
+    }
+  }
+}

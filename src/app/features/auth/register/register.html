@@ -1,0 +1,727 @@
+<!-- Shared error line -->
+<ng-template #errorLine let-m>
+  <p
+    class="err-in text-coral mt-2 text-xs"
+    role="alert"
+  >
+    {{ m.raw ?? ((m.key ?? '') | translate) }}
+  </p>
+</ng-template>
+
+<div
+  class="text-ink relative flex min-h-dvh items-center justify-center overflow-hidden p-4 font-['Cairo'] lg:p-10"
+>
+  <div
+    class="bg-surface border-border relative z-10 w-full max-w-md rounded-3xl border lg:grid lg:max-w-5xl lg:grid-cols-[22rem_1fr] lg:overflow-hidden"
+    tabindex="-1"
+    ngmMotion
+    [initial]="cardInitial"
+    [animate]="cardEntrance"
+    [transition]="cardEntranceOptions"
+  >
+    <!-- Desktop side panel: welcome text and the steps, so a wide screen isn't just a stretched phone -->
+    <aside
+      class="side-panel border-border hidden flex-col justify-between gap-10 border-e p-10 lg:flex"
+    >
+      <div>
+        <span
+          class="border-border-focus bg-surface-subtle text-primary-light mb-6 flex h-12 w-12 items-center justify-center rounded-2xl border"
+        >
+          <ng-icon
+            name="lucideRocket"
+            size="24"
+          />
+        </span>
+        <h2 class="mb-2 text-3xl font-extrabold tracking-tight">
+          {{ 'AUTH.REGISTER_TITLE' | translate }}
+        </h2>
+        <p class="text-muted text-sm leading-relaxed">{{ 'AUTH.REGISTER_SUBTITLE' | translate }}</p>
+      </div>
+
+      <ol class="flex flex-col gap-1">
+        @for (label of stepLabels; track label; let i = $index) {
+          <li
+            class="flex items-center gap-3 rounded-xl px-3 py-2.5 transition-colors duration-300"
+            [class.bg-surface-subtle]="step() === i"
+            [attr.aria-current]="step() === i ? 'step' : null"
+          >
+            <span
+              class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 transition-all duration-300"
+              [class]="stepDotClass(i)"
+            >
+              @if (step() > i) {
+                <ng-icon
+                  name="lucideCheck"
+                  size="16"
+                  class="pop inline-flex"
+                />
+              } @else {
+                <ng-icon
+                  [name]="stepIcons[i]"
+                  size="16"
+                  class="inline-flex"
+                />
+              }
+            </span>
+            <span
+              class="text-sm font-bold transition-colors duration-300"
+              [class.text-muted]="step() !== i"
+              >{{ label | translate }}</span
+            >
+          </li>
+        }
+      </ol>
+
+      <p class="text-muted text-xs">
+        {{ 'AUTH.HAVE_ACCOUNT' | translate }}
+        <a
+          routerLink="/login"
+          class="text-primary-light font-bold no-underline transition-opacity hover:opacity-80"
+          >{{ 'AUTH.SIGN_IN' | translate }}</a
+        >
+      </p>
+    </aside>
+
+    <!-- Main column: the form (the whole card on a phone) -->
+    <div class="flex flex-col p-6 md:p-8 lg:min-h-[42rem] lg:p-12">
+    <!-- Back + progress -->
+    @if (step() < 5) {
+      <header class="mb-6 flex items-center gap-3 lg:mb-4">
+        <button
+          type="button"
+          (click)="back()"
+          [class.invisible]="step() === 0"
+          [attr.aria-label]="'AUTH.WIZARD.BACK' | translate"
+          class="text-ink-subtle hover:text-ink -m-2 rounded-full p-2 transition-colors focus-visible:outline-2"
+        >
+          <ng-icon
+            name="lucideArrowRight"
+            size="20"
+            class="inline-flex ltr:rotate-180"
+          />
+        </button>
+        <div
+          class="flex flex-1 gap-1.5 lg:hidden"
+          role="progressbar"
+          aria-valuemin="1"
+          aria-valuemax="5"
+          [attr.aria-valuenow]="step() + 1"
+        >
+          @for (i of [0, 1, 2, 3, 4]; track i) {
+            <span class="bg-border h-1 flex-1 overflow-hidden rounded-full">
+              <span
+                class="bg-primary block h-full rounded-full transition-[width] duration-500 ease-out"
+                [style.width.%]="step() >= i ? 100 : 0"
+              ></span>
+            </span>
+          }
+        </div>
+      </header>
+    }
+
+    <!-- Picked grade collapses into a bar and stays visible while the student fills in the rest -->
+    @if (step() >= 1 && step() <= 3 && selectedGrade(); as grade) {
+      <div
+        class="chip-in border-border-focus bg-surface-subtle mb-5 flex items-center gap-3 rounded-2xl border p-3"
+      >
+        <span class="text-star flex h-9 w-9 items-center justify-center rounded-full">
+          <ng-icon
+            name="lucideGraduationCap"
+            size="20"
+          />
+        </span>
+        <div class="min-w-0">
+          <p class="text-muted text-xs">{{ 'AUTH.GRADE' | translate }}</p>
+          <p class="truncate text-sm font-bold">{{ grade.key | translate }}</p>
+        </div>
+        <button
+          type="button"
+          (click)="goTo(0)"
+          class="bg-primary ms-auto rounded-full px-3 py-1.5 text-xs font-bold text-white transition-transform active:scale-95"
+        >
+          {{ 'AUTH.WIZARD.CHANGE' | translate }}
+        </button>
+      </div>
+    }
+
+    <form
+      [formGroup]="registerForm"
+      (keydown.enter)="onEnter($event)"
+      (submit)="$event.preventDefault()"
+      novalidate
+      class="flex flex-col lg:mb-8"
+    >
+      <div
+        class="min-h-72"
+        [style.--d]="direction()"
+      >
+        @switch (step()) {
+          <!-- 1 · Grade -->
+          @case (0) {
+            <section class="step-pane">
+              <h1 class="mb-1 text-2xl font-extrabold tracking-tight lg:text-3xl">
+                {{ 'AUTH.WIZARD.GRADE_TITLE' | translate }}
+              </h1>
+              <p class="text-muted mb-2 text-sm">{{ 'AUTH.WIZARD.GRADE_SUB' | translate }}</p>
+
+              @for (stage of stages; track stage.labelKey) {
+                <p class="text-muted mt-5 mb-2 text-xs font-bold">{{ stage.labelKey | translate }}</p>
+                <div class="grid grid-cols-2 gap-3 lg:grid-cols-3">
+                  @for (g of stage.items; track g.value) {
+                    @let selected = selectedGrade()?.value === g.value;
+                    <button
+                      type="button"
+                      (click)="selectGrade(g.value)"
+                      [attr.aria-pressed]="selected"
+                      class="bg-surface-subtle relative flex flex-col items-start gap-4 rounded-2xl border-2 p-4 text-start lg:p-5 transition-all duration-300 active:scale-[0.96]"
+                      [class.border-border-focus]="selected"
+                      [class.border-border]="!selected"
+                      [class.-translate-y-0.5]="selected"
+                    >
+                      <span class="flex w-full items-center justify-between">
+                        <ng-icon
+                          name="lucideGraduationCap"
+                          size="22"
+                          [class]="stage.accent"
+                        />
+                        @if (selected) {
+                          <span
+                            class="pop bg-primary flex h-5 w-5 items-center justify-center rounded-full text-white"
+                          >
+                            <ng-icon
+                              name="lucideCheck"
+                              size="12"
+                            />
+                          </span>
+                        }
+                      </span>
+                      <span class="text-sm font-bold">{{ g.key | translate }}</span>
+                    </button>
+                  }
+                </div>
+              }
+              @if (attempted() && !selectedGrade()) {
+                <ng-container
+                  [ngTemplateOutlet]="errorLine"
+                  [ngTemplateOutletContext]="{ $implicit: { key: 'AUTH.GRADE_PLACEHOLDER' } }"
+                />
+              }
+            </section>
+          }
+
+          <!-- 2 · Name -->
+          @case (1) {
+            <section class="step-pane">
+              @if (greetingName(); as name) {
+                <h1 class="pop mb-1 text-2xl font-extrabold tracking-tight lg:text-3xl">
+                  {{ 'AUTH.WIZARD.NAME_GREETING' | translate: { name } }}
+                </h1>
+              } @else {
+                <h1 class="mb-1 text-2xl font-extrabold tracking-tight lg:text-3xl">
+                  {{ 'AUTH.WIZARD.NAME_TITLE' | translate }}
+                </h1>
+              }
+              <p class="text-muted mb-6 text-sm">{{ 'AUTH.WIZARD.NAME_SUB' | translate }}</p>
+
+              <div
+                class="relative"
+                tabindex="-1"
+                ngmMotion
+                [animate]="fieldShake('fullName')"
+                [transition]="invalidFieldTransition"
+              >
+                <input
+                  formControlName="fullName"
+                  type="text"
+                  autocomplete="name"
+                  data-autofocus
+                  [placeholder]="'AUTH.WIZARD.NAME_PLACEHOLDER' | translate"
+                  [class]="inputBase"
+                  [class.border-coral]="hasErr('fullName')"
+                  [class.border-mint]="isOk('fullName')"
+                  (focus)="markControlFocused('fullName')"
+                  (blur)="markControlBlurred('fullName')"
+                  (input)="clearServer('fullName')"
+                />
+                <span
+                  class="text-muted pointer-events-none absolute inset-e-3.5 top-1/2 -translate-y-1/2"
+                >
+                  <ng-icon
+                    name="lucideUser"
+                    size="16"
+                  />
+                </span>
+              </div>
+
+              <!-- The four parts, filling in as the student types: shows how the name will be read -->
+              <div
+                class="mt-3 grid grid-cols-4 gap-2"
+                aria-hidden="true"
+              >
+                @for (slot of nameSlots(); track slot.labelKey) {
+                  <span
+                    class="border-border text-muted truncate rounded-lg border px-2 py-1.5 text-center text-xs font-semibold transition-colors duration-300"
+                    [class.text-ink]="slot.text"
+                    [class.border-mint]="slot.text && slot.ok"
+                    [class.border-coral]="slot.text && !slot.ok"
+                  >
+                    {{ slot.text || (slot.labelKey | translate) }}
+                  </span>
+                }
+              </div>
+
+              @if (msg('fullName'); as m) {
+                <ng-container
+                  [ngTemplateOutlet]="errorLine"
+                  [ngTemplateOutletContext]="{ $implicit: m }"
+                />
+              }
+            </section>
+          }
+
+          <!-- 3 · Phones -->
+          @case (2) {
+            <section class="step-pane">
+              <h1 class="mb-1 text-2xl font-extrabold tracking-tight lg:text-3xl">
+                {{ 'AUTH.WIZARD.PHONES_TITLE' | translate }}
+              </h1>
+              <p class="text-muted mb-6 text-sm">{{ 'AUTH.WIZARD.PHONES_SUB' | translate }}</p>
+
+              <div class="lg:grid lg:grid-cols-2 lg:items-start lg:gap-5">
+              <div>
+              <label [class]="labelCls">{{ 'AUTH.MOBILE_NUMBER' | translate }}</label>
+              <div
+                class="relative"
+                dir="ltr"
+                tabindex="-1"
+                ngmMotion
+                [animate]="fieldShake('mobile')"
+                [transition]="invalidFieldTransition"
+              >
+                <input
+                  formControlName="mobile"
+                  type="tel"
+                  inputmode="numeric"
+                  autocomplete="tel-national"
+                  placeholder="01xxxxxxxxx"
+                  dir="ltr"
+                  data-autofocus
+                  [class]="inputBase + ' text-start'"
+                  [class.border-coral]="hasErr('mobile')"
+                  [class.border-mint]="isOk('mobile')"
+                  (focus)="markControlFocused('mobile')"
+                  (blur)="markControlBlurred('mobile')"
+                  (input)="onPhoneInput($event, 'mobile')"
+                />
+                <span
+                  class="text-muted pointer-events-none absolute inset-e-3.5 top-1/2 -translate-y-1/2"
+                >
+                  <ng-icon
+                    name="lucideSmartphone"
+                    size="16"
+                  />
+                </span>
+              </div>
+              @if (msg('mobile'); as m) {
+                <ng-container
+                  [ngTemplateOutlet]="errorLine"
+                  [ngTemplateOutletContext]="{ $implicit: m }"
+                />
+              }
+
+              </div>
+              <div>
+              <label [class]="labelCls + ' mt-5 lg:mt-0'">{{ 'AUTH.PARENT_WHATSAPP' | translate }}</label>
+              <div
+                class="relative"
+                dir="ltr"
+                tabindex="-1"
+                ngmMotion
+                [animate]="fieldShake('parentMobile')"
+                [transition]="invalidFieldTransition"
+              >
+                <input
+                  formControlName="parentMobile"
+                  type="tel"
+                  inputmode="numeric"
+                  placeholder="01xxxxxxxxx"
+                  dir="ltr"
+                  [class]="inputBase + ' text-start'"
+                  [class.border-coral]="hasErr('parentMobile')"
+                  [class.border-mint]="isOk('parentMobile')"
+                  (focus)="markControlFocused('parentMobile')"
+                  (blur)="markControlBlurred('parentMobile')"
+                  (input)="onPhoneInput($event, 'parentMobile')"
+                />
+                <span
+                  class="text-muted pointer-events-none absolute inset-e-3.5 top-1/2 -translate-y-1/2"
+                >
+                  <ng-icon
+                    name="lucideUsers"
+                    size="16"
+                  />
+                </span>
+              </div>
+              @if (msg('parentMobile'); as m) {
+                <ng-container
+                  [ngTemplateOutlet]="errorLine"
+                  [ngTemplateOutletContext]="{ $implicit: m }"
+                />
+              }
+              </div>
+              </div>
+            </section>
+          }
+
+          <!-- 4 · Account -->
+          @case (3) {
+            <section class="step-pane">
+              <h1 class="mb-1 text-2xl font-extrabold tracking-tight lg:text-3xl">
+                {{ 'AUTH.WIZARD.ACCOUNT_TITLE' | translate }}
+              </h1>
+              <p class="text-muted mb-6 text-sm">{{ 'AUTH.WIZARD.ACCOUNT_SUB' | translate }}</p>
+
+              <label [class]="labelCls">{{ 'AUTH.EMAIL' | translate }}</label>
+              <p class="text-muted mb-2 text-xs">{{ 'VALIDATION.GMAIL_ONLY_HINT' | translate }}</p>
+              <div
+                class="relative"
+                dir="ltr"
+                tabindex="-1"
+                ngmMotion
+                [animate]="fieldShake('email')"
+                [transition]="invalidFieldTransition"
+              >
+                <input
+                  formControlName="email"
+                  type="email"
+                  autocomplete="email"
+                  placeholder="yourname@gmail.com"
+                  dir="ltr"
+                  data-autofocus
+                  [class]="inputBase + ' text-start'"
+                  [class.border-coral]="hasErr('email')"
+                  [class.border-mint]="isOk('email')"
+                  (focus)="markControlFocused('email')"
+                  (blur)="markControlBlurred('email')"
+                  (input)="clearServer('email')"
+                />
+                <span
+                  class="text-muted pointer-events-none absolute inset-e-3.5 top-1/2 -translate-y-1/2"
+                >
+                  <ng-icon
+                    name="lucideMail"
+                    size="16"
+                  />
+                </span>
+              </div>
+              @if (msg('email'); as m) {
+                <ng-container
+                  [ngTemplateOutlet]="errorLine"
+                  [ngTemplateOutletContext]="{ $implicit: m }"
+                />
+              }
+
+              <div class="lg:grid lg:grid-cols-2 lg:items-start lg:gap-5">
+              <div>
+              <label [class]="labelCls + ' mt-5'">{{ 'AUTH.PASSWORD' | translate }}</label>
+              <div
+                class="relative"
+                dir="ltr"
+                tabindex="-1"
+                ngmMotion
+                [animate]="fieldShake('password')"
+                [transition]="invalidFieldTransition"
+              >
+                <input
+                  formControlName="password"
+                  [type]="showPassword() ? 'text' : 'password'"
+                  autocomplete="new-password"
+                  placeholder="********"
+                  dir="ltr"
+                  [class]="inputBase"
+                  [class.border-coral]="hasErr('password')"
+                  [class.border-mint]="isOk('password')"
+                  (focus)="markControlFocused('password')"
+                  (blur)="markControlBlurred('password')"
+                />
+                <button
+                  type="button"
+                  (click)="showPassword.update((v) => !v)"
+                  [attr.aria-label]="'AUTH.PASSWORD' | translate"
+                  class="text-muted hover:text-ink absolute inset-e-3.5 top-1/2 -translate-y-1/2 transition-colors"
+                >
+                  <ng-icon
+                    [name]="showPassword() ? 'lucideEyeOff' : 'lucideEye'"
+                    size="18"
+                  />
+                </button>
+              </div>
+
+              <!-- Fuel gauge: the rocket rides the end of the bar as the password gets stronger -->
+              @if (strength(); as s) {
+                <div class="mt-3">
+                  <div class="relative h-1.5 rounded-full bg-[rgba(255,255,255,0.07)]">
+                    <div
+                      class="h-full rounded-full transition-all duration-500 ease-out"
+                      [style.width.%]="strengthPct()"
+                      [class.bg-coral]="s === 'weak'"
+                      [class.bg-star]="s === 'medium'"
+                      [class.bg-mint]="s === 'strong'"
+                    ></div>
+                    <ng-icon
+                      name="lucideRocket"
+                      size="16"
+                      class="absolute -top-[7px] inline-flex -translate-x-1/2 transition-all duration-500 ease-out rtl:translate-x-1/2 rtl:-scale-x-100"
+                      [class.rocket-fly]="s === 'strong'"
+                      [class.text-coral]="s === 'weak'"
+                      [class.text-star]="s === 'medium'"
+                      [class.text-mint]="s === 'strong'"
+                      [style.inset-inline-start.%]="strengthPct()"
+                    />
+                  </div>
+                  <span
+                    class="mt-2 block text-xs"
+                    [class.text-coral]="s === 'weak'"
+                    [class.text-star]="s === 'medium'"
+                    [class.text-mint]="s === 'strong'"
+                  >
+                    {{
+                      (s === 'weak'
+                        ? 'VALIDATION.PASSWORD_STRENGTH.WEAK'
+                        : s === 'medium'
+                          ? 'VALIDATION.PASSWORD_STRENGTH.MEDIUM'
+                          : 'VALIDATION.PASSWORD_STRENGTH.STRONG'
+                      ) | translate
+                    }}
+                  </span>
+                </div>
+              }
+              @if (msg('password'); as m) {
+                <ng-container
+                  [ngTemplateOutlet]="errorLine"
+                  [ngTemplateOutletContext]="{ $implicit: m }"
+                />
+              }
+
+              </div>
+              <div>
+              <label [class]="labelCls + ' mt-5'">{{ 'AUTH.CONFIRM_PASSWORD' | translate }}</label>
+              <div
+                class="relative"
+                dir="ltr"
+                tabindex="-1"
+                ngmMotion
+                [animate]="fieldShake('confirmPassword')"
+                [transition]="invalidFieldTransition"
+              >
+                <input
+                  formControlName="confirmPassword"
+                  [type]="showConfirmPassword() ? 'text' : 'password'"
+                  autocomplete="new-password"
+                  placeholder="********"
+                  dir="ltr"
+                  [class]="inputBase"
+                  [class.border-coral]="hasErr('confirmPassword')"
+                  [class.border-mint]="isOk('confirmPassword')"
+                  (focus)="markControlFocused('confirmPassword')"
+                  (blur)="markControlBlurred('confirmPassword')"
+                />
+                <button
+                  type="button"
+                  (click)="showConfirmPassword.update((v) => !v)"
+                  [attr.aria-label]="'AUTH.CONFIRM_PASSWORD' | translate"
+                  class="text-muted hover:text-ink absolute inset-e-3.5 top-1/2 -translate-y-1/2 transition-colors"
+                >
+                  <ng-icon
+                    [name]="showConfirmPassword() ? 'lucideEyeOff' : 'lucideEye'"
+                    size="18"
+                  />
+                </button>
+              </div>
+              @if (msg('confirmPassword'); as m) {
+                <ng-container
+                  [ngTemplateOutlet]="errorLine"
+                  [ngTemplateOutletContext]="{ $implicit: m }"
+                />
+              }
+              </div>
+              </div>
+            </section>
+          }
+
+          <!-- 5 · Verify email -->
+          @case (4) {
+            <section class="step-pane text-center">
+              <div
+                class="pop border-border-focus bg-surface-subtle text-primary-light mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full border"
+              >
+                <ng-icon
+                  name="lucideMail"
+                  size="28"
+                />
+              </div>
+              <h1 class="mb-1 text-2xl font-extrabold tracking-tight lg:text-3xl">
+                {{ 'AUTH.WIZARD.VERIFY_TITLE' | translate }}
+              </h1>
+              <p class="text-muted text-sm">{{ 'AUTH.WIZARD.VERIFY_SUB' | translate }}</p>
+              <p
+                class="text-ink-subtle mb-6 text-sm font-bold"
+                dir="ltr"
+              >
+                {{ lastEmail() }}
+              </p>
+
+              <div
+                class="flex justify-center gap-2"
+                dir="ltr"
+                [class.shake-x]="codeStatus() === 'error'"
+              >
+                @for (d of digits(); track $index; let i = $index) {
+                  <input
+                    #codeBox
+                    type="text"
+                    inputmode="numeric"
+                    autocomplete="one-time-code"
+                    [value]="d"
+                    [attr.aria-label]="('AUTH.WIZARD.VERIFY' | translate) + ' ' + (i + 1)"
+                    class="bg-surface-subtle border-border text-ink focus:border-border-focus h-14 w-11 rounded-xl lg:h-16 lg:w-14 border-2 text-center text-xl font-extrabold transition-colors focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)] focus:outline-none sm:w-12"
+                    [class.border-coral]="codeStatus() === 'error'"
+                    [class.border-mint]="codeStatus() === 'ok'"
+                    [class.box-ok]="codeStatus() === 'ok'"
+                    [style.animation-delay.ms]="i * 70"
+                    (input)="onDigitInput(i, $event)"
+                    (keydown)="onDigitKeydown(i, $event)"
+                    (paste)="onDigitPaste($event)"
+                    (focus)="$any($event.target).select()"
+                  />
+                }
+              </div>
+              @if (codeError()) {
+                <ng-container
+                  [ngTemplateOutlet]="errorLine"
+                  [ngTemplateOutletContext]="{ $implicit: { key: codeError() } }"
+                />
+              }
+
+              <div class="mt-6 flex flex-col items-center gap-3 text-xs">
+                @if (resendIn() > 0) {
+                  <span class="text-muted">
+                    {{ 'AUTH.WIZARD.RESEND_IN' | translate: { s: resendIn() } }}
+                  </span>
+                } @else {
+                  <button
+                    type="button"
+                    (click)="resend()"
+                    [disabled]="resending()"
+                    class="text-primary-light font-bold transition-opacity hover:opacity-80 disabled:opacity-50"
+                  >
+                    {{ 'AUTH.WIZARD.RESEND' | translate }}
+                  </button>
+                }
+                <button
+                  type="button"
+                  (click)="goTo(3)"
+                  class="text-muted hover:text-ink underline underline-offset-4 transition-colors"
+                >
+                  {{ 'AUTH.WIZARD.WRONG_EMAIL' | translate }}
+                </button>
+              </div>
+            </section>
+          }
+
+          <!-- 6 · Done: the rocket leaves, the check stays -->
+          @case (5) {
+            <section class="step-pane flex flex-col items-center py-6 text-center">
+              <div
+                class="border-border-focus bg-surface-subtle relative mb-6 flex h-24 w-24 items-center justify-center rounded-full border"
+              >
+                <ng-icon
+                  name="lucideRocket"
+                  size="40"
+                  class="launch text-primary-light absolute inline-flex"
+                />
+                <ng-icon
+                  name="lucideCheck"
+                  size="40"
+                  class="check-late text-mint absolute inline-flex"
+                />
+              </div>
+              <h1 class="fade-late mb-1 text-2xl font-extrabold tracking-tight lg:text-3xl">
+                {{ 'AUTH.WIZARD.SUCCESS_TITLE' | translate }}
+              </h1>
+              <p class="fade-late text-muted text-sm">{{ 'AUTH.WIZARD.SUCCESS_SUB' | translate }}</p>
+            </section>
+          }
+        }
+      </div>
+    </form>
+
+    @if (generalError()) {
+      <p
+        class="err-in border-coral text-coral mt-4 rounded-xl border px-4 py-3 text-xs"
+        role="alert"
+      >
+        {{ generalError() }}
+      </p>
+    }
+
+    <!-- One button for the whole flow; only its label changes -->
+    <button
+      type="button"
+      (click)="cta()"
+      [disabled]="busy()"
+      [attr.aria-busy]="busy()"
+      class="bg-primary relative mt-8 w-full overflow-hidden rounded-full lg:mt-auto px-8 py-4 text-base font-bold text-white shadow-[0_6px_28px_var(--color-primary-glow)] transition-all hover:scale-[1.02] active:scale-[0.97] disabled:cursor-not-allowed disabled:hover:scale-100 disabled:active:scale-100"
+      [class.opacity-60]="busy() || !ctaReady()"
+    >
+      @for (key of [ctaKey()]; track key) {
+        <!-- invisible keeps the button's size, so it doesn't jump when the spinner appears -->
+        <span
+          class="label-in block"
+          [class.invisible]="busy()"
+        >
+          {{ key | translate }}
+        </span>
+      }
+      @if (busy()) {
+        <span
+          class="absolute inset-0 flex items-center justify-center"
+          aria-hidden="true"
+        >
+          <svg
+            class="h-5 w-5 animate-spin text-white"
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+          >
+            <circle
+              class="opacity-25"
+              cx="12"
+              cy="12"
+              r="10"
+              stroke="currentColor"
+              stroke-width="4"
+            ></circle>
+            <path
+              class="opacity-75"
+              fill="currentColor"
+              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+            ></path>
+          </svg>
+        </span>
+      }
+    </button>
+
+    @if (step() < 4) {
+      <p class="text-muted mt-6 text-center text-xs lg:hidden">
+        {{ 'AUTH.HAVE_ACCOUNT' | translate }}
+        <a
+          routerLink="/login"
+          class="text-primary-light font-bold no-underline transition-opacity hover:opacity-80"
+          >{{ 'AUTH.SIGN_IN' | translate }}</a
+        >
+      </p>
+    }
+    </div>
+  </div>
+</div>

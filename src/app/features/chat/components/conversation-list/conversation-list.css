@@ -1,0 +1,14 @@
+/*
+  Rows stay in the DOM; offscreen ones skip layout and paint. Tailwind has no
+  utility for `content-visibility`, and the print override needs a selector.
+*/
+.chat-list-row {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 76px;
+}
+
+@media print {
+  .chat-list-row {
+    content-visibility: visible;
+  }
+}

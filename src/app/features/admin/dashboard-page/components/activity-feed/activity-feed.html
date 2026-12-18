@@ -1,0 +1,32 @@
+<div
+  class="rounded-20 border-border bg-surface flex h-110 flex-col border p-6"
+  ngmMotion
+  [initial]="{ opacity: 0, y: 20 }"
+  [animate]="{ opacity: 1, y: 0 }"
+  [transition]="{ type: 'spring', stiffness: 280, damping: 26, delay: 0.25 }"
+>
+  <div class="mb-3 flex items-center justify-between">
+    <div class="text-ink text-base font-bold">
+      {{ 'ADMIN_DASHBOARD.LATEST_ACTIVITIES.TITLE' | translate }}
+    </div>
+    <span class="text-muted text-xs">{{
+      'ADMIN_DASHBOARD.LATEST_ACTIVITIES.TODAY' | translate
+    }}</span>
+  </div>
+
+  <div class="flex-1 scrollbar-thin scrollbar-gutter-stable overflow-y-auto pe-1">
+    @for (item of activity(); track item.id; let i = $index) {
+      <app-activity-item
+        [activity]="item"
+        ngmMotion
+        [initial]="{ opacity: 0, x: 12 }"
+        [animate]="{ opacity: 1, x: 0 }"
+        [transition]="{ type: 'spring', stiffness: 300, damping: 28, delay: 0.1 + i * 0.04 }"
+      />
+    } @empty {
+      <div class="flex h-full w-full items-center justify-center">
+        <p>{{ 'ADMIN_DASHBOARD.LATEST_ACTIVITIES.NO_ACTIVITIES' | translate }}</p>
+      </div>
+    }
+  </div>
+</div>

@@ -1,0 +1,444 @@
+<div class="grid h-full gap-3 lg:grid-cols-[17rem_1fr]">
+  <!-- ══ عمود الطلاب ══ -->
+  <aside class="border-border bg-surface flex min-h-0 flex-col overflow-hidden rounded-2xl border">
+    <div class="border-border flex items-center justify-between border-b px-4 py-3">
+      <h3 class="text-ink text-sm font-black">
+        {{ 'TEACHER.QUIZZES.GRADING.SIDEBAR.TITLE' | translate }}
+      </h3>
+      <button
+        type="button"
+        (click)="back.emit()"
+        class="text-muted hover:text-ink text-xs font-bold"
+      >
+        {{ 'TEACHER.QUIZZES.GRADING.SIDEBAR.BACK' | translate }}
+      </button>
+    </div>
+
+    <ul class="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-2">
+      @for (s of items(); track s.attemptId) {
+        <li>
+          <button
+            type="button"
+            (click)="selectStudent.emit(s)"
+            class="border-border flex w-full items-center gap-3 rounded-xl border p-2.5 text-start transition-colors hover:bg-white/5"
+            [class.border-primary]="s.attemptId === selectedId()"
+            [class.bg-primary/10]="s.attemptId === selectedId()"
+          >
+            <div
+              class="text-primary-light flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--color-primary-light)_16%,transparent)] text-sm font-black"
+            >
+              {{ initials(s.studentName) }}
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="text-ink truncate text-sm font-bold">{{ s.studentName }}</div>
+              <div class="text-muted truncate text-xs font-semibold">{{ s.quizTitle }}</div>
+              @if (s.status === 'graded') {
+                <span class="text-mint text-xs font-bold">{{
+                  'TEACHER.QUIZZES.GRADING.SIDEBAR.STATUS.GRADED' | translate
+                }}</span>
+              } @else if (s.heldForSecurityReview) {
+                <span class="text-star text-xs font-bold">{{
+                  'TEACHER.QUIZZES.GRADING.SIDEBAR.STATUS.SECURITY_REVIEW' | translate
+                }}</span>
+              } @else {
+                <span class="text-coral text-xs font-bold">
+                  @if (s.pendingWrittenCount > 0) {
+                    {{
+                      'TEACHER.QUIZZES.GRADING.SIDEBAR.STATUS.PENDING_WRITTEN'
+                        | translate: { count: (s.pendingWrittenCount | number) }
+                    }}
+                  } @else {
+                    {{ 'TEACHER.QUIZZES.GRADING.SIDEBAR.STATUS.PENDING' | translate }}
+                  }
+                </span>
+              }
+            </div>
+          </button>
+        </li>
+      }
+    </ul>
+  </aside>
+
+  <!-- ══ عمود الأسئلة ══ -->
+  <section
+    class="border-border bg-surface flex min-h-0 flex-col overflow-hidden rounded-2xl border"
+  >
+    @if (loading()) {
+      <div class="flex flex-1 items-center justify-center gap-3">
+        <svg
+          class="text-primary-light animate-spin"
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+        >
+          <path
+            d="M12 3V6M21 12H18M12 21V18M3 12H6"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+          />
+        </svg>
+        <span class="text-muted text-sm font-semibold">{{
+          'TEACHER.QUIZZES.GRADING.STATES.LOADING' | translate
+        }}</span>
+      </div>
+    } @else if (context(); as ctx) {
+      <!-- Header ثابت: الطالب + الدرجة الحية -->
+      <header
+        class="border-border flex flex-wrap items-center justify-between gap-4 border-b px-6 py-4"
+      >
+        <div class="flex items-center gap-3">
+          <div
+            class="text-primary-light flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--color-primary-light)_16%,transparent)] text-base font-black"
+          >
+            {{ initials(ctx.attempt.studentName) }}
+          </div>
+          <div>
+            <div class="text-ink text-base font-black">{{ ctx.attempt.studentName }}</div>
+            <div class="text-muted text-xs font-semibold">
+              {{ ctx.attempt.quizTitle }} ·
+              {{
+                'TEACHER.QUIZZES.GRADING.HEADER.SUBMITTED_AT'
+                  | translate: { date: (ctx.attempt.submittedAt | date: 'medium') }
+              }}
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="border-border bg-surface-subtle flex items-center gap-3 rounded-2xl border px-5 py-2.5"
+        >
+          <span class="text-muted text-sm font-bold"
+            >{{ 'TEACHER.QUIZZES.GRADING.HEADER.TOTAL_SCORE' | translate }}
+          </span>
+          <span class="text-ink text-2xl font-black">
+            {{ liveTotal() | number }}
+            <span class="text-muted text-sm font-bold"
+              >/ {{ ctx.attempt.totalDegree | number }}</span
+            >
+          </span>
+        </div>
+      </header>
+
+      <!-- Body: بيعمل scroll لوحده -->
+      <div class="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-6 py-5">
+        @for (q of ctx.attempt.questions; track q.questionId; let i = $index) {
+          <!-- MCQ -->
+          @if (q.type === QuestionType.MCQ) {
+            <div class="border-border bg-surface-subtle rounded-2xl border p-4">
+              <div class="mb-3 flex items-center gap-2.5">
+                <div
+                  class="text-primary-light flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--color-primary-light)_12%,transparent)] text-xs font-black"
+                >
+                  {{ i + 1 | number }}
+                </div>
+                <div class="text-ink flex-1 text-sm font-bold">{{ q.text }}</div>
+                <span
+                  class="text-primary-light shrink-0 rounded-full bg-[color-mix(in_srgb,var(--color-primary-light)_12%,transparent)] px-2 py-0.5 text-xs font-bold"
+                  >{{ 'TEACHER.QUIZZES.GRADING.QUESTIONS.TYPES.MCQ' | translate }}</span
+                >
+                <span
+                  class="text-mint inline-flex shrink-0 items-center gap-1 rounded-full bg-[color-mix(in_srgb,var(--color-mint)_10%,transparent)] px-2.5 py-0.5 text-xs font-bold"
+                >
+                  <svg
+                    width="12"
+                    height="12"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                  >
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                  {{
+                    'TEACHER.QUIZZES.GRADING.QUESTIONS.AUTO_GRADED'
+                      | translate: { score: (q.score | number), degree: (q.degree | number) }
+                  }}
+                </span>
+              </div>
+              <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <div
+                  class="rounded-10 border-[1.5px] p-3 text-sm font-bold"
+                  [class]="
+                    q.isCorrect
+                      ? 'text-mint border-[color-mix(in_srgb,var(--color-mint)_28%,transparent)] bg-[color-mix(in_srgb,var(--color-mint)_10%,transparent)]'
+                      : 'text-coral border-[color-mix(in_srgb,var(--color-coral)_28%,transparent)] bg-[color-mix(in_srgb,var(--color-coral)_10%,transparent)]'
+                  "
+                >
+                  <div class="mb-1 text-xs opacity-70">
+                    {{ 'TEACHER.QUIZZES.GRADING.QUESTIONS.STUDENT_ANSWER' | translate }}
+                  </div>
+                  {{ q.choices?.find((c) => c.choiceId === q.selectedChoiceId)?.text ?? '—' }}
+                </div>
+                <div
+                  class="rounded-10 text-ink border-[1.5px] border-[color-mix(in_srgb,var(--color-mint)_16%,transparent)] bg-[color-mix(in_srgb,var(--color-mint)_6%,transparent)] p-3 text-sm font-bold"
+                >
+                  <div class="text-mint mb-1 text-xs font-bold">
+                    {{ 'TEACHER.QUIZZES.GRADING.QUESTIONS.CORRECT_ANSWER' | translate }}
+                  </div>
+                  {{ q.choices?.find((c) => c.isCorrect)?.text ?? '—' }}
+                </div>
+              </div>
+            </div>
+          }
+          <!-- True/False -->
+          @if (q.type === QuestionType.TrueFalse) {
+            <div class="border-border bg-surface-subtle rounded-2xl border p-4">
+              <div class="mb-3 flex items-center gap-2.5">
+                <div
+                  class="text-primary-light flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--color-primary-light)_12%,transparent)] text-xs font-black"
+                >
+                  {{ i + 1 | number }}
+                </div>
+                <div class="text-ink flex-1 text-sm font-bold">{{ q.text }}</div>
+                <span
+                  class="text-star shrink-0 rounded-full bg-[color-mix(in_srgb,var(--color-star)_14%,transparent)] px-2 py-0.5 text-xs font-bold"
+                  >{{ 'TEACHER.QUIZZES.GRADING.QUESTIONS.TYPES.TRUE_FALSE' | translate }}</span
+                >
+                <span
+                  class="text-mint inline-flex shrink-0 items-center gap-1 rounded-full bg-[color-mix(in_srgb,var(--color-mint)_10%,transparent)] px-2.5 py-0.5 text-xs font-bold"
+                >
+                  <svg
+                    width="12"
+                    height="12"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                  >
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                  تلقائي · {{ q.score | number }}/{{ q.degree | number }}
+                </span>
+              </div>
+              <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <div
+                  class="rounded-10 border-[1.5px] p-3 text-sm font-bold"
+                  [class]="
+                    q.isCorrect
+                      ? 'text-mint border-[color-mix(in_srgb,var(--color-mint)_28%,transparent)] bg-[color-mix(in_srgb,var(--color-mint)_10%,transparent)]'
+                      : 'text-coral border-[color-mix(in_srgb,var(--color-coral)_28%,transparent)] bg-[color-mix(in_srgb,var(--color-coral)_10%,transparent)]'
+                  "
+                >
+                  <div class="mb-1 text-xs opacity-70">
+                    {{ 'TEACHER.QUIZZES.GRADING.QUESTIONS.STUDENT_ANSWER' | translate }}
+                  </div>
+                  {{ q.choices?.find((c) => c.choiceId === q.selectedChoiceId)?.text ?? '—' }}
+                </div>
+                <div
+                  class="rounded-10 text-ink border-[1.5px] border-[color-mix(in_srgb,var(--color-mint)_16%,transparent)] bg-[color-mix(in_srgb,var(--color-mint)_6%,transparent)] p-3 text-sm font-bold"
+                >
+                  <div class="text-mint mb-1 text-xs font-bold">
+                    {{ 'TEACHER.QUIZZES.GRADING.QUESTIONS.CORRECT_ANSWER' | translate }}
+                  </div>
+                  {{ q.choices?.find((c) => c.isCorrect)?.text ?? '—' }}
+                </div>
+              </div>
+            </div>
+          }
+
+          <!-- Written -->
+          @if (q.type === QuestionType.Written) {
+            <div class="border-border bg-surface-subtle rounded-2xl border p-4">
+              <div class="mb-3 flex items-center gap-2.5">
+                <div
+                  class="text-primary-light flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--color-primary-light)_12%,transparent)] text-xs font-black"
+                >
+                  {{ i + 1 | number }}
+                </div>
+                <div class="text-ink flex-1 text-sm font-bold">{{ q.text }}</div>
+                <span
+                  class="text-coral shrink-0 rounded-full bg-[color-mix(in_srgb,var(--color-coral)_10%,transparent)] px-2 py-0.5 text-xs font-bold"
+                  >{{ 'TEACHER.QUIZZES.GRADING.QUESTIONS.TYPES.WRITTEN' | translate }}</span
+                >
+              </div>
+
+              <!-- Student answer -->
+              <div class="text-muted mb-1.5 text-xs font-bold">
+                {{ 'TEACHER.QUIZZES.GRADING.QUESTIONS.STUDENT_ANSWER' | translate }}
+              </div>
+              <div
+                class="rounded-10 border-border bg-surface text-ink mb-3 border p-3 text-sm leading-relaxed font-semibold"
+              >
+                {{ q.textAnswer ?? '—' }}
+              </div>
+
+              <!-- Model answer -->
+              @if (q.modelAnswer) {
+                <div class="mb-3">
+                  <div class="text-mint mb-1.5 text-xs font-bold">
+                    {{ 'TEACHER.QUIZZES.GRADING.QUESTIONS.MODEL_ANSWER' | translate }}
+                  </div>
+                  <div
+                    class="rounded-10 text-ink border border-[color-mix(in_srgb,var(--color-mint)_16%,transparent)] bg-[color-mix(in_srgb,var(--color-mint)_6%,transparent)] p-3 text-sm leading-relaxed font-semibold"
+                  >
+                    {{ q.modelAnswer }}
+                  </div>
+                </div>
+              }
+
+              <!-- Score input -->
+              <div class="border-border flex items-center gap-3 border-t pt-3">
+                <span class="text-muted flex-1 text-sm font-bold">{{
+                  'TEACHER.QUIZZES.GRADING.QUESTIONS.SCORE_LABEL' | translate
+                }}</span>
+                <input
+                  type="number"
+                  [min]="0"
+                  [max]="q.degree"
+                  [ngModel]="writtenScores()[q.answerId]"
+                  (ngModelChange)="onWrittenScoreChange(q.answerId, $event)"
+                  class="border-border bg-surface text-ink focus:border-border-focus h-10 w-20 rounded-lg border-2 text-center text-base font-black outline-none"
+                />
+                <span class="text-muted text-sm font-bold">/ {{ q.degree | number }}</span>
+              </div>
+            </div>
+          }
+        }
+
+        @if (ctx.item.heldForSecurityReview) {
+          <div
+            class="flex flex-col gap-3 rounded-2xl border border-[color-mix(in_srgb,var(--color-star)_30%,transparent)] bg-[color-mix(in_srgb,var(--color-star)_6%,transparent)] px-5 py-4"
+          >
+            <div class="flex items-center gap-2">
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="var(--color-star)"
+                stroke-width="2"
+                stroke-linecap="round"
+              >
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              </svg>
+              <span class="text-star text-sm font-black">{{
+                'TEACHER.QUIZZES.GRADING.SECURITY.TITLE' | translate
+              }}</span>
+            </div>
+            <div class="flex gap-4">
+              <span class="text-muted text-xs font-semibold">
+                {{ 'TEACHER.QUIZZES.GRADING.SECURITY.TAB_SWITCH' | translate }}:
+                <span class="text-ink font-black">{{
+                  context()!.item.tabSwitchCount | number
+                }}</span>
+              </span>
+              <span class="text-muted text-xs font-semibold">
+                {{ 'TEACHER.QUIZZES.GRADING.SECURITY.COPY_PASTE' | translate }}:
+                <span class="text-ink font-black">{{
+                  context()!.item.copyPasteAttemptCount | number
+                }}</span>
+              </span>
+            </div>
+
+            <!-- Penalty input -->
+            <div
+              class="flex items-center gap-3 border-t border-[color-mix(in_srgb,var(--color-star)_20%,transparent)] pt-3"
+            >
+              <span class="text-ink flex-1 text-sm font-bold">{{
+                'TEACHER.QUIZZES.GRADING.SECURITY.PENALTY_LABEL' | translate
+              }}</span>
+              <input
+                type="number"
+                [min]="0"
+                [max]="liveTotal()"
+                [ngModel]="penaltyScore()"
+                (ngModelChange)="penaltyScore.set($event)"
+                class="bg-surface text-ink focus:border-star h-10 w-20 rounded-lg border-2 border-[color-mix(in_srgb,var(--color-star)_40%,transparent)] text-center text-base font-black outline-none"
+              />
+              <span class="text-muted text-sm font-bold">/ {{ liveTotal() | number }}</span>
+            </div>
+
+            <!-- Final score preview -->
+            <div class="bg-surface flex items-center justify-between rounded-xl px-4 py-3">
+              <span class="text-muted text-xs font-bold">{{
+                'TEACHER.QUIZZES.GRADING.SECURITY.FINAL_SCORE' | translate
+              }}</span>
+              <span
+                class="text-xl font-black"
+                [class]="liveFinalScore() >= liveTotal() * 0.5 ? 'text-mint' : 'text-coral'"
+              >
+                {{ liveFinalScore() | number
+                }}<span class="text-muted text-sm font-bold">
+                  / {{ context()!.attempt.totalDegree | number }}</span
+                >
+              </span>
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- Footer ثابت -->
+      <footer class="border-border flex items-center justify-end gap-3 border-t px-6 py-4">
+        @if (ctx.attempt.status === 'submitted') {
+          @if (ctx.item.heldForSecurityReview) {
+            <button
+              type="button"
+              (click)="onSubmitOverride()"
+              [disabled]="saving()"
+              class="bg-star text-bg relative rounded-full px-7 py-2.5 text-sm font-black transition-transform hover:scale-[1.02] disabled:opacity-50 disabled:hover:scale-100"
+            >
+              @if (saving()) {
+                <span class="inline-flex items-center gap-2">
+                  <svg
+                    class="animate-spin"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                  >
+                    <path
+                      d="M12 3V6M21 12H18M12 21V18M3 12H6"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                  {{ 'TEACHER.QUIZZES.GRADING.FOOTER.SAVING' | translate }}
+                </span>
+              } @else {
+                {{ 'TEACHER.QUIZZES.GRADING.FOOTER.CONFIRM_OVERRIDE' | translate }}
+              }
+            </button>
+          } @else {
+            <button
+              type="button"
+              (click)="onSubmitGrade()"
+              [disabled]="saving()"
+              class="bg-mint rounded-pill relative cursor-pointer px-7 py-2.5 text-sm font-black text-white transition-transform hover:scale-[1.02] disabled:opacity-50 disabled:hover:scale-100"
+            >
+              @if (saving()) {
+                <span class="inline-flex items-center gap-2">
+                  <svg
+                    class="animate-spin"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                  >
+                    <path
+                      d="M12 3V6M21 12H18M12 21V18M3 12H6"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                  {{ 'TEACHER.QUIZZES.GRADING.FOOTER.SAVING' | translate }}
+                </span>
+              } @else {
+                {{ 'TEACHER.QUIZZES.GRADING.FOOTER.SAVE_GRADE' | translate }}
+              }
+            </button>
+          }
+        }
+      </footer>
+    } @else {
+      <div class="text-muted flex flex-1 items-center justify-center text-sm font-semibold">
+        {{ 'TEACHER.QUIZZES.GRADING.STATES.EMPTY' | translate }}
+      </div>
+    }
+  </section>
+</div>

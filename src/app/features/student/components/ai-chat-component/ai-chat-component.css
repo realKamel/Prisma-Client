@@ -1,0 +1,10 @@
+.dataset-scrollbar::-webkit-scrollbar {
+  width: 4px;
+}
+.dataset-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.dataset-scrollbar::-webkit-scrollbar-thumb {
+  background: rgb(30 41 59); /* Tailwind slate-800 matching border */
+  border-radius: 4px;
+}

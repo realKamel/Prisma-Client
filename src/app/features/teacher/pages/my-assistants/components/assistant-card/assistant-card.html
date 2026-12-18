@@ -1,0 +1,84 @@
+<div
+  class="border-border flex flex-col gap-4 border-b pb-5 sm:flex-row sm:items-center sm:justify-between"
+>
+  <div class="flex min-w-0 items-center gap-4">
+    <div
+      class="from-primary to-primary/60 flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-linear-to-br text-base font-black text-white shadow-[0_2px_8px_rgba(var(--color-primary-rgb),0.30)]"
+    >
+      {{ initials() }}
+    </div>
+
+    <div class="min-w-0">
+      <h2 class="text-ink text-lg leading-snug font-black break-words">{{ fullName() }}</h2>
+      <div class="text-muted mt-1 flex flex-col gap-1 text-xs">
+        <span class="flex min-w-0 items-center gap-1.5">
+          <ng-icon
+            name="bootstrapEnvelope"
+            class="shrink-0"
+          />
+          <span
+            dir="ltr"
+            class="break-all"
+            >{{ assistantInfo().email }}</span
+          >
+        </span>
+        @if (assistantInfo().phoneNumber) {
+          <span class="flex items-center gap-1.5">
+            <ng-icon
+              name="bootstrapTelephone"
+              class="shrink-0"
+            />
+            <span dir="ltr">{{ assistantInfo().phoneNumber }}</span>
+          </span>
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-2 gap-2 sm:flex sm:shrink-0">
+    <button
+      type="button"
+      (click)="editRequest.emit()"
+      class="text-ink border-primary/30 hover:bg-primary/10 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border-2 px-4 text-xs font-bold transition-colors active:scale-95"
+    >
+      <ng-icon name="bootstrapPencilSquare" />
+      {{ 'TEACHER.ASSISTANTS.CARD.EDIT' | translate }}
+    </button>
+    <button
+      type="button"
+      (click)="deleteRequest.emit()"
+      class="text-coral border-coral/30 hover:bg-coral/10 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border-2 px-4 text-xs font-bold transition-colors active:scale-95"
+    >
+      <ng-icon name="bootstrapTrash" />
+      {{ 'TEACHER.ASSISTANTS.CARD.DELETE' | translate }}
+    </button>
+  </div>
+</div>
+
+<ul class="divide-border divide-y">
+  @for (p of permissions; track p.key) {
+    <li>
+      <button
+        type="button"
+        role="switch"
+        [attr.aria-checked]="hasPermission(p.key)"
+        [attr.aria-busy]="isPolicyUpdating(p.key)"
+        [disabled]="isUpdating()"
+        (click)="togglePermission.emit(p.key)"
+        class="flex min-h-14 w-full items-center justify-between gap-4 py-3 text-start disabled:cursor-not-allowed"
+      >
+        <span class="text-ink text-sm font-bold">{{ p.labelKey | translate }}</span>
+        <span
+          class="relative h-6 w-11 shrink-0 rounded-full transition-colors duration-200"
+          [class]="hasPermission(p.key) ? 'bg-primary' : 'bg-border'"
+          [class.opacity-60]="isPolicyUpdating(p.key)"
+        >
+          <span
+            class="absolute top-1 h-4 w-4 rounded-full bg-white shadow transition-all duration-200"
+            [class]="hasPermission(p.key) ? 'inset-s-6' : 'inset-s-1'"
+          ></span>
+        </span>
+      </button>
+    </li>
+  }
+</ul>

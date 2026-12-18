@@ -1,0 +1,129 @@
+@let item = lesson();
+@let seconds = item.duration?.seconds ?? 0;
+@let teacher = item.teacherName?.trim();
+
+<article
+  [attr.data-tour-step]="tourAnchor()"
+  class="group bg-surface border-border rounded-card relative flex flex-col overflow-hidden border shadow-[0_8px_20px_rgba(0,0,0,0.12)] transition-shadow duration-300 hover:shadow-[0_20px_48px_rgba(0,0,0,0.25),0_0_0_1px_var(--color-border-focus)]"
+  [class]="stateClasses()"
+  ngmMotion
+  [initial]="{ opacity: 0, y: 18, scale: 0.98 }"
+  [animate]="{ opacity: 1, y: 0, scale: 1 }"
+  [exit]="{ opacity: 0, y: -14, scale: 0.98 }"
+  [whileHover]="{ y: hoverLift() }"
+  [whileTap]="{ scale: 0.99 }"
+  [transition]="{ type: 'spring', stiffness: 300, damping: 25, delay: animationDelay() }"
+>
+  <div class="relative flex aspect-video w-full shrink-0 items-end overflow-hidden p-3 sm:p-4">
+    <img
+      appImagePlaceholder
+      [src]="item.imageThumbnailUrl"
+      [alt]="item.title"
+      loading="lazy"
+      decoding="async"
+      class="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+    />
+
+    @if (item.subject?.trim()) {
+      <span
+        class="relative z-10 inline-flex w-fit items-center rounded-full border border-white/20 bg-black/50 px-2 py-0.5 text-xs leading-tight font-bold tracking-wider text-white shadow-sm backdrop-blur-md sm:py-1"
+      >
+        {{ item.subject }}
+      </span>
+    }
+
+    @if (item.status === 'locked') {
+      <div
+        class="absolute inset-0 z-3 flex items-center justify-center bg-black/60 backdrop-blur-[2px]"
+        role="img"
+        [attr.aria-label]="'LESSON_CARD.LOCKED' | translate"
+      >
+        <ng-icon
+          name="bootstrapLockFill"
+          class="text-3xl text-white/90 drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)]"
+        ></ng-icon>
+      </div>
+    }
+  </div>
+
+  <div class="flex min-w-0 flex-1 flex-col gap-2.5 p-4 sm:gap-3 sm:p-5">
+    <div class="text-muted flex min-w-0 items-center gap-2 text-xs">
+      @if (teacher) {
+        <span
+          class="text-primary-light flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[rgba(var(--color-primary-rgb),0.22)] text-xs font-black sm:h-6 sm:w-6"
+          aria-hidden="true"
+        >
+          {{ teacher[0] }}
+        </span>
+        <span class="truncate">{{ teacher }}</span>
+      } @else {
+        <span class="truncate">{{ 'LESSON_CARD.NO_TEACHER' | translate }}</span>
+      }
+    </div>
+
+    <h3
+      class="text-ink line-clamp-2 min-h-9.5 text-sm leading-snug font-black tracking-tight sm:min-h-11 sm:text-base"
+    >
+      {{ item.title }}
+    </h3>
+
+    <div class="flex min-h-7 items-center sm:min-h-8">
+      @if (showPrice()) {
+        @let money = item.money;
+        <span class="text-star text-sm leading-none font-black tracking-tight sm:text-base">
+          {{ money?.amount | currency: money?.currency }}
+        </span>
+      }
+
+      @if (item.prerequisiteLabel) {
+        <div
+          class="text-muted flex w-full items-center gap-1.5 rounded-lg border border-[rgba(145,144,168,0.18)] bg-[rgba(145,144,168,0.10)] px-2.5 py-1.5 text-xs leading-snug font-semibold sm:rounded-10 sm:gap-2 sm:px-3 sm:py-2"
+        >
+          <ng-icon
+            name="bootstrapLockFill"
+            class="shrink-0 text-xs opacity-65"
+            aria-hidden="true"
+          ></ng-icon>
+          <span class="leading-tight">{{ item.prerequisiteLabel }}</span>
+        </div>
+      }
+
+      @if (item.expiresAt) {
+        <div class="text-coral text-xs leading-tight opacity-90">
+          {{ 'LESSON_CARD.EXPIRES_AT' | translate: { date: (item.expiresAt | date: 'short') } }}
+        </div>
+      }
+    </div>
+
+    <div
+      class="border-border mt-auto flex items-center justify-between gap-2 border-t pt-2.5 sm:pt-3"
+    >
+      @if (seconds > 0) {
+        <span class="text-muted flex shrink-0 items-center gap-1 text-xs">
+          <ng-icon
+            name="phosphorClockBold"
+            aria-hidden="true"
+          />
+          {{ seconds | duration: 'digital' }}
+        </span>
+      }
+
+      @if (ctaLink(); as link) {
+        <!-- The ::after stretches this link over the whole card (the article is relative) -->
+        <a
+          [routerLink]="link"
+          class="text-primary-light hover:text-ink group/cta after:rounded-card focus-visible:after:ring-primary-light ms-auto flex min-w-0 items-center gap-1 text-xs font-bold transition-colors duration-200 after:absolute after:inset-0 after:z-20 after:content-[''] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset sm:gap-2"
+        >
+          <span class="truncate">{{ ctaKey() | translate }}</span>
+          <ng-icon
+            name="bootstrapArrowRight"
+            class="shrink-0 text-sm transition-transform duration-200 group-hover/cta:translate-x-1 rtl:rotate-180 rtl:group-hover/cta:-translate-x-1"
+            aria-hidden="true"
+          ></ng-icon>
+        </a>
+      } @else {
+        <span class="text-muted ms-auto text-xs font-bold">{{ ctaKey() | translate }}</span>
+      }
+    </div>
+  </div>
+</article>

@@ -1,13 +1,144 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html
+  lang="ar"
+  dir="rtl"
+>
   <head>
     <meta charset="utf-8" />
-    <title>PRISMA</title>
+    <title id="page-title">WASLA ACADEMY</title>
     <base href="/" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" type="image/x-i con" href="favicon.ico" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1"
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="logo/wasla-logo-on-dark.svg"
+      media="(prefers-color-scheme: dark)"
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="logo/wasla-logo.svg"
+      media="(prefers-color-scheme: light)"
+    />
+    <link
+      rel="apple-touch-icon"
+      href="icons/apple-touch-icon.png"
+    />
+    <script>
+      (function () {
+        try {
+          var lang = localStorage.getItem('lang') || 'ar';
+          var theme = localStorage.getItem('wasla-theme') || 'dark';
+          if (lang === 'en') {
+            document.documentElement.setAttribute('lang', 'en');
+            document.documentElement.setAttribute('dir', 'ltr');
+          }
+          if (theme === 'light') document.documentElement.dataSet('data-theme', 'light');
+        } catch (e) {}
+      })();
+    </script>
+    <link
+      rel="stylesheet"
+      href="/styles/init.css"
+      data-beasties-skip
+    />
+    <link
+      rel="manifest"
+      href="manifest.webmanifest"
+    />
   </head>
   <body>
     <app-root></app-root>
+    <output
+      class="initial-loader"
+      id="splash-loader"
+      aria-live="polite"
+    >
+      <wasla-logo
+        style="
+          display: block;
+          width: min(56vw, 230px);
+          aspect-ratio: 965 / 942;
+          margin: 0 auto 18px;
+          --logo-halo: #0f1736;
+        "
+      ></wasla-logo>
+      <h1
+        class="loader-title"
+        id="splash-title"
+      >
+        وصلة أكاديمي
+      </h1>
+      <p
+        class="loader-sub"
+        id="splash-sub"
+      >
+        جاري تحميل المنصة...
+      </p>
+    </output>
+    <script>
+      // Plain HTML/CSS splash: painted before Angular exists. Blur it out as soon
+      // as Angular has rendered the app into <app-root>.
+      (function () {
+        var splash = document.getElementById('splash-loader');
+        var root = document.querySelector('app-root');
+        if (!splash || !root) return;
+
+        var rootEl = document.documentElement;
+        var dismissed = false;
+
+        // No scrolling (and no scrollbar) until the splash is gone.
+        rootEl.classList.add('splash-active');
+
+        function finish() {
+          splash.remove();
+          rootEl.classList.remove('splash-active');
+        }
+
+        function dismiss() {
+          if (dismissed) return;
+          dismissed = true;
+          splash.setAttribute('aria-hidden', 'true');
+          splash.classList.add('initial-loader--dismissed');
+          splash.addEventListener('transitionend', function (event) {
+            if (event.target === splash && event.propertyName === 'opacity') finish();
+          });
+          setTimeout(finish, 1000);
+        }
+
+        // The app has started once its first route rendered next to the outlet,
+        // so the splash never lifts on an empty shell.
+        function appStarted() {
+          if (root.childElementCount === 0) return false;
+          var outlet = root.querySelector('router-outlet');
+          return !outlet || outlet.nextElementSibling !== null;
+        }
+
+        if (appStarted()) {
+          requestAnimationFrame(dismiss);
+          return;
+        }
+
+        var observer = new MutationObserver(function () {
+          if (!appStarted()) return;
+          observer.disconnect();
+          requestAnimationFrame(dismiss);
+        });
+        observer.observe(root, { childList: true });
+        setTimeout(dismiss, 8000);
+      })();
+    </script>
+    <script
+      src="scripts/wasla-logo.js"
+      defer
+    ></script>
+    <script
+      src="scripts/init.js"
+      defer
+    ></script>
+    <noscript>Please enable JavaScript to continue using this application.</noscript>
   </body>
 </html>

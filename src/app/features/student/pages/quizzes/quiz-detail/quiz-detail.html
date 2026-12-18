@@ -1,0 +1,900 @@
+<div
+  class="mx-auto min-h-dvh max-w-3xl px-6 pt-24 pb-32"
+  ngmMotion
+  [initial]="{ opacity: 0, y: 18 }"
+  [animate]="{ opacity: 1, y: 0 }"
+  [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
+>
+  <!-- ── LOADING ── -->
+  @if (state() === 'loading') {
+    <div
+      class="flex flex-col gap-4"
+      ngmMotion
+      [initial]="{ opacity: 0 }"
+      [animate]="{ opacity: 1 }"
+      [transition]="{ duration: 0.35 }"
+    >
+      <div
+        class="h-20 animate-pulse rounded-2xl"
+        style="background: var(--color-surface)"
+      ></div>
+      <div
+        class="h-12 animate-pulse rounded-2xl"
+        style="background: var(--color-surface)"
+      ></div>
+      @for (i of [1, 2, 3]; track i) {
+        <div
+          class="h-40 animate-pulse rounded-2xl"
+          style="background: var(--color-surface)"
+        ></div>
+      }
+    </div>
+  }
+
+  <!-- ══════════════════════════════════════════
+  PANEL: TAKING
+  ══════════════════════════════════════════ -->
+  @if (state() === 'taking' || state() === 'submitting') {
+    <!-- Breadcrumb -->
+    <nav
+      class="mb-7 flex items-center gap-2 text-xs"
+      style="color: var(--color-muted)"
+      [attr.aria-label]="'STUDENT.QUIZZES.DETAIL.BREADCRUMB.ARIA_LABEL' | translate"
+    >
+      <a
+        routerLink="/dashboard"
+        class="transition-opacity hover:opacity-70"
+        style="color: var(--color-muted); text-decoration: none"
+        >{{ 'STUDENT.QUIZZES.DETAIL.BREADCRUMB.HOME' | translate }}</a
+      >
+      <span class="opacity-40">/</span>
+      <a
+        routerLink="/quizzes"
+        class="transition-opacity hover:opacity-70"
+        style="color: var(--color-muted); text-decoration: none"
+        >{{ 'STUDENT.QUIZZES.DETAIL.BREADCRUMB.QUIZZES' | translate }}</a
+      >
+      <span class="opacity-40">/</span>
+      <span
+        aria-current="page"
+        style="color: var(--color-ink)"
+        >{{ quiz()?.title }}</span
+      >
+    </nav>
+    <!-- Quiz header card -->
+    <div
+      class="mb-6 flex items-center gap-4 rounded-2xl border p-5"
+      [attr.style]="'background: var(--color-surface); border-color: var(--color-border); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);'"
+      ngmMotion
+      [initial]="{ opacity: 0, y: 16 }"
+      [animate]="{ opacity: 1, y: 0 }"
+      [transition]="{ type: 'spring', stiffness: 280, damping: 26, delay: 0.08 }"
+    >
+      <div
+        class="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl"
+        [style.background]="posterGradient(posterVariant())"
+      >
+        <svg
+          class="h-6 w-6"
+          style="color: rgba(255, 255, 255, 0.75)"
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M2 12C2 12 5 5 12 5C19 5 22 12 22 12C22 12 19 19 12 19C5 19 2 12 2 12Z"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M12 15C13.6569 15 15 13.6569 15 12C15 10.3431 13.6569 9 12 9C10.3431 9 9 10.3431 9 12C9 13.6569 10.3431 15 12 15Z"
+            stroke="currentColor"
+            stroke-width="1.5"
+          />
+        </svg>
+      </div>
+      <div class="min-w-0 flex-1">
+        <div
+          class="mb-0.5 truncate text-base font-black"
+          style="color: var(--color-ink)"
+        >
+          {{ quiz()?.title }}
+        </div>
+        <div
+          class="text-xs"
+          style="color: var(--color-muted)"
+        >
+          {{ quiz()?.teacherName }} &nbsp;·&nbsp;
+          {{
+            'STUDENT.QUIZZES.DETAIL.HEADER.QUESTIONS_COUNT'
+              | translate: { count: (totalCount() | number) }
+          }}
+        </div>
+        @if (quiz()?.instructions) {
+          <div
+            class="mt-2 text-sm leading-relaxed"
+            style="color: var(--color-muted)"
+          >
+            {{ quiz()?.instructions }}
+          </div>
+        }
+      </div>
+    </div>
+    <!-- Timer + progress -->
+    <div
+      class="mb-7 flex flex-wrap items-center gap-4"
+      ngmMotion
+      [initial]="{ opacity: 0, y: 12 }"
+      [animate]="{ opacity: 1, y: 0 }"
+      [transition]="{ type: 'spring', stiffness: 280, damping: 26, delay: 0.16 }"
+    >
+      <!-- Timer -->
+      <div
+        class="flex items-center gap-2 rounded-full border px-4 py-2 text-base font-black transition-all duration-300"
+        [style]="
+          timerUrgent()
+            ? 'background:var(--color-surface); border-color:rgba(240,106,106,0.40); color:var(--color-coral);'
+            : 'background:var(--color-surface); border-color:var(--color-border); color:var(--color-ink);'
+        "
+        style="font-variant-numeric: tabular-nums"
+      >
+        <svg
+          class="h-4 w-4"
+          [style.color]="timerUrgent() ? 'var(--color-coral)' : 'var(--color-muted)'"
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z"
+            stroke="currentColor"
+            stroke-width="1.5"
+          />
+          <path
+            d="M12 8V12L14 14"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        {{ timerDisplay() }}
+      </div>
+
+      <!-- Progress -->
+      <div class="min-w-44 flex-1">
+        <div
+          class="mb-1.5 flex justify-between text-xs font-bold"
+          style="color: var(--color-muted)"
+        >
+          <span>
+            {{ 'STUDENT.QUIZZES.DETAIL.PROGRESS.ANSWERED' | translate }}
+            <strong style="color: var(--color-ink)">{{ answeredCount() | number }}</strong>
+            {{
+              'STUDENT.QUIZZES.DETAIL.PROGRESS.OF' | translate: { total: (totalCount() | number) }
+            }}
+          </span>
+          <span>{{ progressPct() | number }}٪</span>
+        </div>
+        <div
+          class="h-1.5 overflow-hidden rounded-full"
+          style="background: rgba(255, 255, 255, 0.07)"
+        >
+          <div
+            class="h-full rounded-full transition-all duration-300"
+            style="background: var(--color-primary)"
+            [style.width]="progressPct() + '%'"
+          ></div>
+        </div>
+      </div>
+
+      <!-- Save status -->
+      <div
+        class="text-xs font-bold"
+        role="status"
+        aria-live="polite"
+      >
+        @if (unsavedCount() === 0) {
+          {{ 'STUDENT.QUIZZES.DETAIL.SAVE_STATUS.ALL_SAVED' | translate }}
+        } @else {
+          {{ 'STUDENT.QUIZZES.DETAIL.SAVE_STATUS.SAVING' | translate }}
+        }
+      </div>
+    </div>
+
+    <!-- Question cards -->
+    <div class="mb-6 flex flex-col gap-4">
+      @for (q of quiz()?.questions; track q; let i = $index) {
+        <app-quiz-question
+          [question]="q"
+          [index]="i"
+          [answer]="getAnswer(q.questionId)"
+          (answered)="onAnswered($event)"
+          (securityViolation)="onSecurityViolation($event)"
+          [saveStatus]="statusOf(q.questionId)"
+          (retrySave)="retrySave($event)"
+        />
+      }
+    </div>
+  }
+
+  <!-- ══════════════════════════════════════════
+                PANEL: SUBMITTED
+  ══════════════════════════════════════════ -->
+
+  <!-- ── Submitted state (يشمل: لسه محملش نتيجة / locked / pending) ── -->
+  @if (state() === 'submitted') {
+    <div
+      class="mx-auto max-w-lg px-6 py-16 text-center"
+      ngmMotion
+      [initial]="{ opacity: 0, scale: 0.96, y: 12 }"
+      [animate]="{ opacity: 1, scale: 1, y: 0 }"
+      [transition]="{ type: 'spring', stiffness: 280, damping: 24 }"
+    >
+      <!-- حالة 1: لسه ما طلبناش النتيجة (أول ما يسلم) -->
+      @if (!result()) {
+        <div
+          class="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl"
+          style="background: rgba(78, 203, 141, 0.12); color: var(--color-mint)"
+        >
+          <svg
+            class="h-8 w-8"
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M5 14L9 18L19 7"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </div>
+        <h2
+          class="mb-2 text-2xl font-black"
+          style="color: var(--color-ink)"
+        >
+          {{ 'STUDENT.QUIZZES.DETAIL.SUBMITTED.SUCCESS_TITLE' | translate }}
+        </h2>
+        <p
+          class="mb-8 text-sm"
+          style="color: var(--color-muted)"
+        >
+          {{ 'STUDENT.QUIZZES.DETAIL.SUBMITTED.SUCCESS_DESCRIPTION' | translate }}
+        </p>
+        <button
+          type="button"
+          (click)="checkResult()"
+          class="rounded-full px-6 py-3 text-sm font-bold text-white"
+          style="background: var(--color-primary)"
+        >
+          {{ 'STUDENT.QUIZZES.DETAIL.SUBMITTED.CHECK_STATUS' | translate }}
+        </button>
+      }
+      <!-- حالة 2: locked — الموعد لسه ما عداش -->
+      @if (result() && isResultLocked()) {
+        <div
+          class="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl"
+          style="background: rgba(247, 201, 72, 0.14); color: var(--color-star)"
+        >
+          <svg
+            class="h-8 w-8"
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <rect
+              x="5"
+              y="11"
+              width="14"
+              height="9"
+              rx="2"
+              stroke="currentColor"
+              stroke-width="1.5"
+            />
+            <path
+              d="M8 11V7C8 4.79086 9.79086 3 12 3C14.2091 3 16 4.79086 16 7V11"
+              stroke="currentColor"
+              stroke-width="1.5"
+            />
+          </svg>
+        </div>
+        <h2
+          class="mb-2 text-2xl font-black"
+          style="color: var(--color-ink)"
+        >
+          {{ 'STUDENT.QUIZZES.DETAIL.SUBMITTED.LOCKED_TITLE' | translate }}
+        </h2>
+        <p
+          class="mb-2 text-sm"
+          style="color: var(--color-muted)"
+        >
+          {{ 'STUDENT.QUIZZES.DETAIL.SUBMITTED.LOCKED_DESCRIPTION' | translate }}
+        </p>
+        @if (result()?.availableAt) {
+          <p
+            class="mb-8 text-xs font-bold"
+            style="color: var(--color-primary-light)"
+          >
+            {{ result()!.availableAt! | date: 'dd/MM/yyyy, hh:mm a' }}
+          </p>
+        }
+        <button
+          type="button"
+          (click)="navigateBack()"
+          class="rounded-full border px-6 py-3 text-sm font-bold"
+          style="border-color: var(--color-border); color: var(--color-muted)"
+        >
+          {{ 'STUDENT.QUIZZES.DETAIL.SUBMITTED.BACK' | translate }}
+        </button>
+      }
+      <!-- حالة 3: pending — لسه تحت التصحيح اليدوي -->
+      @if (result() && isResultPending()) {
+        <div
+          class="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl"
+          style="background: rgba(247, 201, 72, 0.14); color: var(--color-star)"
+        >
+          <svg
+            class="h-8 w-8"
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <circle
+              cx="12"
+              cy="12"
+              r="9"
+              stroke="currentColor"
+              stroke-width="1.5"
+            />
+            <path
+              d="M12 7V12L15 14"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            />
+          </svg>
+        </div>
+        <h2
+          class="mb-2 text-2xl font-black"
+          style="color: var(--color-ink)"
+        >
+          {{ 'STUDENT.QUIZZES.DETAIL.SUBMITTED.PENDING_TITLE' | translate }}
+        </h2>
+        <p
+          class="mb-8 text-sm"
+          style="color: var(--color-muted)"
+        >
+          {{ 'STUDENT.QUIZZES.DETAIL.SUBMITTED.PENDING_DESCRIPTION' | translate }}
+        </p>
+        <button
+          type="button"
+          (click)="navigateBack()"
+          class="rounded-full border px-6 py-3 text-sm font-bold"
+          style="border-color: var(--color-border); color: var(--color-muted)"
+        >
+          {{ 'STUDENT.QUIZZES.DETAIL.SUBMITTED.BACK' | translate }}
+        </button>
+      }
+    </div>
+  }
+
+  <!-- ══════════════════════════════════════════
+                        PANEL: GRADED
+  ══════════════════════════════════════════ -->
+  @if (state() === 'graded') {
+    <!-- Breadcrumb -->
+    <nav
+      class="mb-7 flex items-center gap-2 text-xs"
+      style="color: var(--color-muted)"
+      [attr.aria-label]="'STUDENT.QUIZZES.DETAIL.BREADCRUMB.ARIA_LABEL' | translate"
+    >
+      <a
+        routerLink="/student/dashboard"
+        class="transition-opacity hover:opacity-70"
+        style="color: var(--color-muted); text-decoration: none"
+        >{{ 'STUDENT.QUIZZES.DETAIL.BREADCRUMB.HOME' | translate }}</a
+      >
+      <span class="opacity-40">/</span>
+      <a
+        routerLink="/student/quizzes"
+        class="transition-opacity hover:opacity-70"
+        style="color: var(--color-muted); text-decoration: none"
+        >{{ 'STUDENT.QUIZZES.DETAIL.BREADCRUMB.QUIZZES' | translate }}</a
+      >
+      <span class="opacity-40">/</span>
+      <span
+        aria-current="page"
+        style="color: var(--color-ink)"
+        >{{ 'STUDENT.QUIZZES.DETAIL.BREADCRUMB.RESULT' | translate }}</span
+      >
+    </nav>
+    <!-- Score hero -->
+    <div
+      class="relative mb-7 overflow-hidden rounded-3xl border p-10 text-center"
+      [attr.style]="'background: var(--color-surface); border-color: var(--color-border); box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);'"
+      ngmMotion
+      [initial]="{ opacity: 0, scale: 0.96, y: 16 }"
+      [animate]="{ opacity: 1, scale: 1, y: 0 }"
+      [transition]="{ type: 'spring', stiffness: 280, damping: 24 }"
+    >
+      <div
+        class="absolute inset-s-0 inset-e-0 top-0 h-0.5"
+        [style]="
+          scoreClass() === 'high'
+            ? 'background:linear-gradient(90deg,transparent,var(--color-mint),transparent);'
+            : scoreClass() === 'mid'
+              ? 'background:linear-gradient(90deg,transparent,var(--color-star),transparent);'
+              : 'background:linear-gradient(90deg,transparent,var(--color-coral),transparent);'
+        "
+      ></div>
+      <!-- Score circle -->
+      <div
+        class="mx-auto mb-5 flex h-32 w-32 flex-col items-center justify-center rounded-full border-4"
+        [style]="
+          scoreClass() === 'high'
+            ? 'background:rgba(78,203,141,0.10); border-color:rgba(78,203,141,0.30); box-shadow:0 0 0 10px rgba(78,203,141,0.06);'
+            : scoreClass() === 'mid'
+              ? 'background:rgba(247,201,72,0.10); border-color:rgba(247,201,72,0.30); box-shadow:0 0 0 10px rgba(247,201,72,0.05);'
+              : 'background:rgba(240,106,106,0.08); border-color:rgba(240,106,106,0.28); box-shadow:0 0 0 10px rgba(240,106,106,0.04);'
+        "
+      >
+        <div
+          class="text-4xl leading-none font-black tracking-tight"
+          [style.color]="
+            scoreClass() === 'high'
+              ? 'var(--color-mint)'
+              : scoreClass() === 'mid'
+                ? 'var(--color-star)'
+                : 'var(--color-coral)'
+          "
+        >
+          {{ result()?.score | number }}
+        </div>
+        <div
+          class="mt-1 text-xs font-bold"
+          style="color: var(--color-muted)"
+        >
+          {{
+            'STUDENT.QUIZZES.DETAIL.GRADED.OF_TOTAL' | translate: { total: (result()?.totalDegree | number) }
+          }}
+        </div>
+      </div>
+      <div
+        class="mb-1 text-xl font-black"
+        style="color: var(--color-ink)"
+      >
+        {{ result()?.title }}
+      </div>
+      <div
+        class="mb-5 text-sm"
+        style="color: var(--color-muted)"
+      >
+        {{ scoreMessage() | translate }}
+      </div>
+      <!-- Stat chips -->
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <div
+          class="flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold"
+          style="
+            background: rgba(255, 255, 255, 0.04);
+            border-color: var(--color-border);
+            color: var(--color-muted);
+          "
+        >
+          <svg
+            class="h-3 w-3"
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M5 14L9 18L19 7"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          {{
+            'STUDENT.QUIZZES.DETAIL.GRADED.CORRECT_COUNT'
+              | translate: { count: (result()?.correctCount | number) }
+          }}
+        </div>
+        <div
+          class="flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold"
+          style="
+            background: rgba(255, 255, 255, 0.04);
+            border-color: var(--color-border);
+            color: var(--color-muted);
+          "
+        >
+          <svg
+            class="h-3 w-3"
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M15 9L9 15M9 9L15 15"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          {{
+            'STUDENT.QUIZZES.DETAIL.GRADED.WRONG_COUNT'
+              | translate: { count: (result()?.wrongCount | number) }
+          }}
+        </div>
+        @if (result()?.gradedAt) {
+          <div
+            class="flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold"
+            style="
+              background: rgba(255, 255, 255, 0.04);
+              border-color: var(--color-border);
+              color: var(--color-muted);
+            "
+          >
+            <svg
+              class="h-3 w-3"
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z"
+                stroke="currentColor"
+                stroke-width="1.5"
+              />
+              <path
+                d="M12 8V12L14 14"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            {{
+              'STUDENT.QUIZZES.DETAIL.GRADED.GRADED_AT'
+                | translate: { date: (result()?.gradedAt | date: 'dd/MM/yyyy, hh:mm a') }
+            }}
+          </div>
+        }
+      </div>
+    </div>
+    <!-- Review section header -->
+    <div
+      class="mb-4 flex items-center gap-2 text-base font-black"
+      style="color: var(--color-ink)"
+    >
+      <svg
+        class="h-4 w-4"
+        style="color: var(--color-primary-light)"
+        viewBox="0 0 24 24"
+        fill="none"
+        aria-hidden="true"
+      >
+        <path
+          d="M12 6L12 20"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+        />
+        <path
+          d="M5.98056 3.28544C9.32175 3.9216 11.3131 5.25231 12 6.01628C12.6869 5.25231 14.6782 3.9216 18.0194 3.28544C19.7121 2.96315 20.5584 2.80201 21.2792 3.41964C22 4.03727 22 5.04022 22 7.04612V14.255C22 16.0891 22 17.0061 21.5374 17.5787C21.0748 18.1512 20.0564 18.3451 18.0194 18.733C16.2037 19.0787 14.7866 19.6295 13.7608 20.1831C12.7516 20.7277 12.247 21 12 21C11.753 21 11.2484 20.7277 10.2392 20.1831C9.21344 19.6295 7.79633 19.0787 5.98056 18.733C3.94365 18.3451 2.9252 18.1512 2.4626 17.5787C2 17.0061 2 16.0891 2 14.255V7.04612C2 5.04022 2 4.03727 2.72078 3.41964C3.44157 2.80201 4.2879 2.96315 5.98056 3.28544Z"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+      {{ 'STUDENT.QUIZZES.DETAIL.GRADED.REVIEW_TITLE' | translate }}
+    </div>
+    <!-- Review cards -->
+    <div class="mb-8 flex flex-col gap-3">
+      @for (ans of result()?.review; track ans; let i = $index) {
+        <div
+          class="rounded-2xl border-2 p-5"
+          [style.border-color]="ans.isCorrect ? 'rgba(78,203,141,0.30)' : 'rgba(240,106,106,0.30)'"
+          [attr.style]="'background: var(--color-surface); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06)'"
+          ngmMotion
+          [initial]="{ opacity: 0, y: 14 }"
+          [animate]="{ opacity: 1, y: 0 }"
+          [transition]="{ type: 'spring', stiffness: 300, damping: 25, delay: i * 0.05 }"
+        >
+          <!-- Question header -->
+          <div class="mb-4 flex items-start gap-3">
+            <div
+              class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full"
+              [style]="
+                ans.isCorrect
+                  ? 'background:rgba(78,203,141,0.16); color:var(--color-mint);'
+                  : 'background:rgba(240,106,106,0.12); color:var(--color-coral);'
+              "
+            >
+              <!-- Check -->
+              @if (ans.isCorrect) {
+                <svg
+                  class="h-3 w-3"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M5 14L9 18L19 7"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              }
+              <!-- Cross -->
+              @if (!ans.isCorrect) {
+                <svg
+                  class="h-3 w-3"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M15 9L9 15M9 9L15 15"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              }
+            </div>
+            <div
+              class="text-sm leading-relaxed font-bold"
+              style="color: var(--color-ink)"
+            >
+              {{ i + 1 | number }}. {{ ans.text }}
+            </div>
+            <!-- Degree badge -->
+            <span
+              class="me-auto shrink-0 text-xs font-bold"
+              [style.color]="ans.isCorrect ? 'var(--color-mint)' : 'var(--color-coral)'"
+            >
+              {{ ans.score | number }}/{{ ans.degree | number }}
+            </span>
+          </div>
+          <!-- MCQ / TrueFalse choices review -->
+          @if (ans.type === QuestionType.MCQ || ans.type === QuestionType.TrueFalse) {
+            <div class="flex flex-col gap-1.5">
+              @for (choice of ans.choices; track choice) {
+                <div
+                  class="flex items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-sm font-semibold"
+                  [style]="
+                    choice.isCorrect
+                      ? 'background:rgba(78,203,141,0.08); border-color:rgba(78,203,141,0.28); color:var(--color-mint);'
+                      : choice.choiceId === ans.selectedChoiceId && !ans.isCorrect
+                        ? 'background:rgba(240,106,106,0.06); border-color:rgba(240,106,106,0.22); color:var(--color-coral);'
+                        : 'background:transparent; border-color:transparent; color:var(--color-muted);'
+                  "
+                >
+                  <!-- Marker dot -->
+                  <span
+                    class="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2"
+                    [style]="
+                      choice.isCorrect
+                        ? 'border-color:var(--color-mint); background:var(--color-mint);'
+                        : choice.choiceId === ans.selectedChoiceId && !ans.isCorrect
+                          ? 'border-color:var(--color-coral); background:var(--color-coral);'
+                          : 'border-color:var(--color-border);'
+                    "
+                  >
+                    @if (
+                      choice.isCorrect ||
+                      (choice.choiceId === ans.selectedChoiceId && !ans.isCorrect)
+                    ) {
+                      <span class="block h-1.5 w-1.5 rounded-full bg-white"></span>
+                    }
+                  </span>
+                  {{ choice.text }}
+                  @if (choice.isCorrect) {
+                    <span
+                      class="me-auto text-xs font-bold"
+                      style="color: var(--color-mint)"
+                      >{{ 'STUDENT.QUIZZES.DETAIL.GRADED.CORRECT_ANSWER' | translate }}</span
+                    >
+                  }
+                  @if (choice.choiceId === ans.selectedChoiceId && !ans.isCorrect) {
+                    <span
+                      class="me-auto text-xs font-bold"
+                      style="color: var(--color-coral)"
+                      >{{ 'STUDENT.QUIZZES.DETAIL.GRADED.YOUR_ANSWER' | translate }}</span
+                    >
+                  }
+                </div>
+              }
+            </div>
+          }
+          <!-- Written answer review -->
+          @if (ans.type === QuestionType.Written) {
+            <div
+              class="rounded-xl border p-4 text-sm leading-relaxed"
+              [style]="
+                ans.isCorrect
+                  ? 'background:rgba(78,203,141,0.06); border-color:rgba(78,203,141,0.20); color:var(--color-ink);'
+                  : 'background:rgba(240,106,106,0.04); border-color:rgba(240,106,106,0.18); color:var(--color-ink);'
+              "
+            >
+              <div
+                class="mb-2 text-xs font-bold"
+                [style.color]="ans.isCorrect ? 'var(--color-mint)' : 'var(--color-coral)'"
+              >
+                {{ 'STUDENT.QUIZZES.DETAIL.GRADED.YOUR_ANSWER_LABEL' | translate }}
+              </div>
+              {{ ans.textAnswer ?? '—' }}
+            </div>
+          }
+        </div>
+      }
+    </div>
+    <!-- Back button -->
+    <div class="flex justify-center">
+      <button
+        type="button"
+        class="inline-flex items-center gap-2 rounded-full border px-7 py-3 text-sm font-bold transition-all hover:opacity-80"
+        style="
+          background: rgba(var(--color-primary-rgb), 0.1);
+          color: var(--color-primary-light);
+          border-color: rgba(var(--color-primary-rgb), 0.2);
+        "
+        (click)="navigateBack()"
+      >
+        <svg
+          class="h-4 w-4"
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M5 12H19"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M11 6L5 12L11 18"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        {{ 'STUDENT.QUIZZES.DETAIL.GRADED.BACK' | translate }}
+      </button>
+    </div>
+  }
+</div>
+
+<!-- ── FIXED SUBMIT BAR (taking state only) ── -->
+@if (state() === 'taking' || state() === 'submitting') {
+  <div
+    class="fixed inset-s-0 inset-e-0 bottom-0 z-50 flex items-center justify-between gap-4 border-t px-6 py-4"
+    [attr.style]="'background: var(--color-main); border-color: var(--color-border); box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.12);'"
+    ngmMotion
+    [initial]="{ opacity: 0, y: 24 }"
+    [animate]="{ opacity: 1, y: 0 }"
+    [exit]="{ opacity: 0, y: 24 }"
+    [transition]="{ type: 'spring', stiffness: 300, damping: 26 }"
+  >
+    <div
+      class="text-xs"
+      style="color: var(--color-muted)"
+    >
+      @if (!allAnswered()) {
+        {{ 'STUDENT.QUIZZES.DETAIL.SUBMIT_BAR.INCOMPLETE' | translate }}
+      }
+      @if (allAnswered()) {
+        <strong style="color: var(--color-ink); font-size: 14px">
+          {{ 'STUDENT.QUIZZES.DETAIL.SUBMIT_BAR.READY' | translate }}
+        </strong>
+      }
+    </div>
+    <button
+      type="button"
+      class="relative overflow-hidden rounded-full px-8 py-3 text-sm font-bold text-white transition-all"
+      [disabled]="!allAnswered() || state() === 'submitting'"
+      [class.opacity-45]="!allAnswered() || state() === 'submitting'"
+      [class.cursor-not-allowed]="!allAnswered() || state() === 'submitting'"
+      style="background: var(--color-primary); box-shadow: 0 4px 16px var(--color-primary-glow)"
+      (click)="requestSubmit()"
+    >
+      <!-- Label -->
+      <span [class.opacity-0]="state() === 'submitting'">
+        {{ 'STUDENT.QUIZZES.DETAIL.SUBMIT_BAR.SUBMIT' | translate }}
+      </span>
+      <!-- Spinner -->
+      @if (state() === 'submitting') {
+        <span class="absolute inset-0 flex items-center justify-center">
+          <svg
+            class="h-5 w-5 animate-spin"
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M12 3V6"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            />
+            <path
+              d="M12 18V21"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            />
+            <path
+              d="M21 12L18 12"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            />
+            <path
+              d="M6 12L3 12"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            />
+            <path
+              d="M18.3635 5.63574L16.2422 7.75706"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            />
+            <path
+              d="M7.75804 16.2422L5.63672 18.3635"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            />
+            <path
+              d="M18.3635 18.3635L16.2422 16.2422"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            />
+            <path
+              d="M7.75804 7.75706L5.63672 5.63574"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            />
+          </svg>
+        </span>
+      }
+    </button>
+  </div>
+}
+
+<app-confirm-modal
+  [visible]="isConfirmModalVisible()"
+  (dismiss)="cancelSubmit()"
+  (confirm)="confirmSubmit()"
+/>
+
+@if (saveError()) {
+  <div
+    class="fixed inset-s-1/2 bottom-6 z-50 -translate-x-1/2 rounded-xl px-5 py-3 text-sm font-bold text-white shadow-lg"
+    [attr.style]="'background: var(--color-coral)'"
+    ngmMotion
+    [initial]="{ opacity: 0, y: 12, scale: 0.96 }"
+    [animate]="{ opacity: 1, y: 0, scale: 1 }"
+    [exit]="{ opacity: 0, y: 12, scale: 0.96 }"
+    [transition]="{ type: 'spring', stiffness: 300, damping: 24 }"
+  >
+    {{ saveError() }}
+  </div>
+}

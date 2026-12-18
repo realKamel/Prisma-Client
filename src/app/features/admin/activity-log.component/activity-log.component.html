@@ -1,0 +1,47 @@
+<div
+  class="mx-auto max-w-7xl p-4 pt-20 md:p-6 lg:p-8"
+  ngmMotion
+  [initial]="{ opacity: 0, y: 16 }"
+  [animate]="{ opacity: 1, y: 0 }"
+  [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
+>
+  <app-log-page-header />
+  <app-kpi-strip
+    [stats]="stats()"
+    [loading]="loading()"
+  />
+
+  <div
+    class="border-border bg-surface rounded-2xl border p-5"
+    ngmMotion
+    [initial]="{ opacity: 0, y: 16 }"
+    [animate]="{ opacity: 1, y: 0 }"
+    [transition]="{ type: 'spring', stiffness: 280, damping: 26, delay: 0.15 }"
+  >
+    <app-log-toolbar [(searchContent)]="searchQuery" />
+    <app-filter-chips
+      [activeFilter]="activeFilter()"
+      [counts]="chipCounts()"
+      [loading]="loading()"
+      (filterChange)="onFilterChange($event)"
+    />
+    <app-log-table
+      [events]="filteredEvents()"
+      [loading]="loading()"
+      [failed]="failed()"
+      [filtered]="isFiltered()"
+      (retry)="loadPage(pageNumber())"
+    />
+
+    @if (totalCount() > 0 && !failed()) {
+      <app-paginator
+        class="mt-5 block"
+        [pageNumber]="pageNumber()"
+        [pageSize]="pageSize"
+        [totalCount]="totalCount()"
+        [totalPages]="totalPages()"
+        (pageChange)="loadPage($event)"
+      />
+    }
+  </div>
+</div>

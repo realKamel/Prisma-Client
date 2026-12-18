@@ -1,0 +1,77 @@
+<main class="min-h-dvh p-4 sm:p-6">
+  <div class="mx-auto max-w-130">
+    <app-breadcrumb [items]="breadcrumbs()" />
+
+    <div class="mb-6 sm:mb-8">
+      <p class="text-primary-light mb-2 text-xs font-bold tracking-wider">
+        {{ 'CHECKOUT.FAWRY.LABEL' | translate }}
+      </p>
+      <h1 class="text-ink mb-2 text-2xl leading-tight font-black sm:text-3xl md:text-4xl">
+        {{ 'CHECKOUT.FAWRY.TITLE' | translate }}
+        <span class="text-primary-light">{{ 'CHECKOUT.FAWRY.TITLE_HIGHLIGHT' | translate }}</span>
+      </h1>
+      <p class="text-muted text-sm sm:text-base">{{ 'CHECKOUT.FAWRY.SUBTITLE' | translate }}</p>
+    </div>
+
+    <app-lesson-context
+      (lessonLoaded)="onLessonLoaded($event)"
+      (loadFailed)="lessonFailed.set($event)"
+    />
+
+    @if (paymentFailed()) {
+      <div
+        class="py-8 text-center sm:py-10"
+        role="alert"
+      >
+        <div
+          class="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-[rgba(240,106,106,0.10)]"
+        >
+          <ng-icon
+            name="bootstrapExclamationCircle"
+            class="text-coral text-3xl"
+          ></ng-icon>
+        </div>
+        <h2 class="text-ink mb-2 text-xl font-black">
+          {{ 'CHECKOUT.FAWRY.ERROR_TITLE' | translate }}
+        </h2>
+        <p class="text-muted mb-6 text-sm">{{ 'CHECKOUT.FAWRY.ERROR_DESC' | translate }}</p>
+        <button
+          type="button"
+          (click)="retry()"
+          class="bg-primary w-full rounded-full px-6 py-3 text-sm font-bold text-white transition-all hover:scale-[1.03] sm:w-auto"
+        >
+          {{ 'CHECKOUT.FAWRY.RETRY' | translate }}
+        </button>
+      </div>
+    } @else if (!lessonFailed()) {
+      <div
+        class="flex flex-col items-center justify-center gap-4 py-12 sm:py-16"
+        aria-busy="true"
+      >
+        <span
+          class="border-primary h-10 w-10 animate-spin rounded-full border-4 border-t-transparent"
+        ></span>
+        <p class="text-muted text-center text-sm font-semibold">
+          {{ 'CHECKOUT.FAWRY.PREPARING' | translate }}
+        </p>
+      </div>
+    }
+
+    @if (!paymentFailed()) {
+      @if (lesson(); as current) {
+        <div class="mt-4 text-center">
+          <a
+            [routerLink]="['/lessons', current.id, 'checkout']"
+            class="text-muted hover:text-primary-light inline-flex items-center gap-1 text-sm font-semibold transition-colors"
+          >
+            <ng-icon
+              name="bootstrapChevronRight"
+              class="ms-1 rtl:rotate-180"
+            ></ng-icon>
+            {{ 'CHECKOUT.FAWRY.BACK_TO_METHODS' | translate }}
+          </a>
+        </div>
+      }
+    }
+  </div>
+</main>

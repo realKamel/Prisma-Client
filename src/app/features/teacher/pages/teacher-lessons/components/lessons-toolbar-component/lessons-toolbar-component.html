@@ -1,0 +1,70 @@
+<div
+  class="mb-6 flex flex-col gap-3"
+  ngmMotion
+  [initial]="{ opacity: 0, y: 10 }"
+  [animate]="{ opacity: 1, y: 0 }"
+  [transition]="{ type: 'spring', stiffness: 280, damping: 26, delay: 0.1 }"
+>
+  <div class="flex flex-wrap items-center gap-3">
+    <app-search-input
+      [(content)]="searchQuery"
+      class="min-w-full flex-1 sm:min-w-55"
+      [placeholder]="'TEACHER_LESSONS_PAGE.LESSONS_TOOLBAR.SEARCH_PLACEHOLDER' | translate"
+    ></app-search-input>
+
+    <!-- Sort -->
+    <div class="flex min-w-0 flex-1 items-center gap-2 sm:flex-none">
+      <label
+        for="lessons-sort"
+        class="text-muted text-xs whitespace-nowrap"
+      >
+        {{ 'TEACHER_LESSONS_PAGE.LESSONS_TOOLBAR.SORT_LABEL' | translate }}
+      </label>
+      <app-select
+        inputId="lessons-sort"
+        class="min-w-0 flex-1 sm:w-44 sm:flex-none"
+        [options]="sortSelectOptions()"
+        [ngModel]="sort()"
+        (ngModelChange)="sort.set($event)"
+        [ariaLabel]="
+          'TEACHER_LESSONS_PAGE.LESSONS_TOOLBAR.SORT_ARIA_LABEL'
+            | translate: { value: (currentSortLabelKey() | translate) }
+        "
+        triggerClass="h-10.5! rounded-3xl! border-[1.5px]! border-border text-xs! hover:border-primary-light"
+      />
+    </div>
+
+    <!-- Status filter -->
+    <div class="flex min-w-0 flex-1 items-center gap-2 sm:flex-none">
+      <label
+        for="lessons-filter"
+        class="text-muted text-xs whitespace-nowrap"
+      >
+        {{ 'TEACHER_LESSONS_PAGE.LESSONS_TOOLBAR.FILTER_LABEL' | translate }}
+      </label>
+      <app-select
+        inputId="lessons-filter"
+        class="min-w-0 flex-1 sm:w-44 sm:flex-none"
+        [options]="filterSelectOptions()"
+        [ngModel]="statusFilter()"
+        (ngModelChange)="statusFilter.set($event)"
+        [ariaLabel]="
+          'TEACHER_LESSONS_PAGE.LESSONS_TOOLBAR.FILTER_ARIA_LABEL'
+            | translate: { value: (currentFilterLabelKey() | translate) }
+        "
+        triggerClass="h-10.5! rounded-3xl! border-[1.5px]! border-border text-xs! hover:border-primary-light"
+      />
+    </div>
+
+    <a
+      routerLink="add"
+      class="bg-primary flex h-10.5 items-center gap-2 rounded-3xl px-4 text-sm font-bold whitespace-nowrap text-white no-underline transition-all duration-150 hover:-translate-y-px hover:opacity-90"
+    >
+      <ng-icon
+        name="bootstrapPlusLg"
+        class="text-sm"
+      ></ng-icon>
+      {{ 'TEACHER_LESSONS_PAGE.LESSONS_TOOLBAR.ADD_LESSON' | translate }}
+    </a>
+  </div>
+</div>

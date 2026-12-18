@@ -1,0 +1,552 @@
+<div class="text-ink mx-auto max-w-6xl p-4 pt-20 font-['Cairo'] md:p-6 lg:p-8">
+  <!-- Back -->
+  <a
+    routerLink="/dashboard/mystudents"
+    class="text-primary-light hover:text-lavender mb-5 inline-flex min-h-10 items-center gap-2 text-sm font-bold transition-colors"
+  >
+    <ng-icon
+      name="bootstrapArrowRight"
+      class="ltr:rotate-180"
+    />
+    {{ 'TEACHER.SEND_REPORT.NAV.BACK' | translate }}
+  </a>
+
+  <!-- Header -->
+  <header
+    class="mb-6"
+    ngmMotion
+    [initial]="{ opacity: 0, y: -8 }"
+    [animate]="{ opacity: 1, y: 0 }"
+    [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
+  >
+    <h1 class="text-ink mb-2 text-2xl font-extrabold md:text-3xl">
+      {{ 'TEACHER.SEND_REPORT.HEADER.TITLE' | translate }}
+    </h1>
+    <p class="text-muted text-sm">{{ 'TEACHER.SEND_REPORT.HEADER.SUBTITLE' | translate }}</p>
+  </header>
+
+  @if (loading()) {
+    <!-- Skeleton -->
+    <div
+      role="status"
+      aria-busy="true"
+      class="grid animate-pulse grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]"
+    >
+      <span class="sr-only">{{ 'TEACHER.SEND_REPORT.LOADING.LABEL' | translate }}</span>
+      <div class="flex flex-col gap-6">
+        <div class="bg-surface border-border rounded-card border p-6 shadow-sm md:p-8">
+          <div class="bg-surface-subtle mb-4 h-5 w-32 rounded"></div>
+          <div class="bg-surface-subtle mb-3 h-12 rounded-xl"></div>
+          <div class="flex flex-col gap-2">
+            @for (n of skeletonRows; track n) {
+              <div class="bg-surface-subtle h-14 rounded-xl"></div>
+            }
+          </div>
+        </div>
+        <div class="bg-surface border-border rounded-card border p-6 shadow-sm md:p-8">
+          <div class="bg-surface-subtle mb-4 h-5 w-32 rounded"></div>
+          <div class="grid gap-3 sm:grid-cols-2">
+            <div class="bg-surface-subtle h-20 rounded-xl"></div>
+            <div class="bg-surface-subtle h-20 rounded-xl"></div>
+          </div>
+        </div>
+      </div>
+      <div class="flex flex-col gap-4">
+        <div class="bg-surface border-border rounded-card h-56 border shadow-sm"></div>
+        <div class="bg-surface-subtle h-12 rounded-xl"></div>
+      </div>
+    </div>
+  } @else if (failed()) {
+    <!-- Failed -->
+    <div
+      role="alert"
+      class="bg-surface border-coral rounded-card border p-6 text-center shadow-sm md:p-8"
+      ngmMotion
+      [initial]="{ opacity: 0, scale: 0.95 }"
+      [animate]="{ opacity: 1, scale: 1 }"
+      [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
+    >
+      <div
+        class="bg-surface-subtle text-coral rounded-20 mx-auto mb-4 flex h-16 w-16 items-center justify-center"
+        ngmMotion
+        [initial]="{ opacity: 0, scale: 0.4, rotate: -15 }"
+        [animate]="{ opacity: 1, scale: 1, rotate: 0 }"
+        [transition]="{ type: 'spring', stiffness: 260, damping: 16, delay: 0.1 }"
+      >
+        <ng-icon
+          name="bootstrapExclamationTriangle"
+          class="text-3xl"
+        />
+      </div>
+      <h2 class="text-ink text-lg font-black">{{ 'TEACHER.SEND_REPORT.ERROR.TITLE' | translate }}</h2>
+      <p class="text-muted mt-1 mb-5 text-sm">
+        {{ 'TEACHER.SEND_REPORT.ERROR.MESSAGE' | translate }}
+      </p>
+      <button
+        type="button"
+        class="fp-btn w-auto! px-6 py-2"
+        (click)="retry()"
+      >
+        {{ 'TEACHER.SEND_REPORT.ERROR.RETRY' | translate }}
+      </button>
+    </div>
+  } @else if (showSuccess()) {
+    <!-- Success -->
+    <section
+      role="status"
+      class="bg-surface border-border rounded-card flex flex-col items-center gap-4 border p-8 text-center shadow-sm md:p-12"
+      ngmMotion
+      [initial]="{ opacity: 0, scale: 0.95 }"
+      [animate]="{ opacity: 1, scale: 1 }"
+      [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
+    >
+      <div
+        class="bg-mint/15 text-mint rounded-20 flex h-16 w-16 items-center justify-center"
+        ngmMotion
+        [initial]="{ opacity: 0, scale: 0.4, rotate: -20 }"
+        [animate]="{ opacity: 1, scale: 1, rotate: 0 }"
+        [transition]="{ type: 'spring', stiffness: 260, damping: 16, delay: 0.1 }"
+      >
+        <ng-icon
+          name="bootstrapCheckLg"
+          class="text-3xl"
+        />
+      </div>
+      <h2 class="text-ink text-2xl font-extrabold">
+        {{ 'TEACHER.SEND_REPORT.SUCCESS.TITLE' | translate }}
+      </h2>
+      <p class="text-muted max-w-md text-base leading-relaxed font-semibold">
+        {{
+          (sentCount() === 1
+            ? 'TEACHER.SEND_REPORT.SUCCESS.MESSAGE_ONE'
+            : 'TEACHER.SEND_REPORT.SUCCESS.MESSAGE_MANY'
+          ) | translate: { count: (sentCount() | number) }
+        }}
+      </p>
+      <div class="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+        <button
+          type="button"
+          (click)="sendAnother()"
+          class="bg-primary flex h-12 items-center justify-center rounded-xl px-6 text-sm font-bold text-white shadow-[0_6px_18px_rgba(var(--color-primary-rgb),0.30)] transition-opacity hover:opacity-90 active:scale-95"
+        >
+          {{ 'TEACHER.SEND_REPORT.SUCCESS.AGAIN' | translate }}
+        </button>
+        <a
+          routerLink="/dashboard/mystudents"
+          class="border-border bg-surface-subtle text-ink hover:border-border-focus flex h-12 items-center justify-center rounded-xl border-2 px-6 text-sm font-bold transition-colors active:scale-95"
+        >
+          {{ 'TEACHER.SEND_REPORT.SUCCESS.BACK' | translate }}
+        </a>
+      </div>
+    </section>
+  } @else if (students().length === 0) {
+    <!-- Empty (no students at all) -->
+    <div
+      class="bg-surface border-border rounded-card border p-6 text-center shadow-sm md:p-8"
+      ngmMotion
+      [initial]="{ opacity: 0, scale: 0.95 }"
+      [animate]="{ opacity: 1, scale: 1 }"
+      [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
+    >
+      <div
+        class="bg-surface-subtle text-muted rounded-20 mx-auto mb-4 flex h-16 w-16 items-center justify-center"
+        ngmMotion
+        [initial]="{ opacity: 0, scale: 0.4, rotate: -15 }"
+        [animate]="{ opacity: 1, scale: 1, rotate: 0 }"
+        [transition]="{ type: 'spring', stiffness: 260, damping: 16, delay: 0.1 }"
+      >
+        <ng-icon
+          name="bootstrapInbox"
+          class="text-3xl"
+        />
+      </div>
+      <h2 class="text-ink text-lg font-black">
+        {{ 'TEACHER.SEND_REPORT.STUDENTS.EMPTY.TITLE' | translate }}
+      </h2>
+      <p class="text-muted mt-1 mb-4 text-sm">
+        {{ 'TEACHER.SEND_REPORT.STUDENTS.EMPTY.MESSAGE' | translate }}
+      </p>
+      <a
+        routerLink="/dashboard/mystudents/add"
+        class="bg-primary inline-flex h-11 items-center justify-center rounded-xl px-5 text-sm font-bold text-white transition-opacity hover:opacity-90 active:scale-95"
+      >
+        {{ 'TEACHER.SEND_REPORT.STUDENTS.EMPTY.ADD' | translate }}
+      </a>
+    </div>
+  } @else {
+    <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <!-- Form column -->
+      <div class="flex min-w-0 flex-col gap-6">
+        <!-- Students -->
+        <section
+          class="bg-surface border-border rounded-card border p-6 shadow-sm md:p-8"
+          ngmMotion
+          [initial]="{ opacity: 0, y: 16 }"
+          [animate]="{ opacity: 1, y: 0 }"
+          [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
+        >
+          <h2 class="text-ink mb-4 flex items-center gap-2 text-lg font-black">
+            <ng-icon
+              name="bootstrapPeople"
+              class="text-primary-light"
+            />
+            {{ 'TEACHER.SEND_REPORT.STUDENTS.TITLE' | translate }}
+          </h2>
+
+          <app-search-input
+            [placeholder]="'TEACHER.SEND_REPORT.STUDENTS.SEARCH_PLACEHOLDER' | translate"
+            [content]="searchQuery()"
+            (contentChange)="onSearch($event)"
+            className="bg-surface-subtle border-border text-ink placeholder-muted focus:border-border-focus h-12 w-full rounded-xl border-2 ps-4 pe-10 text-base font-semibold transition-all focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)] focus:outline-none"
+          ></app-search-input>
+
+          <div class="mt-3 mb-1 flex items-center justify-between gap-3 px-1">
+            <button
+              type="button"
+              role="checkbox"
+              [attr.aria-checked]="allSelected()"
+              [disabled]="filteredList().length === 0"
+              (click)="toggleSelectAll()"
+              class="text-muted flex min-h-10 items-center gap-2 text-xs font-bold disabled:opacity-40"
+            >
+              <span
+                class="flex h-5 w-5 items-center justify-center rounded-md border-2 text-xs transition-colors"
+                [class]="allSelected() ? 'bg-primary border-primary text-white' : 'border-border'"
+                aria-hidden="true"
+              >
+                @if (allSelected()) {
+                  <ng-icon name="bootstrapCheckLg" />
+                }
+              </span>
+              {{ 'TEACHER.SEND_REPORT.STUDENTS.SELECT_ALL' | translate }}
+            </button>
+            <span class="text-primary-light text-xs font-bold">
+              {{
+                'TEACHER.SEND_REPORT.STUDENTS.SELECTED'
+                  | translate: { count: (selectedIds().size | number) }
+              }}
+            </span>
+          </div>
+
+          @if (filteredList().length === 0) {
+            <p class="text-muted p-6 text-center text-sm">
+              {{ 'TEACHER.SEND_REPORT.STUDENTS.NO_RESULTS' | translate }}
+            </p>
+          } @else {
+            <ul class="flex max-h-80 flex-col gap-1 overflow-y-auto pe-1">
+              @for (s of filteredList(); track s.id; let i = $index) {
+                <li
+                  ngmMotion
+                  [initial]="{ opacity: 0, y: 8 }"
+                  [animate]="{ opacity: 1, y: 0 }"
+                  [transition]="{ type: 'spring', stiffness: 300, damping: 28, delay: delay(i) }"
+                >
+                  <button
+                    type="button"
+                    role="checkbox"
+                    [attr.aria-checked]="selectedIds().has(s.id)"
+                    (click)="toggleStudent(s.id)"
+                    class="flex min-h-14 w-full items-center gap-3 rounded-xl border p-2.5 text-start transition-colors"
+                    [class]="
+                      selectedIds().has(s.id)
+                        ? 'border-[rgba(var(--color-primary-rgb),0.20)] bg-[rgba(var(--color-primary-rgb),0.08)]'
+                        : 'border-transparent hover:bg-[rgba(var(--color-primary-rgb),0.06)]'
+                    "
+                  >
+                    <span
+                      class="flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 text-xs transition-colors"
+                      [class]="
+                        selectedIds().has(s.id)
+                          ? 'bg-primary border-primary text-white'
+                          : 'border-border'
+                      "
+                      aria-hidden="true"
+                    >
+                      @if (selectedIds().has(s.id)) {
+                        <ng-icon name="bootstrapCheckLg" />
+                      }
+                    </span>
+                    <span
+                      class="from-primary to-primary/60 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-linear-to-br text-xs font-bold text-white"
+                    >
+                      {{ getInitials(s.name) }}
+                    </span>
+                    <span class="min-w-0 flex-1">
+                      <span class="text-ink block text-sm leading-snug font-bold break-words">
+                        {{ s.name }}
+                      </span>
+                      <span class="text-muted block text-xs break-words">{{ s.grade }}</span>
+                    </span>
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        </section>
+
+        <!-- Report type -->
+        <section
+          class="bg-surface border-border rounded-card border p-6 shadow-sm md:p-8"
+          ngmMotion
+          [initial]="{ opacity: 0, y: 16 }"
+          [animate]="{ opacity: 1, y: 0 }"
+          [transition]="{ type: 'spring', stiffness: 280, damping: 26, delay: 0.05 }"
+        >
+          <h2 class="text-ink mb-4 flex items-center gap-2 text-lg font-black">
+            <ng-icon
+              name="bootstrapFileEarmarkText"
+              class="text-primary-light"
+            />
+            {{ 'TEACHER.SEND_REPORT.TYPES.TITLE' | translate }}
+          </h2>
+          <div
+            role="radiogroup"
+            [attr.aria-label]="'TEACHER.SEND_REPORT.TYPES.TITLE' | translate"
+            class="grid grid-cols-1 gap-3 sm:grid-cols-2"
+          >
+            @for (t of reportTypes; track t.id) {
+              <button
+                type="button"
+                role="radio"
+                [attr.aria-checked]="reportType() === t.id"
+                (click)="selectType(t.id)"
+                class="flex min-h-20 items-center gap-3 rounded-xl border-2 p-4 text-start transition-colors"
+                [class]="
+                  reportType() === t.id
+                    ? 'border-primary bg-[rgba(var(--color-primary-rgb),0.10)]'
+                    : 'border-border hover:border-primary hover:bg-[rgba(var(--color-primary-rgb),0.04)]'
+                "
+                ngmMotion
+                [whileHover]="{ scale: 1.02 }"
+                [transition]="{ type: 'spring', stiffness: 400, damping: 22 }"
+              >
+                <span
+                  class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-xl transition-colors"
+                  [class]="
+                    reportType() === t.id
+                      ? 'bg-primary text-white'
+                      : 'text-primary-light bg-[rgba(var(--color-primary-rgb),0.12)]'
+                  "
+                >
+                  <ng-icon [name]="t.icon" />
+                </span>
+                <span class="min-w-0 flex-1">
+                  <span class="text-ink block text-sm font-bold">
+                    {{ 'TEACHER.SEND_REPORT.TYPES.' + t.key + '.LABEL' | translate }}
+                  </span>
+                  <span class="text-muted block text-xs leading-relaxed">
+                    {{ 'TEACHER.SEND_REPORT.TYPES.' + t.key + '.DESC' | translate }}
+                  </span>
+                </span>
+              </button>
+            }
+          </div>
+        </section>
+
+        <!-- Period -->
+        <section
+          class="bg-surface border-border rounded-card border p-6 shadow-sm md:p-8"
+          ngmMotion
+          [initial]="{ opacity: 0, y: 16 }"
+          [animate]="{ opacity: 1, y: 0 }"
+          [transition]="{ type: 'spring', stiffness: 280, damping: 26, delay: 0.1 }"
+        >
+          <h2 class="text-ink mb-4 flex items-center gap-2 text-lg font-black">
+            <ng-icon
+              name="bootstrapClock"
+              class="text-primary-light"
+            />
+            {{ 'TEACHER.SEND_REPORT.PERIOD.TITLE' | translate }}
+          </h2>
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label
+                for="report-from"
+                class="text-ink-subtle mb-2 block text-xs font-bold"
+              >
+                {{ 'TEACHER.SEND_REPORT.PERIOD.FROM' | translate }}
+              </label>
+              <input
+                id="report-from"
+                type="date"
+                [ngModel]="dateFrom()"
+                (ngModelChange)="dateFrom.set($event)"
+                [max]="dateTo() || today"
+                class="bg-surface-subtle text-ink focus:border-border-focus h-12 w-full rounded-xl border-2 px-4 text-base font-semibold transition-colors focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)] focus:outline-none"
+                [class]="datesValid() ? 'border-border' : 'border-coral'"
+              />
+            </div>
+            <div>
+              <label
+                for="report-to"
+                class="text-ink-subtle mb-2 block text-xs font-bold"
+              >
+                {{ 'TEACHER.SEND_REPORT.PERIOD.TO' | translate }}
+              </label>
+              <input
+                id="report-to"
+                type="date"
+                [ngModel]="dateTo()"
+                (ngModelChange)="dateTo.set($event)"
+                [min]="dateFrom()"
+                [max]="today"
+                class="bg-surface-subtle text-ink focus:border-border-focus h-12 w-full rounded-xl border-2 px-4 text-base font-semibold transition-colors focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)] focus:outline-none"
+                [class]="datesValid() ? 'border-border' : 'border-coral'"
+              />
+            </div>
+          </div>
+          @if (!datesValid()) {
+            <p
+              class="text-coral mt-3 text-xs"
+              role="alert"
+            >
+              {{ 'TEACHER.SEND_REPORT.PERIOD.ERROR' | translate }}
+            </p>
+          }
+        </section>
+      </div>
+
+      <!-- Preview + send -->
+      <aside
+        class="flex flex-col gap-4 lg:sticky lg:top-24"
+        ngmMotion
+        [initial]="{ opacity: 0, y: 16 }"
+        [animate]="{ opacity: 1, y: 0 }"
+        [transition]="{ type: 'spring', stiffness: 280, damping: 26, delay: 0.15 }"
+      >
+        <section class="bg-surface border-border rounded-card overflow-hidden border shadow-sm">
+          @if (selectedIds().size === 0) {
+            <div class="flex flex-col items-center gap-3 p-6 text-center">
+              <div
+                class="bg-surface-subtle text-muted rounded-20 flex h-12 w-12 items-center justify-center text-2xl"
+              >
+                <ng-icon name="bootstrapInbox" />
+              </div>
+              <p class="text-muted text-sm">{{ 'TEACHER.SEND_REPORT.PREVIEW.EMPTY' | translate }}</p>
+            </div>
+          } @else {
+            <div class="p-5">
+              <div class="mb-4 flex items-center gap-3">
+                <div
+                  class="bg-primary flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-lg text-white"
+                >
+                  <ng-icon [name]="selectedType().icon" />
+                </div>
+                <div class="min-w-0">
+                  <div class="text-ink text-sm font-bold">
+                    {{ 'TEACHER.SEND_REPORT.TYPES.' + selectedType().key + '.LABEL' | translate }}
+                  </div>
+                  <div class="text-muted text-xs">
+                    {{ 'TEACHER.SEND_REPORT.PREVIEW.TITLE' | translate }}
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-3">
+                <div class="flex items-start justify-between gap-3 text-sm">
+                  <span class="text-muted shrink-0">
+                    {{ 'TEACHER.SEND_REPORT.PREVIEW.STUDENTS' | translate }}
+                  </span>
+                  <span class="flex min-w-0 flex-wrap justify-end gap-1">
+                    @for (n of previewNames(); track $index) {
+                      <span
+                        class="bg-surface-subtle border-border text-ink rounded-full border px-2 py-0.5 text-xs font-bold"
+                      >
+                        {{ n }}
+                      </span>
+                    }
+                    @if (previewMore() > 0) {
+                      <span
+                        class="bg-primary/10 text-primary-light rounded-full px-2 py-0.5 text-xs font-bold"
+                      >
+                        {{
+                          'TEACHER.SEND_REPORT.PREVIEW.MORE'
+                            | translate: { count: (previewMore() | number) }
+                        }}
+                      </span>
+                    }
+                  </span>
+                </div>
+                <div class="flex items-start justify-between gap-3 text-sm">
+                  <span class="text-muted shrink-0">
+                    {{ 'TEACHER.SEND_REPORT.PREVIEW.COUNT' | translate }}
+                  </span>
+                  <span class="text-ink text-end font-bold">
+                    {{
+                      (selectedIds().size === 1
+                        ? 'TEACHER.SEND_REPORT.PREVIEW.COUNT_ONE'
+                        : 'TEACHER.SEND_REPORT.PREVIEW.COUNT_MANY'
+                      ) | translate: { count: (selectedIds().size | number) }
+                    }}
+                  </span>
+                </div>
+                <div class="flex items-start justify-between gap-3 text-sm">
+                  <span class="text-muted shrink-0">
+                    {{ 'TEACHER.SEND_REPORT.PREVIEW.PERIOD' | translate }}
+                  </span>
+                  <span
+                    dir="ltr"
+                    class="text-ink inline-flex items-center gap-1.5 text-xs font-bold"
+                  >
+                    {{ dateFrom() || '—' }}
+                    <ng-icon
+                      name="bootstrapArrowLeft"
+                      class="ltr:rotate-180"
+                    />
+                    {{ dateTo() || '—' }}
+                  </span>
+                </div>
+                <div class="flex items-start justify-between gap-3 text-sm">
+                  <span class="text-muted shrink-0">
+                    {{ 'TEACHER.SEND_REPORT.PREVIEW.CHANNEL' | translate }}
+                  </span>
+                  <span class="text-ink text-end font-bold">
+                    {{ 'TEACHER.SEND_REPORT.PREVIEW.CHANNEL_VALUE' | translate }}
+                  </span>
+                </div>
+              </div>
+
+              <div class="border-border mt-4 border-t pt-4">
+                <div class="text-ink mb-2 text-xs font-bold">
+                  {{ 'TEACHER.SEND_REPORT.PREVIEW.INCLUDES' | translate }}
+                </div>
+                <ul class="flex flex-col gap-1.5">
+                  @for (item of selectedType().includes; track item) {
+                    <li class="text-ink flex items-center gap-2 text-xs font-semibold">
+                      <ng-icon
+                        name="bootstrapCheckLg"
+                        class="text-mint shrink-0"
+                      />
+                      {{ 'TEACHER.SEND_REPORT.INCLUDES.' + item | translate }}
+                    </li>
+                  }
+                </ul>
+              </div>
+            </div>
+          }
+        </section>
+
+        <button
+          type="button"
+          (click)="send()"
+          [disabled]="!canSend()"
+          class="bg-mint flex h-12 w-full items-center justify-center gap-2.5 rounded-xl text-base font-black text-white shadow-[0_6px_18px_rgba(78,203,141,0.28)] transition-opacity hover:opacity-90 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
+          ngmMotion
+          [whileHover]="{ scale: 1.02 }"
+          [transition]="{ type: 'spring', stiffness: 400, damping: 22 }"
+        >
+          <ng-icon
+            name="bootstrapWhatsapp"
+            class="text-xl"
+          />
+          {{
+            (sending()
+              ? 'TEACHER.SEND_REPORT.ACTIONS.SENDING'
+              : 'TEACHER.SEND_REPORT.ACTIONS.SEND'
+            ) | translate
+          }}
+        </button>
+      </aside>
+    </div>
+  }
+</div>

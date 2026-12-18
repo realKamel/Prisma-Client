@@ -18,7 +18,9 @@ yarn-error.log
 .c9/
 *.launch
 .settings/
+.serena
 *.sublime-workspace
+
 
 # Visual Studio Code
 .vscode/*
@@ -28,6 +30,13 @@ yarn-error.log
 !.vscode/extensions.json
 !.vscode/mcp.json
 .history/*
+
+# Agents
+.agents/*
+skills-lock.json
+
+#zed
+.zed/*
 
 # Miscellaneous
 /.angular/cache
@@ -42,3 +51,6 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# Local Netlify folder
+.netlify

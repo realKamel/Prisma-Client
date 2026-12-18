@@ -1,0 +1,421 @@
+<div class="text-ink mx-auto max-w-7xl p-4 pt-20 font-['Cairo'] md:p-6 lg:p-8">
+  <!-- Back -->
+  <a
+    routerLink="/dashboard/mycodes"
+    class="text-primary-light hover:text-lavender mb-5 inline-flex min-h-10 items-center gap-2 text-sm font-bold transition-colors"
+  >
+    <ng-icon
+      name="bootstrapArrowRight"
+      class="ltr:rotate-180"
+    />
+    {{ 'TEACHER.CODES_BATCH.NAV.BACK' | translate }}
+  </a>
+
+  @if (loading()) {
+    <!-- Skeleton -->
+    <div
+      role="status"
+      aria-busy="true"
+      class="flex animate-pulse flex-col gap-6"
+    >
+      <span class="sr-only">{{ 'TEACHER.CODES_BATCH.LOADING.LABEL' | translate }}</span>
+      <div class="space-y-3">
+        <div class="bg-surface-subtle h-7 w-56 max-w-full rounded"></div>
+        <div class="bg-surface-subtle h-5 w-72 max-w-full rounded"></div>
+      </div>
+      <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        @for (n of skeletonTiles; track n) {
+          <div class="bg-surface border-border rounded-card h-24 border shadow-sm"></div>
+        }
+      </div>
+      <div class="bg-surface border-border rounded-card h-20 border shadow-sm"></div>
+      <div class="bg-surface border-border rounded-card border p-6 shadow-sm">
+        <div class="mb-5 grid gap-3 sm:grid-cols-3">
+          <div class="bg-surface-subtle h-12 rounded-xl sm:col-span-2"></div>
+          <div class="bg-surface-subtle h-12 rounded-xl"></div>
+        </div>
+        <div class="flex flex-col gap-3">
+          @for (n of skeletonRows; track n) {
+            <div class="bg-surface-subtle h-24 rounded-2xl lg:h-14"></div>
+          }
+        </div>
+      </div>
+    </div>
+  } @else if (failed()) {
+    <!-- Failed -->
+    <div
+      role="alert"
+      class="bg-surface border-coral rounded-card border p-6 text-center shadow-sm md:p-8"
+      ngmMotion
+      [initial]="{ opacity: 0, scale: 0.95 }"
+      [animate]="{ opacity: 1, scale: 1 }"
+      [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
+    >
+      <div
+        class="bg-surface-subtle text-coral rounded-20 mx-auto mb-4 flex h-16 w-16 items-center justify-center"
+        ngmMotion
+        [initial]="{ opacity: 0, scale: 0.4, rotate: -15 }"
+        [animate]="{ opacity: 1, scale: 1, rotate: 0 }"
+        [transition]="{ type: 'spring', stiffness: 260, damping: 16, delay: 0.1 }"
+      >
+        <ng-icon
+          name="bootstrapExclamationTriangle"
+          class="text-3xl"
+        />
+      </div>
+      <h2 class="text-ink text-lg font-black">{{ 'TEACHER.CODES_BATCH.ERROR.TITLE' | translate }}</h2>
+      <p class="text-muted mt-1 mb-5 text-sm">
+        {{ 'TEACHER.CODES_BATCH.ERROR.MESSAGE' | translate }}
+      </p>
+      <button
+        type="button"
+        class="fp-btn w-auto! px-6 py-2"
+        (click)="retry()"
+      >
+        {{ 'TEACHER.CODES_BATCH.ERROR.RETRY' | translate }}
+      </button>
+    </div>
+  } @else if (batch(); as b) {
+    <!-- Header -->
+    <header
+      class="mb-6"
+      ngmMotion
+      [initial]="{ opacity: 0, y: -8 }"
+      [animate]="{ opacity: 1, y: 0 }"
+      [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
+    >
+      <h1 class="text-ink mb-3 text-2xl font-black break-words sm:text-3xl">{{ b.lesson }}</h1>
+      <div class="text-muted flex flex-wrap items-center gap-x-3 gap-y-2 text-sm font-semibold">
+        <span
+          class="bg-primary-glow text-ink inline-flex max-w-full items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold"
+        >
+          <ng-icon
+            name="bootstrapBook"
+            class="shrink-0"
+          />
+          <span class="break-words">{{ b.academicYear }}</span>
+        </span>
+        <span class="text-xs sm:text-sm">
+          {{
+            metaKey()
+              | translate
+                : { date: (b.createdAt | date: 'mediumDate'), count: (b.totalCodes | number) }
+          }}
+        </span>
+      </div>
+    </header>
+
+    <!-- Stats -->
+    <section
+      class="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4"
+      [attr.aria-label]="'TEACHER.CODES_BATCH.STATS.TITLE' | translate"
+    >
+      <div
+        class="bg-surface border-border rounded-card border px-4 py-5 text-center shadow-sm"
+        ngmMotion
+        [initial]="{ opacity: 0, scale: 0.9, y: 10 }"
+        [animate]="{ opacity: 1, scale: 1, y: 0 }"
+        [transition]="{ type: 'spring', stiffness: 300, damping: 24, delay: 0.05 }"
+      >
+        <div class="text-ink mb-1.5 text-3xl leading-none font-black">
+          {{ b.totalCodes | number }}
+        </div>
+        <div class="text-muted text-xs font-bold">
+          {{ 'TEACHER.CODES_BATCH.STATS.TOTAL' | translate }}
+        </div>
+      </div>
+      <div
+        class="bg-surface border-border rounded-card border px-4 py-5 text-center shadow-sm"
+        ngmMotion
+        [initial]="{ opacity: 0, scale: 0.9, y: 10 }"
+        [animate]="{ opacity: 1, scale: 1, y: 0 }"
+        [transition]="{ type: 'spring', stiffness: 300, damping: 24, delay: 0.1 }"
+      >
+        <div class="text-mint mb-1.5 text-3xl leading-none font-black">
+          {{ b.usedCodes | number }}
+        </div>
+        <div class="text-muted text-xs font-bold">
+          {{ 'TEACHER.CODES_BATCH.STATS.USED' | translate }}
+        </div>
+      </div>
+      <div
+        class="bg-surface border-border rounded-card border px-4 py-5 text-center shadow-sm"
+        ngmMotion
+        [initial]="{ opacity: 0, scale: 0.9, y: 10 }"
+        [animate]="{ opacity: 1, scale: 1, y: 0 }"
+        [transition]="{ type: 'spring', stiffness: 300, damping: 24, delay: 0.15 }"
+      >
+        <div class="text-coral mb-1.5 text-3xl leading-none font-black">
+          {{ availableCount() | number }}
+        </div>
+        <div class="text-muted text-xs font-bold">
+          {{ 'TEACHER.CODES_BATCH.STATS.AVAILABLE' | translate }}
+        </div>
+      </div>
+      <div
+        class="bg-surface border-border rounded-card border px-4 py-5 text-center shadow-sm"
+        ngmMotion
+        [initial]="{ opacity: 0, scale: 0.9, y: 10 }"
+        [animate]="{ opacity: 1, scale: 1, y: 0 }"
+        [transition]="{ type: 'spring', stiffness: 300, damping: 24, delay: 0.2 }"
+      >
+        <div class="text-ink mb-1.5 text-3xl leading-none font-black">
+          {{ 'TEACHER.CODES_BATCH.STATS.PERCENT' | translate: { value: (usageRate() | number) } }}
+        </div>
+        <div class="text-muted text-xs font-bold">
+          {{ 'TEACHER.CODES_BATCH.STATS.USAGE' | translate }}
+        </div>
+      </div>
+    </section>
+
+    <!-- Usage bar -->
+    <section
+      class="bg-surface border-border rounded-card mb-6 border p-5 shadow-sm"
+      ngmMotion
+      [initial]="{ opacity: 0, y: 12 }"
+      [animate]="{ opacity: 1, y: 0 }"
+      [transition]="{ type: 'spring', stiffness: 280, damping: 26, delay: 0.25 }"
+    >
+      <div class="mb-3 flex items-center justify-between gap-3">
+        <h2 class="text-ink-subtle text-sm font-bold sm:text-base">
+          {{ 'TEACHER.CODES_BATCH.STATS.USAGE' | translate }}
+        </h2>
+        <span class="text-primary text-sm font-black sm:text-base">
+          {{ 'TEACHER.CODES_BATCH.STATS.PERCENT' | translate: { value: (usageRate() | number) } }}
+        </span>
+      </div>
+      <div
+        class="bg-surface-subtle h-3 overflow-hidden rounded-full"
+        role="progressbar"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        [attr.aria-valuenow]="usageRate()"
+      >
+        <div
+          class="bg-primary h-full w-full rounded-full ltr:origin-left rtl:origin-right"
+          ngmMotion
+          [initial]="{ scaleX: 0 }"
+          [animate]="{ scaleX: usageRate() / 100 }"
+          [transition]="{ type: 'spring', stiffness: 100, damping: 20, delay: 0.35 }"
+        ></div>
+      </div>
+    </section>
+
+    <!-- Codes -->
+    <section
+      class="bg-surface border-border rounded-card border p-5 shadow-sm md:p-6"
+      ngmMotion
+      [initial]="{ opacity: 0, y: 16 }"
+      [animate]="{ opacity: 1, y: 0 }"
+      [transition]="{ type: 'spring', stiffness: 280, damping: 26, delay: 0.3 }"
+    >
+      <!-- Toolbar -->
+      <div class="mb-5 grid grid-cols-2 gap-3 md:flex md:flex-wrap md:items-center">
+        <div class="col-span-2 md:min-w-56 md:flex-1">
+          <app-search-input
+            [placeholder]="'TEACHER.CODES_BATCH.TOOLBAR.SEARCH_PLACEHOLDER' | translate"
+            [content]="searchQuery()"
+            (contentChange)="onSearch($event)"
+            className="bg-surface-subtle border-border text-ink placeholder-muted focus:border-border-focus h-12 w-full rounded-xl border-2 ps-4 pe-10 text-base font-semibold transition-all focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)] focus:outline-none"
+          ></app-search-input>
+        </div>
+
+        <div class="min-w-0 md:w-44">
+          <app-select
+            [ngModel]="statusFilter()"
+            (ngModelChange)="onStatus($event)"
+            [options]="statusOptions()"
+            [ariaLabel]="'TEACHER.CODES_BATCH.TOOLBAR.STATUS_LABEL' | translate"
+            triggerClass="rounded-xl border-border md:text-sm"
+          />
+        </div>
+
+        <button
+          type="button"
+          (click)="copyAll()"
+          [disabled]="filteredCodes().length === 0"
+          class="flex h-12 items-center justify-center gap-2 rounded-xl border-2 px-4 text-sm font-bold whitespace-nowrap transition-colors active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
+          [class]="
+            copiedAll()
+              ? 'border-mint/40 bg-mint/10 text-mint'
+              : 'border-border text-ink hover:border-border-focus bg-transparent'
+          "
+        >
+          <ng-icon [name]="copiedAll() ? 'bootstrapCheckLg' : 'bootstrapClipboard'" />
+          {{
+            (copiedAll() ? 'TEACHER.CODES_BATCH.TOOLBAR.COPIED' : 'TEACHER.CODES_BATCH.TOOLBAR.COPY_ALL')
+              | translate
+          }}
+        </button>
+      </div>
+
+      @if (filteredCodes().length === 0) {
+        <!-- Empty -->
+        <div
+          class="px-4 py-10 text-center"
+          ngmMotion
+          [initial]="{ opacity: 0, scale: 0.95 }"
+          [animate]="{ opacity: 1, scale: 1 }"
+          [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
+        >
+          <div
+            class="bg-surface-subtle text-muted rounded-20 mx-auto mb-4 flex h-16 w-16 items-center justify-center"
+            ngmMotion
+            [initial]="{ opacity: 0, scale: 0.4, rotate: -15 }"
+            [animate]="{ opacity: 1, scale: 1, rotate: 0 }"
+            [transition]="{ type: 'spring', stiffness: 260, damping: 16, delay: 0.1 }"
+          >
+            <ng-icon
+              name="bootstrapInbox"
+              class="text-3xl"
+            />
+          </div>
+          <p class="text-ink text-base font-black">
+            {{ 'TEACHER.CODES_BATCH.EMPTY.TITLE' | translate }}
+          </p>
+          <p class="text-muted mt-1 text-sm">{{ 'TEACHER.CODES_BATCH.EMPTY.MESSAGE' | translate }}</p>
+        </div>
+      } @else {
+        <!-- Column headers (lg only) -->
+        <div
+          aria-hidden="true"
+          class="border-border text-muted hidden border-b pb-3 text-xs font-bold lg:grid lg:grid-cols-[minmax(0,1.2fr)_7rem_minmax(0,1.6fr)_7rem] lg:gap-4"
+        >
+          <span>{{ 'TEACHER.CODES_BATCH.COLUMNS.CODE' | translate }}</span>
+          <span>{{ 'TEACHER.CODES_BATCH.COLUMNS.STATUS' | translate }}</span>
+          <span>{{ 'TEACHER.CODES_BATCH.COLUMNS.USED_BY' | translate }}</span>
+          <span class="text-center">{{ 'TEACHER.CODES_BATCH.COLUMNS.COPY' | translate }}</span>
+        </div>
+
+        <ul class="flex flex-col gap-3 lg:gap-0 lg:divide-y lg:divide-[var(--color-border)]">
+          @for (c of paginatedCodes(); track c.id; let i = $index) {
+            <li
+              class="bg-surface-subtle grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-3 rounded-2xl p-4 lg:grid-cols-[minmax(0,1.2fr)_7rem_minmax(0,1.6fr)_7rem] lg:gap-4 lg:rounded-none lg:bg-transparent lg:px-0 lg:py-3"
+              ngmMotion
+              [initial]="{ opacity: 0, y: 10 }"
+              [animate]="{ opacity: 1, y: 0 }"
+              [transition]="{ type: 'spring', stiffness: 300, damping: 28, delay: delay(i) }"
+            >
+              <!-- Code -->
+              <span
+                dir="ltr"
+                class="text-ink min-w-0 justify-self-start font-bold tracking-wider break-all"
+              >
+                {{ c.code }}
+              </span>
+
+              <!-- Status -->
+              <span
+                class="inline-flex items-center gap-1.5 justify-self-end rounded-full px-3 py-1 text-xs font-bold whitespace-nowrap lg:justify-self-start"
+                [class]="c.status === 'used' ? 'text-mint bg-mint/15' : 'text-coral bg-coral/10'"
+              >
+                <span
+                  class="h-1.5 w-1.5 rounded-full"
+                  [class]="c.status === 'used' ? 'bg-mint' : 'bg-coral'"
+                ></span>
+                {{
+                  (c.status === 'used'
+                    ? 'TEACHER.CODES_BATCH.STATUS.USED'
+                    : 'TEACHER.CODES_BATCH.STATUS.AVAILABLE'
+                  ) | translate
+                }}
+              </span>
+
+              <!-- Used by -->
+              @if (c.status === 'used' && c.usedBy) {
+                <div class="col-span-2 flex min-w-0 items-center gap-3 lg:col-span-1">
+                  <div
+                    class="from-primary to-primary/60 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-linear-to-br text-xs font-bold text-white"
+                  >
+                    {{ getInitials(c.usedBy) }}
+                  </div>
+                  <div class="min-w-0">
+                    <div class="text-ink text-sm leading-snug font-bold break-words">
+                      {{ c.usedBy }}
+                    </div>
+                    <div class="text-muted text-xs">{{ c.usedAt | date: 'medium' }}</div>
+                  </div>
+                </div>
+              } @else {
+                <span class="text-muted hidden text-xs lg:block">—</span>
+              }
+
+              <!-- Copy -->
+              @if (c.status === 'available') {
+                <div class="col-span-2 lg:col-span-1 lg:text-center">
+                  <button
+                    type="button"
+                    (click)="copyCode(c.code)"
+                    class="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl border-2 px-3 text-xs font-bold transition-colors active:scale-95 lg:min-h-9 lg:w-auto"
+                    [class]="
+                      copiedCode() === c.code
+                        ? 'border-mint/40 bg-mint/10 text-mint'
+                        : 'border-border text-muted hover:border-border-focus hover:text-ink bg-transparent'
+                    "
+                  >
+                    <ng-icon
+                      [name]="copiedCode() === c.code ? 'bootstrapCheckLg' : 'bootstrapClipboard'"
+                    />
+                    {{
+                      (copiedCode() === c.code
+                        ? 'TEACHER.CODES_BATCH.ROW.COPIED'
+                        : 'TEACHER.CODES_BATCH.ROW.COPY'
+                      ) | translate
+                    }}
+                  </button>
+                </div>
+              } @else {
+                <span class="text-muted hidden text-center text-xs lg:block">—</span>
+              }
+            </li>
+          }
+        </ul>
+
+        @if (totalPages() > 1) {
+          <div
+            class="border-border mt-6 flex max-w-full justify-center overflow-x-auto border-t pt-6"
+          >
+            <app-paginator
+              [pageNumber]="currentPage()"
+              [pageSize]="pageSize"
+              [totalCount]="filteredCodes().length"
+              [totalPages]="totalPages()"
+              (pageChange)="changePage($event)"
+            />
+          </div>
+        }
+      }
+    </section>
+  } @else {
+    <!-- Not found -->
+    <div
+      class="bg-surface border-border rounded-card border p-6 text-center shadow-sm md:p-8"
+      ngmMotion
+      [initial]="{ opacity: 0, scale: 0.95 }"
+      [animate]="{ opacity: 1, scale: 1 }"
+      [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
+    >
+      <div
+        class="bg-surface-subtle text-muted rounded-20 mx-auto mb-4 flex h-16 w-16 items-center justify-center"
+        ngmMotion
+        [initial]="{ opacity: 0, scale: 0.4, rotate: -15 }"
+        [animate]="{ opacity: 1, scale: 1, rotate: 0 }"
+        [transition]="{ type: 'spring', stiffness: 260, damping: 16, delay: 0.1 }"
+      >
+        <ng-icon
+          name="bootstrapInbox"
+          class="text-3xl"
+        />
+      </div>
+      <h2 class="text-ink mb-5 text-lg font-black">
+        {{ 'TEACHER.CODES_BATCH.NOT_FOUND.TITLE' | translate }}
+      </h2>
+      <a
+        routerLink="/dashboard/mycodes"
+        class="bg-primary rounded-card inline-flex h-12 items-center justify-center px-6 text-sm font-bold text-white transition-opacity hover:opacity-90 active:scale-95"
+      >
+        {{ 'TEACHER.CODES_BATCH.NOT_FOUND.BACK' | translate }}
+      </a>
+    </div>
+  }
+</div>

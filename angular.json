@@ -3,13 +3,25 @@
   "version": 1,
   "cli": {
     "packageManager": "npm",
-    "analytics": false
+    "analytics": false,
+    "schematicCollections": ["angular-eslint"]
   },
   "newProjectRoot": "projects",
   "projects": {
-    "Prisma.Client": {
+    "Wasla.Client": {
       "projectType": "application",
-      "schematics": {},
+      "schematics": {
+        "@schematics/angular:component": {
+          "type": "component",
+          "inlineStyle": true
+        },
+        "@schematics/angular:service": {
+          "type": "service"
+        },
+        "@schematics/angular:directive": {
+          "type": "directive"
+        }
+      },
       "root": "",
       "sourceRoot": "src",
       "prefix": "app",
@@ -25,24 +37,27 @@
                 "input": "public"
               }
             ],
-            "styles": ["src/styles.css"],
-            "scripts": ["/node_modules/apexcharts/dist/apexcharts.min.js"]
+            "styles": ["node_modules/@angular/cdk/overlay-prebuilt.css", "src/styles.css"],
+            "allowedCommonJsDependencies": ["url-parse"]
           },
           "configurations": {
             "production": {
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "2mb",
-                  "maximumError": "5mb"
+                  "maximumWarning": "500kb",
+                  "maximumError": "1.1mb"
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "6kB",
-                  "maximumError": "75kB"
+                  "maximumWarning": "15kB",
+                  "maximumError": "30kB"
                 }
               ],
-              "outputHashing": "all"
+              "outputHashing": "all",
+              "serviceWorker": "ngsw-config.json",
+              "optimization": true,
+              "aot": true
             },
             "development": {
               "optimization": false,
@@ -60,19 +75,27 @@
         },
         "serve": {
           "builder": "@angular/build:dev-server",
+          "options": {
+            "proxyConfig": "proxy.conf.json"
+          },
           "configurations": {
             "production": {
-              "buildTarget": "Prisma.Client:build:production"
+              "buildTarget": "Wasla.Client:build:production"
             },
             "development": {
-              "buildTarget": "Prisma.Client:build:development",
-              "proxyConfig": "proxy.conf.json"
+              "buildTarget": "Wasla.Client:build:development"
             }
           },
           "defaultConfiguration": "development"
         },
         "test": {
           "builder": "@angular/build:unit-test"
+        },
+        "lint": {
+          "builder": "@angular-eslint/builder:lint",
+          "options": {
+            "lintFilePatterns": ["src/**/*.ts", "src/**/*.html"]
+          }
         }
       }
     }

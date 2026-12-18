@@ -1,0 +1,27 @@
+<div
+  class="-mx-1 mb-5 flex gap-2 overflow-x-auto px-1 pb-1"
+  role="group"
+  [attr.aria-label]="'ASSISTANT.LOGS.FILTERS.LABEL' | translate"
+>
+  @for (chip of chips; track chip.key) {
+    <button
+      type="button"
+      ngmMotion
+      [whileTap]="{ scale: 0.96, transition: { type: 'spring', stiffness: 500, damping: 30 } }"
+      (click)="select(chip.key)"
+      [attr.aria-pressed]="activeFilter() === chip.key"
+      class="inline-flex h-11 shrink-0 cursor-pointer items-center gap-2 rounded-full border px-4 text-sm font-bold whitespace-nowrap transition-colors duration-200"
+      [class]="
+        activeFilter() === chip.key
+          ? 'border-primary bg-primary/10 text-primary-light'
+          : 'border-border bg-surface-subtle text-muted hover:border-border-focus hover:text-ink-subtle'
+      "
+    >
+      <ng-icon
+        [name]="chip.icon"
+        aria-hidden="true"
+      />
+      {{ 'ASSISTANT.LOGS.FILTERS.' + chip.key.toUpperCase() | translate }}
+    </button>
+  }
+</div>

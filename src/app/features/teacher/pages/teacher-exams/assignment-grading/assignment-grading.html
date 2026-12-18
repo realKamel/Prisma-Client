@@ -1,0 +1,269 @@
+<div class="grid h-full gap-3 lg:grid-cols-[17rem_1fr]">
+  <!-- ══ عمود الطلاب ══ -->
+  <aside class="border-border bg-surface flex min-h-0 flex-col overflow-hidden rounded-2xl border">
+    <div class="border-border flex items-center justify-between border-b px-4 py-3">
+      <h3 class="text-ink text-sm font-black">{{'TEACHER.ASSIGNMENTS.GRADING.SIDEBAR.TITLE' | translate }}</h3>
+      <button
+        type="button"
+        (click)="back.emit()"
+        class="text-muted hover:text-ink text-xs font-bold"
+      >
+        {{'TEACHER.ASSIGNMENTS.GRADING.SIDEBAR.BACK' | translate }}
+      </button>
+    </div>
+
+    <ul class="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-2">
+      @for (s of items(); track s.submissionId) {
+        <li>
+          <button
+            type="button"
+            (click)="selectStudent.emit(s)"
+            class="border-border flex w-full items-center gap-3 rounded-xl border p-2.5 text-start transition-colors hover:bg-white/5"
+            [class.border-primary]="s.submissionId === selectedId()"
+            [class.bg-primary-10]="s.submissionId === selectedId()"
+          >
+            <div
+              class="text-primary-light flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--color-primary-light)_16%,transparent)] text-sm font-black"
+            >
+              {{ initials(s.studentName) }}
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="text-ink truncate text-sm font-bold">{{ s.studentName }}</div>
+              <div class="text-muted truncate text-xs font-semibold">{{ s.lessonTitle }}</div>
+              <span
+                class="text-xs font-bold"
+                [class.text-coral]="s.status === 'pending'"
+                [class.text-star]="s.status === 'grading'"
+              >
+                {{
+                  (s.status === 'pending'
+                    ? 'TEACHER.ASSIGNMENTS.GRADING.SIDEBAR.STATUS_PENDING'
+                    : 'TEACHER.ASSIGNMENTS.GRADING.SIDEBAR.STATUS_GRADING'
+                  ) | translate
+                }}
+              </span>
+            </div>
+          </button>
+        </li>
+      } @empty {
+        <li class="text-muted p-4 text-center text-xs font-semibold">{{'TEACHER.ASSIGNMENTS.GRADING.SIDEBAR.EMPTY' | translate }}</li>
+      }
+    </ul>
+  </aside>
+
+  <!-- ══ عمود التصحيح ══ -->
+  <section
+    class="border-border bg-surface flex min-h-0 flex-col overflow-hidden rounded-2xl border"
+  >
+    @if (loading()) {
+      <div class="flex flex-1 items-center justify-center gap-3">
+        <svg
+          class="text-primary-light animate-spin"
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+        >
+          <path
+            d="M12 3V6M21 12H18M12 21V18M3 12H6"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+          />
+        </svg>
+        <span class="text-muted text-sm font-semibold">{{'TEACHER.ASSIGNMENTS.GRADING.STATES.LOADING' | translate }}</span>
+      </div>
+    } @else if (detail(); as d) {
+      <!-- Header ثابت -->
+      <header
+        class="border-border flex flex-wrap items-center justify-between gap-4 border-b px-6 py-4"
+      >
+        <div class="flex items-center gap-3">
+          <div
+            class="text-primary-light flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--color-primary-light)_16%,transparent)] text-base font-black"
+          >
+            {{ initials(d.studentName) }}
+          </div>
+          <div>
+            <div class="text-ink text-base font-black">{{ d.studentName }}</div>
+            <div class="text-muted text-xs font-semibold">
+              {{ d.lessonTitle }} ·
+              {{
+                'TEACHER.ASSIGNMENTS.GRADING.HEADER.SUBMITTED_AT'
+                  | translate: { date: (d.submittedAt | date: 'medium') }
+              }}
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-col items-end gap-1.5">
+          <span class="text-muted text-xs font-semibold">
+            {{
+              'TEACHER.ASSIGNMENTS.GRADING.HEADER.DUE_DATE'
+                | translate: { date: (d.dueDate | date: 'medium') }
+            }}
+          </span>
+          @if (d.isLateSubmission) {
+            <span
+              class="text-coral inline-flex items-center gap-1 rounded-full bg-[color-mix(in_srgb,var(--color-coral)_10%,transparent)] px-2.5 py-1 text-xs font-bold"
+            >
+              <span class="bg-coral h-1.5 w-1.5 rounded-full"></span>
+              {{'TEACHER.ASSIGNMENTS.GRADING.HEADER.LATE' | translate }}
+            </span>
+          } @else {
+            <span
+              class="text-mint inline-flex items-center gap-1 rounded-full bg-[color-mix(in_srgb,var(--color-mint)_10%,transparent)] px-2.5 py-1 text-xs font-bold"
+            >
+              <span class="bg-mint h-1.5 w-1.5 rounded-full"></span>
+              {{'TEACHER.ASSIGNMENTS.GRADING.HEADER.ON_TIME' | translate }}
+            </span>
+          }
+        </div>
+      </header>
+
+      <!-- Body: بيعمل scroll لوحده -->
+      <div class="min-h-0 flex-1 overflow-y-auto px-6 py-6">
+        <div class="mx-auto flex w-full max-w-2xl flex-col gap-4">
+          <!-- File -->
+          @if (d.fileUrl) {
+            <button
+              type="button"
+              (click)="viewFile()"
+              [disabled]="viewingFile()"
+              class="border-border bg-surface-subtle hover:border-border-focus flex w-full items-center gap-3 rounded-2xl border px-5 py-4 text-end transition-colors disabled:opacity-60"
+            >
+              <div
+                class="text-primary-light flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[color-mix(in_srgb,var(--color-primary-light)_12%,transparent)]"
+              >
+                @if (viewingFile()) {
+                  <svg
+                    class="animate-spin"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                  >
+                    <path
+                      d="M12 3V6M21 12H18M12 21V18M3 12H6"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                } @else {
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                  >
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                  </svg>
+                }
+              </div>
+              <div class="flex-1">
+                <div class="text-ink text-sm font-bold"> {{'TEACHER.ASSIGNMENTS.GRADING.FILE.TITLE' | translate }}</div>
+                <div class="text-muted text-xs font-semibold">
+                  {{
+                    (viewingFile()
+                      ? 'TEACHER.ASSIGNMENTS.GRADING.FILE.OPENING'
+                      : 'TEACHER.ASSIGNMENTS.GRADING.FILE.HINT'
+                    ) | translate
+                  }}
+                </div>
+              </div>
+            </button>
+          }
+
+          <!-- Score input -->
+          <div class="border-border bg-surface-subtle rounded-2xl border p-5">
+            <div class="mb-4 flex items-center justify-between">
+              <span class="text-ink text-sm font-black">{{'TEACHER.ASSIGNMENTS.GRADING.SCORE.LABEL' | translate }}</span>
+              @if (score() !== null) {
+                <span
+                  class="text-2xl font-black"
+                  [class]="scoreClass()"
+                >
+                  {{
+                    'TEACHER.ASSIGNMENTS.GRADING.SCORE.PERCENT'
+                      | translate: { percent: (scorePercent() | number) }
+                  }}
+                </span>
+              }
+            </div>
+            <div class="flex items-center gap-4">
+              <input
+                type="number"
+                [min]="0"
+                [max]="d.maxScore"
+                [ngModel]="score()"
+                (ngModelChange)="score.set($event !== '' ? +$event : null)"
+                placeholder="0"
+                class="border-border bg-surface text-ink focus:border-border-focus h-12 w-24 rounded-xl border-2 text-center text-xl font-black outline-none"
+              />
+              <span class="text-muted text-sm font-bold">{{
+                'TEACHER.ASSIGNMENTS.GRADING.SCORE.OUT_OF'
+                  | translate: { max: (d.maxScore | number) }
+              }}</span>
+            </div>
+          </div>
+
+          <!-- Note -->
+          <div class="flex flex-col gap-2">
+            <label class="text-muted text-xs font-bold">{{
+              'TEACHER.ASSIGNMENTS.GRADING.NOTE.LABEL' | translate
+            }}
+            </label>
+            <textarea
+              rows="4"
+              [placeholder]="'TEACHER.ASSIGNMENTS.GRADING.NOTE.PLACEHOLDER' | translate"
+              [ngModel]="note()"
+              (ngModelChange)="note.set($event)"
+              class="border-border bg-surface-subtle text-ink focus:border-border-focus placeholder:text-muted w-full resize-none rounded-xl border-2 px-4 py-3 text-sm font-semibold outline-none"
+            ></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer ثابت -->
+      <footer class="border-border flex items-center justify-end gap-3 border-t px-6 py-4">
+        <button
+          type="button"
+          (click)="onSubmit()"
+          [disabled]="saving() || score() === null"
+          class="bg-mint text-bg rounded-card cursor-pointer px-7 py-2.5 text-sm font-black transition-transform hover:scale-[1.02] disabled:opacity-50 disabled:hover:scale-100"
+        >
+          @if (saving()) {
+            <span class="inline-flex items-center gap-2">
+              <svg
+                class="animate-spin"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+              >
+                <path
+                  d="M12 3V6M21 12H18M12 21V18M3 12H6"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                />
+              </svg>
+              {{'TEACHER.ASSIGNMENTS.GRADING.FOOTER.SAVING' | translate }}
+            </span>
+          } @else {
+            {{'TEACHER.ASSIGNMENTS.GRADING.FOOTER.SAVE_GRADE' | translate }}
+          }
+        </button>
+      </footer>
+    } @else {
+      <div class="text-muted flex flex-1 items-center justify-center text-sm font-semibold">
+        {{'TEACHER.ASSIGNMENTS.GRADING.STATES.EMPTY' | translate }}
+      </div>
+    }
+  </section>
+</div>

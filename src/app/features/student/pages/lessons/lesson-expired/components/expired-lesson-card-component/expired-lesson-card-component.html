@@ -1,0 +1,196 @@
+<article class="bg-surface border-border rounded-card overflow-hidden border shadow-sm">
+  <!-- Cover: desaturated thumbnail under a frosted scrim -->
+  <div class="relative aspect-video overflow-hidden">
+    @if (lesson().thumbnailUrl?.trim() && !imageError()) {
+      <img
+        appImagePlaceholder
+        [src]="lesson().thumbnailUrl"
+        alt=""
+        aria-hidden="true"
+        class="absolute inset-0 size-full object-cover grayscale"
+        (error)="imageError.set(true)"
+      />
+    } @else {
+      <div class="from-primary/90 to-primary absolute inset-0 bg-linear-to-br">
+        <div
+          class="absolute inset-0 opacity-30 [background-image:radial-gradient(rgba(255,255,255,0.7)_1px,transparent_1px)] [background-size:16px_16px]"
+        ></div>
+      </div>
+    }
+    <div class="absolute inset-0 bg-black/65 backdrop-blur-sm"></div>
+
+    <div
+      class="relative z-10 flex size-full flex-col items-center justify-center gap-3 p-6 text-center"
+    >
+      <div
+        ngmMotion
+        [initial]="{ opacity: 0, scale: 0.4 }"
+        [animate]="{ opacity: 1, scale: 1 }"
+        [transition]="lockTransition"
+      >
+        <span
+          class="border-coral/40 bg-coral/20 text-coral flex size-16 items-center justify-center rounded-3xl border"
+          ngmMotion
+          [initial]="{ rotate: 0 }"
+          [whileInView]="lockWobble"
+          [transition]="lockWobbleTransition"
+          [viewport]="idleViewport"
+        >
+          <ng-icon name="bootstrapLockFill" class="flex items-center text-3xl" aria-hidden="true"></ng-icon>
+        </span>
+      </div>
+
+      <p
+        class="text-xl leading-snug font-black text-white"
+        ngmMotion
+        [initial]="{ opacity: 0, y: 8 }"
+        [animate]="{ opacity: 1, y: 0 }"
+        [transition]="{ duration: 0.35, delay: 0.3 }"
+      >
+        {{ 'LESSON.EXPIRED.CARD.TITLE' | translate }}
+      </p>
+      <p
+        class="max-w-xs text-sm leading-relaxed text-white/60"
+        ngmMotion
+        [initial]="{ opacity: 0, y: 8 }"
+        [animate]="{ opacity: 1, y: 0 }"
+        [transition]="{ duration: 0.35, delay: 0.36 }"
+      >
+        {{ 'LESSON.EXPIRED.CARD.SUBTITLE' | translate }}
+      </p>
+
+      <span
+        class="rounded-pill border-coral/35 bg-coral/20 text-coral inline-flex items-center gap-2 border px-4 py-1.5 text-sm font-bold"
+        ngmMotion
+        [initial]="{ opacity: 0, y: 8 }"
+        [animate]="{ opacity: 1, y: 0 }"
+        [transition]="{ duration: 0.35, delay: 0.42 }"
+      >
+        <ng-icon name="bootstrapClock" class="flex items-center text-sm" aria-hidden="true"></ng-icon>
+        {{
+          (lesson().expiredDaysAgo > 0
+            ? 'LESSON.EXPIRED.CARD.EXPIRED_DAYS_AGO'
+            : 'LESSON.EXPIRED.CARD.EXPIRED_TODAY'
+          ) | translate: { count: lesson().expiredDaysAgo }
+        }}
+      </span>
+    </div>
+  </div>
+
+  <!-- Meta -->
+  <div class="p-6 md:p-8">
+    @if (lesson().subject.trim()) {
+      <span
+        class="text-primary-light bg-primary/10 border-primary/15 rounded-pill mb-3 inline-flex items-center border px-3 py-1 text-xs font-bold"
+      >
+        {{ lesson().subject }}
+      </span>
+    }
+
+    <h1 class="text-ink mb-2 text-2xl leading-snug font-black">{{ lesson().title }}</h1>
+
+    @if (lesson().description.trim()) {
+      <p class="text-ink-subtle text-sm leading-relaxed">{{ lesson().description }}</p>
+    }
+
+    <ul class="border-border mt-5 flex flex-wrap gap-2 border-t pt-5">
+      @if (lesson().videosCount > 0) {
+        <li
+          class="bg-surface-subtle border-border text-ink-subtle rounded-pill flex items-center gap-1.5 border px-3 py-1.5 text-xs font-semibold"
+          ngmMotion
+          [initial]="{ opacity: 0, scale: 0.85 }"
+          [animate]="{ opacity: 1, scale: 1 }"
+          [transition]="{ duration: 0.3, delay: 0.35 }"
+        >
+          <ng-icon name="bootstrapCameraVideo" class="text-muted flex items-center text-sm" aria-hidden="true"></ng-icon>
+          {{ 'LESSON.EXPIRED.CARD.STATS.VIDEOS' | translate: { count: lesson().videosCount } }}
+        </li>
+      }
+      @if (lesson().durationSeconds > 0) {
+        <li
+          class="bg-surface-subtle border-border text-ink-subtle rounded-pill flex items-center gap-1.5 border px-3 py-1.5 text-xs font-semibold"
+          ngmMotion
+          [initial]="{ opacity: 0, scale: 0.85 }"
+          [animate]="{ opacity: 1, scale: 1 }"
+          [transition]="{ duration: 0.3, delay: 0.42 }"
+        >
+          <ng-icon name="bootstrapClock" class="text-muted flex items-center text-sm" aria-hidden="true"></ng-icon>
+          {{ lesson().durationSeconds | duration: 'human' }}
+        </li>
+      }
+      @if (lesson().materialsCount > 0) {
+        <li
+          class="bg-surface-subtle border-border text-ink-subtle rounded-pill flex items-center gap-1.5 border px-3 py-1.5 text-xs font-semibold"
+          ngmMotion
+          [initial]="{ opacity: 0, scale: 0.85 }"
+          [animate]="{ opacity: 1, scale: 1 }"
+          [transition]="{ duration: 0.3, delay: 0.49 }"
+        >
+          <ng-icon name="bootstrapFileEarmarkPdf" class="text-muted flex items-center text-sm" aria-hidden="true"></ng-icon>
+          {{ 'LESSON.EXPIRED.CARD.STATS.FILES' | translate: { count: lesson().materialsCount } }}
+        </li>
+      }
+      @if (lesson().quizScore !== null) {
+        <li
+          class="bg-surface-subtle border-border text-star rounded-pill flex items-center gap-1.5 border px-3 py-1.5 text-xs font-bold"
+          ngmMotion
+          [initial]="{ opacity: 0, scale: 0.85 }"
+          [animate]="{ opacity: 1, scale: 1 }"
+          [transition]="{ duration: 0.3, delay: 0.56 }"
+        >
+          <ng-icon name="bootstrapStarFill" class="flex items-center text-sm" aria-hidden="true"></ng-icon>
+          {{ 'LESSON.EXPIRED.CARD.STATS.QUIZ' | translate: { score: lesson().quizScore } }}
+        </li>
+      }
+    </ul>
+
+    <!-- Progress -->
+    <div class="mt-6">
+      <div class="mb-2 flex items-center justify-between text-xs">
+        <span class="text-muted font-semibold">{{ 'LESSON.EXPIRED.CARD.PROGRESS.LABEL' | translate }}</span>
+        <span class="font-black" [class]="isComplete() ? 'text-mint' : 'text-primary-light'">
+          {{ progress() }}%
+        </span>
+      </div>
+
+      <div
+        class="bg-surface-subtle h-2 overflow-hidden rounded-full"
+        role="progressbar"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        [attr.aria-valuenow]="progress()"
+      >
+        <div
+          class="h-full rounded-full"
+          [class]="isComplete() ? 'bg-mint' : 'bg-primary'"
+          ngmMotion
+          [initial]="{ width: '0%' }"
+          [animate]="{ width: progress() + '%' }"
+          [transition]="{ duration: 0.9, ease: 'easeOut', delay: 0.5 }"
+        ></div>
+      </div>
+
+      <p
+        class="mt-2 flex items-center gap-1.5 text-xs font-semibold"
+        [class]="isComplete() ? 'text-mint' : 'text-muted'"
+      >
+        @if (isComplete()) {
+          <span
+            ngmMotion
+            [initial]="{ scale: 0 }"
+            [animate]="{ scale: 1 }"
+            [transition]="{ type: 'spring', stiffness: 300, damping: 12, delay: 1.2 }"
+          >
+            <ng-icon name="bootstrapTrophy" class="flex items-center text-sm" aria-hidden="true"></ng-icon>
+          </span>
+        }
+        {{
+          (isComplete()
+            ? 'LESSON.EXPIRED.CARD.PROGRESS.COMPLETE'
+            : 'LESSON.EXPIRED.CARD.PROGRESS.INCOMPLETE'
+          ) | translate
+        }}
+      </p>
+    </div>
+  </div>
+</article>

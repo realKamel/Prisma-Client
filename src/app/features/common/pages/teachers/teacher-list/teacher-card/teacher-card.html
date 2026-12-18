@@ -1,0 +1,328 @@
+<article
+  [attr.data-tour-step]="tourAnchor()"
+  class="group relative isolate mx-auto flex h-full w-full max-w-[22rem] flex-col transition-transform duration-300 motion-safe:hover:-translate-y-1 motion-safe:active:scale-[0.985]"
+>
+  <!-- Featured: animated golden border + glow (sits behind the opaque panel, so only the edge shows) -->
+  @if (teacher().featured) {
+    <span
+      class="featured-glow rounded-card"
+      aria-hidden="true"
+    ></span>
+    <span
+      class="featured-ring rounded-card"
+      aria-hidden="true"
+    ></span>
+  }
+
+  <!-- Panel: clipped backdrop (surface, picture / designed background) -->
+  <div
+    class="bg-surface rounded-card pointer-events-none absolute inset-0 isolate transform-gpu overflow-hidden border transition-[box-shadow,border-color] duration-300 group-hover:shadow-[0_18px_44px_rgba(0,0,0,0.3)] in-data-[theme=light]:shadow-[0_14px_36px_rgba(var(--color-primary-rgb),0.12)] in-data-[theme=light]:group-hover:shadow-[0_18px_44px_rgba(var(--color-primary-rgb),0.22)]!"
+    [class]="
+      teacher().featured ? 'border-transparent' : 'border-border group-hover:border-border-focus'
+    "
+  >
+    <div class="absolute -inset-x-px -top-px aspect-square overflow-hidden">
+      <!-- Designed background: the card colour with bold brand-coloured shapes.
+           Opaque photos cover it; transparent PNGs and the silhouette show it through. -->
+      <div
+        class="absolute inset-0 bg-linear-to-b from-[rgba(var(--color-primary-rgb),0.16)] to-transparent"
+      ></div>
+      <svg
+        class="absolute inset-0 size-full"
+        viewBox="0 0 100 100"
+        preserveAspectRatio="xMidYMid slice"
+        fill="none"
+        aria-hidden="true"
+      >
+        <defs>
+          <pattern
+            id="tc-dots"
+            width="7"
+            height="7"
+            patternUnits="userSpaceOnUse"
+          >
+            <circle
+              cx="2"
+              cy="2"
+              r="1.1"
+              style="fill: rgba(var(--color-primary-rgb), 0.5)"
+            />
+          </pattern>
+          <radialGradient
+            id="tc-disc"
+            cx="50%"
+            cy="35%"
+            r="65%"
+          >
+            <stop
+              offset="0"
+              style="stop-color: rgba(var(--color-primary-rgb), 0.5)"
+            />
+            <stop
+              offset="1"
+              style="stop-color: rgba(var(--color-primary-rgb), 0.14)"
+            />
+          </radialGradient>
+        </defs>
+
+        <!-- Big corner shape + dot grid (mirrored for about half of the teachers) -->
+        <g [attr.transform]="art().flip ? 'translate(100 0) scale(-1 1)' : null">
+          <path
+            [attr.d]="art().corner"
+            style="fill: rgba(var(--color-primary-rgb), 0.3)"
+          />
+          <rect
+            [attr.x]="art().dots.x"
+            [attr.y]="art().dots.y"
+            [attr.width]="art().dots.w"
+            [attr.height]="art().dots.h"
+            fill="url(#tc-dots)"
+          />
+        </g>
+
+        <!-- Spotlight disc and orbit rings behind the subject -->
+        <circle
+          [attr.cx]="art().cx"
+          [attr.cy]="art().cy"
+          [attr.r]="art().r"
+          fill="url(#tc-disc)"
+        />
+        <circle
+          [attr.cx]="art().cx"
+          [attr.cy]="art().cy"
+          [attr.r]="art().ring1"
+          style="stroke: rgba(var(--color-primary-rgb), 0.4)"
+          stroke-width="0.8"
+        />
+        <circle
+          [attr.cx]="art().cx"
+          [attr.cy]="art().cy"
+          [attr.r]="art().ring2"
+          style="stroke: rgba(var(--color-primary-rgb), 0.2)"
+          stroke-width="0.8"
+          [attr.stroke-dasharray]="art().dash"
+        />
+
+        <!-- Small scattered accents -->
+        @for (a of art().accents; track $index) {
+          @switch (a.kind) {
+            @case ('plus') {
+              <path
+                [attr.d]="a.d"
+                stroke-width="0.9"
+                stroke-linecap="round"
+                style="stroke: rgb(var(--color-primary-rgb))"
+                [style.stroke-opacity]="a.alpha"
+              />
+            }
+            @case ('ring') {
+              <circle
+                [attr.cx]="a.x"
+                [attr.cy]="a.y"
+                [attr.r]="a.s"
+                stroke-width="0.8"
+                style="stroke: rgb(var(--color-primary-rgb))"
+                [style.stroke-opacity]="a.alpha"
+              />
+            }
+            @default {
+              <circle
+                [attr.cx]="a.x"
+                [attr.cy]="a.y"
+                [attr.r]="a.s * 0.6"
+                style="fill: rgb(var(--color-primary-rgb))"
+                [style.fill-opacity]="a.alpha"
+              />
+            }
+          }
+        }
+      </svg>
+
+      @switch (mode()) {
+        @case ('photo') {
+          <img
+            appImagePlaceholder
+            [src]="teacher().imageUrl"
+            alt=""
+            loading="lazy"
+            class="absolute inset-0 size-full object-cover [filter:drop-shadow(0_0_2px_rgba(var(--color-primary-rgb),0.6))_drop-shadow(0_0_16px_rgba(var(--color-primary-rgb),0.45))] transition-transform duration-500 will-change-transform motion-safe:group-hover:scale-105"
+            (error)="imageError.set(true)"
+          />
+        }
+        @case ('none') {
+          <!-- Default look for teachers without a picture: a monogram badge, with education icons sitting on the orbit ring -->
+          <div
+            class="bg-primary absolute flex size-28 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-4xl font-black text-white shadow-[0_10px_32px_var(--color-primary-glow)] ring-[6px] ring-[rgba(var(--color-primary-rgb),0.25)] select-none"
+            [style.left.%]="art().cx"
+            [style.top.%]="art().cy"
+            aria-hidden="true"
+          >
+            {{ initials() }}
+          </div>
+
+          @for (chip of art().chips; track chip.icon) {
+            <span
+              class="bg-surface text-primary-light absolute flex size-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[rgba(var(--color-primary-rgb),0.4)] text-base shadow-sm"
+              [style.left.%]="chip.x"
+              [style.top.%]="chip.y"
+              aria-hidden="true"
+            >
+              <ng-icon [name]="chip.icon" />
+            </span>
+          }
+        }
+      }
+    </div>
+  </div>
+
+  <!-- Cutout: lives outside the clipped panel so it can poke out above the card -->
+  @if (mode() === 'cutout') {
+    <img
+      appImagePlaceholder
+      [src]="teacher().imageUrl"
+      alt=""
+      loading="lazy"
+      class="pointer-events-none absolute inset-x-0 -top-8 aspect-square w-full [mask-image:linear-gradient(to_bottom,black_62%,transparent_100%)] object-cover object-bottom [filter:drop-shadow(0_0_2px_rgba(var(--color-primary-rgb),0.6))_drop-shadow(0_0_16px_rgba(var(--color-primary-rgb),0.45))] transition-transform duration-300 motion-safe:group-hover:-translate-y-1"
+      (error)="imageError.set(true)"
+    />
+  }
+
+  <!-- Picture area: same height as the picture. Holds the pill and the name block. -->
+  <div class="relative aspect-square shrink-0">
+    @if (teachesMyYear()) {
+      <span
+        class="pointer-events-none absolute inset-s-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/55 px-2.5 py-1 text-xs font-bold text-white"
+      >
+        <span
+          class="bg-primary-light size-2 rounded-full shadow-[0_0_8px_var(--color-primary-glow)] motion-safe:animate-pulse"
+        ></span>
+        {{ 'TEACHER.CARD.TEACHES_MY_YEAR' | translate }}
+      </span>
+    }
+
+    <!--
+      Name block, pinned to the bottom of the picture. Its own background is the fade,
+      so the fade ends exactly at the picture's bottom edge, where the separator line is.
+      Nothing depends on how tall the text is.
+    -->
+    <div
+      class="pointer-events-none absolute inset-x-px -bottom-px px-4"
+      [class]="mode() === 'none' ? 'tc-name-fade-soft pt-6' : 'tc-name-fade pt-12'"
+    >
+      <div class="border-border min-w-0 border-b pb-3">
+        <div class="flex items-center gap-1.5">
+          <h3 class="text-ink min-w-0 truncate text-lg leading-snug font-black tracking-tight">
+            {{ fullName() }}
+          </h3>
+          @if (teacher().featured) {
+            <ng-icon
+              name="bootstrapStarFill"
+              class="shrink-0 text-base text-amber-500"
+              aria-hidden="true"
+            />
+            <span class="sr-only">{{ 'TEACHER.CARD.FEATURED' | translate }}</span>
+          }
+        </div>
+        @if (teacher().subject) {
+          <span
+            class="text-primary-light mt-1 inline-flex max-w-full rounded-full bg-[rgba(var(--color-primary-rgb),0.16)] px-3 py-0.5 text-xs font-bold"
+          >
+            <span class="truncate">{{ teacher().subject }}</span>
+          </span>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Content below the separator -->
+  <div class="relative flex flex-1 flex-col gap-2.5 px-4 pt-2.5 pb-3">
+    <!-- Big lessons number + compact academic years line -->
+    <div class="flex items-center gap-3">
+      <span class="text-ink text-3xl leading-none font-black tabular-nums">
+        {{ lessonsCountLabel() }}
+      </span>
+      <div class="min-w-0">
+        <p class="text-ink-subtle text-sm font-bold">{{ lessonsUnitKey() | translate }}</p>
+        @if (yearsCount() > 0) {
+          <p class="text-ink-subtle mt-0.5 line-clamp-2 text-sm leading-relaxed">
+            @for (year of shownYears(); track year.id; let last = $last) {
+              <span [class]="year.isMine ? 'text-primary-light font-bold' : ''">{{
+                year.name
+              }}</span>
+              @if (!last) {
+                <span>{{ 'TEACHER.CARD.YEARS_SEPARATOR' | translate }}</span>
+              }
+            }
+            @if (extraYears() > 0) {
+              <span> {{ 'TEACHER.CARD.YEARS_MORE' | translate: { count: extraYears() } }}</span>
+            }
+          </p>
+        }
+      </div>
+    </div>
+
+    @if (isLoggedIn()) {
+      <button
+        [attr.data-tour-step]="tourAnchor() ? tourAnchor() + '-lessons' : null"
+        type="button"
+        (click)="onViewLessons()"
+        class="group/btn border-border relative z-50 mt-auto flex w-full cursor-pointer items-center justify-between overflow-hidden rounded-full border bg-[rgba(var(--color-primary-rgb),0.08)] py-1 ps-4 pe-1 text-sm font-bold transition-[border-color,box-shadow] duration-300 hover:border-transparent hover:shadow-[0_8px_24px_var(--color-primary-glow)] motion-safe:active:scale-[0.98]"
+      >
+        <!-- Fill: starts as the arrow chip, grows across the button on hover -->
+        <span
+          class="bg-primary pointer-events-none absolute inset-y-1 inset-e-1 w-7.5 rounded-full transition-[width] duration-300 ease-out group-hover/btn:w-[calc(100%_-_0.5rem)]"
+          aria-hidden="true"
+        ></span>
+
+        <span
+          class="text-ink relative inline-flex items-center gap-2 transition-colors delay-150 duration-200 group-hover/btn:text-white"
+        >
+          <ng-icon
+            name="bootstrapPersonVideo3"
+            class="text-primary-light text-base transition-colors delay-150 duration-200 group-hover/btn:text-white"
+            aria-hidden="true"
+          />
+          {{ 'STUDENT.TEACHERS_CATALOG.LESSONS' | translate }}
+        </span>
+
+        <span class="relative flex size-7.5 items-center justify-center text-white">
+          <ng-icon
+            name="bootstrapArrowLeft"
+            class="text-base transition-transform duration-300 ltr:rotate-180 ltr:group-hover/btn:translate-x-1 rtl:group-hover/btn:-translate-x-1"
+            aria-hidden="true"
+          />
+        </span>
+      </button>
+    } @else {
+      <!-- Signed-out visitors: a visible cue that the card opens the profile (the card button below handles the click) -->
+      <span
+        class="border-border text-ink pointer-events-none relative mt-auto flex w-full items-center justify-between overflow-hidden rounded-full border bg-[rgba(var(--color-primary-rgb),0.08)] py-1 ps-4 pe-1 text-sm font-bold transition-[border-color,box-shadow] duration-300 group-hover:border-transparent group-hover:shadow-[0_8px_24px_var(--color-primary-glow)]"
+        aria-hidden="true"
+      >
+        <!-- Fill: starts as the arrow chip, grows across the pill when the card is hovered -->
+        <span
+          class="bg-primary absolute inset-y-1 inset-e-1 w-7.5 rounded-full transition-[width] duration-300 ease-out group-hover:w-[calc(100%_-_0.5rem)]"
+        ></span>
+
+        <span class="relative transition-colors delay-150 duration-200 group-hover:text-white">
+          {{ 'TEACHER.CARD.VIEW_PROFILE' | translate }}
+        </span>
+
+        <span class="relative flex size-7.5 items-center justify-center text-white">
+          <ng-icon
+            name="bootstrapArrowLeft"
+            class="text-base transition-transform duration-300 ltr:rotate-180 ltr:group-hover:translate-x-1 rtl:group-hover:-translate-x-1"
+          />
+        </span>
+      </span>
+    }
+  </div>
+
+  <!-- The whole card opens the profile (above the content, below the lessons button) -->
+  <button
+    type="button"
+    (click)="onViewProfile()"
+    [attr.aria-label]="'TEACHER.CARD.VIEW_PROFILE_OF' | translate: { name: fullName() }"
+    class="rounded-card focus-visible:ring-primary-light absolute inset-0 z-40 cursor-pointer outline-none focus-visible:ring-2"
+  ></button>
+</article>

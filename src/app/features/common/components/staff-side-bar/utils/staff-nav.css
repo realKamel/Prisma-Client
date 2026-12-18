@@ -1,0 +1,106 @@
+/*
+ * Shared by the sidebar, its popovers and the phone menu (listed in each component's styleUrls).
+ * Component-scoped on purpose: no global stylesheet to forget about.
+ *
+ * .staff-sky   the galaxy: starfield, a twinkle layer and two soft nebula glows.
+ *              The host must be positioned (relative / fixed / absolute).
+ * .ss-kids/.ss-kid   sub-page links drawn as a constellation: a line with a node per link.
+ */
+.staff-sky {
+  isolation: isolate;
+  --sky-star: color-mix(in oklab, var(--color-primary) 70%, transparent);
+  --sky-bright: color-mix(in oklab, var(--color-primary) 95%, transparent);
+}
+
+.staff-sky::before,
+.staff-sky::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  background-repeat: no-repeat;
+}
+
+.staff-sky::before {
+  background-image:
+    radial-gradient(1.3px 1.3px at 16% 9%, var(--sky-star), transparent),
+    radial-gradient(1px 1px at 78% 17%, var(--sky-star), transparent),
+    radial-gradient(1.5px 1.5px at 34% 31%, var(--sky-star), transparent),
+    radial-gradient(1px 1px at 88% 44%, var(--sky-star), transparent),
+    radial-gradient(1.3px 1.3px at 12% 58%, var(--sky-star), transparent),
+    radial-gradient(1px 1px at 66% 72%, var(--sky-star), transparent),
+    radial-gradient(1.5px 1.5px at 30% 86%, var(--sky-star), transparent),
+    radial-gradient(1px 1px at 82% 93%, var(--sky-star), transparent);
+}
+
+.staff-sky::after {
+  background-image:
+    radial-gradient(2.2px 2.2px at 24% 20%, var(--sky-bright), transparent),
+    radial-gradient(2px 2px at 72% 38%, var(--sky-bright), transparent),
+    radial-gradient(2.2px 2.2px at 40% 64%, var(--sky-bright), transparent),
+    radial-gradient(2px 2px at 86% 80%, var(--sky-bright), transparent);
+}
+
+.ss-kids {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  margin-inline-start: 1.75rem;
+  padding-inline-start: 0.875rem;
+  border-inline-start: 1px solid var(--color-border);
+}
+
+.ss-kid {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.25rem;
+  padding: 0 0.625rem;
+  border-radius: 0.625rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-ink-subtle);
+  text-decoration: none;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.ss-kid.ss-kid-lg {
+  height: 2.75rem;
+  font-size: 0.875rem;
+}
+
+.ss-kid:hover {
+  background: color-mix(in oklab, var(--color-primary) 8%, transparent);
+  color: var(--color-ink);
+}
+
+.ss-kid[data-current] {
+  color: var(--color-ink);
+  font-weight: 700;
+}
+
+/* The node sitting on the constellation line. */
+.ss-kid::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: -1.125rem;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin-top: -3.5px;
+  border-radius: 9999px;
+  border: 1.5px solid var(--color-muted);
+  background: var(--color-surface-subtle);
+  transition: all 0.3s;
+}
+
+.ss-kid[data-current]::before {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  box-shadow:
+    0 0 0 4px color-mix(in oklab, var(--color-primary) 16%, transparent),
+    0 0 12px var(--color-primary);
+}

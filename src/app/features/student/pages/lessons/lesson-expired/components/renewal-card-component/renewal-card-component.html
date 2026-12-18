@@ -1,0 +1,95 @@
+<div class="bg-surface border-border rounded-card relative overflow-hidden border">
+  <div class="p-6 md:p-7">
+    <div class="text-mint mb-2 text-xs font-bold tracking-wider">
+      {{ 'LESSON.EXPIRED.PLAN.EYEBROW' | translate }}
+    </div>
+    <h2 class="text-ink mb-1 text-xl leading-snug font-black">
+      {{ 'LESSON.EXPIRED.PLAN.TITLE' | translate }}
+    </h2>
+    <p class="text-muted mb-5 text-sm leading-relaxed">
+      {{ 'LESSON.EXPIRED.PLAN.DESCRIPTION' | translate }}
+    </p>
+
+    <div
+      class="mb-3 flex items-baseline gap-2"
+      ngmMotion
+      [initial]="{ opacity: 0, scale: 0.8 }"
+      [animate]="{ opacity: 1, scale: 1 }"
+      [transition]="priceTransition"
+    >
+      <span class="text-star text-4xl font-black tracking-tight">{{
+        plan().amount | currency: plan().currency
+      }}</span>
+    </div>
+
+    @if (plan().validityDays; as days) {
+      <span
+        class="text-primary-light bg-primary/10 border-primary/15 rounded-pill inline-flex items-center border px-3 py-1 text-xs font-bold"
+      >
+        {{ 'LESSON.EXPIRED.PLAN.VALIDITY' | translate: { days: days } }}
+      </span>
+    }
+  </div>
+
+  <ul class="flex flex-col gap-3 px-6 pb-6 md:px-7">
+    @for (key of featureKeys; track key; let i = $index) {
+      <li
+        class="text-ink-subtle flex items-center gap-2.5 text-sm"
+        ngmMotion
+        [initial]="{ opacity: 0, x: 12 }"
+        [animate]="{ opacity: 1, x: 0 }"
+        [transition]="{ duration: 0.35, delay: 0.25 + i * 0.07 }"
+      >
+        <ng-icon name="bootstrapCheck2" class="text-mint shrink-0 text-base" aria-hidden="true"></ng-icon>
+        {{ key | translate }}
+      </li>
+    }
+  </ul>
+
+  <div class="flex flex-col gap-3 px-6 pb-6 md:px-7">
+    <button
+      type="button"
+      class="fp-btn group mt-0 w-full disabled:cursor-not-allowed disabled:opacity-60"
+      [disabled]="pending() !== null"
+      (click)="stepSelected.emit('checkout')"
+    >
+      <span class="inline-flex items-center justify-center gap-2">
+        @if (pending() === 'checkout') {
+          <ng-icon name="bootstrapArrowClockwise" class="flex animate-spin items-center text-lg" aria-hidden="true"></ng-icon>
+        } @else {
+          <ng-icon
+            name="bootstrapArrowRepeat"
+            class="flex items-center text-lg transition-transform duration-500 group-hover:rotate-180"
+            aria-hidden="true"
+          ></ng-icon>
+        }
+        {{ 'LESSON.EXPIRED.PLAN.RENEW' | translate }}
+      </span>
+    </button>
+
+    <button
+      type="button"
+      class="text-ink-subtle border-primary/20 hover:bg-primary/10 hover:text-ink rounded-pill w-full border bg-transparent px-6 py-3.5 text-sm font-bold transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-60"
+      [disabled]="pending() !== null"
+      (click)="stepSelected.emit('redeem')"
+    >
+      {{ 'LESSON.EXPIRED.PLAN.PROMO' | translate }}
+    </button>
+
+    @if (failed()) {
+      <p class="text-coral text-center text-xs font-semibold" role="alert">
+        {{ 'LESSON.EXPIRED.PLAN.FAILED' | translate }}
+      </p>
+    }
+  </div>
+
+  <div class="bg-primary/10 mx-6 h-px"></div>
+
+  <a
+    routerLink="/lessons"
+    class="text-muted hover:text-ink flex items-center justify-center gap-2 p-5 text-xs font-bold transition-colors"
+  >
+    <ng-icon name="bootstrapMortarboard" class="flex items-center text-base" aria-hidden="true"></ng-icon>
+    {{ 'LESSON.EXPIRED.PLAN.BROWSE' | translate }}
+  </a>
+</div>

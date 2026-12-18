@@ -1,0 +1,621 @@
+<div class="text-ink mx-auto max-w-4xl p-4 pt-20 md:p-6 lg:p-8">
+  <!-- Back -->
+  <a
+    routerLink="/dashboard/mystudents"
+    class="text-primary-light hover:text-lavender mb-5 inline-flex min-h-10 items-center gap-2 text-sm font-bold transition-colors"
+  >
+    <ng-icon
+      name="bootstrapArrowRight"
+      class="ltr:rotate-180"
+    />
+    {{ 'TEACHER.STUDENT_FORM.NAV.BACK' | translate }}
+  </a>
+
+  <!-- Header -->
+  <header
+    class="mb-6"
+    ngmMotion
+    [initial]="{ opacity: 0, y: -8 }"
+    [animate]="{ opacity: 1, y: 0 }"
+    [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
+  >
+    <h1 class="text-ink mb-2 text-2xl font-extrabold md:text-3xl">
+      {{
+        (isEditMode() ? 'TEACHER.STUDENT_FORM.HEADER.TITLE_EDIT' : 'TEACHER.STUDENT_FORM.HEADER.TITLE_ADD')
+          | translate
+      }}
+    </h1>
+    <p class="text-muted text-sm">
+      {{
+        (isEditMode()
+          ? 'TEACHER.STUDENT_FORM.HEADER.SUBTITLE_EDIT'
+          : 'TEACHER.STUDENT_FORM.HEADER.SUBTITLE_ADD'
+        ) | translate
+      }}
+    </p>
+  </header>
+
+  @if (loading()) {
+    <!-- Skeleton -->
+    <div
+      role="status"
+      aria-busy="true"
+      class="bg-surface border-border rounded-card animate-pulse border p-6 shadow-sm md:p-8"
+    >
+      <span class="sr-only">{{ 'TEACHER.STUDENT_FORM.LOADING.LABEL' | translate }}</span>
+      <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+        <div class="md:col-span-2">
+          <div class="bg-surface-subtle mb-2 h-3 w-24 rounded"></div>
+          <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
+            @for (n of skeletonNames; track n) {
+              <div class="bg-surface-subtle h-12 rounded-xl"></div>
+            }
+          </div>
+        </div>
+        @for (n of skeletonFields; track n) {
+          <div>
+            <div class="bg-surface-subtle mb-2 h-3 w-20 rounded"></div>
+            <div class="bg-surface-subtle h-12 rounded-xl"></div>
+          </div>
+        }
+        <div class="bg-surface-subtle h-12 rounded-xl md:col-span-2 md:col-start-1"></div>
+      </div>
+    </div>
+  } @else if (failed()) {
+    <!-- Failed -->
+    <div
+      role="alert"
+      class="bg-surface border-coral rounded-card border p-6 text-center shadow-sm md:p-8"
+      ngmMotion
+      [initial]="{ opacity: 0, scale: 0.95 }"
+      [animate]="{ opacity: 1, scale: 1 }"
+      [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
+    >
+      <div
+        class="bg-surface-subtle text-coral rounded-20 mx-auto mb-4 flex h-16 w-16 items-center justify-center"
+        ngmMotion
+        [initial]="{ opacity: 0, scale: 0.4, rotate: -15 }"
+        [animate]="{ opacity: 1, scale: 1, rotate: 0 }"
+        [transition]="{ type: 'spring', stiffness: 260, damping: 16, delay: 0.1 }"
+      >
+        <ng-icon
+          name="bootstrapExclamationTriangle"
+          class="text-3xl"
+        />
+      </div>
+      <h2 class="text-ink text-lg font-black">{{ 'TEACHER.STUDENT_FORM.ERROR.TITLE' | translate }}</h2>
+      <p class="text-muted mt-1 mb-5 text-sm">
+        {{ 'TEACHER.STUDENT_FORM.ERROR.MESSAGE' | translate }}
+      </p>
+      <button
+        type="button"
+        class="fp-btn w-auto! px-6 py-2"
+        (click)="retry()"
+      >
+        {{ 'TEACHER.STUDENT_FORM.ERROR.RETRY' | translate }}
+      </button>
+    </div>
+  } @else if (showSuccess()) {
+    <!-- Success -->
+    <section
+      role="status"
+      class="bg-surface border-border rounded-card flex flex-col items-center gap-4 border p-8 text-center shadow-sm md:p-12"
+      ngmMotion
+      [initial]="{ opacity: 0, scale: 0.95 }"
+      [animate]="{ opacity: 1, scale: 1 }"
+      [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
+    >
+      <div
+        class="bg-mint/15 text-mint rounded-20 flex h-16 w-16 items-center justify-center"
+        ngmMotion
+        [initial]="{ opacity: 0, scale: 0.4, rotate: -20 }"
+        [animate]="{ opacity: 1, scale: 1, rotate: 0 }"
+        [transition]="{ type: 'spring', stiffness: 260, damping: 16, delay: 0.1 }"
+      >
+        <ng-icon
+          name="bootstrapCheckLg"
+          class="text-3xl"
+        />
+      </div>
+      <h2 class="text-ink text-2xl font-extrabold">
+        {{
+          (isEditMode()
+            ? 'TEACHER.STUDENT_FORM.SUCCESS.TITLE_EDIT'
+            : 'TEACHER.STUDENT_FORM.SUCCESS.TITLE_ADD'
+          ) | translate
+        }}
+      </h2>
+      <p class="text-muted max-w-sm text-base font-semibold">
+        {{
+          (isEditMode()
+            ? 'TEACHER.STUDENT_FORM.SUCCESS.MESSAGE_EDIT'
+            : 'TEACHER.STUDENT_FORM.SUCCESS.MESSAGE_ADD'
+          ) | translate
+        }}
+      </p>
+      <div class="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+        <a
+          routerLink="/dashboard/mystudents"
+          class="bg-primary flex h-12 items-center justify-center rounded-xl px-6 text-sm font-bold text-white shadow-[0_6px_18px_rgba(var(--color-primary-rgb),0.30)] transition-opacity hover:opacity-90 active:scale-95"
+          ngmMotion
+          [whileHover]="{ scale: 1.03 }"
+          [transition]="{ type: 'spring', stiffness: 400, damping: 22 }"
+        >
+          {{ 'TEACHER.STUDENT_FORM.SUCCESS.BACK' | translate }}
+        </a>
+        @if (!isEditMode()) {
+          <button
+            type="button"
+            (click)="addAnother()"
+            class="border-border bg-surface-subtle text-ink hover:border-border-focus flex h-12 items-center justify-center rounded-xl border-2 px-6 text-sm font-bold transition-colors active:scale-95"
+          >
+            {{ 'TEACHER.STUDENT_FORM.SUCCESS.ADD_ANOTHER' | translate }}
+          </button>
+        }
+      </div>
+    </section>
+  } @else {
+    <!-- Form -->
+    <section
+      class="bg-surface border-border rounded-card border p-6 shadow-sm md:p-8"
+      ngmMotion
+      [initial]="{ opacity: 0, y: 16 }"
+      [animate]="{ opacity: 1, y: 0 }"
+      [transition]="{ type: 'spring', stiffness: 280, damping: 26, delay: 0.05 }"
+    >
+      <form
+        [formGroup]="form"
+        (ngSubmit)="onSubmit()"
+        class="grid grid-cols-1 gap-5 md:grid-cols-2"
+        novalidate
+      >
+        <!-- Full name -->
+        <div
+          class="md:col-span-2"
+          ngmMotion
+          [initial]="{ opacity: 0, y: 10 }"
+          [animate]="{ opacity: 1, y: 0 }"
+          [transition]="{ type: 'spring', stiffness: 300, damping: 28, delay: 0.05 }"
+        >
+          <span
+            id="student-name-label"
+            class="text-ink-subtle mb-2 flex items-center gap-2 text-xs font-bold"
+          >
+            {{ 'TEACHER.STUDENT_FORM.FIELDS.FULL_NAME' | translate }}
+            <span
+              class="text-coral"
+              aria-hidden="true"
+              >*</span
+            >
+          </span>
+          <div
+            role="group"
+            aria-labelledby="student-name-label"
+            class="grid grid-cols-2 gap-3 md:grid-cols-4"
+          >
+            @for (field of nameFields; track field.key) {
+              <input
+                [formControlName]="field.key"
+                type="text"
+                autocomplete="off"
+                [placeholder]="field.placeholder | translate"
+                [attr.aria-label]="field.placeholder | translate"
+                class="bg-surface-subtle text-ink placeholder-muted focus:border-border-focus h-12 w-full min-w-0 rounded-xl border-2 px-4 text-base font-semibold transition-colors focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)] focus:outline-none"
+                [class]="borderClass(field.key)"
+              />
+            }
+          </div>
+          @if (nameError(); as err) {
+            <p
+              class="text-coral mt-2 flex items-start gap-1.5 text-xs"
+              role="alert"
+            >
+              <ng-icon
+                name="bootstrapExclamationCircle"
+                class="mt-0.5 shrink-0"
+              />
+              {{ err }}
+            </p>
+          }
+        </div>
+
+        <!-- Mobile -->
+        <div
+          ngmMotion
+          [initial]="{ opacity: 0, y: 10 }"
+          [animate]="{ opacity: 1, y: 0 }"
+          [transition]="{ type: 'spring', stiffness: 300, damping: 28, delay: 0.1 }"
+        >
+          <label
+            for="student-mobile"
+            class="text-ink-subtle mb-2 flex items-center gap-2 text-xs font-bold"
+          >
+            {{ 'TEACHER.STUDENT_FORM.FIELDS.MOBILE' | translate }}
+            <span
+              class="text-coral"
+              aria-hidden="true"
+              >*</span
+            >
+          </label>
+          <div class="relative">
+            <ng-icon
+              name="bootstrapPhone"
+              class="text-muted pointer-events-none absolute top-1/2 left-4 -translate-y-1/2"
+            />
+            <input
+              id="student-mobile"
+              formControlName="mobile"
+              type="tel"
+              inputmode="numeric"
+              maxlength="11"
+              autocomplete="tel"
+              dir="ltr"
+              placeholder="01xxxxxxxxx"
+              (input)="onPhoneInput($event, 'mobile')"
+              class="bg-surface-subtle text-ink placeholder-muted focus:border-border-focus h-12 w-full rounded-xl border-2 pr-4 pl-11 text-left text-base font-semibold transition-colors focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)] focus:outline-none"
+              [class]="borderClass('mobile')"
+            />
+          </div>
+          @if (errorOf('mobile'); as err) {
+            <p
+              class="text-coral mt-2 flex items-start gap-1.5 text-xs"
+              role="alert"
+            >
+              <ng-icon
+                name="bootstrapExclamationCircle"
+                class="mt-0.5 shrink-0"
+              />
+              {{ err }}
+            </p>
+          }
+        </div>
+
+        <!-- Grade -->
+        <div
+          ngmMotion
+          [initial]="{ opacity: 0, y: 10 }"
+          [animate]="{ opacity: 1, y: 0 }"
+          [transition]="{ type: 'spring', stiffness: 300, damping: 28, delay: 0.15 }"
+        >
+          <label
+            for="student-grade"
+            class="text-ink-subtle mb-2 flex items-center gap-2 text-xs font-bold"
+          >
+            {{ 'TEACHER.STUDENT_FORM.FIELDS.GRADE' | translate }}
+            <span
+              class="text-coral"
+              aria-hidden="true"
+              >*</span
+            >
+          </label>
+          <app-select
+            inputId="student-grade"
+            formControlName="grade"
+            [options]="gradeSelectOptions()"
+            [placeholder]="'TEACHER.STUDENT_FORM.FIELDS.GRADE_PLACEHOLDER' | translate"
+            [triggerClass]="'rounded-xl ' + borderClass('grade')"
+          />
+          @if (errorOf('grade'); as err) {
+            <p
+              class="text-coral mt-2 flex items-start gap-1.5 text-xs"
+              role="alert"
+            >
+              <ng-icon
+                name="bootstrapExclamationCircle"
+                class="mt-0.5 shrink-0"
+              />
+              {{ err }}
+            </p>
+          }
+        </div>
+
+        <!-- Email -->
+        <div
+          class="md:col-span-2"
+          ngmMotion
+          [initial]="{ opacity: 0, y: 10 }"
+          [animate]="{ opacity: 1, y: 0 }"
+          [transition]="{ type: 'spring', stiffness: 300, damping: 28, delay: 0.2 }"
+        >
+          <label
+            for="student-email"
+            class="text-ink-subtle mb-1 flex items-center gap-2 text-xs font-bold"
+          >
+            {{ 'TEACHER.STUDENT_FORM.FIELDS.EMAIL' | translate }}
+            <span
+              class="text-coral"
+              aria-hidden="true"
+              >*</span
+            >
+          </label>
+          <p class="text-muted mb-2 text-xs">
+            {{ 'TEACHER.STUDENT_FORM.FIELDS.EMAIL_HINT' | translate }}
+          </p>
+          <div class="relative">
+            <ng-icon
+              name="bootstrapEnvelope"
+              class="text-muted pointer-events-none absolute top-1/2 left-4 -translate-y-1/2"
+            />
+            <input
+              id="student-email"
+              formControlName="email"
+              type="email"
+              inputmode="email"
+              autocomplete="email"
+              autocapitalize="none"
+              spellcheck="false"
+              dir="ltr"
+              placeholder="yourname@gmail.com"
+              class="bg-surface-subtle text-ink placeholder-muted focus:border-border-focus h-12 w-full rounded-xl border-2 pr-4 pl-11 text-left text-base font-semibold transition-colors focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)] focus:outline-none"
+              [class]="borderClass('email')"
+            />
+          </div>
+          @if (errorOf('email'); as err) {
+            <p
+              class="text-coral mt-2 flex items-start gap-1.5 text-xs"
+              role="alert"
+            >
+              <ng-icon
+                name="bootstrapExclamationCircle"
+                class="mt-0.5 shrink-0"
+              />
+              {{ err }}
+            </p>
+          }
+        </div>
+
+        <!-- Password -->
+        <div
+          ngmMotion
+          [initial]="{ opacity: 0, y: 10 }"
+          [animate]="{ opacity: 1, y: 0 }"
+          [transition]="{ type: 'spring', stiffness: 300, damping: 28, delay: 0.25 }"
+        >
+          <label
+            for="student-password"
+            class="text-ink-subtle mb-2 flex flex-wrap items-center gap-x-2 text-xs font-bold"
+          >
+            {{ 'TEACHER.STUDENT_FORM.FIELDS.PASSWORD' | translate }}
+            @if (!isEditMode()) {
+              <span
+                class="text-coral"
+                aria-hidden="true"
+                >*</span
+              >
+            } @else {
+              <span class="text-muted font-normal">
+                {{ 'TEACHER.STUDENT_FORM.FIELDS.PASSWORD_KEEP' | translate }}
+              </span>
+            }
+          </label>
+          <div class="relative">
+            <ng-icon
+              name="bootstrapLock"
+              class="text-muted pointer-events-none absolute inset-s-4 top-1/2 -translate-y-1/2"
+            />
+            <input
+              id="student-password"
+              formControlName="password"
+              [type]="showPassword() ? 'text' : 'password'"
+              autocomplete="new-password"
+              [placeholder]="'TEACHER.STUDENT_FORM.FIELDS.PASSWORD_PLACEHOLDER' | translate"
+              (input)="onPasswordInput($event)"
+              class="bg-surface-subtle text-ink placeholder-muted focus:border-border-focus h-12 w-full rounded-xl border-2 ps-11 pe-12 text-base font-semibold transition-colors focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)] focus:outline-none"
+              [class]="borderClass('password')"
+            />
+            <button
+              type="button"
+              (click)="showPassword.update((v) => !v)"
+              [attr.aria-label]="
+                (showPassword()
+                  ? 'TEACHER.STUDENT_FORM.FIELDS.HIDE_PASSWORD'
+                  : 'TEACHER.STUDENT_FORM.FIELDS.SHOW_PASSWORD'
+                ) | translate
+              "
+              [attr.aria-pressed]="showPassword()"
+              class="text-muted hover:text-ink absolute inset-e-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg transition-colors"
+            >
+              <ng-icon [name]="showPassword() ? 'bootstrapEyeSlash' : 'bootstrapEye'" />
+            </button>
+          </div>
+          @if (strength(); as st) {
+            <div class="mt-2">
+              <div class="bg-border/60 mb-1 h-1 overflow-hidden rounded-full">
+                <div
+                  class="h-full w-full rounded-full ltr:origin-left rtl:origin-right"
+                  [class]="st.bg"
+                  ngmMotion
+                  [initial]="{ scaleX: 0 }"
+                  [animate]="{ scaleX: st.ratio }"
+                  [transition]="{ type: 'spring', stiffness: 200, damping: 24 }"
+                ></div>
+              </div>
+              <span
+                class="text-xs font-bold"
+                [class]="st.text"
+              >
+                {{ 'TEACHER.STUDENT_FORM.STRENGTH.' + st.key | translate }}
+              </span>
+            </div>
+          }
+          @if (errorOf('password'); as err) {
+            <p
+              class="text-coral mt-2 flex items-start gap-1.5 text-xs"
+              role="alert"
+            >
+              <ng-icon
+                name="bootstrapExclamationCircle"
+                class="mt-0.5 shrink-0"
+              />
+              {{ err }}
+            </p>
+          }
+        </div>
+
+        <!-- Confirm password -->
+        <div
+          ngmMotion
+          [initial]="{ opacity: 0, y: 10 }"
+          [animate]="{ opacity: 1, y: 0 }"
+          [transition]="{ type: 'spring', stiffness: 300, damping: 28, delay: 0.3 }"
+        >
+          <label
+            for="student-confirm-password"
+            class="text-ink-subtle mb-2 flex flex-wrap items-center gap-x-2 text-xs font-bold"
+          >
+            {{ 'TEACHER.STUDENT_FORM.FIELDS.CONFIRM_PASSWORD' | translate }}
+            @if (!isEditMode()) {
+              <span
+                class="text-coral"
+                aria-hidden="true"
+                >*</span
+              >
+            } @else {
+              <span class="text-muted font-normal">
+                {{ 'TEACHER.STUDENT_FORM.FIELDS.CONFIRM_IF_CHANGED' | translate }}
+              </span>
+            }
+          </label>
+          <div class="relative">
+            <ng-icon
+              name="bootstrapShieldCheck"
+              class="text-muted pointer-events-none absolute inset-s-4 top-1/2 -translate-y-1/2"
+            />
+            <input
+              id="student-confirm-password"
+              formControlName="confirmPassword"
+              [type]="showConfirmPassword() ? 'text' : 'password'"
+              autocomplete="new-password"
+              [placeholder]="'TEACHER.STUDENT_FORM.FIELDS.CONFIRM_PLACEHOLDER' | translate"
+              class="bg-surface-subtle text-ink placeholder-muted focus:border-border-focus h-12 w-full rounded-xl border-2 ps-11 pe-12 text-base font-semibold transition-colors focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)] focus:outline-none"
+              [class]="borderClass('confirmPassword')"
+            />
+            <button
+              type="button"
+              (click)="showConfirmPassword.update((v) => !v)"
+              [attr.aria-label]="
+                (showConfirmPassword()
+                  ? 'TEACHER.STUDENT_FORM.FIELDS.HIDE_PASSWORD'
+                  : 'TEACHER.STUDENT_FORM.FIELDS.SHOW_PASSWORD'
+                ) | translate
+              "
+              [attr.aria-pressed]="showConfirmPassword()"
+              class="text-muted hover:text-ink absolute inset-e-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg transition-colors"
+            >
+              <ng-icon [name]="showConfirmPassword() ? 'bootstrapEyeSlash' : 'bootstrapEye'" />
+            </button>
+          </div>
+          @if (errorOf('confirmPassword'); as err) {
+            <p
+              class="text-coral mt-2 flex items-start gap-1.5 text-xs"
+              role="alert"
+            >
+              <ng-icon
+                name="bootstrapExclamationCircle"
+                class="mt-0.5 shrink-0"
+              />
+              {{ err }}
+            </p>
+          }
+        </div>
+
+        <!-- Parent divider -->
+        <div class="my-1 flex items-center gap-3 md:col-span-2">
+          <div class="bg-border h-px flex-1"></div>
+          <h2 class="text-muted text-xs font-bold tracking-wider whitespace-nowrap">
+            {{ 'TEACHER.STUDENT_FORM.FIELDS.PARENT_SECTION' | translate }}
+          </h2>
+          <div class="bg-border h-px flex-1"></div>
+        </div>
+
+        <!-- Parent mobile -->
+        <div
+          class="md:col-span-2"
+          ngmMotion
+          [initial]="{ opacity: 0, y: 10 }"
+          [animate]="{ opacity: 1, y: 0 }"
+          [transition]="{ type: 'spring', stiffness: 300, damping: 28, delay: 0.35 }"
+        >
+          <label
+            for="student-parent-mobile"
+            class="text-ink-subtle mb-2 flex items-center gap-2 text-xs font-bold"
+          >
+            {{ 'TEACHER.STUDENT_FORM.FIELDS.PARENT_MOBILE' | translate }}
+            <span
+              class="text-coral"
+              aria-hidden="true"
+              >*</span
+            >
+          </label>
+          <div class="relative">
+            <ng-icon
+              name="bootstrapWhatsapp"
+              class="text-muted pointer-events-none absolute top-1/2 left-4 -translate-y-1/2"
+            />
+            <input
+              id="student-parent-mobile"
+              formControlName="parentMobile"
+              type="tel"
+              inputmode="numeric"
+              maxlength="11"
+              autocomplete="off"
+              dir="ltr"
+              placeholder="01xxxxxxxxx"
+              (input)="onPhoneInput($event, 'parentMobile')"
+              class="bg-surface-subtle text-ink placeholder-muted focus:border-border-focus h-12 w-full rounded-xl border-2 pr-4 pl-11 text-left text-base font-semibold transition-colors focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)] focus:outline-none"
+              [class]="borderClass('parentMobile')"
+            />
+          </div>
+          @if (errorOf('parentMobile'); as err) {
+            <p
+              class="text-coral mt-2 flex items-start gap-1.5 text-xs"
+              role="alert"
+            >
+              <ng-icon
+                name="bootstrapExclamationCircle"
+                class="mt-0.5 shrink-0"
+              />
+              {{ err }}
+            </p>
+          }
+          <p class="text-muted mt-2 text-xs">
+            {{ 'TEACHER.STUDENT_FORM.FIELDS.PARENT_HINT' | translate }}
+          </p>
+        </div>
+
+        <!-- Actions -->
+        <div
+          class="border-border mt-2 flex flex-col-reverse gap-3 border-t pt-6 sm:flex-row sm:justify-end md:col-span-2"
+          ngmMotion
+          [initial]="{ opacity: 0, y: 10 }"
+          [animate]="{ opacity: 1, y: 0 }"
+          [transition]="{ type: 'spring', stiffness: 300, damping: 28, delay: 0.4 }"
+        >
+          <a
+            routerLink="/dashboard/mystudents"
+            class="border-border bg-surface-subtle text-ink hover:border-border-focus flex h-12 w-full items-center justify-center rounded-xl border-2 px-6 text-sm font-bold transition-colors active:scale-95 sm:w-auto"
+          >
+            {{ 'TEACHER.STUDENT_FORM.ACTIONS.CANCEL' | translate }}
+          </a>
+          <button
+            type="submit"
+            [disabled]="saving()"
+            class="bg-primary flex h-12 w-full items-center justify-center rounded-xl px-8 text-sm font-bold text-white shadow-[0_6px_18px_rgba(var(--color-primary-rgb),0.30)] transition-opacity hover:opacity-90 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+            ngmMotion
+            [whileHover]="{ scale: 1.03 }"
+            [transition]="{ type: 'spring', stiffness: 400, damping: 22 }"
+          >
+            {{
+              (saving()
+                ? 'TEACHER.STUDENT_FORM.ACTIONS.SAVING'
+                : isEditMode()
+                  ? 'TEACHER.STUDENT_FORM.ACTIONS.SAVE_EDIT'
+                  : 'TEACHER.STUDENT_FORM.ACTIONS.SAVE_ADD'
+              ) | translate
+            }}
+          </button>
+        </div>
+      </form>
+    </section>
+  }
+</div>

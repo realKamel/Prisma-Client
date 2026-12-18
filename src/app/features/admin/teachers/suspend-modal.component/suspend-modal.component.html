@@ -1,0 +1,57 @@
+@if (open()) {
+  <div
+    (click)="close()"
+    (keydown.escape)="close()"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-labelledby]="'sus-title'"
+    class="fixed inset-0 z-50 flex items-center justify-center bg-[color-mix(in_srgb,black_55%,transparent)] backdrop-blur-sm p-4"
+    ngmMotion
+    [initial]="{ opacity: 0 }"
+    [animate]="{ opacity: 1 }"
+    [exit]="{ opacity: 0 }"
+    [transition]="{ duration: 0.2 }"
+  >
+    <div
+      (click)="$event.stopPropagation()"
+      class="w-full max-w-sm rounded-card border border-border bg-surface p-6 sm:p-8"
+      ngmMotion
+      [initial]="{ opacity: 0, scale: 0.94, y: 12 }"
+      [animate]="{ opacity: 1, scale: 1, y: 0 }"
+      [exit]="{ opacity: 0, scale: 0.96, y: 8 }"
+      [transition]="{ type: 'spring', stiffness: 300, damping: 25 }"
+    >
+      <h2 id="sus-title" class="mb-2 text-lg font-extrabold text-ink">{{ title() }}</h2>
+      <p class="mb-4 text-sm text-muted">{{ subtitle() }}</p>
+
+      <textarea
+        [(ngModel)]="reason"
+        rows="3"
+        placeholder="سبب الإيقاف (اختياري)…"
+        class="w-full resize-y rounded-xl border border-border bg-surface-subtle px-4 py-3 text-sm text-ink placeholder:text-muted focus:border-border-focus focus:outline-none"
+      ></textarea>
+
+      <div class="mt-5 flex justify-end gap-3">
+        <button
+          type="button"
+          (click)="close()"
+          (keydown.escape)="close()"
+          ngmMotion
+          [whileTap]="{ scale: 0.97 }"
+          class="rounded-full border border-border px-6 py-2.5 text-sm font-bold text-ink-subtle transition-colors hover:border-border-focus hover:text-ink cursor-pointer"
+        >
+          إلغاء
+        </button>
+        <button
+          type="button"
+          (click)="confirm()"
+          ngmMotion
+          [whileTap]="{ scale: 0.97 }"
+          class="rounded-full bg-coral px-6 py-2.5 text-sm font-bold text-white transition-opacity hover:opacity-90 cursor-pointer"
+        >
+          {{ confirmLabel() }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

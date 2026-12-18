@@ -1,0 +1,64 @@
+<main class="bg-main min-h-dvh p-4 sm:p-6 md:p-10">
+  <div class="mx-auto max-w-175">
+    <app-breadcrumb [items]="breadcrumbs()" />
+
+    <div class="mb-6 text-center sm:mb-8 md:text-start">
+      <h1
+        class="text-ink mb-3 text-2xl leading-tight font-black break-words sm:text-3xl md:text-4xl"
+      >
+        @if (lesson(); as current) {
+          {{ 'CHECKOUT.PAGE.TITLE' | translate: { title: current.title } }}
+        } @else if (lessonFailed()) {
+          {{ 'CHECKOUT.PAGE.TITLE_FALLBACK' | translate }}
+        } @else {
+          <span
+            class="bg-border mx-auto block h-8 w-3/4 animate-pulse rounded md:mx-0"
+            aria-hidden="true"
+          ></span>
+        }
+      </h1>
+      <p class="text-muted text-sm">{{ 'CHECKOUT.PAGE.SUBTITLE' | translate }}</p>
+    </div>
+
+    <app-lesson-context
+      (lessonLoaded)="lesson.set($event)"
+      (loadFailed)="lessonFailed.set($event)"
+    />
+
+    <div class="mb-6 flex flex-col gap-4 md:flex-row">
+      @for (m of methods; track m.id) {
+        <app-payment-method
+          [data]="m"
+          [selected]="selectedMethod() === m.id"
+          (select)="onMethodSelect($event)"
+        />
+      }
+    </div>
+
+    <button
+      type="button"
+      (click)="continue()"
+      [disabled]="!lesson()"
+      class="fp-btn group flex w-full items-center justify-center gap-3 disabled:cursor-not-allowed disabled:opacity-60"
+    >
+      <span>{{ 'CHECKOUT.PAGE.CONTINUE' | translate }}</span>
+      <ng-icon
+        name="bootstrapArrowLeft"
+        class="transition-transform duration-150 group-hover:translate-x-1 rtl:group-hover:-translate-x-1"
+      ></ng-icon>
+    </button>
+
+    <div class="mt-4 text-center">
+      <a
+        [routerLink]="['/lessons', id(), 'details']"
+        class="text-muted hover:text-primary-light text-sm font-semibold transition-colors"
+      >
+        <ng-icon
+          name="bootstrapChevronRight"
+          class="ms-1 rtl:rotate-180"
+        ></ng-icon>
+        {{ 'CHECKOUT.PAGE.BACK_TO_LESSON' | translate }}
+      </a>
+    </div>
+  </div>
+</main>

@@ -1,0 +1,160 @@
+<div
+  #rail
+  class="ss-rail staff-sky"
+  animate.enter="anim-fade"
+  [attr.data-mode]="mode()"
+  [appTourStep]="nav.isTeacher() ? 'teacher-welcome-sidebar' : 'assistant-welcome-sidebar'"
+>
+  <div class="ss-hd">
+    <app-staff-brand class="ss-brand" [compact]="mode() === 'icons'" />
+    @if (mode() === 'full') {
+      <app-notification-bell />
+    }
+  </div>
+
+  <nav #navEl class="ss-nav" (scroll)="positionStar()">
+    <div #list class="ss-list">
+      @if (mode() === 'icons') {
+        <div class="ss-bell-row"><app-notification-bell /></div>
+      }
+
+      @for (section of nav.sections(); track section.id) {
+        <div class="ss-sec">
+          <span>{{ section.labelKey | translate }}</span>
+        </div>
+
+        @for (item of section.items; track item.id) {
+          @if (!item.children?.length) {
+            <a
+              class="ss-row"
+              [routerLink]="item.route"
+              [attr.data-current]="nav.isCurrent(item) ? '' : null"
+              [attr.title]="mode() === 'icons' ? (item.labelKey | translate) : null"
+              [attr.aria-label]="mode() === 'icons' ? (item.labelKey | translate) : null"
+            >
+              <span class="ss-chip"><ng-icon [name]="item.icon" size="19" /></span>
+              <span class="ss-label">{{ item.labelKey | translate }}</span>
+              @if (item.id === 'messages' && nav.chatUnread() > 0) {
+                <span class="ss-dot" aria-hidden="true"></span>
+                <span class="ss-count">{{ nav.chatUnread() > 99 ? '99+' : nav.chatUnread() }}</span>
+              }
+            </a>
+          } @else {
+            <!-- The origin wrapper bleeds to the rail edge, so a flyout opens flush against it. -->
+            <div class="ss-origin" cdkOverlayOrigin #origin="cdkOverlayOrigin">
+              <button
+                type="button"
+                class="ss-row"
+                (click)="onGroup(item, origin)"
+                [attr.data-current]="nav.isCurrent(item) ? '' : null"
+                [attr.aria-expanded]="mode() === 'full' ? openGroup() === item.id : fly()?.item?.id === item.id"
+                [attr.title]="mode() === 'icons' ? (item.labelKey | translate) : null"
+                [attr.aria-label]="mode() === 'icons' ? (item.labelKey | translate) : null"
+              >
+                <span class="ss-chip"><ng-icon [name]="item.icon" size="19" /></span>
+                <span class="ss-label">{{ item.labelKey | translate }}</span>
+                <ng-icon name="lucideChevronDown" size="16" class="ss-chev" [class.is-open]="openGroup() === item.id" />
+              </button>
+            </div>
+
+            @if (mode() === 'full') {
+              <div class="ss-reveal" (transitionend)="positionStar()" [class.is-open]="openGroup() === item.id" [attr.inert]="openGroup() === item.id ? null : ''">
+                <div>
+                  <div class="ss-kids">
+                    @for (child of item.children; track child.id) {
+                      <a
+                        class="ss-kid"
+                        [routerLink]="child.route"
+                        [attr.data-current]="openGroup() === item.id && nav.isChildCurrent(child) ? '' : null"
+                      >
+                        <span class="ss-label">{{ child.labelKey | translate }}</span>
+                      </a>
+                    }
+                  </div>
+                </div>
+              </div>
+            }
+          }
+        }
+      }
+    </div>
+  </nav>
+
+  <div class="ss-ft" cdkOverlayOrigin #accountOrigin="cdkOverlayOrigin">
+    <button
+      type="button"
+      class="ss-me"
+      appTourStep="teacher-welcome-profile"
+      (click)="toggleAccount()"
+      aria-haspopup="menu"
+      [attr.aria-expanded]="accountOpen()"
+      [attr.aria-label]="'SIDEBAR.ACCOUNT' | translate"
+    >
+      <span class="ss-avatar">{{ nav.userInitial() }}</span>
+      <span class="ss-who">
+        <b>{{ nav.userName() }}</b>
+        <small>{{ nav.roleLabelKey() | translate }}</small>
+      </span>
+    </button>
+    @if (canToggle()) {
+      <button
+        type="button"
+        class="ss-fold"
+        (click)="toggleRail()"
+        [attr.aria-expanded]="expanded()"
+        [attr.aria-label]="(expanded() ? 'SIDEBAR.COLLAPSE' : 'SIDEBAR.EXPAND') | translate"
+        [attr.title]="(expanded() ? 'SIDEBAR.COLLAPSE' : 'SIDEBAR.EXPAND') | translate"
+      >
+        <ng-icon name="lucideChevronsLeft" size="18" class="ss-tg-icon" [class.is-collapsed]="!expanded()" />
+      </button>
+    }
+  </div>
+
+  <!-- The star: a glowing line on the inner edge that slides to the current row. -->
+  <div #star class="nav-star" aria-hidden="true"></div>
+</div>
+
+<!-- Flyout: floats beside the rail with a caret pointing at the group it belongs to. -->
+@if (fly(); as f) {
+  <ng-template
+    cdkConnectedOverlay
+    [cdkConnectedOverlayOrigin]="f.origin"
+    [cdkConnectedOverlayOpen]="true"
+    [cdkConnectedOverlayPositions]="flyPositions"
+    (positionChange)="onFlyPosition($event)"
+    (overlayOutsideClick)="closeOnOutside($event, f.origin, closeFly)"
+    (detach)="closeFly()"
+  >
+    <div class="ss-pop staff-sky" role="menu">
+      <span class="ss-caret" aria-hidden="true" [class.caret-up]="flyUp()"></span>
+      <div class="ss-pop-hd">
+        <span class="ss-chip is-on"><ng-icon [name]="f.item.icon" size="19" /></span>
+        <b>{{ f.item.labelKey | translate }}</b>
+      </div>
+      <div class="ss-kids ss-pop-kids">
+        @for (child of f.item.children; track child.id) {
+          <a class="ss-kid" [routerLink]="child.route" (click)="closeFly()" [attr.data-current]="nav.isChildCurrent(child) ? '' : null">
+            <span class="ss-label">{{ child.labelKey | translate }}</span>
+          </a>
+        }
+      </div>
+    </div>
+  </ng-template>
+}
+
+<!-- Account popover. -->
+@if (accountOpen()) {
+  <ng-template
+    cdkConnectedOverlay
+    [cdkConnectedOverlayOrigin]="accountOrigin"
+    [cdkConnectedOverlayOpen]="true"
+    [cdkConnectedOverlayPositions]="accountPositions"
+    (overlayOutsideClick)="closeOnOutside($event, accountOrigin, closeAccount)"
+    (detach)="closeAccount()"
+  >
+    <div class="ss-pop ss-acct staff-sky">
+      <span class="ss-caret" aria-hidden="true"></span>
+      <app-staff-account-menu (navigated)="closeAccount()" />
+    </div>
+  </ng-template>
+}

@@ -1,0 +1,149 @@
+<div class="bg-surface-subtle border-border rounded-2xl border p-6">
+  <!-- Header row -->
+  <div class="mb-5 flex flex-wrap items-start justify-between gap-3">
+    <div class="min-w-0 flex-1">
+      <p class="text-muted mb-1 text-xs font-bold tracking-widest uppercase">الإعلانات</p>
+      <p class="text-muted text-sm leading-relaxed">
+        إعلان واحد نشط في كل وقت — يظهر كـ popup للطلاب عند فتح المنصة
+      </p>
+    </div>
+
+    <!-- Status pill -->
+    @if (isActive()) {
+      <span
+        class="text-mint inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[rgba(78,203,141,0.14)] px-3 py-1 text-xs font-bold"
+      >
+        <span class="bg-mint h-1.5 w-1.5 animate-pulse rounded-full"></span>
+        إعلان نشط
+      </span>
+    } @else {
+      <span
+        class="bg-surface-subtle text-muted border-border inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold"
+      >
+        <span class="bg-muted h-1.5 w-1.5 rounded-full"></span>
+        لا يوجد إعلان نشط
+      </span>
+    }
+  </div>
+
+  <!-- Current active announcement preview -->
+  @if (isActive()) {
+    <div
+      class="mb-5 rounded-xl border border-[rgba(78,203,141,0.24)] bg-[rgba(78,203,141,0.06)] p-4"
+    >
+      <p class="text-mint mb-2 text-xs font-bold">الإعلان الحالي</p>
+      <p class="text-ink text-sm leading-relaxed">{{ activeAnn() }}</p>
+    </div>
+  }
+
+  <!-- Textarea -->
+  <div class="mb-1">
+    <label
+      for="ann-text"
+      class="text-ink-subtle mb-2 block text-sm font-bold"
+      >نص الإعلان</label
+    >
+    <textarea
+      id="ann-text"
+      [(ngModel)]="annText"
+      (input)="onInput()"
+      [maxlength]="MAX_CHARS"
+      placeholder="اكتب نص الإعلان هنا — سيظهر للطلاب في popup..."
+      rows="5"
+      class="bg-surface-subtle text-ink placeholder:text-muted font-font w-full resize-y rounded-xl border px-4 py-3 text-sm leading-relaxed transition-all duration-150 focus:ring-2 focus:outline-none"
+      [class.border-border]="!hasError()"
+      [class.focus:border-primary]="!hasError()"
+      [class.focus:ring-primary]="!hasError()"
+      [class.border-coral]="hasError()"
+      [class.focus:ring-coral]="hasError()"
+    ></textarea>
+    <p class="text-muted mt-1.5 text-start text-xs">
+      <span class="text-ink-subtle font-bold">{{ charCount() }}</span> / {{ MAX_CHARS }} حرف
+    </p>
+    @if (hasError()) {
+      <p class="text-coral mt-1 text-xs font-bold">⚠ لازم تكتب نص الإعلان الأول</p>
+    }
+  </div>
+
+  <!-- Actions -->
+  <div class="border-border mt-4 flex flex-wrap items-center gap-3 border-t pt-5">
+    <button
+      (click)="publish()"
+      [disabled]="publishing()"
+      class="bg-primary focus-visible:ring-primary inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold text-white transition-all duration-150 hover:opacity-90 focus:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-60"
+    >
+      @if (publishing()) {
+        <svg
+          class="h-4 w-4 animate-spin"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path d="M12 2a10 10 0 0 1 10 10" />
+        </svg>
+      }
+      <span>{{ btnLabel() }}</span>
+    </button>
+
+    @if (isActive()) {
+      <button
+        (click)="unpublish()"
+        [disabled]="unpublishing()"
+        class="border-border text-muted hover:text-ink hover:border-border-focus focus-visible:ring-border-focus inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-bold transition-all duration-150 focus:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-60"
+      >
+        @if (unpublishing()) {
+          <svg
+            class="h-4 w-4 animate-spin"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path d="M12 2a10 10 0 0 1 10 10" />
+          </svg>
+        }
+        <span>إلغاء النشر</span>
+      </button>
+    }
+
+    @if (publishToast()) {
+      <span class="text-mint inline-flex items-center gap-1.5 text-sm font-bold">
+        <svg
+          class="h-4 w-4"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <polyline points="20 6 9 17 4 12" />
+        </svg>
+        تم نشر الإعلان
+      </span>
+    }
+    @if (unpublishToast()) {
+      <span class="text-muted inline-flex items-center gap-1.5 text-sm font-bold">
+        <svg
+          class="h-4 w-4"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <polyline points="20 6 9 17 4 12" />
+        </svg>
+        تم إلغاء النشر
+      </span>
+    }
+  </div>
+</div>

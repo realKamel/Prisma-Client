@@ -1,0 +1,786 @@
+@if (show()) {
+  <div
+    class="fixed inset-0 z-200 flex items-start justify-center overflow-y-auto bg-black/60 p-4 backdrop-blur-sm sm:p-10"
+    (click)="close.emit()"
+    tabindex="1"
+    (keydown.escape)="close.emit()"
+  >
+    <div
+      class="rounded-card border-border bg-surface my-4 w-full max-w-180 overflow-hidden border shadow-[0_24px_64px_rgba(0,0,0,0.32)]"
+      (click)="$event.stopPropagation()"
+      tabindex="1"
+      (keydown.escape)="close.emit()"
+    >
+      <!-- ── Header ── -->
+      <div class="border-border flex items-center justify-between border-b px-7 py-5">
+        <div class="text-ink text-xl font-black">
+          {{
+            (scope() === 'ComprehensiveExam'
+              ? 'TEACHER.QUIZZES.CREATE.HEADER.EXAM_TITLE'
+              : 'TEACHER.QUIZZES.CREATE.HEADER.QUIZ_TITLE'
+            ) | translate
+          }}
+        </div>
+        <button
+          type="button"
+          (click)="close.emit()"
+          class="text-muted hover:text-coral flex h-9 w-9 items-center justify-center rounded-full bg-white/5 text-2xl transition-colors hover:bg-[color-mix(in_srgb,var(--color-coral)_12%,transparent)]"
+          aria-label="{{ 'TEACHER.QUIZZES.CREATE.HEADER.CLOSE' | translate }}"
+        >
+          <ng-icon name="bootstrapX" />
+        </button>
+      </div>
+
+      <!-- ── Body ── -->
+      <div class="flex max-h-[72vh] flex-col gap-5 overflow-y-auto px-7 py-6">
+        <!-- Title -->
+        <div class="flex flex-col gap-2">
+          <p class="text-ink flex items-center gap-1 text-xs font-bold">
+            {{ 'TEACHER.QUIZZES.CREATE.FORM.TITLE_LABEL' | translate }}
+            <span class="text-coral">*</span>
+          </p>
+          <input
+            [ngModel]="title()"
+            (ngModelChange)="title.set($event)"
+            type="text"
+            [placeholder]="
+              (scope() === 'ComprehensiveExam'
+                ? 'TEACHER.QUIZZES.CREATE.FORM.TITLE_PLACEHOLDER_EXAM'
+                : 'TEACHER.QUIZZES.CREATE.FORM.TITLE_PLACEHOLDER_QUIZ'
+              ) | translate
+            "
+            class="bg-surface-subtle text-ink h-12 w-full rounded-2xl border-2 px-4 text-base font-semibold transition-colors outline-none"
+            [class]="titleError() ? 'border-coral' : 'border-border focus:border-border-focus'"
+          />
+          @if (titleError()) {
+            <span class="text-coral text-xs font-bold">{{
+              'TEACHER.QUIZZES.CREATE.FORM.TITLE_ERROR' | translate
+            }}</span>
+          }
+        </div>
+
+        <!-- Description -->
+        <div class="flex flex-col gap-2">
+          <p class="text-ink text-xs font-bold">
+            {{ 'TEACHER.QUIZZES.CREATE.FORM.DESCRIPTION_LABEL' | translate }}
+          </p>
+          <textarea
+            [ngModel]="description()"
+            (ngModelChange)="description.set($event)"
+            placeholder="{{ 'TEACHER.QUIZZES.CREATE.FORM.DESCRIPTION_PLACEHOLDER' | translate }}"
+            class="border-border bg-surface-subtle text-ink focus:border-border-focus min-h-20 w-full resize-y rounded-2xl border-2 px-4 py-3 text-base leading-relaxed font-semibold outline-none"
+          ></textarea>
+        </div>
+
+        <!-- Scope context (read-only display) -->
+        <div class="border-border bg-surface-subtle flex items-center gap-3 rounded-2xl border p-4">
+          <div
+            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[color-mix(in_srgb,var(--color-primary-light)_12%,transparent)]"
+          >
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="var(--color-primary-light)"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            >
+              <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
+              <rect
+                x="9"
+                y="3"
+                width="6"
+                height="4"
+                rx="1"
+              />
+            </svg>
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <span class="text-muted text-xs font-bold">{{
+              'TEACHER.QUIZZES.CREATE.FORM.TYPE_LABEL' | translate
+            }}</span>
+            <span class="text-ink text-sm font-black">
+              {{
+                (scope() === 'ComprehensiveExam'
+                  ? 'TEACHER.QUIZZES.CREATE.FORM.TYPE_EXAM'
+                  : 'TEACHER.QUIZZES.CREATE.FORM.TYPE_QUIZ'
+                ) | translate
+              }}
+            </span>
+          </div>
+          <!-- Academic year selector -->
+          @if (scope() === 'ComprehensiveExam') {
+            <div class="me-auto flex flex-col gap-1">
+              <label class="text-muted text-xs font-bold">{{
+                'TEACHER.QUIZZES.CREATE.FORM.ACADEMIC_YEAR' | translate
+              }}</label>
+              <select
+                [ngModel]="academicYearId()"
+                (ngModelChange)="academicYearId.set(+$event)"
+                class="border-border bg-surface text-ink focus:border-border-focus h-9 appearance-none rounded-xl border-2 px-3 text-sm font-bold outline-none"
+              >
+                @for (year of academicYears(); track year.id) {
+                  <option [ngValue]="year.id">{{ year.name }}</option>
+                }
+              </select>
+            </div>
+          }
+
+          <!-- Lesson selector -->
+          @if (scope() === 'LessonQuiz') {
+            <div class="me-auto flex flex-col gap-1">
+              <label class="text-muted text-xs font-bold">{{
+                'TEACHER.QUIZZES.CREATE.FORM.LESSON' | translate
+              }}</label>
+              <select
+                [ngModel]="lessonId()"
+                (ngModelChange)="lessonId.set(+$event)"
+                class="border-border bg-surface text-ink focus:border-border-focus h-9 appearance-none rounded-xl border-2 px-3 text-sm font-bold outline-none"
+              >
+                @for (lesson of lessons(); track lesson.lessonId) {
+                  <option [ngValue]="lesson.lessonId">{{ lesson.title }}</option>
+                }
+              </select>
+            </div>
+          }
+        </div>
+
+        <!-- Dates + Duration -->
+
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          @if (scope() === 'ComprehensiveExam') {
+            <div class="flex flex-col gap-2">
+              <p class="text-ink flex items-center gap-1 text-xs font-bold">
+                {{ 'TEACHER.QUIZZES.CREATE.FORM.AVAILABLE_FROM' | translate }}
+                <span class="text-coral">*</span>
+              </p>
+              <input
+                [ngModel]="availableFrom()"
+                (ngModelChange)="availableFrom.set($event)"
+                type="datetime-local"
+                class="border-border bg-surface-subtle text-ink focus:border-border-focus h-11 w-full rounded-xl border-2 px-4 text-sm font-semibold outline-none"
+              />
+            </div>
+
+            <div class="flex flex-col gap-2">
+              <p class="text-ink flex items-center gap-1 text-xs font-bold">
+                {{ 'TEACHER.QUIZZES.CREATE.FORM.DUE_DATE' | translate }}
+                <span class="text-coral">*</span>
+              </p>
+              <input
+                [ngModel]="dueDate()"
+                (ngModelChange)="dueDate.set($event)"
+                type="datetime-local"
+                class="border-border bg-surface-subtle text-ink focus:border-border-focus h-11 w-full rounded-xl border-2 px-4 text-sm font-semibold outline-none"
+              />
+            </div>
+          }
+
+          <div class="flex flex-col gap-2">
+            <p class="text-ink text-xs font-bold">
+              {{ 'TEACHER.QUIZZES.CREATE.FORM.DURATION' | translate }}
+            </p>
+            <input
+              [ngModel]="durationMinutes()"
+              (ngModelChange)="durationMinutes.set($event)"
+              type="number"
+              min="5"
+              max="180"
+              class="border-border bg-surface-subtle text-ink focus:border-border-focus h-11 w-full rounded-xl border-2 px-4 text-sm font-semibold outline-none"
+            />
+          </div>
+        </div>
+
+        <!-- ── Question source toggle ── -->
+        <div class="border-border flex flex-col gap-4 border-t pt-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <span class="text-ink text-sm font-black">{{
+              'TEACHER.QUIZZES.CREATE.SOURCE.LABEL' | translate
+            }}</span>
+            <div
+              class="border-border bg-surface-subtle flex items-center gap-1 rounded-full border p-1"
+            >
+              <button
+                type="button"
+                (click)="questionSource.set('manual')"
+                class="rounded-full px-4 py-1.5 text-xs font-bold transition-colors"
+                [class]="
+                  questionSource() === 'manual'
+                    ? 'bg-primary text-white'
+                    : 'text-muted hover:text-ink'
+                "
+              >
+                {{ 'TEACHER.QUIZZES.CREATE.SOURCE.MANUAL' | translate }}
+              </button>
+              <button
+                type="button"
+                (click)="questionSource.set('file')"
+                class="rounded-full px-4 py-1.5 text-xs font-bold transition-colors"
+                [class]="
+                  questionSource() === 'file'
+                    ? 'bg-primary text-white'
+                    : 'text-muted hover:text-ink'
+                "
+              >
+                {{ 'TEACHER.QUIZZES.CREATE.SOURCE.FILE' | translate }}
+              </button>
+            </div>
+          </div>
+
+          <!-- ═══════════════════════════════════════════════════ -->
+          <!-- FILE UPLOAD & AI EXTRACTION SECTION                 -->
+          <!-- ═══════════════════════════════════════════════════ -->
+          @if (questionSource() === 'file') {
+            <div class="flex flex-col gap-4">
+              <!-- File Upload Area -->
+              @if (!uploadedFileName()) {
+                <label
+                  class="border-border bg-surface-subtle hover:border-primary-light flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed py-10 transition-colors"
+                >
+                  <svg
+                    width="28"
+                    height="28"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="var(--color-muted)"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                  >
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="17 8 12 3 7 8" />
+                    <line
+                      x1="12"
+                      y1="3"
+                      x2="12"
+                      y2="15"
+                    />
+                  </svg>
+                  <span class="text-ink text-sm font-bold">{{
+                    'TEACHER.QUIZZES.CREATE.AI.UPLOAD_CTA' | translate
+                  }}</span>
+                  <span class="text-muted text-xs font-semibold">{{
+                    'TEACHER.QUIZZES.CREATE.AI.UPLOAD_HINT' | translate
+                  }}</span>
+                  <input
+                    type="file"
+                    accept="application/pdf"
+                    class="hidden"
+                    (change)="onFileSelected($event)"
+                  />
+                </label>
+              }
+
+              <!-- Uploaded File Display -->
+              @if (uploadedFileName()) {
+                <div
+                  class="border-border bg-surface-subtle flex items-center gap-3 rounded-2xl border p-4"
+                >
+                  <div
+                    class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[color-mix(in_srgb,var(--color-primary)_12%,transparent)]"
+                  >
+                    <svg
+                      width="20"
+                      height="20"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="var(--color-primary)"
+                      stroke-width="1.5"
+                    >
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                      <polyline points="14 2 14 8 20 8" />
+                      <line
+                        x1="16"
+                        y1="13"
+                        x2="8"
+                        y2="13"
+                      />
+                      <line
+                        x1="16"
+                        y1="17"
+                        x2="8"
+                        y2="17"
+                      />
+                      <polyline points="10 9 9 9 8 9" />
+                    </svg>
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <div class="text-ink truncate text-sm font-bold">
+                      {{ uploadedFileName() }}
+                    </div>
+                    <div class="text-muted text-xs">PDF</div>
+                  </div>
+                  @if (!isExtracting()) {
+                    <button
+                      type="button"
+                      (click)="removeUploadedFile()"
+                      class="text-muted hover:text-coral flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-[color-mix(in_srgb,var(--color-coral)_10%,transparent)]"
+                    >
+                      <svg
+                        width="14"
+                        height="14"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                      >
+                        <path
+                          d="M15 9L9 15M9 9L15 15"
+                          stroke="currentColor"
+                          stroke-width="1.5"
+                          stroke-linecap="round"
+                        />
+                      </svg>
+                    </button>
+                  }
+                </div>
+              }
+
+              <!-- Start Extraction Button -->
+              @if (uploadedFileName() && extractionState() === 'idle') {
+                <button
+                  type="button"
+                  (click)="startAiExtraction()"
+                  class="bg-primary relative flex w-full items-center justify-center gap-2 rounded-2xl px-6 py-4 text-base font-black text-white shadow-[0_4px_20px_var(--color-primary-glow)] transition-all hover:scale-[1.02] hover:shadow-[0_8px_32px_var(--color-primary-glow)] active:scale-[0.98]"
+                >
+                  <svg
+                    width="22"
+                    height="22"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M12 2L2 7l10 5 10-5-10-5z" />
+                    <path d="M2 17l10 5 10-5" />
+                    <path d="M2 12l10 5 10-5" />
+                  </svg>
+                  {{ 'TEACHER.QUIZZES.CREATE.AI.START_BTN' | translate }}
+                </button>
+              }
+
+              <!-- Extraction Progress -->
+              @if (isExtracting()) {
+                <div
+                  class="flex flex-col gap-4 rounded-2xl border border-[color-mix(in_srgb,var(--color-primary)_20%,transparent)] bg-[color-mix(in_srgb,var(--color-primary)_4%,transparent)] p-5"
+                >
+                  <!-- Progress Header -->
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                      <svg
+                        class="animate-spin"
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                      >
+                        <path
+                          d="M12 3V6M21 12H18M12 21V18M3 12H6"
+                          stroke="var(--color-primary)"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                        />
+                      </svg>
+                      <span class="text-primary text-sm font-black">{{ extractionPhase() }}</span>
+                    </div>
+                    <span class="text-primary text-xs font-bold"
+                      >{{ extractionProgress() | number }}%</span
+                    >
+                  </div>
+
+                  <!-- Progress Bar -->
+                  <div class="bg-surface h-2 w-full overflow-hidden rounded-full">
+                    <div
+                      class="bg-primary h-full rounded-full transition-all duration-500 ease-out"
+                      [style.width.%]="extractionProgress()"
+                    ></div>
+                  </div>
+
+                  <!-- Currently Extracting Question Preview -->
+                  @if (currentExtractingQuestion(); as current) {
+                    <div class="border-border bg-surface rounded-xl border p-4">
+                      <div class="mb-2 flex items-center gap-2">
+                        <span
+                          class="bg-primary rounded-full px-2 py-0.5 text-xs font-black text-white"
+                        >
+                          {{
+                            (current.type === QuestionType.MCQ
+                              ? 'TEACHER.QUIZZES.CREATE.QUESTIONS.TYPES.MCQ'
+                              : current.type === QuestionType.TrueFalse
+                                ? 'TEACHER.QUIZZES.CREATE.QUESTIONS.TYPES.TRUE_FALSE'
+                                : 'TEACHER.QUIZZES.CREATE.QUESTIONS.TYPES.WRITTEN'
+                            ) | translate
+                          }}
+                        </span>
+                        <span class="text-muted text-xs">
+                          {{ 'TEACHER.QUIZZES.CREATE.AI.EXTRACTING_QUESTION' | translate }}
+                        </span>
+                      </div>
+                      <p class="text-ink text-sm leading-relaxed font-semibold">
+                        {{ current.text }}
+                      </p>
+                    </div>
+                  }
+
+                  <!-- Cancel Button -->
+                  <button
+                    type="button"
+                    (click)="cancelExtraction()"
+                    class="border-coral text-coral self-center rounded-full border px-5 py-2 text-xs font-bold transition-colors hover:bg-[color-mix(in_srgb,var(--color-coral)_10%,transparent)]"
+                  >
+                    {{ 'TEACHER.QUIZZES.CREATE.AI.CANCEL_BTN' | translate }}
+                  </button>
+                </div>
+              }
+
+              <!-- Extraction Completed -->
+              @if (extractionState() === 'completed') {
+                <div
+                  class="flex flex-col gap-3 rounded-2xl border border-[color-mix(in_srgb,var(--color-mint)_30%,transparent)] bg-[color-mix(in_srgb,var(--color-mint)_8%,transparent)] p-5"
+                >
+                  <div class="flex items-center gap-2">
+                    <svg
+                      width="20"
+                      height="20"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="var(--color-mint)"
+                      stroke-width="2.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                    <span class="text-mint text-sm font-black">
+                      {{
+                        'TEACHER.QUIZZES.CREATE.AI.COMPLETED_TITLE'
+                          | translate: { count: (extractedQuestionsBuffer().length | number) }
+                      }}
+                    </span>
+                  </div>
+                  <p class="text-muted text-xs leading-relaxed">
+                    {{ 'TEACHER.QUIZZES.CREATE.AI.COMPLETED_DESC' | translate }}
+                  </p>
+                  <button
+                    type="button"
+                    (click)="questionSource.set('manual')"
+                    class="bg-mint self-start rounded-full px-5 py-2 text-xs font-bold text-white transition-colors hover:opacity-90"
+                  >
+                    {{ 'TEACHER.QUIZZES.CREATE.AI.GO_TO_REVIEW' | translate }}
+                  </button>
+                </div>
+              }
+
+              <!-- Extraction Error -->
+              @if (extractionState() === 'error') {
+                <div
+                  class="flex flex-col gap-3 rounded-2xl border border-[color-mix(in_srgb,var(--color-coral)_30%,transparent)] bg-[color-mix(in_srgb,var(--color-coral)_8%,transparent)] p-5"
+                >
+                  <div class="flex items-center gap-2">
+                    <svg
+                      width="20"
+                      height="20"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="var(--color-coral)"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                    >
+                      <circle
+                        cx="12"
+                        cy="12"
+                        r="10"
+                      />
+                      <line
+                        x1="12"
+                        y1="8"
+                        x2="12"
+                        y2="12"
+                      />
+                      <line
+                        x1="12"
+                        y1="16"
+                        x2="12.01"
+                        y2="16"
+                      />
+                    </svg>
+                    <span class="text-coral text-sm font-black">{{
+                      'TEACHER.QUIZZES.CREATE.AI.ERROR_TITLE' | translate
+                    }}</span>
+                  </div>
+                  <p class="text-muted text-xs">{{ extractionPhase() }}</p>
+                  <div class="flex gap-2">
+                    <button
+                      type="button"
+                      (click)="startAiExtraction()"
+                      class="bg-coral rounded-full px-5 py-2 text-xs font-bold text-white transition-colors hover:opacity-90"
+                    >
+                      {{ 'TEACHER.QUIZZES.CREATE.AI.RETRY_BTN' | translate }}
+                    </button>
+                    <button
+                      type="button"
+                      (click)="removeUploadedFile()"
+                      class="border-border text-muted hover:text-ink rounded-full border px-5 py-2 text-xs font-bold transition-colors"
+                    >
+                      {{ 'TEACHER.QUIZZES.CREATE.AI.UPLOAD_ANOTHER' | translate }}
+                    </button>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+
+          <!-- ═══════════════════════════════════════════════════ -->
+          <!-- MANUAL QUESTIONS SECTION (also shows after extraction) -->
+          <!-- ═══════════════════════════════════════════════════ -->
+          @if (questionSource() === 'manual') {
+            <div class="flex flex-col gap-4">
+              <div class="border-border flex items-center justify-between border-b pb-3">
+                <div class="flex items-center gap-3">
+                  <span class="text-ink text-sm font-black">{{
+                    'TEACHER.QUIZZES.CREATE.QUESTIONS.TITLE' | translate
+                  }}</span>
+                  <span
+                    class="text-primary-light rounded-full bg-[color-mix(in_srgb,var(--color-primary-light)_12%,transparent)] px-2.5 py-0.5 text-xs font-black"
+                  >
+                    {{
+                      'TEACHER.QUIZZES.CREATE.QUESTIONS.TOTAL_DEGREE'
+                        | translate: { total: (totalDegree() | number) }
+                    }}
+                  </span>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-4">
+                @for (q of questions(); track q.id; let i = $index) {
+                  <div
+                    class="border-border bg-surface-subtle flex flex-col gap-3 rounded-2xl border p-5"
+                  >
+                    <!-- Question header -->
+                    <div class="flex items-center gap-3">
+                      <div
+                        class="text-primary-light flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--color-primary-light)_12%,transparent)] text-xs font-black"
+                      >
+                        {{ i + 1 | number }}
+                      </div>
+                      <input
+                        [ngModel]="q.text"
+                        (ngModelChange)="updateQuestionText(q, $event)"
+                        type="text"
+                        placeholder="{{
+                          'TEACHER.QUIZZES.CREATE.QUESTIONS.TEXT_PLACEHOLDER' | translate
+                        }}"
+                        class="border-border bg-surface text-ink focus:border-border-focus h-10 flex-1 rounded-xl border px-3 text-sm font-semibold outline-none"
+                      />
+                      <button
+                        type="button"
+                        (click)="removeQuestion(q.id)"
+                        class="text-muted hover:text-coral flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-3xl transition-colors hover:bg-[color-mix(in_srgb,var(--color-coral)_10%,transparent)]"
+                      >
+                        <ng-icon name="bootstrapX" />
+                      </button>
+                    </div>
+
+                    <!-- Type selector -->
+                    <div class="flex flex-wrap gap-2">
+                      @for (t of questionTypes; track t.key) {
+                        <button
+                          type="button"
+                          (click)="setQuestionType(q, $any(t.key))"
+                          class="rounded-full border-[1.5px] px-3.5 py-1 text-xs font-bold transition-colors"
+                          [class]="
+                            q.type === t.key
+                              ? 'border-primary bg-primary text-white'
+                              : 'border-border text-muted hover:border-primary-light hover:text-primary-light'
+                          "
+                        >
+                          {{ t.labelKey | translate }}
+                        </button>
+                      }
+                    </div>
+
+                    <!-- MCQ options -->
+                    @if (q.type === QuestionType.MCQ) {
+                      <div class="flex flex-col gap-2">
+                        @for (choice of q.choices; track $index; let ci = $index) {
+                          <div class="flex items-center gap-2.5">
+                            <input
+                              type="radio"
+                              [name]="'mcq-' + q.id"
+                              [checked]="choice.isCorrect"
+                              (change)="setMcqCorrect(q, ci)"
+                              class="accent-primary h-4 w-4 shrink-0"
+                            />
+                            <input
+                              [ngModel]="choice.text"
+                              (ngModelChange)="updateChoiceText(q, ci, $event)"
+                              type="text"
+                              [placeholder]="
+                                'TEACHER.QUIZZES.CREATE.QUESTIONS.CHOICE_PLACEHOLDER'
+                                  | translate: { letter: choiceLetter(ci) }
+                              "
+                              class="border-border bg-surface text-ink focus:border-border-focus h-9 flex-1 rounded-lg border px-3 text-sm font-semibold outline-none"
+                            />
+                            <span
+                              class="text-xs font-bold"
+                              [class]="choice.isCorrect ? 'text-mint' : 'text-muted'"
+                              >{{
+                                'TEACHER.QUIZZES.CREATE.QUESTIONS.CORRECT_LABEL' | translate
+                              }}</span
+                            >
+                          </div>
+                        }
+                      </div>
+                    }
+
+                    <!-- TF choices -->
+                    @if (q.type === QuestionType.TrueFalse) {
+                      <div class="flex flex-col gap-2">
+                        @for (choice of q.choices; track $index; let ci = $index) {
+                          <div class="flex items-center gap-2.5">
+                            <input
+                              type="radio"
+                              [name]="'tf-' + q.id"
+                              [checked]="choice.isCorrect"
+                              (change)="setTfCorrect(q, ci)"
+                              class="accent-primary h-4 w-4 shrink-0"
+                            />
+                            <span
+                              class="border-border bg-surface text-[13px text-ink] flex h-9 flex-1 items-center rounded-lg border px-3 font-semibold opacity-75"
+                              >{{ choice.text }}</span
+                            >
+                            <span
+                              class="text-xs font-bold"
+                              [class]="choice.isCorrect ? 'text-mint' : 'text-muted'"
+                              >{{
+                                'TEACHER.QUIZZES.CREATE.QUESTIONS.CORRECT_LABEL' | translate
+                              }}</span
+                            >
+                          </div>
+                        }
+                      </div>
+                    }
+
+                    <!-- Written model answer -->
+                    @if (q.type === QuestionType.Written) {
+                      <div class="flex flex-col gap-1.5">
+                        <span class="text-muted text-xs font-bold">{{
+                          'TEACHER.QUIZZES.CREATE.QUESTIONS.MODEL_ANSWER_LABEL' | translate
+                        }}</span>
+                        <textarea
+                          [ngModel]="q.modelAnswer"
+                          (ngModelChange)="updateModelAnswer(q, $event)"
+                          placeholder="{{
+                            'TEACHER.QUIZZES.CREATE.QUESTIONS.MODEL_ANSWER_PLACEHOLDER' | translate
+                          }}"
+                          class="border-border bg-surface text-ink focus:border-border-focus min-h-18 resize-y rounded-xl border p-3 text-sm leading-relaxed font-semibold outline-none"
+                        >
+                        </textarea>
+                      </div>
+                    }
+
+                    <!-- Degree -->
+                    <div class="border-border flex items-center gap-3 border-t pt-3">
+                      <span class="text-muted flex-1 text-xs font-bold">{{
+                        'TEACHER.QUIZZES.CREATE.QUESTIONS.DEGREE_LABEL' | translate
+                      }}</span>
+                      <input
+                        [ngModel]="q.degree"
+                        (ngModelChange)="updateDegree(q, $event)"
+                        type="number"
+                        min="0"
+                        max="100"
+                        class="border-border bg-surface] text-ink focus:border-border-focus h-9 w-20 rounded-lg border-2 text-center text-sm font-black outline-none"
+                      />
+                    </div>
+                  </div>
+                }
+              </div>
+
+              <button
+                type="button"
+                (click)="addQuestion()"
+                class="text-primary-light inline-flex items-center justify-center gap-1.5 rounded-full border border-[color-mix(in_srgb,var(--color-primary-light)_20%,transparent)] bg-[color-mix(in_srgb,var(--color-primary-light)_10%,transparent)] px-4 py-1.5 text-xs font-bold transition-colors hover:bg-[color-mix(in_srgb,var(--color-primary-light)_18%,transparent)]"
+              >
+                <svg
+                  width="13"
+                  height="13"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                >
+                  <line
+                    x1="12"
+                    y1="5"
+                    x2="12"
+                    y2="19"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                  />
+                  <line
+                    x1="5"
+                    y1="12"
+                    x2="19"
+                    y2="12"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                  />
+                </svg>
+                {{ 'TEACHER.QUIZZES.CREATE.QUESTIONS.ADD_BTN' | translate }}
+              </button>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- ── Footer ── -->
+      <div class="border-border flex items-center justify-end gap-3 border-t px-7 py-5">
+        <button
+          type="button"
+          (click)="close.emit()"
+          class="border-border text-muted hover:border-border-focus hover:text-ink rounded-full border px-6 py-2.5 text-sm font-bold transition-colors"
+        >
+          {{ 'TEACHER.QUIZZES.CREATE.FOOTER.CANCEL' | translate }}
+        </button>
+        <button
+          type="button"
+          (click)="onSubmit()"
+          [disabled]="
+            submitting() ||
+            isExtracting() ||
+            (questionSource() === 'file' && extractionState() !== 'completed')
+          "
+          class="bg-primary relative rounded-full px-7 py-2.5 text-sm font-bold text-white shadow-[0_4px_16px_var(--color-primary-glow)] transition-transform hover:scale-[1.02] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100"
+        >
+          @if (submitting()) {
+            <span class="inline-flex items-center gap-2">
+              <svg
+                class="animate-spin"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+              >
+                <path
+                  d="M12 3V6M21 12H18M12 21V18M3 12H6"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                />
+              </svg>
+              {{ 'TEACHER.QUIZZES.CREATE.FOOTER.SUBMITTING' | translate }}
+            </span>
+          } @else {
+            {{
+              (scope() === 'ComprehensiveExam'
+                ? 'TEACHER.QUIZZES.CREATE.FOOTER.SUBMIT_EXAM'
+                : 'TEACHER.QUIZZES.CREATE.FOOTER.SUBMIT_QUIZ'
+              ) | translate
+            }}
+          }
+        </button>
+      </div>
+    </div>
+  </div>
+}

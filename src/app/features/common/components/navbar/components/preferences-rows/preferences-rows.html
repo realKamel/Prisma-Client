@@ -1,0 +1,14 @@
+<div class="grid gap-0.5">
+    <div class="text-ink flex h-10 items-center gap-2.5 ps-2.5 pe-1.5 text-sm font-semibold">
+        <ng-icon name="lucideSunMoon" class="shrink-0 text-base" aria-hidden="true" />
+        <span class="min-w-0 flex-1 truncate">{{ 'NAVBAR.APPEARANCE' | translate }}</span>
+        <app-segmented-switch [options]="themeOptions" [value]="currentTheme()"
+            [label]="'NAVBAR.APPEARANCE' | translate" (valueChange)="setTheme($event)" />
+    </div>
+
+    <div class="text-ink flex h-10 items-center gap-2.5 ps-2.5 pe-1.5 text-sm font-semibold">
+        <ng-icon name="lucideGlobe" class="shrink-0 text-base" aria-hidden="true" />
+        <span class="min-w-0 flex-1 truncate">{{ 'NAVBAR.LANGUAGE' | translate }}</span>
+        <app-language-switch />
+    </div>
+</div>

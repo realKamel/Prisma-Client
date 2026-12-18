@@ -1,0 +1,379 @@
+<main class="relative min-h-dvh overflow-clip p-4 text-start sm:p-6 lg:p-8">
+  <!-- Shared empty card. Context: the key prefix, e.g. LESSON_PLAYER.EMPTY.NO_VIDEO -->
+  <ng-template
+    #emptyCard
+    let-key
+  >
+    <div
+      class="bg-surface border-border rounded-card mb-6 flex flex-col items-center gap-4 border p-6 text-center shadow-sm md:p-8"
+    >
+      <div
+        class="rounded-20 text-primary-light flex size-16 items-center justify-center bg-[rgba(var(--color-primary-rgb),0.1)]"
+      >
+        <ng-icon
+          name="bootstrapInbox"
+          class="text-2xl"
+          aria-hidden="true"
+        />
+      </div>
+      <h2 class="text-ink text-lg font-black">{{ key + '.TITLE' | translate }}</h2>
+      <p class="text-muted max-w-md text-sm leading-relaxed">
+        {{ key + '.DESCRIPTION' | translate }}
+      </p>
+    </div>
+  </ng-template>
+
+  @if (loadError()) {
+    <div
+      role="alert"
+      class="bg-surface border-coral rounded-card mx-auto my-12 flex max-w-xl flex-col items-center gap-4 border p-6 text-center shadow-sm md:p-8"
+      ngmMotion
+      [initial]="{ opacity: 0, scale: 0.96 }"
+      [animate]="{ opacity: 1, scale: 1 }"
+      [transition]="stateTransition"
+    >
+      <ng-icon
+        name="bootstrapExclamationTriangle"
+        class="text-coral text-4xl"
+        aria-hidden="true"
+      />
+      <h2 class="text-ink text-lg font-black">{{ 'LESSON_PLAYER.ERROR.TITLE' | translate }}</h2>
+      <p class="text-muted max-w-md text-sm leading-relaxed">
+        {{ 'LESSON_PLAYER.ERROR.DESCRIPTION' | translate }}
+      </p>
+      <button
+        type="button"
+        class="fp-btn w-auto! px-6 py-2"
+        (click)="retry()"
+      >
+        {{ 'LESSON_PLAYER.ERROR.RETRY' | translate }}
+      </button>
+    </div>
+  } @else if (lesson()) {
+    <app-breadcrumb [items]="breadcrumbItems()" />
+
+    <header class="mb-6 opacity-100 transition-opacity duration-500">
+      <h1
+        class="text-ink mb-3 text-2xl leading-tight font-black tracking-tight sm:text-3xl lg:text-4xl"
+      >
+        {{ lesson()?.title }}
+      </h1>
+
+      <div class="flex flex-wrap items-center gap-4 text-xs">
+        <span class="text-muted inline-flex items-center gap-1.5 font-semibold">
+          <span
+            class="from-primary to-primary-light flex h-5 w-5 items-center justify-center rounded-full bg-linear-to-br text-xs font-black text-white"
+            aria-hidden="true"
+          >
+            {{ lesson()?.teacher?.[0] }}
+          </span>
+          {{ lesson()?.teacher }}
+        </span>
+        <span
+          class="bg-border h-1 w-1 rounded-full"
+          aria-hidden="true"
+        ></span>
+        <span class="text-muted">{{
+          'LESSON_PLAYER.HEADER.VALIDITY' | translate: { days: lesson()?.validityDays }
+        }}</span>
+
+        @if (lesson()?.isEnrollmentCompleted) {
+          <span
+            ngmMotion
+            [initial]="fx.badgePop.initial"
+            [animate]="fx.badgePop.animate"
+            [transition]="fx.badgePop.transition"
+            class="text-mint inline-flex items-center gap-1 rounded-full bg-[rgba(78,203,141,0.12)] px-3 py-1 text-xs font-bold"
+          >
+            {{ 'LESSON_PLAYER.HEADER.COMPLETED' | translate }}
+          </span>
+        }
+      </div>
+    </header>
+
+    <div class="relative grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_340px]">
+      <!-- 1. Stage (video / quiz / assignment) + celebration -->
+      <div class="w-full min-w-0 lg:col-start-1 lg:row-start-1">
+        <!-- Stage: lecture video, quiz, or assignment -->
+        @switch (stage()) {
+          @case ('quiz') {
+            <app-quiz-tab
+              class="mb-6 block"
+              ngmMotion
+              [initial]="sectionRevealEnterInit"
+              [animate]="sectionRevealAnimate"
+              [transition]="sectionRevealTransition"
+              [lessonId]="lesson()?.id"
+              [quiz]="quiz()"
+            ></app-quiz-tab>
+          }
+          @case ('assignment') {
+            <app-assignment-tab
+              class="mb-6 block"
+              ngmMotion
+              [initial]="sectionRevealEnterInit"
+              [animate]="sectionRevealAnimate"
+              [transition]="sectionRevealTransition"
+              [assignment]="assignment()"
+              [submission]="assignmentSubmission()"
+              [lessonId]="lesson()?.id ?? ''"
+              (submitted)="onAssignmentSubmitted($event)"
+              (deleted)="onAssignmentDeleted()"
+            ></app-assignment-tab>
+          }
+          @default {
+            @for (section of playerSections(); track section.sectionId) {
+              @if (videoSource(section); as videoUrl) {
+                <app-videojs-player
+                  [watermark]="watermarkText()"
+                  [videoUrl]="videoUrl"
+                  [posterUrl]="lesson()?.videoPoster ?? undefined"
+                  [sectionId]="section.sectionId"
+                  [savedProgress]="section.watchedSeconds"
+                  [alreadyCompleted]="section.isCompleted"
+                  [lessonTitle]="lesson()?.title ?? ''"
+                  (sectionCompleted)="onSectionCompleted()"
+                ></app-videojs-player>
+              } @else {
+                <ng-container
+                  *ngTemplateOutlet="
+                    emptyCard;
+                    context: { $implicit: 'LESSON_PLAYER.EMPTY.NO_VIDEO' }
+                  "
+                />
+              }
+            } @empty {
+              <ng-container
+                *ngTemplateOutlet="
+                  emptyCard;
+                  context: { $implicit: 'LESSON_PLAYER.EMPTY.NO_SECTIONS' }
+                "
+              />
+            }
+          }
+        }
+
+        @if (showCelebration()) {
+          <output
+            ngmMotion
+            [initial]="fx.card.initial"
+            [animate]="fx.card.animate"
+            [transition]="fx.card.transition"
+            class="bg-surface border-border relative mb-6 overflow-hidden rounded-3xl border p-6 text-center shadow-sm"
+          >
+            @if (!reducedMotion) {
+              <div
+                class="pointer-events-none absolute inset-0"
+                aria-hidden="true"
+              >
+                @for (piece of fx.confetti; track $index) {
+                  <span
+                    class="absolute top-0 block"
+                    [style.left.%]="piece.left"
+                  >
+                    <span
+                      ngmMotion
+                      class="block rounded-xs"
+                      [class]="piece.classes"
+                      [initial]="piece.initial"
+                      [animate]="piece.animate"
+                      [transition]="piece.transition"
+                    ></span>
+                  </span>
+                }
+              </div>
+            }
+
+            <button
+              type="button"
+              (click)="dismissCelebration()"
+              class="text-muted hover:text-ink absolute inset-e-3 top-3 rounded-full p-1.5 transition-colors"
+              [attr.aria-label]="'LESSON_PLAYER.CELEBRATION.CLOSE' | translate"
+            >
+              <ng-icon name="bootstrapXLg"></ng-icon>
+            </button>
+
+            <div
+              ngmMotion
+              [initial]="fx.trophy.initial"
+              [animate]="fx.trophy.animate"
+              [transition]="fx.trophy.transition"
+              class="text-star mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-2xl border border-[rgba(247,201,72,0.24)] bg-[rgba(247,201,72,0.1)] text-3xl shadow-inner"
+            >
+              <ng-icon name="bootstrapTrophyFill"></ng-icon>
+            </div>
+            <h3 class="text-ink mb-1 text-lg font-black">
+              {{ 'LESSON_PLAYER.CELEBRATION.TITLE' | translate }}
+            </h3>
+            <p class="text-muted text-sm">
+              {{ 'LESSON_PLAYER.CELEBRATION.DESCRIPTION' | translate }}
+            </p>
+          </output>
+        }
+      </div>
+
+      <!-- 2. Sidebar: chapters / bookmarks + extras (spans both rows on desktop) -->
+      <aside
+        aria-label="القائمة الجانبية"
+        class="w-full lg:top-21 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-stretch"
+      >
+        <div class="sticky top-20 flex flex-col gap-4">
+          <app-section-sidebar
+            class="block"
+            appTourStep="student-player-sections"
+            [sections]="lesson()?.sections ?? []"
+            (itemSelected)="onSectionSelected($event)"
+            [justCompletedId]="justCompletedSectionId()"
+            [activeItemId]="activeSection()?.id ?? null"
+            [lectureActive]="stage() === 'lecture'"
+            [bookmarkCount]="bookmarks.count()"
+            [canAddBookmark]="canAddBookmark()"
+            (bookmarkSeek)="onBookmarkSeek($event)"
+            (bookmarkAdd)="onBookmarkAdd()"
+          >
+          </app-section-sidebar>
+
+          <app-lesson-extras
+            class="block"
+            [attr.data-tour-step]="shownExtras().length > 0 ? 'student-player-extras' : null"
+            [extras]="shownExtras()"
+            [unlocked]="allSectionsCompleted() && !previewExtras()"
+            [activeKind]="activeExtraKind()"
+            (selected)="onExtraSelected($event)"
+          ></app-lesson-extras>
+        </div>
+      </aside>
+
+      <!-- 3. Tabs (About / Materials). The spacer gives the sticky bar room above it, so it
+           can ride the bottom of the screen until its real spot scrolls into view. The
+           spacer's height is cancelled by the negative margin, so the layout is unchanged. -->
+      <div class="pointer-events-none mt-[-300vh] w-full min-w-0 lg:col-start-1 lg:row-start-2">
+        <div
+          class="h-[300vh]"
+          aria-hidden="true"
+        ></div>
+
+        <nav
+          aria-label="Tabs"
+          class="pointer-events-auto sticky top-20 bottom-3 z-30 mb-6"
+          appTourStep="student-player-tabs"
+        >
+          <div
+            class="bg-surface/85 border-border relative grid grid-cols-2 rounded-2xl border p-1 shadow-sm backdrop-blur-md"
+            [style.--i]="activeTabIndex()"
+          >
+            <!-- Sliding highlight: moves by whole tab widths, mirrored in RTL -->
+            <span
+              aria-hidden="true"
+              class="border-border-focus ease-out-custom pointer-events-none absolute inset-y-1 inset-s-1 w-[calc((100%-0.5rem)/2)] translate-x-[calc(var(--i)*100%)] rounded-xl border bg-[rgba(var(--color-primary-rgb),0.14)] transition-transform duration-300 rtl:translate-x-[calc(-100%*var(--i))]"
+            ></span>
+
+            @for (tab of tabs; track tab.id) {
+              <button
+                type="button"
+                role="tab"
+                (click)="setTab(tab)"
+                [attr.aria-selected]="activeTab() === tab.id"
+                [class]="
+                  activeTab() === tab.id ? 'text-primary-light' : 'text-muted hover:text-ink-subtle'
+                "
+                class="relative z-10 flex flex-col items-center justify-center gap-1 rounded-xl px-2 py-2.5 text-xs font-bold whitespace-nowrap transition-colors duration-200 sm:flex-row sm:gap-2 sm:text-sm"
+              >
+                <ng-icon
+                  [name]="tab.icon"
+                  class="text-base transition-transform duration-300"
+                  [class.scale-125]="activeTab() === tab.id"
+                  aria-hidden="true"
+                ></ng-icon>
+                <span>{{ tab.labelKey | translate }}</span>
+              </button>
+            }
+          </div>
+        </nav>
+
+        <div class="pointer-events-auto outline-none">
+          @switch (activeTab()) {
+            @case ('about') {
+              <app-about-tab
+                ngmMotion
+                [initial]="sectionRevealEnterInit"
+                [animate]="sectionRevealAnimate"
+                [transition]="sectionRevealTransition"
+                [description]="lesson()?.description"
+                [sections]="lesson()?.sections"
+                [materials]="materials()"
+                [objectives]="lesson()?.outcomes"
+              ></app-about-tab>
+            }
+            @case ('materials') {
+              @if (materials().length > 0) {
+                <app-materials-tab [materialsList]="materials()"></app-materials-tab>
+              } @else {
+                <ng-container
+                  *ngTemplateOutlet="
+                    emptyCard;
+                    context: { $implicit: 'LESSON_PLAYER.EMPTY.MATERIALS' }
+                  "
+                />
+              }
+            }
+          }
+        </div>
+      </div>
+    </div>
+  } @else {
+    <div
+      class="animate-pulse"
+      role="status"
+      aria-busy="true"
+    >
+      <span class="sr-only">{{ 'LESSON_PLAYER.LOADING' | translate }}</span>
+
+      <div class="mb-6 flex items-center gap-2">
+        <div class="bg-border h-4 w-16 rounded"></div>
+        <div class="bg-border h-3 w-3 rounded"></div>
+        <div class="bg-border h-4 w-24 rounded"></div>
+        <div class="bg-border h-3 w-3 rounded"></div>
+        <div class="bg-border h-4 w-32 rounded"></div>
+      </div>
+
+      <header class="mb-6">
+        <div class="bg-border mb-3 h-3 w-20 rounded"></div>
+        <div class="bg-border mb-4 h-8 w-3/4 rounded sm:w-1/2"></div>
+        <div class="flex items-center gap-4">
+          <div class="bg-border h-6 w-24 rounded-full"></div>
+          <div class="bg-border h-6 w-32 rounded-full"></div>
+        </div>
+      </header>
+
+      <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_340px]">
+        <div class="w-full min-w-0">
+          <div class="bg-border mb-6 aspect-video w-full rounded-2xl"></div>
+
+          <div class="border-border mb-6 flex gap-4 border-b pb-3">
+            <div class="bg-border h-5 w-20 rounded"></div>
+            <div class="bg-border h-5 w-24 rounded"></div>
+            <div class="bg-border h-5 w-20 rounded"></div>
+            <div class="bg-border h-5 w-24 rounded"></div>
+          </div>
+
+          <div class="space-y-3">
+            <div class="bg-border h-4 w-full rounded"></div>
+            <div class="bg-border h-4 w-5/6 rounded"></div>
+            <div class="bg-border h-4 w-2/3 rounded"></div>
+          </div>
+        </div>
+
+        <aside
+          aria-label="Lesson navigation"
+          class="w-full space-y-4"
+        >
+          <div class="bg-border h-12 w-full rounded-xl"></div>
+          <div class="bg-border h-12 w-full rounded-xl"></div>
+          <div class="bg-border h-12 w-full rounded-xl"></div>
+          <div class="bg-border h-12 w-full rounded-xl"></div>
+        </aside>
+      </div>
+    </div>
+  }
+</main>

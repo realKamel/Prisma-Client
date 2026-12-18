@@ -1,0 +1,118 @@
+.glow-orb-top {
+  position: absolute;
+  top: -120px;
+  /* Logical offset so the glow follows the writing direction (rtl/ltr). */
+  inset-inline-end: -80px;
+  width: 560px;
+  height: 560px;
+  background-image: radial-gradient(ellipse, rgba(var(--accent-rgb), 0.28) 0%, transparent 70%);
+  border-radius: 9999px;
+  pointer-events: none;
+  filter: blur(64px); /* Equivalent to Tailwind's blur-3xl */
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes popIn {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.6s ease-out both;
+}
+
+.animate-pop-in {
+  animation: popIn 0.5s 0.2s ease-spring both;
+}
+
+/* Form error messages use the shared `.error-in` / `.error-out`
+   pair from src/styles.css. */
+
+/* Password eye / eye-off icon swap */
+@keyframes icon-in-kf {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.icon-in {
+  animation: icon-in-kf 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes icon-out-kf {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+.icon-out {
+  animation: icon-out-kf 0.14s ease-in;
+}
+
+/* Submit button loading spinner */
+@keyframes spinner-in-kf {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.spinner-in {
+  animation: spinner-in-kf 0.2s ease-out;
+}
+
+@keyframes spinner-out-kf {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+
+.spinner-out {
+  animation: spinner-out-kf 0.15s ease-in;
+}
+
+/* Respect users who prefer reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .icon-in,
+  .icon-out,
+  .spinner-in,
+  .spinner-out {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

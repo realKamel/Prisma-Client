@@ -1,0 +1,3213 @@
+{
+  "COMMON": {
+    "UNSAVED": {
+      "MESSAGE": "You have unsaved changes. Leave without saving?"
+    },
+    "ERRORS": {
+      "CONFIG_LOAD_FAILED": "Failed to load platform configuration settings.",
+      "AUTH_CHECK_FAILED": "Authentication identity verification failed.",
+      "ACCENT_LOAD_FAILED": "Failed to load layout accent color preferences.",
+      "NETWORK_ERROR": "A network error occurred. Please check your internet connection.",
+      "SERVER_ERROR": "An unexpected server error occurred. Please try again later.",
+      "BAD_REQUEST": "The request could not be processed. Please check your input and try again.",
+      "UNAUTHORIZED": "Your session has expired or the credentials are invalid. Please log in again.",
+      "PAYMENT_REQUIRED": "Payment is required to complete this action.",
+      "FORBIDDEN": "You don't have permission to perform this action.",
+      "NOT_FOUND": "The requested resource could not be found.",
+      "METHOD_NOT_ALLOWED": "This action is not supported.",
+      "NOT_ACCEPTABLE": "The server can't return the requested response format.",
+      "REQUEST_TIMEOUT": "The request timed out. Please try again.",
+      "CONFLICT": "This request conflicts with the current state of the resource.",
+      "GONE": "This resource is no longer available.",
+      "UNSUPPORTED_MEDIA_TYPE": "The submitted file or data format is not supported.",
+      "UNPROCESSABLE_ENTITY": "The submitted data is invalid. Please review and try again.",
+      "TOO_MANY_REQUESTS": "Too many requests. Please wait a moment and try again.",
+      "UNEXPECTED_ERROR": "An unexpected error occurred. Please try again later."
+    },
+    "OFFLINE": {
+      "TITLE": "No Internet Connection",
+      "SUBTITLE": "Interaction paused until connection is restored"
+    },
+    "DELETE_MODAL": {
+      "TITLE": "Confirm Deletion",
+      "MESSAGE": "Are you sure you want to delete \"{{title}}\"? This action cannot be undone.",
+      "CANCEL": "Cancel",
+      "CONFIRM": "Confirm"
+    },
+    "CURRENCY_EGP": "EGP",
+    "LOADING": "Loading...",
+    "PAGINATOR": {
+      "LABEL": "Pagination",
+      "SHOWING": "Showing {{from}} to {{to}} of {{total}}",
+      "PREVIOUS": "Previous page",
+      "NEXT": "Next page"
+    },
+    "BREADCRUMB": {
+      "LABEL": "Breadcrumb",
+      "HOME": "Home",
+      "LESSONS": "Lesson library"
+    }
+  },
+  "TITLES": {
+    "HOME": "Home",
+    "CONTACT_US": "Contact Us",
+    "LOGIN": "Login",
+    "REGISTER": "Create Account",
+    "FORGOT_PASSWORD": "Forgot Password",
+    "STUDENT_DASHBOARD": "Student Dashboard",
+    "STUDENT_LESSONS": "My Lessons",
+    "LESSON_DETAILS": "Lesson Details",
+    "WATCH_LESSON": "Watch Lesson",
+    "CHECKOUT": "Checkout",
+    "PAYMENT_CARD": "Card Payment",
+    "REDEEM_CODE": "Redeem Code",
+    "LESSON_EXPIRED": "Lesson Expired",
+    "QUIZZES": "Quizzes",
+    "QUIZ_DETAIL": "Quiz Details",
+    "PAYMENT_CALLBACK": "Payment Verifying",
+    "USER_PROFILE": "My Profile",
+    "TEACHER_PROFILE": "Teacher Profile",
+    "HISTORY": "Viewing History",
+    "SUBSCRIPTIONS": "My Subscriptions",
+    "TEACHER_DASHBOARD": "Teacher Dashboard",
+    "MANAGE_USERS": "Manage Users",
+    "ADD_USER": "Add New User",
+    "EDIT_USER": "Edit User",
+    "ADMIN_USER_PROFILE": "User Profile Overview",
+    "ADMIN_DASHBOARD": "Admin Dashboard",
+    "MY_COURSES": "My Courses",
+    "MY_LESSONS": "Manage Lessons",
+    "EDIT_LESSON": "Edit Lesson",
+    "ADD_LESSON": "Add New Lesson",
+    "LESSON_STATUS": "Lesson Status",
+    "UPLOAD_MATERIALS": "Upload Materials",
+    "MY_EXAMS": "Exams & Evaluations",
+    "MY_FINANCES": "Financial Overview",
+    "MY_STUDENTS": "My Students",
+    "MY_PREFERENCES": "Settings & Preferences",
+    "MY_CODES": "Prepaid Codes",
+    "GENERATE_CODES": "Generate New Codes",
+    "CODES_BATCH": "Batch Details",
+    "ADD_STUDENT": "Enroll Student",
+    "EDIT_STUDENT": "Edit Student Details",
+    "GRANT_LESSON": "Grant Access",
+    "SEND_REPORT": "Send Student Report",
+    "STUDENT_PROFILE_DETAIL": "Student Performance File",
+    "MY_ASSISTANTS": "My Assistants",
+    "SUPPORT_TICKETS": "Support Tickets",
+    "ASSISTANT_DASHBOARD": "Assistant Dashboard",
+    "ASSISTANT_LESSONS": "Review Content",
+    "SYSTEM_ACTIVITY_LOG": "System Activity Log",
+    "ASSISTANT_ADD_LESSON": "Assistant - Add Lesson",
+    "ASSISTANT_UPLOAD_MATERIALS": "Assistant - Upload Materials",
+    "ASSISTANT_EDIT_LESSON": "Assistant - Edit Lesson",
+    "MY_ACTIVITY_LOG": "My Action Log",
+    "NOT_FOUND": "Page Not Found",
+    "STUDENT": {
+      "TEACHERS": "Teachers",
+      "TEACHER_LESSONS": "Teacher Lessons"
+    },
+    "MESSAGES": "Messages",
+    "TEACHER_PUBLIC_PROFILE": "Public Profile",
+    "TEACHER_ACCOUNT": "Account & Security",
+    "PRACTICE": "Revision"
+  },
+  "SIDEBAR": {
+    "DASHBOARD": "Dashboard",
+    "LESSONS": {
+      "MENU": "Lessons Menu",
+      "ALL_LESSONS": "All Lessons",
+      "ADD_LESSON": "Add New Lesson",
+      "UPLOAD_MATERIALS": "Upload Materials"
+    },
+    "MY_STUDENTS": {
+      "MENU": "My Students",
+      "ALL_STUDENTS": "All Students",
+      "ADD_STUDENT": "Enroll Student"
+    },
+    "CODES": {
+      "MENU": "Codes",
+      "ALL_CODES": "All Codes",
+      "CREATE_NEW_CODE": "Add New Code"
+    },
+    "EXAMS": "Exams & Evaluations",
+    "GRADING": {
+      "EXAMS": "Periodic Exams",
+      "QUIZZES": "Quizzes",
+      "EXAM_RESULTS": "Exam Results",
+      "QUIZ_RESULTS": "Quiz Results",
+      "ASSIGNMENTS": "Assignments"
+    },
+    "FINANCES": "Financial Overview",
+    "ASSISTANTS": "My Assistants",
+    "PREFERENCES": "Settings",
+    "USERS": {
+      "TITLE": "Manage Users",
+      "MENU": "Users Menu",
+      "ADD": "Add New User"
+    },
+    "PROFILE": {
+      "MENU": "My Profile",
+      "PUBLIC": "Public Profile",
+      "EDIT": "Edit My Profile",
+      "ACCOUNT": "Account & Security"
+    },
+    "SECTIONS": {
+      "OVERVIEW": "Overview",
+      "TEACHING": "Teaching",
+      "MANAGE": "Manage",
+      "WORK": "Work"
+    },
+    "SUBSCRIPTION_MANAGEMENT": "Subscription Management",
+    "LESSONS_REVIEW": "Review Lessons",
+    "ACTIVITY_LOG": "Activity Log",
+    "FINANCE": "Finance",
+    "TEACHER_MANAGEMENT": "Teacher Management",
+    "SETTINGS": "Settings",
+    "CONTENT": "Manage Content",
+    "SEND_REPORTS": "Send Reports",
+    "LIGHT_MODE": "Light Mode",
+    "DARK_MODE": "Dark Mode",
+    "COLLAPSE": "Collapse Sidebar",
+    "EXPAND": "Expand Sidebar",
+    "LOGOUT": "Logout",
+    "ENGLISH": "English",
+    "ARABIC": "العربية",
+    "MESSAGES": "Messages",
+    "NAVIGATION": "Navigation"
+  },
+  "ACTIVITY_LOG_PAGE": {
+    "TITLE": "Activity Log",
+    "SUBTITLE": "All platform events from teachers, assistants, students, and the system",
+    "SEARCH_PLACEHOLDER": "Search by user or event...",
+    "FILTERS_LABEL": "Filter events",
+    "CHIPS": {
+      "ALL": "All",
+      "TEACHER": "Teachers",
+      "ASSISTANT": "Assistants",
+      "STUDENT": "Students",
+      "ADMIN": "Admin",
+      "SYSTEM": "System"
+    },
+    "KPI": {
+      "TOTAL_EVENTS": "Total events",
+      "TOTAL_EVENTS_SUB": "Last 7 days",
+      "TODAY_EVENTS": "Today's events",
+      "TODAY_EVENTS_SUB": "Since midnight",
+      "ACTIVE_USERS": "Active users",
+      "ACTIVE_USERS_SUB": "This week",
+      "ALERTS": "Alerts",
+      "ALERTS_SUB": "Warnings and errors"
+    },
+    "TABLE": {
+      "TIME": "Time",
+      "USER": "User",
+      "EVENT": "Event",
+      "CATEGORY": "Category",
+      "STATUS": "Status"
+    },
+    "STATES": {
+      "EMPTY": "No events recorded yet",
+      "NO_RESULTS": "No results match your search",
+      "ERROR": "Something went wrong while loading the log",
+      "RETRY": "Try again"
+    }
+  },
+  "ROLES": {
+    "ASSISTANT": "Assistant Teacher",
+    "ADMIN": "System Admin",
+    "TEACHER": "Teacher"
+  },
+  "NAVBAR": {
+    "APPEARANCE": "Appearance",
+    "LANGUAGE": "Language",
+    "CONTINUE": "Continue",
+    "ACCOUNT": "Account",
+    "MAIN": "Main navigation",
+    "THEME_LIGHT": "Light",
+    "THEME_DARK": "Dark",
+    "LANG_AR": "العربية",
+    "LANG_EN": "English",
+
+    "MENU": "Menu",
+    "CLOSE": "Close",
+    "LOGIN": "Sign In",
+    "REGISTER": "Create Account",
+    "LESSONS": "Lessons",
+    "TEACHERS": "Teachers",
+    "HOW_TO_SUBSCRIBE": "How It Works",
+    "CONTACT_US": "Contact Us",
+    "HOME": "Home",
+    "HISTORY": "History",
+    "QUIZZES": "Quizzes",
+    "PROFILE": "My Profile",
+    "PAYMENT_HISTORY": "Payment History",
+    "LOGOUT": "Sign Out",
+    "TOGGLE_THEME": "Toggle Theme",
+    "BRAND": "Wasla Academy",
+    "MESSAGES": "Messages"
+  },
+  "AUTH": {
+    "LOGIN_TITLE": "Sign In",
+    "LOGIN_SUBTITLE": "Let's get started with your learning",
+    "PHONE": "Phone",
+    "EMAIL": "Email",
+    "MOBILE_NUMBER": "Mobile Number",
+    "FORGOT_PASSWORD": "Forgot Password?",
+    "LOGIN_BUTTON": "Sign In",
+    "NO_ACCOUNT": "Don't have an account?",
+    "REGISTER_FREE": "Register Free",
+    "REGISTER_TITLE": "Create New Account",
+    "FULL_NAME": "Full Name",
+    "FIRST_NAME": "First Name",
+    "PASSWORD": "Password",
+    "CONFIRM_PASSWORD": "Confirm Password",
+    "GRADE": "Grade Level",
+    "PARENT_INFO": "Parent Information",
+    "PARENT_WHATSAPP": "Parent WhatsApp",
+    "REGISTER_SUCCESS": "Registration Successful",
+    "WELCOME": "Welcome aboard!",
+    "LOGIN_NOW": "Login Now",
+    "GUEST_MODE": "Logged in as guest",
+    "SIGN_IN": "Sign In",
+    "SIGN_OUT": "Sign Out",
+    "OR": "or",
+    "REGISTER_SUBTITLE": "Register free and start learning right away",
+    "REGISTER_FAILED_TITLE": "Registration could not be completed",
+    "REGISTER_FAILED": "Couldn't create the account, please try again",
+    "LOGIN_FAILED": "Sign-in failed, please try again",
+    "ACCOUNT_READY": "Your account is ready. We've emailed you a confirmation link!",
+    "START_JOURNEY": "Sign in and start your journey with us.",
+    "REDIRECT_IN": "Redirecting automatically in",
+    "SECOND": "second",
+    "SECONDS": "seconds",
+    "HAVE_ACCOUNT": "Already have an account?",
+    "SECOND_NAME": "Father's name",
+    "THIRD_NAME": "Grandfather's name",
+    "FAMILY_NAME": "Family name",
+    "PARENT_WHATSAPP_HINT": "They'll receive your child's progress reports on WhatsApp weekly",
+    "GRADE_PLACEHOLDER": "Select your grade",
+    "GRADE_STAGE_PREP": "Preparatory Stage",
+    "GRADE_STAGE_SECONDARY": "Secondary Stage",
+    "GRADE_PREP_1": "First Preparatory Grade",
+    "GRADE_PREP_2": "Second Preparatory Grade",
+    "GRADE_PREP_3": "Third Preparatory Grade",
+    "GRADE_SEC_1": "First Secondary Grade",
+    "GRADE_SEC_2": "Second Secondary Grade",
+    "GRADE_SEC_3": "Third Secondary Grade",
+    "WIZARD": {
+      "BACK": "Back",
+      "NEXT": "Next",
+      "CHANGE": "Change",
+      "CREATE_ACCOUNT": "Create account",
+      "VERIFY": "Verify code",
+      "GRADE_TITLE": "Which grade are you in?",
+      "GRADE_SUB": "We'll set up your grade's subjects only. You can change it later.",
+      "NAME_TITLE": "What's your name?",
+      "NAME_GREETING": "Hi {{name}}",
+      "NAME_SUB": "Enter your four-part name.",
+      "PHONES_TITLE": "Contact numbers",
+      "PHONES_SUB": "Your number, and a parent's WhatsApp number.",
+      "ACCOUNT_TITLE": "Your account",
+      "ACCOUNT_SUB": "We'll send a confirmation code to your email.",
+      "VERIFY_TITLE": "Enter the code",
+      "VERIFY_SUB": "We sent a 6-digit code to",
+      "CODE_INVALID": "That code is wrong or has expired. Try again.",
+      "TOO_MANY": "Too many attempts. Wait a bit and try again.",
+      "RESEND_IN": "Send a new code in {{s}}s",
+      "RESEND": "Send a new code",
+      "CODE_SENT": "A new code is on its way.",
+      "WRONG_EMAIL": "Wrong email? Change it",
+      "ACCOUNT_EXISTS": "This email is already registered. Sign in instead.",
+      "SUCCESS_TITLE": "Your account is ready",
+      "SUCCESS_SUB": "Taking you to sign in...",
+      "NAME_PLACEHOLDER": "Type your full four-part name"
+    }
+  },
+  "VALIDATION": {
+    "MOBILE_REQUIRED": "Mobile number is required",
+    "EGYPTIAN_MOBILE": "Enter a valid Egyptian mobile number (11 digits starting with 01)",
+    "GMAIL_ONLY_HINT": "Google email only (@gmail.com)",
+    "EMAIL_MUST_BE_GMAIL": "Email must end with @gmail.com",
+    "EMAIL_INVALID": "Enter a valid email address",
+    "EMAIL_REQUIRED": "Email is required",
+    "EMAIL_MAX_LENGTH": "Email must not exceed 254 characters",
+    "PASSWORD_REQUIRED": "Enter your password",
+    "PASSWORD_MIN_LENGTH": "Password must be at least 8 characters",
+    "PASSWORD_MAX_LENGTH": "Password must not exceed 128 characters",
+    "PASSWORD_NO_SPACES": "Password must not contain spaces",
+    "PASSWORD_UPPERCASE": "Password must contain at least one uppercase letter",
+    "PASSWORD_LOWERCASE": "Password must contain at least one lowercase letter",
+    "PASSWORD_DIGIT": "Password must contain at least one digit",
+    "PASSWORD_SPECIAL": "Password must contain a special character (e.g. @, #, !)",
+    "PASSWORDS_MISMATCH": "Passwords do not match",
+    "CONFIRM_PASSWORD_REQUIRED": "Password confirmation is required",
+    "NAME_LETTERS_ONLY": "Name must contain letters only (no numbers or symbols)",
+    "NAME_PART_MAX_LENGTH": "Each part of the name must not exceed 20 characters",
+    "NAME_PARTS_REQUIRED": "All name parts are required (at least 2 characters each)",
+    "PARENT_WHATSAPP_INVALID": "Enter a valid parent WhatsApp number",
+    "PHONE_SAME_AS_PARENT": "Mobile number and parent number cannot be the same",
+    "OTP_INVALID": "Wrong code — check the message and try again",
+    "PASSWORD_STRENGTH": {
+      "WEAK": "Weak — add numbers and letters",
+      "MEDIUM": "Medium — good, you can improve it",
+      "STRONG": "Strong ✓"
+    },
+    "REQUIRED": "This field is required",
+    "MIN_LENGTH": "At least {{requiredLength}} characters",
+    "MAX_LENGTH": "No more than {{requiredLength}} characters",
+    "MIN_VALUE": "Must be at least {{min}}",
+    "MAX_VALUE": "Must be at most {{max}}",
+    "INVALID_FORMAT": "Invalid format",
+    "INVALID": "Invalid value",
+    "LINK_INVALID": "Enter a valid link or username",
+    "LINK_WRONG_SITE": "This link doesn't belong to this platform",
+    "WHOLE_NUMBER": "Enter a whole number",
+    "NAME_FOUR_PARTS": "Enter your full four-part name: at least four names.",
+    "NAME_PART_MIN_LENGTH": "Each name must be at least 2 letters."
+  },
+  "FORGOT_PASSWORD": {
+    "CHOOSE_METHOD_HINT": "Choose a recovery method and we'll send you a code",
+    "MOBILE_DISABLED_TITLE": "Mobile recovery is unavailable right now",
+    "MOBILE_DISABLED_HINT": "Please use email to reset your password",
+    "SEND_CODE": "Send code",
+    "SENDING": "Sending...",
+    "REMEMBER_PASSWORD": "Remember your password?",
+    "BACK_TO_LOGIN": "Go back and sign in",
+    "SUCCESS_TITLE": "Password changed!",
+    "SUCCESS_SUBTITLE": "You can now sign in with your new password",
+    "GO_TO_LOGIN": "Sign in now",
+    "OTP_SENT_TO": "Code sent to",
+    "OTP_TITLE": "Enter the verification code",
+    "OTP_HINT": "The code is 6 digits and valid for 10 minutes",
+    "OTP_ARIA_GROUP": "Verification code",
+    "OTP_ARIA_INPUT": "Enter the 6-digit verification code",
+    "OTP_CONFIRM": "Confirm code",
+    "OTP_CHANGE_METHOD": "Change delivery method",
+    "NEW_PASSWORD_TITLE": "New password",
+    "NEW_PASSWORD_HINT": "Pick a strong password you won't forget",
+    "NEW_PASSWORD_LABEL": "New password",
+    "NEW_PASSWORD_PLACEHOLDER": "At least 8 characters",
+    "TOGGLE_PASSWORD": "Show password",
+    "CONFIRM_PASSWORD_PLACEHOLDER": "Same password",
+    "SAVE_PASSWORD": "Save password"
+  },
+  "STUDENT": {
+    "PROFILE": {
+      "BREADCRUMB": {
+        "CURRENT": "Profile"
+      },
+      "TITLE": "Profile",
+      "LOADING": "Loading your details...",
+      "ERROR": {
+        "TITLE": "We couldn't load your profile",
+        "DESCRIPTION": "Something went wrong. Please try again in a moment.",
+        "RETRY": "Try again"
+      },
+      "INFO": {
+        "TITLE": "My personal details",
+        "SUBTITLE": "The information linked to your account",
+        "EDIT": "Edit details",
+        "CANCEL": "Cancel",
+        "SAVE": "Save changes",
+        "SAVING": "Saving...",
+        "FIELDS": {
+          "FULL_NAME": {
+            "LABEL": "Full name"
+          },
+          "FIRST_NAME": {
+            "LABEL": "First name",
+            "ERROR": "Enter your first name"
+          },
+          "SECOND_NAME": {
+            "LABEL": "Father's name",
+            "ERROR": "Enter your father's name"
+          },
+          "THIRD_NAME": {
+            "LABEL": "Grandfather's name",
+            "ERROR": "Enter your grandfather's name"
+          },
+          "LAST_NAME": {
+            "LABEL": "Family name",
+            "ERROR": "Enter your family name"
+          },
+          "MOBILE": {
+            "LABEL": "Mobile number",
+            "ERROR": "Enter a valid Egyptian mobile number"
+          },
+          "EMAIL": {
+            "LABEL": "Email",
+            "ERROR": "Enter a valid email address"
+          },
+          "GRADE": {
+            "LABEL": "Grade",
+            "ERROR": "Choose your grade"
+          },
+          "PARENT_MOBILE": {
+            "LABEL": "Parent's WhatsApp",
+            "ERROR": "Enter a valid WhatsApp number"
+          }
+        },
+        "TOAST": {
+          "SAVED": "Your details were saved",
+          "FAILED": "We couldn't save your details. Please try again."
+        }
+      }
+    },
+    "TEACHERS_CATALOG": {
+      "LESSONS": "Lessons"
+    },
+    "HISTORY": {
+      "BREADCRUMB": "Breadcrumb",
+      "HOME": "Home",
+      "TITLE": "Lesson history",
+      "SUBTITLE": "Every lesson you bought and your progress in it",
+      "FILTERS_LABEL": "Filter lessons",
+      "STATS": {
+        "LABEL": "Your progress summary",
+        "COMPLETION": "Completion",
+        "COMPLETED_OF": "{{COMPLETED}} of {{TOTAL}} lessons completed",
+        "PURCHASED": "Lessons purchased",
+        "HOURS": "Study hours",
+        "QUIZ_AVG": "Quiz average"
+      },
+      "STATUS": {
+        "ALL": "All",
+        "ACTIVE": "In progress",
+        "DONE": "Completed",
+        "EXPIRED": "Expired"
+      },
+      "DEMO": {
+        "TITLE": "Sample lesson: Algebra basics",
+        "SUBJECT": "Math",
+        "TEACHER": "Mr. Ahmed"
+      },
+      "CARD": {
+        "NO_SUBJECT": "No subject name",
+        "NO_TEACHER": "No teacher name",
+        "TEACHER": "{{NAME}}",
+        "PURCHASED_ON": "Purchased {{DATE}}",
+        "COMPLETED_ON": "Completed {{DATE}}",
+        "EXPIRED_ON": "Expired {{DATE}}",
+        "QUIZ_PENDING": "Quiz: not yet",
+        "QUIZ_NOT_COMPLETED": "Not completed",
+        "PROGRESS": "Lesson progress",
+        "CONTINUE": "Continue",
+        "REVIEW": "Review lesson",
+        "RENEW": "Renew lesson"
+      },
+      "EMPTY": {
+        "ALL_TITLE": "No lessons yet",
+        "ALL_TEXT": "Any lesson you buy will show up here with your progress.",
+        "GO_HOME": "Go to home",
+        "FILTER_TITLE": "No lessons here",
+        "FILTER_TEXT": "No lessons with this status on this page.",
+        "SHOW_ALL": "Show all"
+      },
+      "FAILED": {
+        "TITLE": "Couldn't load your history",
+        "TEXT": "Something went wrong with the connection. Check your internet and try again.",
+        "RETRY": "Try again"
+      }
+    },
+    "QUIZZES": {
+      "BREADCRUMB": {
+        "ARIA_LABEL": "Breadcrumb",
+        "HOME": "Home",
+        "CURRENT": "Quizzes"
+      },
+      "TITLE": "Quizzes",
+      "SUBTITLE": "Quizzes — jump in and answer or review your results",
+      "ERROR": {
+        "NETWORK": "Couldn't connect to the server. Check your internet connection.",
+        "GENERIC": "Something went wrong while loading quizzes. Please try again.",
+        "RETRY": "Try again"
+      },
+      "STATS": {
+        "TOTAL": "Total quizzes",
+        "AVG_SCORE": "Average score (%)",
+        "BEST_SCORE": "Best score (%)",
+        "NEW": "New quizzes"
+      },
+      "FILTERS": {
+        "ARIA_LABEL": "Filter quizzes",
+        "ALL": "All",
+        "NEW": "New",
+        "PENDING": "Under review",
+        "DONE": "Completed",
+        "MISSED": "Missed",
+        "UPCOMING": "Upcoming",
+        "IN_PROGRESS": "In progress"
+      },
+      "EMPTY": {
+        "TITLE": "No quizzes match this filter",
+        "DESCRIPTION": "Try another filter"
+      },
+      "CARD": {
+        "STATUS": {
+          "NEW": "New",
+          "PENDING": "Under review",
+          "IN_PROGRESS": "In progress",
+          "DONE": "Completed",
+          "MISSED": "Missed",
+          "UPCOMING": "Soon"
+        },
+        "META": {
+          "SUBMITTED_AT": "Submitted {{date}}",
+          "AVAILABLE_RANGE": "Available from {{from}} to {{to}}",
+          "QUESTIONS_COUNT": "{{count}} questions",
+          "DURATION_MINUTES": "{{minutes}} min",
+          "MISSED_AT": "The deadline was {{date}}",
+          "STARTS_AT": "Starts {{date}}"
+        },
+        "ACTIONS": {
+          "START": "Start quiz",
+          "CONTINUE": "Continue quiz",
+          "VIEW_STATUS": "View status",
+          "VIEW_RESULT": "View result"
+        }
+      },
+      "PENDING_MODAL": {
+        "TITLE": "Quiz under review",
+        "DESCRIPTION": "Your answers were submitted successfully and are awaiting grading. You'll see your score here once it's ready.",
+        "CONFIRM": "Got it"
+      },
+      "DETAIL": {
+        "BREADCRUMB": {
+          "ARIA_LABEL": "Breadcrumb",
+          "HOME": "Home",
+          "QUIZZES": "Quizzes",
+          "RESULT": "Quiz result"
+        },
+        "HEADER": {
+          "QUESTIONS_COUNT": "{{count}} questions"
+        },
+        "PROGRESS": {
+          "ANSWERED": "Answered",
+          "OF": "of {{total}}"
+        },
+        "SAVE_STATUS": {
+          "ALL_SAVED": "All answers saved ✓",
+          "SAVING": "Saving your answers…"
+        },
+        "SUBMIT_BAR": {
+          "INCOMPLETE": "Answer all questions to submit",
+          "READY": "Great! All questions answered — ready to submit",
+          "SUBMIT": "Submit quiz"
+        },
+        "CONFIRM_MODAL": {
+          "TITLE": "Confirm submission",
+          "MESSAGE": "Are you sure you want to submit the quiz?",
+          "CANCEL": "Cancel",
+          "CONFIRM": "Submit quiz"
+        },
+        "SUBMITTED": {
+          "SUCCESS_TITLE": "Quiz submitted successfully",
+          "SUCCESS_DESCRIPTION": "You'll be able to see your result once the quiz ends for everyone",
+          "CHECK_STATUS": "Check status",
+          "LOCKED_TITLE": "Result is still locked",
+          "LOCKED_DESCRIPTION": "Results will be available to all students after the quiz deadline",
+          "PENDING_TITLE": "Under review",
+          "PENDING_DESCRIPTION": "Some questions require manual grading by your teacher. You'll get your result once it's done",
+          "BACK": "Back to quizzes"
+        },
+        "GRADED": {
+          "OF_TOTAL": "of {{total}}",
+          "SCORE_HIGH": "Excellent! Very strong performance",
+          "SCORE_MID": "Good! Room for improvement",
+          "SCORE_LOW": "Needs another review",
+          "CORRECT_COUNT": "{{count}} correct answers",
+          "WRONG_COUNT": "{{count}} wrong answers",
+          "GRADED_AT": "Graded {{date}}",
+          "REVIEW_TITLE": "Answers review",
+          "CORRECT_ANSWER": "Correct answer",
+          "YOUR_ANSWER": "Your answer",
+          "YOUR_ANSWER_LABEL": "Your answer:",
+          "BACK": "Back to my quizzes"
+        },
+        "ERRORS": {
+          "LOAD_QUIZ": "An error occurred while loading the quiz",
+          "LOAD_RESULT": "An error occurred while loading the result",
+          "SAVE_FAILED": "Couldn't save the answer",
+          "SUBMIT_FAILED": "Couldn't submit the quiz, please try again",
+          "TIME_OVER": "Time is up. The quiz will be submitted automatically when you open the quizzes page",
+          "LATE_NOTICE": "The quiz was submitted after the deadline; only saved answers were graded"
+        },
+        "LEAVE_CONFIRM": "Some of your answers haven't been saved yet. If you leave now, they might be lost. Do you want to leave?"
+      },
+      "QUESTION": {
+        "DEGREE": "({{degree}} pts)",
+        "WRITTEN_PLACEHOLDER": "Write your answer here...",
+        "CHAR_COUNT": "{{count}} characters",
+        "SAVE_FAILED": "Couldn't save answer",
+        "RETRY": "Retry",
+        "SAVING": "Saving…"
+      }
+    }
+  },
+  "TEACHER_DASHBOARD_PAGE": {
+    "DASHBOARD_LABEL": "// Dashboard",
+    "GREETING_PREFIX": "Welcome, Mr.",
+    "SUBTITLE": "Overview of your lessons' performance and earnings this week",
+    "TOTAL_EARNINGS": "Total Earnings",
+    "PERCENT_SIGN": "%",
+    "PERCENT_SUFFIX": "% vs last month",
+    "VS_LAST_MONTH": "vs last month",
+    "ACTIVE_STUDENTS": "Active Students",
+    "ACTIVE_STUDENTS_NOTE": "Currently active students",
+    "ACTIVE_LESSONS": "Active Lessons",
+    "COMPLETED_LESSONS_SUFFIX": "completed lessons this month",
+    "COMPLETION_RATE": "Completion Rate",
+    "WEEKLY_EARNINGS_TITLE": "Earnings — Last 7 Days",
+    "WEEKLY_TOTAL_PREFIX": "This week's total:",
+    "LIVE": "Live",
+    "LOADING_CHART": "Loading data...",
+    "BEST_SELLING_LESSONS": "Best Selling Lessons",
+    "BEST_SELLING_SUBTITLE": "Ranked by net revenue",
+    "NO_DATA": "No data available",
+    "LESSON_PREFIX": "Lesson #",
+    "STUDENTS_SUFFIX": "students",
+    "ACTIVITY_LOG_TITLE": "Recent Activity & Alerts",
+    "ACTIVITY_LOG_SUBTITLE": "Real-time monitoring of assistants and students",
+    "NO_ACTIVITY": "No recent activity",
+    "IN_CONNECTOR": "in",
+    "RANGE_7": "7 days",
+    "RANGE_30": "30 days",
+    "EARNINGS_LAST_DAYS": "Earnings, last {{days}} days",
+    "VS_PREVIOUS_PERIOD": "vs. previous period",
+    "PREVIOUS_PERIOD": "Previous period",
+    "CHART_ARIA": "Earnings chart compared with the previous period",
+    "NEW_ENROLLMENTS": "new enrollments",
+    "TASKS_TITLE": "Your tasks today",
+    "TASKS_EMPTY": "You're all caught up, nothing is waiting on you",
+    "TASK_NO_ENROLLMENTS": "lessons with no enrollments this month",
+    "TASK_DRAFTS": "unpublished lessons",
+    "LESSONS_PERFORMANCE_TITLE": "Lesson performance",
+    "LESSONS_PERFORMANCE_SUBTITLE": "Your most enrolled lessons",
+    "COMPLETION_LABEL": "completed",
+    "RECENT_SALES_TAB": "Recent enrollments",
+    "MY_ACTIVITY_TAB": "My activity",
+    "NO_RECENT_SALES": "No recent enrollments",
+    "NEW_ENROLLMENT_IN": "A new student enrolled in \"{{lesson}}\"",
+    "ACTIONS": {
+      "CREATED": "Added",
+      "UPDATED": "Updated",
+      "DELETED": "Deleted"
+    },
+    "ENTITIES": {
+      "LESSONS": "lesson",
+      "SECTIONS": "section",
+      "QUIZZES": "quiz",
+      "ASSIGNMENTS": "assignment",
+      "ENROLLMENTS": "enrollment",
+      "STUDENTS": "student",
+      "PAYMENTS": "payment"
+    },
+    "CURRENT_PERIOD": "This period",
+    "TASK_ASSIGNMENTS_TO_GRADE": "assignments waiting to be graded",
+    "TASK_QUIZZES_TO_GRADE": "quizzes waiting to be graded",
+    "TASK_UNREAD_MESSAGES": "unread messages",
+    "TASK_GRADE_CTA": "Start grading",
+    "TASK_MESSAGES_CTA": "Open messages",
+    "TASK_LESSONS_CTA": "Review lessons",
+    "TASK_PUBLISH_CTA": "Finish publishing",
+    "TASKS_TOTAL": "{{COUNT}} waiting",
+    "FAILED_TITLE": "We couldn't load your dashboard",
+    "FAILED_MESSAGE": "Something went wrong while loading your dashboard. Check your connection and try again.",
+    "RETRY": "Try again",
+    "RETRYING": "Retrying..."
+  },
+  "TEACHER_LESSONS_PAGE": {
+    "TITLE": "My Lessons",
+    "SUBTITLE": "Manage all lessons · Total lessons:",
+    "LESSONS_TOOLBAR": {
+      "SEARCH_PLACEHOLDER": "Search lessons...",
+      "SORT_LABEL": "Sort:",
+      "SORT_ARIA_LABEL": "Sort lessons: {{value}}",
+      "SORT": {
+        "NEWEST": "Newest",
+        "MOST_STUDENTS": "Most students",
+        "HIGHEST_REVENUE": "Highest revenue",
+        "PRICE_HIGH": "Price: high to low",
+        "PRICE_LOW": "Price: low to high"
+      },
+      "FILTER_LABEL": "Status:",
+      "FILTER_ARIA_LABEL": "Filter lessons by status: {{value}}",
+      "FILTER": {
+        "ALL": "All",
+        "ACTIVE": "Active",
+        "HIDDEN": "Hidden",
+        "DRAFTED": "Draft"
+      },
+      "ADD_LESSON": "Add new lesson"
+    },
+    "DELETE_MODAL": {
+      "TITLE": "Confirm deletion",
+      "MESSAGE_BEFORE_NAME": "Are you sure you want to delete the lesson",
+      "MESSAGE_AFTER_NAME": "? This action cannot be undone.",
+      "CANCEL": "Cancel",
+      "CONFIRM": "Delete lesson"
+    },
+    "LESSONS_TABLE": {
+      "ERROR": {
+        "TITLE": "Couldn't load lessons",
+        "MESSAGE": "There was a problem connecting to the server. Please try again.",
+        "RETRYING": "Retrying...",
+        "RETRY": "Try again"
+      },
+      "EMPTY": {
+        "FILTERED_TITLE": "No matching lessons",
+        "FILTERED_MESSAGE": "Try changing your search criteria or filter.",
+        "TITLE": "You haven't added any lessons yet",
+        "MESSAGE": "Create your first lesson and it will appear here.",
+        "ADD_LESSON": "Add a new lesson"
+      },
+      "COLUMNS": {
+        "LESSON": "Lesson",
+        "PRICE": "Price",
+        "STUDENTS": "Students",
+        "REVENUE": "Revenue (online)",
+        "REVENUE_TOOLTIP": "Total completed online payments. Lessons unlocked with codes are not included.",
+        "STATUS": "Status",
+        "ACTIONS": "Actions"
+      },
+      "STATUS": {
+        "ACTIVE": "Active",
+        "HIDDEN": "Hidden",
+        "DRAFTED": "Draft"
+      },
+      "ACTIONS": {
+        "EDIT": "Edit",
+        "MORE": "More actions",
+        "SHOW": "Show",
+        "HIDE": "Hide",
+        "DELETE": "Delete"
+      },
+      "META": {
+        "SECTIONS_NONE": "No sections",
+        "SECTIONS_ONE": "1 section",
+        "SECTIONS_TWO": "2 sections",
+        "SECTIONS_FEW": "{{count}} sections",
+        "SECTIONS_MANY": "{{count}} sections",
+        "SEPARATOR": ", ",
+        "DURATION_UNDER_MINUTE": "Less than a minute",
+        "DURATION_MINUTES": "{{minutes}} min",
+        "DURATION_HOURS": "{{hours}} hr",
+        "DURATION_HOURS_MINUTES": "{{hours}} hr {{minutes}} min"
+      },
+      "STUDENTS_SUFFIX": "students",
+      "LAST_UPDATED": "Last updated",
+      "COMPLETION_SUFFIX": "completed"
+    }
+  },
+  "ADMIN_DASHBOARD": {
+    "LATEST_ACTIVITIES": {
+      "TITLE": "Latest platform activity",
+      "TODAY": "Today",
+      "NO_ACTIVITIES": "No activities"
+    },
+    "KPI": {
+      "STUDENTS": "Total students",
+      "REVENUE_THIS_MONTH": "Revenue this month",
+      "LESSONS_SOLD": "Lessons sold",
+      "UPTIME": "Uptime",
+      "PERCENT": "%"
+    },
+    "PAGE_HEADER": {
+      "TITLE": "Platform overview",
+      "SUBTITLE_PREFIX": "Full platform statistics for"
+    },
+    "REVENUE_CHART": {
+      "TITLE": "Revenue — last 7 days",
+      "WEEKLY_TOTAL_PREFIX": "Weekly total:",
+      "WEEKLY_TOTAL_SCOPE": "(all teachers)",
+      "LIVE": "Live",
+      "LOADING": "Loading data...",
+      "SERIES_NAME": "Revenue",
+      "TODAY_SUFFIX": "(today)"
+    },
+    "SECTIONS": {
+      "HEADING": "Main sections",
+      "FINANCES_TITLE": "Finance & earnings",
+      "FINANCES_SUBTITLE": "Total revenue, payouts, and refund disputes",
+      "USERS_TITLE": "User management",
+      "USERS_SUBTITLE": "Accounts, permissions, roles, and activation",
+      "PENDING_WITHDRAWALS": "{{count}} pending withdrawal requests",
+      "ACTIVE_ALERTS": "{{count}} active alerts"
+    }
+  },
+  "PLAYER": {
+    "SETTINGS": "Settings",
+    "QUALITY": "Quality",
+    "SPEED": "Playback speed",
+    "CAPTIONS": "Captions"
+  },
+  "CHAT": {
+    "TITLE": "Messages",
+    "SUBTITLE": "Your conversations in one place",
+    "NEW_MESSAGES": "unread messages",
+    "NEW_MESSAGE": "New message",
+    "SEARCH_PLACEHOLDER": "Search conversations",
+    "CLEAR_SEARCH": "Clear search",
+    "FILTERS": {
+      "ALL": "All",
+      "UNREAD": "Unread"
+    },
+    "EMPTY": {
+      "TITLE": "No conversations yet",
+      "DESCRIPTION": "Start a conversation and it will show up here.",
+      "NO_RESULTS": "Nothing matches your search",
+      "NO_RESULTS_HINT": "Try a different name or clear the filters.",
+      "RESET": "Show all conversations"
+    },
+    "NEW_CHAT": {
+      "TITLE": "New message",
+      "DESCRIPTION": "Pick the person you want to talk to.",
+      "SEARCH_PLACEHOLDER": "Search people",
+      "EMPTY_TITLE": "No contacts found",
+      "EMPTY_DESCRIPTION": "Nobody matches this search right now.",
+      "POLICY_NOTE": "Staff can message anyone. Students can only start conversations with teachers, assistants and admins.",
+      "CLOSE": "Close"
+    },
+    "THREAD": {
+      "EMPTY_TITLE": "Select a conversation",
+      "EMPTY_DESCRIPTION": "Choose a conversation from the list to read and reply.",
+      "START_TITLE": "Say hello",
+      "START_DESCRIPTION": "This is the beginning of your conversation.",
+      "BACK": "Back to conversations",
+      "CLOSE": "Close conversation",
+      "JUMP_TO_LATEST": "Latest messages",
+      "LOADING_OLDER": "Loading earlier messages…",
+      "START_OF_CONVERSATION": "This is the beginning of the conversation"
+    },
+    "COMPOSER": {
+      "PLACEHOLDER": "Write a message…",
+      "SEND": "Send message",
+      "HINT": "Enter to send, Shift + Enter for a new line"
+    },
+    "PRESENCE": {
+      "ONLINE": "Online now",
+      "OFFLINE": "Offline"
+    },
+    "CONNECTION": {
+      "OFFLINE": "Reconnecting…",
+      "RETRY": "Retry connection"
+    },
+    "TYPING": {
+      "SINGLE": "{{name}} is typing…",
+      "MULTIPLE": "{{count}} people are typing…"
+    },
+    "ROLES": {
+      "TEACHER": "Teacher",
+      "ASSISTANT": "Assistant",
+      "ADMIN": "Admin",
+      "STUDENT": "Student"
+    },
+    "UNKNOWN_CONTACT": "Unknown contact",
+    "YOU_PREFIX": "You: ",
+    "NO_MESSAGES": "No messages yet",
+    "MEMBERS": "members",
+    "TODAY": "Today",
+    "YESTERDAY": "Yesterday",
+    "READ": "Read",
+    "SENT": "Sent",
+    "ERRORS": {
+      "LOAD_CONVERSATIONS": "Could not load your conversations.",
+      "LOAD_MESSAGES": "Could not load the messages.",
+      "SEND": "The message could not be sent.",
+      "CREATE": "The conversation could not be created.",
+      "OFFLINE": "The chat connection is offline. Check your network and try again."
+    },
+    "DELIVERY": {
+      "SENDING": "Sending",
+      "FAILED": "Not sent",
+      "RETRY": "Retry"
+    }
+  },
+  "TEACHER_PROFILE_PAGE": {
+    "PUBLIC": {
+      "TITLE": "Your page for students",
+      "SUBTITLE": "This is what students see on your page. Changes go live as soon as you save."
+    },
+    "PREVIEW": {
+      "LABEL": "Live preview",
+      "NAME_PLACEHOLDER": "Your name",
+      "SUBJECT_PLACEHOLDER": "Your subject",
+      "EMPTY_BIO": "Your bio will appear here",
+      "YEARS": "{{count}} years of experience"
+    },
+    "COMPLETENESS": {
+      "TITLE": "Page completeness",
+      "DONE": "Your page is complete",
+      "PICTURE": "Add your picture",
+      "BIO": "Write a bio of at least {{min}} characters",
+      "EXPERIENCE": "Add your years of experience",
+      "LINKS": "Add at least one contact link"
+    },
+    "PICTURE": {
+      "TITLE": "Your picture",
+      "HINT": "Use a clear picture of your face. A transparent PNG cutout looks best on top of your page color.",
+      "CHOOSE": "Choose a picture",
+      "CHANGE": "Change picture",
+      "REMOVE": "Remove",
+      "FORMATS": "PNG, JPG or WebP, up to {{max}} MB. It will be cropped to a square.",
+      "NOT_IMAGE": "The file must be a PNG, JPG or WebP image",
+      "TOO_LARGE": "The picture must be smaller than {{max}} MB",
+      "UNREADABLE": "Couldn't read this image, try another one",
+      "PROCESS_FAILED": "Couldn't process the image, try again",
+      "CROP_ARIA": "Crop picture",
+      "ZOOM": "Zoom",
+      "CROP_HINT": "Drag the frame to move it, drag the corners to resize it. The result is always a square.",
+      "CONFIRM": "Confirm crop",
+      "CANCEL": "Cancel"
+    },
+    "PICTURE_STATUS": {
+      "UPLOADS_ON_SAVE": "Your new picture will upload when you save.",
+      "UPLOADING": "Uploading your picture…",
+      "SCANNING": "Checking your picture. Students keep seeing the old one until it's approved.",
+      "SCANNING_SLOW": "The check is taking longer than usual. The picture will appear on its own when it's done.",
+      "REJECTED": "This picture was rejected. Please choose a different one.",
+      "FAILED": "Couldn't upload the picture.",
+      "RETRY": "Try again",
+      "DISMISS": "Dismiss"
+    },
+    "COLOR": {
+      "TITLE": "Page color",
+      "HINT": "Students see this color behind your picture. It isn't your dashboard color.",
+      "NAMES": {
+        "OCEAN": "Ocean",
+        "MIDNIGHT": "Midnight",
+        "VIOLET": "Violet",
+        "TEAL": "Teal",
+        "EMERALD": "Emerald",
+        "GRAPHITE": "Graphite",
+        "ROSE": "Rose",
+        "SUNSET": "Sunset"
+      }
+    },
+    "IDENTITY": {
+      "TITLE": "Name and subject",
+      "HINT": "Your name as students will see it.",
+      "SUBJECT": "Subject",
+      "SUBJECT_HINT": "For example: Mathematics, Physics. It appears under your name."
+    },
+    "BIO": {
+      "TITLE": "About you",
+      "LABEL": "Bio",
+      "PLACEHOLDER": "Tell students about your teaching style, your experience, and what they'll gain from your lessons…",
+      "HINT": "2–4 sentences are enough. Mention your experience and how you teach.",
+      "COUNTER": "{{count}} / {{max}}"
+    },
+    "EXPERIENCE": {
+      "LABEL": "Years of experience",
+      "HINT": "Optional. Leave it empty if you don't want to show it."
+    },
+    "LINKS": {
+      "TITLE": "Contact links",
+      "HINT": "Optional. Paste a link or just type your username. Your email and phone number are never shown to students.",
+      "WHATSAPP": "WhatsApp",
+      "WHATSAPP_HINT": "Your WhatsApp number, e.g. 01012345678",
+      "FACEBOOK": "Facebook",
+      "INSTAGRAM": "Instagram",
+      "YOUTUBE": "YouTube",
+      "TELEGRAM": "Telegram",
+      "TIKTOK": "TikTok",
+      "WEBSITE": "Website"
+    },
+    "VISIBILITY": {
+      "TITLE": "What students can see",
+      "HINT": "Your name, picture, subject and bio are always visible. Turn off anything else you'd rather keep private.",
+      "NOW": "Right now: {{value}}",
+      "YEARS": "Years of experience",
+      "LINKS": "Contact links",
+      "STUDENTS": "Number of students",
+      "LESSONS": "Number of lessons",
+      "POPULAR": "Most popular lessons"
+    },
+    "SAVE_BAR": {
+      "UNSAVED": "You have unsaved changes",
+      "DISCARD": "Discard",
+      "SAVE": "Save changes",
+      "SAVING": "Saving…"
+    },
+    "LOAD": {
+      "ERROR_TITLE": "We couldn't load your page",
+      "ERROR_MESSAGE": "Something went wrong while loading your details. Check your connection and try again.",
+      "RETRY": "Try again"
+    },
+    "TOAST": {
+      "SAVED": "Your page was saved",
+      "SAVE_FAILED": "Couldn't save your changes",
+      "FIX_ERRORS": "Fix the highlighted fields before saving."
+    },
+    "ACCOUNT": {
+      "TITLE": "Account & security",
+      "SUBTITLE": "Change your password to keep your account safe.",
+      "PASSWORD_TITLE": "Change password",
+      "HINT": "At least 8 characters, with an uppercase letter, a lowercase letter, a digit and a symbol.",
+      "CURRENT": "Current password",
+      "NEW": "New password",
+      "CONFIRM": "Confirm new password",
+      "SHOW": "Show password",
+      "HIDE": "Hide password",
+      "SUBMIT": "Update password",
+      "SUBMITTING": "Updating…",
+      "SUCCESS": "Your password was updated",
+      "FAILED": "Couldn't update your password",
+      "WRONG_PASSWORD": "The current password is incorrect",
+      "SAME_AS_OLD": "The new password must be different from the current one"
+    },
+    "ANNOUNCEMENT": {
+      "TITLE": "Pinned announcement",
+      "HINT": "A short message at the top of your page, like booking opening for a new term. Visitors can close it, and it comes back for them if you change the text.",
+      "LABEL": "Announcement text",
+      "PLACEHOLDER": "Example: Booking is open for the second term",
+      "TEXT_HINT": "Leave empty to hide the announcement.",
+      "END_DATE": "Ends on (optional)",
+      "END_DATE_HINT": "The announcement disappears on its own after this day.",
+      "EXPIRED": "This date has passed, so students can't see the announcement."
+    }
+  },
+  "DASHBOARD": {
+    "GREETING": "Hey",
+    "STREAK": {
+      "ARIA": "Study streak",
+      "SUBTITLE": "day streak",
+      "MILESTONE": "New milestone!",
+      "NEXT_GOAL": "Next goal: {{goal}} days",
+      "DAYS_LEFT": "{{left}} to go",
+      "DAY_ONE": "day",
+      "DAY_FEW": "days",
+      "DAY_MANY": "days",
+      "WEEKDAYS": {
+        "SAT": "Saturday",
+        "SUN": "Sunday",
+        "MON": "Monday",
+        "TUE": "Tuesday",
+        "WED": "Wednesday",
+        "THU": "Thursday",
+        "FRI": "Friday"
+      },
+      "WEEKDAYS_SHORT": {
+        "SAT": "Sat",
+        "SUN": "Sun",
+        "MON": "Mon",
+        "TUE": "Tue",
+        "WED": "Wed",
+        "THU": "Thu",
+        "FRI": "Fri"
+      },
+      "PANEL_SAFE": "Your streak is safe today",
+      "PANEL_KEEP": "Finish any one task today to keep your streak",
+      "PANEL_EMPTY": "No tasks available right now",
+      "TYPE_QUIZ": "Quiz",
+      "TYPE_LESSONQUIZ": "Quiz",
+      "TYPE_ASSIGNMENT": "Assignment",
+      "TYPE_PRACTICE": "Revision",
+      "PRACTICE_TITLE": "Quick daily revision"
+    },
+    "NEXT_LESSON": {
+      "TITLE_LEAD": "Continue what you",
+      "TITLE_ACCENT": "started",
+      "VIEW_ALL": "View all lessons",
+      "LAST_STOPPED": "Where you left off",
+      "UNTITLED": "Untitled lesson",
+      "PERCENT": "{{value}}%",
+      "COMPLETE": "complete",
+      "CHAPTER": "Chapter {{current}} of {{total}}",
+      "CONTINUE": "Continue from here",
+      "LOADING": "Loading",
+      "EMPTY": {
+        "LABEL": "You haven't started yet",
+        "TITLE": "Start your first lesson",
+        "BODY": "Pick a teacher and start any lesson. If you stop halfway, it'll be waiting here.",
+        "CTA": "Pick a teacher"
+      }
+    },
+    "LESSONS_GRID": {
+      "TITLE": "Your purchased lessons",
+      "MORE": "More",
+      "FILTERS": {
+        "ALL": "All",
+        "PROGRESS": "In progress",
+        "NEW": "Not opened",
+        "DONE": "Completed",
+        "EXPIRED": "Expired"
+      },
+      "FILTER_EMPTY": {
+        "TITLE": "No lessons in this category",
+        "SHOW_ALL": "Show all lessons"
+      },
+      "EMPTY": {
+        "TITLE": "You haven't bought any lessons yet",
+        "BODY": "Any lesson you buy will show up here, and you can filter them and track your progress.",
+        "CTA": "Pick a teacher"
+      }
+    },
+    "DISCOVER_BANNER": {
+      "TITLE": "New lessons available now",
+      "BODY": "Browse the full lesson library, pick what fits your level, and start learning any time.",
+      "CTA": "Browse the library"
+    },
+    "LESSON_CARD": {
+      "STATUS": {
+        "NEW": "Not opened",
+        "PROGRESS": "In progress",
+        "DONE": "Completed",
+        "WARN": "Ends in {{days}} days",
+        "EXPIRED": "Expired"
+      },
+      "CTA": {
+        "NEW": "Start",
+        "PROGRESS": "Continue",
+        "DONE": "Review",
+        "WARN": "Continue now",
+        "EXPIRED": "Renew subscription"
+      },
+      "EXPIRES_ON": "Expires {{date}}",
+      "EXPIRED_ON": "Expired {{date}}"
+    },
+    "STATS": {
+      "TITLE": "Every Number Tells a Story",
+      "HINT": "Tap any number to see its details",
+      "PANEL_ARIA": "Statistic details",
+      "RANGE_ARIA": "Time range",
+      "LAST_DAYS": "Last {{days}} days",
+      "DAYS": "{{n}} days",
+      "CURRENT_PERIOD": "Current period",
+      "PREVIOUS_PERIOD": "Previous period",
+      "TOP_RESULT": "Best result",
+      "HIGHEST_VALUE": "Highest: {{value}}",
+      "DELTA_PERCENT": "{{value}}% from the previous period",
+      "DELTA_POINTS": "{{value}} points from the previous period",
+      "EMPTY": "No data available for this period yet",
+      "ERROR": "An error occurred while loading the data",
+      "RETRY": "Try again",
+      "UNITS": {
+        "LESSON": "lesson",
+        "MINUTE": "minute"
+      },
+      "FORMAT": {
+        "LESSONS": "{{n}} lessons",
+        "MINUTES": "{{n}} minutes",
+        "HOURS": "{{n}} hours",
+        "HOURS_MINUTES": "{{h}} hours and {{m}} minutes",
+        "PERCENT": "{{n}}%"
+      },
+      "TILES": {
+        "PURCHASED_LESSONS": {
+          "LABEL": "Purchased Lessons",
+          "SHORT": "Purchased",
+          "TOTAL": "You've purchased"
+        },
+        "COMPLETED_LESSONS": {
+          "LABEL": "Completed Lessons",
+          "SHORT": "Completed",
+          "TOTAL": "You've completed"
+        },
+        "STUDY_HOURS": {
+          "LABEL": "Study Hours",
+          "SHORT": "Studying",
+          "TOTAL": "You've studied"
+        },
+        "TOP_QUIZ_SCORE": {
+          "LABEL": "Highest Quiz Score",
+          "SHORT": "Quiz",
+          "TOTAL": "Your highest score"
+        }
+      }
+    }
+  },
+  "PRACTICE": {
+    "CLOSE": "Close",
+    "QUESTION_OF": "Question {{n}} of {{total}}",
+    "RIGHT": "Nice! That's right.",
+    "WRONG": "Not quite, the right answer is in green",
+    "NEXT": "Next",
+    "FINISH": "Finish",
+    "STREAK_COUNTED": "Today counted for your streak",
+    "SCORE": "{{score}} of {{total}} correct",
+    "DONE_HIGH": "Excellent revision!",
+    "DONE_MID": "Good, keep going",
+    "DONE_LOW": "You showed up, tomorrow will be better",
+    "BACK": "Back to dashboard",
+    "EMPTY_TITLE": "No revision yet",
+    "EMPTY_TEXT": "Take a few exams first and we'll build a daily revision from your questions",
+    "ERROR": "Something went wrong, try again",
+    "PRACTICED_TITLE": "Done for today",
+    "PRACTICED_TEXT": "Come back tomorrow for a new revision"
+  },
+  "LESSON_PLAYER": {
+    "TABS": {
+      "ABOUT": "About",
+      "MATERIALS": "Materials"
+    },
+    "SIDEBAR": {
+      "CONTENTS": "Lesson contents",
+      "BOOKMARKS": "My bookmarks",
+      "SHOW_BOOKMARKS": "Show my bookmarks",
+      "SHOW_SECTIONS": "Show lesson contents",
+      "PROGRESS": "Your progress in this lesson",
+      "PERCENT_DONE": "{{percent}} complete",
+      "VIDEO_LECTURE": "Video lecture"
+    },
+    "BREADCRUMB": {
+      "LESSONS": "Lessons library"
+    },
+    "LOADING": "Loading lesson...",
+    "ERROR": {
+      "TITLE": "We couldn't load this lesson",
+      "DESCRIPTION": "Check your internet connection and try again",
+      "RETRY": "Try again"
+    },
+    "HEADER": {
+      "VALIDITY": "Lesson validity: {{days}} days",
+      "COMPLETED": "You've completed this lesson"
+    },
+    "EMPTY": {
+      "NO_SECTIONS": {
+        "TITLE": "No lectures in this lesson yet",
+        "DESCRIPTION": "They'll show up here once the teacher adds them"
+      },
+      "NO_VIDEO": {
+        "TITLE": "No video for this lecture",
+        "DESCRIPTION": "Check the attached materials"
+      },
+      "MATERIALS": {
+        "TITLE": "No materials attached",
+        "DESCRIPTION": "Learning materials will show up here once they're added to the lesson"
+      }
+    },
+    "CELEBRATION": {
+      "CLOSE": "Close",
+      "TITLE": "Congratulations! You finished the whole lesson",
+      "DESCRIPTION": "You completed every lecture and requirement. Well done!"
+    },
+    "TOAST": {
+      "SECTION_DONE": "Well done! You finished this lecture",
+      "ALL_DONE_QUIZ_ASSIGNMENT": "You finished all lectures! The quiz and assignment are now open",
+      "ALL_DONE_QUIZ": "You finished all lectures! The quiz is now open",
+      "ALL_DONE_ASSIGNMENT": "You finished all lectures! The assignment is now open",
+      "ALL_DONE": "You finished all the lectures. Well done!",
+      "FINISH_CURRENT": "Finish the current lecture first",
+      "FINISH_ALL_FIRST": "Finish all lectures first to unlock this section"
+    },
+    "EXTRAS": {
+      "QUIZ": {
+        "TITLE": "Test yourself",
+        "LABEL": "Assessment quiz"
+      },
+      "ASSIGNMENT": {
+        "TITLE": "Homework",
+        "LABEL": "Homework assignment"
+      }
+    },
+    "MATERIALS": {
+      "DOWNLOAD": "Download"
+    },
+    "QUIZ": {
+      "TITLE": "Lecture assessment quiz",
+      "DESCRIPTION": "This quiz measures how well you understood the lesson",
+      "QUESTIONS": "Questions",
+      "TIME": "Time allowed",
+      "MINUTES_SHORT": "{{count}} min",
+      "PASSING_SCORE": "Exam score",
+      "START": "Start the quiz now",
+      "LOADING": "Loading...",
+      "ATTEMPTS": "Attempts allowed: one attempt per student",
+      "COMPLETED_BADGE": "Quiz completed",
+      "ALREADY_SOLVED": "You've already taken this exam",
+      "REVIEW": "Review the model answers"
+    },
+    "ASSIGNMENT": {
+      "TITLE": "Lesson assignment",
+      "INSTRUCTIONS": "Solve the problems in the lecture file on paper, then take a clear photo of your solution and upload it as a PDF or clear images for the teacher to review and grade.",
+      "DEADLINE": "Deadline: {{date}}",
+      "FILE": {
+        "TITLE": "Assignment file",
+        "HINT": "Click to open the file in a new window"
+      },
+      "UPLOAD": {
+        "TITLE": "Drag and drop your solution file here",
+        "BROWSE_HINT": "or click to pick a file from your device using the",
+        "BROWSE_LINK": "file browser",
+        "MAX_SIZE": "Maximum file size: {{size}} MB",
+        "CHANGE_HINT": "Click or drag a new file to change your selection"
+      },
+      "SUBMIT": "Submit the assignment for review",
+      "SUBMITTING": "Submitting...",
+      "SUBMITTED": "File submitted successfully",
+      "GRADE": "Assignment grade",
+      "EDIT": "Edit",
+      "LOCKED": "The deadline has passed, so the uploaded file can't be changed",
+      "NOTES": "Teacher's notes",
+      "TOAST": {
+        "FILE_UNAVAILABLE": "The assignment file isn't available right now",
+        "UNSUPPORTED_TYPE": "Unsupported file type. Allowed: PDF, JPG or PNG",
+        "TOO_LARGE": "The file is too large. Maximum is {{size}} MB",
+        "SUBMIT_FAILED": "Something went wrong while submitting. Please try again",
+        "DELETE_FAILED": "We couldn't delete the uploaded file. Please try again"
+      }
+    }
+  },
+  "BOOKMARKS": {
+    "QUICK_ADD": "Add bookmark here",
+    "QUICK": {
+      "ADDED": "Bookmark added at {{time}}",
+      "DUPLICATE": "You already have a bookmark at this moment",
+      "FULL": "You've reached the bookmark limit",
+      "ERROR": "Couldn't add the bookmark"
+    },
+    "PANEL": {
+      "FOR_LECTURE": "Bookmarks in this lecture",
+      "EMPTY": "No bookmarks in this lecture yet.",
+      "EMPTY_HINT": "Press the bookmark icon in the player bar to save a moment.",
+      "ADD": "Add bookmark here",
+      "LOADING": "Loading bookmarks..."
+    },
+    "NOTE_PLACEHOLDER": "Optional note",
+    "NO_NOTE": "No note",
+    "EDIT": "Edit note",
+    "DELETE": "Delete bookmark",
+    "SAVE": "Save",
+    "CANCEL": "Cancel",
+    "JUMP_TO": "Jump to {{time}}",
+    "LIMIT_REACHED": "You've reached the bookmark limit for this lecture. Delete one to add another.",
+    "LOAD_ERROR": "Couldn't load your bookmarks",
+    "RETRY": "Try again",
+    "ERRORS": {
+      "GENERIC": "Something went wrong, please try again."
+    }
+  },
+  "TOUR": {
+    "COMMON": {
+      "NEXT": "Next",
+      "PREVIOUS": "Back",
+      "DONE": "Let's go",
+      "SKIP": "Skip tour",
+      "PROGRESS": "Step {{CURRENT}} of {{TOTAL}}"
+    },
+    "STUDENT": {
+      "WELCOME": {
+        "HERO": {
+          "TITLE": "Welcome!",
+          "DESCRIPTION": "This is your home page. At a glance you'll see your streak and how far you've got."
+        },
+        "NEXT_LESSON": {
+          "TITLE": "Pick up where you left off",
+          "DESCRIPTION": "Your next lesson is waiting here. Tap it and jump straight back in, no searching."
+        },
+        "STATS": {
+          "TITLE": "Your numbers",
+          "DESCRIPTION": "Tap any number to see the details and how it compares to the previous period."
+        },
+        "LESSONS": {
+          "TITLE": "Your lessons",
+          "DESCRIPTION": "Every lesson you've subscribed to is here, with how far you've got in each one."
+        },
+        "DISCOVER": {
+          "TITLE": "Want to learn something new?",
+          "DESCRIPTION": "Explore new lessons and teachers from here and add whatever suits you."
+        }
+      },
+      "TEACHERS": {
+        "TOOLBAR": {
+          "TITLE": "Search and filters",
+          "DESCRIPTION": "Find a teacher by name or subject, or filter the list."
+        },
+        "CARD": {
+          "TITLE": "Teacher card",
+          "DESCRIPTION": "Tap the card for their profile, or the lessons button to open their lessons."
+        }
+      },
+      "LESSONS": {
+        "FILTERS": {
+          "TITLE": "Search and filters",
+          "DESCRIPTION": "Find any lesson, or filter lessons by status."
+        },
+        "CARD": {
+          "TITLE": "Lesson status",
+          "DESCRIPTION": "Available: buy it. Active: open it. Locked: finish another lesson first. Expired: renew it. The button at the bottom changes to match."
+        }
+      },
+      "PURCHASE": {
+        "PRICE": {
+          "TITLE": "Buy the lesson",
+          "DESCRIPTION": "Pay here and the lesson opens right away, or redeem a code if you have one."
+        },
+        "CHAPTERS": {
+          "TITLE": "What's inside",
+          "DESCRIPTION": "The lesson's chapters in order, so you can look them over before buying."
+        }
+      },
+      "PLAYER": {
+        "VIDEO": {
+          "TITLE": "Faster video control",
+          "DESCRIPTION": "On a keyboard, hold Space to watch at 2× while you hold it. The arrow keys, J and L skip back and forward."
+        },
+        "SECTIONS": {
+          "TITLE": "Lecture list",
+          "DESCRIPTION": "Lectures unlock in order: finish the current one to open the next."
+        },
+        "BOOKMARKS": {
+          "TITLE": "Video bookmarks",
+          "DESCRIPTION": "Tap the bookmark icon in the player to save a moment. All your bookmarks are listed here."
+        },
+        "EXTRAS": {
+          "TITLE": "Quiz and assignment",
+          "DESCRIPTION": "If the lesson has a quiz or assignment, it appears here and unlocks once you finish every lecture."
+        },
+        "TABS": {
+          "TITLE": "About and materials",
+          "DESCRIPTION": "The lesson description and downloadable files are here."
+        }
+      },
+      "QUIZ": {
+        "FILTERS": {
+          "TITLE": "Status filters",
+          "DESCRIPTION": "Filter quizzes by status: new, under grading, completed, and more."
+        },
+        "CARD": {
+          "TITLE": "The quiz",
+          "DESCRIPTION": "Tap a quiz to take it, or to review your result once you've finished."
+        }
+      },
+      "HISTORY": {
+        "FILTERS": {
+          "TITLE": "Filter your lessons",
+          "DESCRIPTION": "Switch between active, completed and expired lessons in one tap."
+        },
+        "CARD": {
+          "TITLE": "Lesson card",
+          "DESCRIPTION": "Status, progress and quiz score are all here. The button continues or reviews the lesson, or renews it once it expires."
+        }
+      }
+    },
+    "TEACHER": {
+      "WELCOME": {
+        "HERO": {
+          "TITLE": "Your earnings",
+          "DESCRIPTION": "Earnings, new enrollments and active students. Use the 7/30-day switch above, and the dashed line is the previous period."
+        },
+        "TASKS": {
+          "TITLE": "What needs you",
+          "DESCRIPTION": "Grading, unread messages and draft lessons, most urgent first."
+        },
+        "INSIGHTS": {
+          "TITLE": "Lessons and activity",
+          "DESCRIPTION": "Your top-selling lessons, plus your latest sales and a log of your own changes."
+        },
+        "PROFILE": {
+          "TITLE": "Your profile",
+          "DESCRIPTION": "Click here to edit the profile students see: your photo, bio and details."
+        },
+        "SIDEBAR": {
+          "TITLE": "Your menu",
+          "DESCRIPTION": "Lessons, students, codes, exams, finances, messages and account settings. Groups with an arrow open into more pages. At the bottom: collapse the menu, dark mode and logout."
+        },
+        "MENU": {
+          "TITLE": "Your menu",
+          "DESCRIPTION": "Tap here to open the menu: your profile, lessons, students, codes, exams, finances and messages."
+        }
+      }
+    },
+    "ASSISTANT": {
+      "WELCOME": {
+        "HERO": {
+          "TITLE": "Welcome to your dashboard",
+          "DESCRIPTION": "Follow your work as an assistant here. What you see depends on the permissions your teacher turned on."
+        },
+        "KPIS": {
+          "TITLE": "Your numbers",
+          "DESCRIPTION": "This week at a glance. You only see the ones your permissions cover."
+        },
+        "ACTIVITY": {
+          "TITLE": "Your recent activity",
+          "DESCRIPTION": "The latest things you did on the platform. Tap “View all” for the full log."
+        },
+        "MENU": {
+          "TITLE": "Menu",
+          "DESCRIPTION": "Open the menu to reach your pages."
+        },
+        "SIDEBAR": {
+          "TITLE": "Your pages",
+          "DESCRIPTION": "Everything you can open lives here. The list changes with your permissions."
+        },
+        "TASKS": {
+          "TITLE": "Your tasks",
+          "DESCRIPTION": "What's waiting for you: work to grade and unread messages. Tap one to jump straight to it."
+        }
+      }
+    }
+  },
+  "ASSISTANT": {
+    "DASHBOARD": {
+      "STATE": {
+        "LOADING": "Loading your dashboard…",
+        "ERROR_TITLE": "Couldn't load your dashboard",
+        "ERROR_DESCRIPTION": "Check your connection and try again",
+        "RETRY": "Try again"
+      },
+      "HEADER": {
+        "GREETING": "Hi, {{NAME}}",
+        "SUBTITLE_WITH_TEACHER": "Your tasks and activity as {{TEACHER}}'s assistant",
+        "SUBTITLE": "Your tasks and activity as an assistant"
+      },
+      "EMPTY": {
+        "TITLE": "No stats yet",
+        "DESCRIPTION": "Stats show up based on the permissions your teacher turned on for you"
+      },
+      "KPI": {
+        "STUDENTS": {
+          "LABEL": "Active students",
+          "UNIT": "students",
+          "UP": "+{{N}} vs last week",
+          "DOWN": "-{{N}} vs last week"
+        },
+        "QUIZZES": {
+          "LABEL": "Quizzes this week",
+          "UNIT": "quizzes",
+          "UP": "Pass rate up {{N}}%",
+          "DOWN": "Pass rate down {{N}}%"
+        },
+        "LESSONS": {
+          "LABEL": "Total lessons",
+          "UNIT": "lessons",
+          "UP": "+{{N}} this week"
+        }
+      },
+      "ACTIVITY": {
+        "TITLE": "Recent activity",
+        "SUBTITLE": "Your latest actions on the platform",
+        "VIEW_ALL": "View all",
+        "EMPTY_TITLE": "No activity yet",
+        "EMPTY_DESCRIPTION": "Anything you do on the platform will show up here",
+        "ACTIONS": {
+          "INSERT": "Added to {{TABLE}}",
+          "UPDATE": "Updated {{TABLE}}",
+          "DELETE": "Deleted from {{TABLE}}",
+          "SELECT": "Viewed {{TABLE}}",
+          "OTHER": "Activity on {{TABLE}}"
+        },
+        "TABLES": {
+          "ACADEMICYEAR": "academic year",
+          "ACADEMICYEARLESSON": "academic year lessons",
+          "ACADEMICYEARTEACHER": "academic year teachers",
+          "ASSIGNMENT": "assignments",
+          "ASSIGNMENTSUBMISSION": "assignment submissions",
+          "ATTEMPTANSWER": "quiz answers",
+          "CHOICE": "choices",
+          "ENROLLMENT": "enrollments",
+          "LESSON": "lessons",
+          "LESSONMATERIAL": "lesson materials",
+          "PAYMENT": "payments",
+          "QUESTION": "questions",
+          "QUESTIONLESSONQUIZ": "quiz questions",
+          "QUIZ": "quizzes",
+          "QUIZATTEMPT": "quiz attempts",
+          "REDEEMCODE": "redeem codes",
+          "REPORT": "reports",
+          "SECTION": "sections",
+          "SECTIONPROGRESS": "section progress",
+          "USER": "users",
+          "OTHER": "the platform"
+        }
+      },
+      "TASKS": {
+        "TITLE": "My tasks",
+        "SUBTITLE": "What's waiting for you",
+        "ASSIGNMENTS": "Assignments to grade",
+        "QUIZZES": "Quiz attempts to grade",
+        "MESSAGES": "Unread messages",
+        "EMPTY_TITLE": "You're all caught up",
+        "EMPTY_DESCRIPTION": "Nothing is waiting for you right now"
+      }
+    },
+    "LESSONS": {
+      "HEADER": {
+        "TITLE": "Content management",
+        "SUBTITLE": "Track and edit the teacher's lessons"
+      },
+      "STATS": {
+        "TOTAL": "All lessons",
+        "ACTIVE": "Published",
+        "DRAFTED": "Drafts",
+        "HIDDEN": "Hidden"
+      },
+      "ACTIONS": {
+        "UPLOAD": "Upload materials",
+        "ADD": "Add new lesson"
+      },
+      "SEARCH": {
+        "PLACEHOLDER": "Search for a lesson...",
+        "LABEL": "Search lessons"
+      },
+      "TABLE": {
+        "LESSON": "Lesson",
+        "CHAPTERS": "Chapters",
+        "STUDENTS": "Students",
+        "UPDATED": "Last updated",
+        "STATUS": "Status",
+        "ACTIONS": "Actions",
+        "EDIT": "Edit",
+        "DELETE": "Delete",
+        "CHAPTERS_COUNT_ONE": "1 chapter",
+        "CHAPTERS_COUNT_MANY": "{{count}} chapters",
+        "STUDENTS_COUNT_ONE": "1 student",
+        "STUDENTS_COUNT_MANY": "{{count}} students"
+      },
+      "STATUS": {
+        "ACTIVE": "Published",
+        "DRAFTED": "Draft",
+        "HIDDEN": "Hidden"
+      },
+      "LOADING": "Loading lessons",
+      "ERROR": {
+        "TITLE": "Couldn't load the lessons",
+        "MESSAGE": "Something went wrong. Please try again in a moment.",
+        "RETRY": "Try again"
+      },
+      "EMPTY": {
+        "TITLE": "No lessons yet",
+        "MESSAGE": "Start by adding the first lesson."
+      },
+      "NO_RESULTS": {
+        "TITLE": "No matching lessons",
+        "MESSAGE": "Try a different search term."
+      },
+      "SHOWING_ONE": "Showing 1 lesson",
+      "SHOWING_MANY": "Showing {{count}} lessons",
+      "DELETE_MODAL": {
+        "TITLE": "Delete lesson",
+        "MESSAGE": "Are you sure you want to delete this lesson?",
+        "WARNING": "This action can't be undone.",
+        "CANCEL": "Cancel",
+        "CONFIRM": "Delete lesson",
+        "DELETING": "Deleting..."
+      },
+      "TOAST": {
+        "DELETED": "\"{{title}}\" was deleted",
+        "DELETE_FAILED": "Something went wrong while deleting, please try again"
+      }
+    },
+    "LOGS": {
+      "HEADER": {
+        "TITLE": "Activity log",
+        "SUBTITLE": "Every change you've made on the platform"
+      },
+      "LOADING": "Loading the log",
+      "ERROR": {
+        "TITLE": "Couldn't load the log",
+        "MESSAGE": "Something went wrong. Check your connection and try again.",
+        "RETRY": "Try again"
+      },
+      "CARD": {
+        "TITLE": "Action log",
+        "COUNT_ONE": "1 action",
+        "COUNT_MANY": "{{count}} actions"
+      },
+      "FILTERS": {
+        "LABEL": "Filter actions",
+        "ALL": "All",
+        "ENROLLMENTS": "Students & codes",
+        "CONTENT": "Content",
+        "EVALUATION": "Evaluation",
+        "REPORTS": "Reports"
+      },
+      "TABLE": {
+        "ARIA_LABEL": "Activity log",
+        "ACTION": "Action",
+        "AREA": "Area",
+        "DETAILS": "Details",
+        "TIME": "Time"
+      },
+      "ACTION": {
+        "CREATE": "Added",
+        "UPDATE": "Edited",
+        "DELETE": "Deleted"
+      },
+      "ENTITY": {
+        "STUDENT": "Student",
+        "REDEEM_CODE": "Redeem code",
+        "LESSON": "Lesson",
+        "ASSIGNMENT": "Assignment",
+        "QUIZ": "Quiz",
+        "QUIZ_ATTEMPT": "Quiz attempt",
+        "ASSIGNMENT_SUBMISSION": "Assignment submission",
+        "REPORT": "Report"
+      },
+      "EMPTY": {
+        "TITLE": "No activity yet",
+        "MESSAGE": "Any change you make on the platform will show up here."
+      },
+      "NO_RESULTS": {
+        "TITLE": "No actions in this area",
+        "MESSAGE": "Try a different area."
+      }
+    }
+  },
+  "NOTIFICATIONS": {
+    "TITLE": "Notifications",
+    "OPEN": "Open notifications",
+    "OPEN_UNREAD": "Open notifications, {{count}} unread",
+    "UNREAD": "Unread",
+    "MARK_ALL_READ": "Mark all as read",
+    "LOAD_MORE": "Load older notifications",
+    "LOADING": "Loading notifications…",
+    "EMPTY": "You're all caught up",
+    "EMPTY_HINT": "New notifications will show up here."
+  },
+  "CHECKOUT": {
+    "BREADCRUMB": {
+      "PAYMENT_METHOD": "Payment method",
+      "CARD": "Bank card",
+      "FAWRY": "Pay with Fawry"
+    },
+    "PAGE": {
+      "TITLE": "Buy {{title}}",
+      "TITLE_FALLBACK": "Choose a payment method",
+      "SUBTITLE": "Pick the option that suits you to unlock the lesson and start right away",
+      "CONTINUE": "Continue",
+      "BACK_TO_LESSON": "Back to lesson details"
+    },
+    "FEATURES": {
+      "SECURE": "100% secure, encrypted payment",
+      "INSTANT_ACCESS": "The lesson unlocks right away",
+      "INSTANT_RECEIPT": "Instant electronic receipt",
+      "CARD_TYPES": "Visa, Mastercard and Meeza"
+    },
+    "METHODS": {
+      "FAWRY": {
+        "NAME": "Pay with Fawry online",
+        "BADGE": "Fastest",
+        "DESC": "Pay securely through Fawry and unlock the lesson right after payment"
+      },
+      "CARD": {
+        "NAME": "Bank card",
+        "BADGE": "Visa · Mastercard",
+        "DESC": "Pay directly with your credit or debit card and unlock the lesson right away"
+      }
+    },
+    "CARD": {
+      "LABEL": "// Bank card",
+      "TITLE": "Pay with",
+      "TITLE_HIGHLIGHT": "your card",
+      "SUBTITLE": "You'll be redirected to the secure payment page now",
+      "PREPARING": "Preparing the payment page…",
+      "ERROR_TITLE": "Something went wrong",
+      "ERROR_DESC": "Something went wrong, please try again",
+      "RETRY": "Try again",
+      "BACK_TO_METHODS": "Back to payment methods"
+    },
+    "FAWRY": {
+      "LABEL": "// Pay with Fawry",
+      "TITLE": "Pay and unlock the",
+      "TITLE_HIGHLIGHT": "lesson",
+      "SUBTITLE": "You'll be redirected to the payment page now to get your Fawry code",
+      "PREPARING": "Preparing the payment page…",
+      "ERROR_TITLE": "Something went wrong",
+      "ERROR_DESC": "Something went wrong, please try again",
+      "RETRY": "Try again",
+      "BACK_TO_METHODS": "Back to choosing a payment method"
+    },
+    "CALLBACK": {
+      "SUCCESS_TITLE": "Payment successful!",
+      "SUCCESS_DESC": "The lesson is unlocked. Start studying right away",
+      "TRANSACTION_ID": "Transaction ID",
+      "START_LESSON": "Start the lesson",
+      "FAILED_TITLE": "Payment failed",
+      "FAILED_DESC": "There was a problem with the payment. Check your details and try again",
+      "TRY_AGAIN": "Try again",
+      "HOME": "Back to home"
+    }
+  },
+  "LESSON_CARD": {
+    "NO_TEACHER": "Teacher not specified",
+    "LOCKED": "Lesson locked",
+    "EXPIRES_AT": "Expires {{date}}",
+    "CTA": {
+      "BUY": "Buy",
+      "ENTER": "Enter lesson",
+      "LOCKED": "Locked",
+      "RENEW": "Renew",
+      "DONE": "Completed",
+      "SUSPENDED": "Suspended"
+    }
+  },
+  "LESSON_CONTEXT": {
+    "NO_TEACHER": "Teacher not specified",
+    "NO_DURATION": "Duration not specified",
+    "NO_CHAPTERS": "Chapter count not specified",
+    "CHAPTERS": "{{count}} chapters",
+    "ERROR": "Couldn't load the lesson details",
+    "RETRY": "Try again"
+  },
+  "REDEEM": {
+    "BREADCRUMB": {
+      "CURRENT": "Enter code"
+    },
+    "TITLE": "Enter your code to unlock the lesson",
+    "SUBTITLE": "Type the code you got from your school or bought",
+    "CODE_LABEL": "Lesson code",
+    "LENGTH_HINT": "6 to 12 letters or digits",
+    "PLACEHOLDER": "e.g. PHY-2024-001",
+    "CLEAR": "Clear code",
+    "EXAMPLE": "e.g. {{code}}",
+    "OR": "or",
+    "ACTIVATE": "Activate code",
+    "VERIFYING": "Verifying…",
+    "ERRORS": {
+      "WRONG": "This code is wrong. Check that you typed it correctly",
+      "USED": "This code was already used. If there's a problem, contact your school",
+      "EXPIRED": "This code has expired. Ask your school for a new one",
+      "LESSON": "This code is valid but not for this lesson. Make sure you're using the right code for the right lesson",
+      "YEAR": "This code isn't for your school year. Contact your school",
+      "NETWORK": "No connection. Check your internet and try again"
+    },
+    "SUCCESS": {
+      "TITLE": "Lesson unlocked!",
+      "DESC": "You activated your code and unlocked {{title}}",
+      "VALID_UNTIL": "Lesson valid until: {{date}}",
+      "OPEN_LESSON": "Go to the lesson now",
+      "HOME": "Back to home"
+    },
+    "BACK_TO_METHODS": "Back to choosing a payment method",
+    "NO_CODE": "Don't have a code?",
+    "BUY_ONLINE": "Buy the lesson online with Fawry or card"
+  },
+  "LESSON": {
+    "DETAILS": {
+      "LOADING": "Loading lesson",
+      "BREADCRUMB": {
+        "HOME": "Home",
+        "LESSONS": "Lessons Library"
+      },
+      "ERROR": {
+        "TITLE": "Something went wrong",
+        "DESCRIPTION": "We couldn't load the lesson details right now. Please try again.",
+        "RETRY": "Try again"
+      },
+      "EMPTY": {
+        "TITLE": "We couldn't find this lesson",
+        "DESCRIPTION": "It may be unavailable or may have been removed.",
+        "ACTION": "Browse the lessons library"
+      },
+      "HERO": {
+        "AVAILABLE": "Available to buy",
+        "CHAPTERS": "{{count}} chapters",
+        "STUDENTS": "{{count}} students bought this lesson"
+      },
+      "ABOUT": {
+        "TITLE": "About this lesson"
+      },
+      "OUTCOMES": {
+        "TITLE": "What you'll learn"
+      },
+      "PREREQUISITES": {
+        "TITLE": "Lesson prerequisites",
+        "DONE": "Completed",
+        "NOT_DONE": "Not completed"
+      },
+      "CHAPTERS": {
+        "TITLE": "Lesson content",
+        "COUNT": "{{count}} chapters",
+        "FREE_PREVIEW": "Free preview",
+        "EMPTY": "No chapters have been added to this lesson yet."
+      },
+      "PRICE": {
+        "LABEL": "Lesson price",
+        "VALIDITY": "{{duration}} access after purchase",
+        "BUY": "Buy lesson",
+        "PROMO": "Have a promo code?",
+        "CHAPTERS": "Chapters: {{count}}",
+        "DURATION": "Lesson duration: {{duration}}",
+        "ACCESS": "Full access to video and files",
+        "QUIZ": "Interactive quiz at the end of the lesson"
+      }
+    },
+    "EXPIRED": {
+      "LOADING": "Loading lesson",
+      "BREADCRUMB": {
+        "HOME": "Home",
+        "LESSONS": "Lessons Library",
+        "EXPIRED": "Expired"
+      },
+      "ERROR": {
+        "TITLE": "Something went wrong",
+        "DESCRIPTION": "We couldn't load the lesson details right now. Please try again.",
+        "RETRY": "Try again"
+      },
+      "EMPTY": {
+        "TITLE": "We couldn't find this lesson",
+        "DESCRIPTION": "It may be unavailable or may have been removed.",
+        "ACTION": "Browse the lessons library"
+      },
+      "CARD": {
+        "TITLE": "This lesson has expired",
+        "SUBTITLE": "You can't watch the videos or open the content until you renew",
+        "EXPIRED_TODAY": "Expired today",
+        "EXPIRED_DAYS_AGO": "Expired {{count}} days ago",
+        "STATS": {
+          "VIDEOS": "{{count}} videos",
+          "FILES": "{{count}} PDF files",
+          "QUIZ": "Quiz score: {{score}}%"
+        },
+        "PROGRESS": {
+          "LABEL": "Your progress",
+          "INCOMPLETE": "You haven't finished this lesson. Renew to pick up where you left off.",
+          "COMPLETE": "Lesson completed! Renew to review it again."
+        }
+      },
+      "PLAN": {
+        "EYEBROW": "Renew access",
+        "TITLE": "Get your access back",
+        "DESCRIPTION": "Renew and continue where you stopped, with all your previous content.",
+        "VALIDITY": "{{days}} days access after renewal",
+        "RENEW": "Renew access",
+        "PROMO": "Have a promo code?",
+        "BROWSE": "Browse other lessons",
+        "FAILED": "We couldn't open that page right now. Please try again.",
+        "FEATURES": {
+          "ACCESS": "Full access to all videos",
+          "FILES": "PDF files and revision summaries",
+          "QUIZ": "Interactive quiz with instant results",
+          "PROGRESS": "Your previous progress is saved"
+        }
+      }
+    },
+    "LIST": {
+      "LOADING": "Loading lessons",
+      "TITLE": "Lessons Library",
+      "TOTAL": "{{count}} lessons",
+      "BREADCRUMB": {
+        "HOME": "Home",
+        "LESSONS": "Lessons Library"
+      },
+      "FILTERS": {
+        "ALL": "All",
+        "ACTIVE": "Available",
+        "PURCHASED": "Purchased",
+        "LOCKED": "Locked",
+        "EXPIRED": "Expired",
+        "DONE": "Completed",
+        "SUSPENDED": "Suspended"
+      },
+      "ERROR": {
+        "TITLE": "Something went wrong",
+        "DESCRIPTION": "We couldn't load the lessons right now. Please try again.",
+        "RETRY": "Try again"
+      },
+      "EMPTY": {
+        "TITLE": "No lessons yet",
+        "DESCRIPTION": "Lessons will show up here once they're added."
+      },
+      "FILTER_EMPTY": {
+        "TITLE": "No lessons in this category",
+        "DESCRIPTION": "Try another category",
+        "ACTION": "Show all"
+      }
+    }
+  },
+  "TEACHER": {
+    "LESSONS": {
+      "BREADCRUMB": {
+        "TEACHERS": "Teachers"
+      },
+      "TITLE": "{{name}}'s lessons",
+      "SUBTITLE": "Browse the lessons available from this teacher",
+      "FALLBACK_NAME": "Teacher",
+      "COUNT_ONE": "{{count}} lesson",
+      "COUNT_MANY": "{{count}} lessons",
+      "LOADING": "Loading lessons...",
+      "SEARCH": {
+        "PLACEHOLDER": "Search for a lesson…",
+        "LABEL": "Search for a lesson"
+      },
+      "FILTERS": {
+        "ALL": "All",
+        "AVAILABLE": "Available",
+        "ACTIVE": "Active",
+        "LOCKED": "Locked",
+        "EXPIRED": "Expired"
+      },
+      "EMPTY": {
+        "TITLE": "No lessons in this category",
+        "DESCRIPTION": "Try another category or a different search term"
+      },
+      "ERROR": {
+        "TITLE": "We couldn't load the lessons",
+        "DESCRIPTION": "Something went wrong. Please try again in a moment.",
+        "RETRY": "Try again"
+      }
+    },
+    "STUDENTS": {
+      "HEADER": {
+        "TITLE": "Students",
+        "SUMMARY_ONE": "1 student registered — total lessons purchased: {{lessons}}",
+        "SUMMARY_MANY": "{{count}} students registered — total lessons purchased: {{lessons}}"
+      },
+      "TOOLBAR": {
+        "SEARCH_PLACEHOLDER": "Search by student name...",
+        "LESSON_FILTER_LABEL": "Filter by lesson",
+        "LESSON_ALL": "All lessons",
+        "GRADE_FILTER_LABEL": "Filter by grade",
+        "GRADE_ALL": "All grades",
+        "ADD": "Add student"
+      },
+      "LIST": {
+        "LOADING": "Loading students..."
+      },
+      "COLUMNS": {
+        "NAME": "Student",
+        "GRADE": "Grade",
+        "LAST_ACTIVE": "Last active",
+        "LESSONS": "Lessons purchased",
+        "AVG_QUIZ": "Quiz average",
+        "STATUS": "Status",
+        "ACTIONS": "Actions"
+      },
+      "STATUS": {
+        "ACTIVE": "Active",
+        "INACTIVE": "Inactive"
+      },
+      "ACTIONS": {
+        "PROFILE": "Profile",
+        "EDIT": "Edit",
+        "GRANT": "Grant lesson"
+      },
+      "SCORE": "{{value}}%",
+      "ERROR": {
+        "TITLE": "Something went wrong",
+        "MESSAGE": "We couldn't load your students. Please try again.",
+        "RETRY": "Try again"
+      },
+      "EMPTY": {
+        "TITLE": "No matching students",
+        "MESSAGE": "Try changing your search or filters"
+      }
+    },
+    "STUDENT_PROFILE": {
+      "NAV": {
+        "BACK": "Back to students"
+      },
+      "LOADING": {
+        "LABEL": "Loading student details..."
+      },
+      "HERO": {
+        "PARENT": "Parent",
+        "GRANT": "Grant lesson",
+        "REPORT": "Send report",
+        "WHATSAPP_PARENT": "Message parent",
+        "WHATSAPP_STUDENT": "Message student"
+      },
+      "STATS": {
+        "TITLE": "Student statistics",
+        "LESSONS": "Lessons",
+        "AVG_QUIZ": "Quiz average",
+        "HOURS": "Study hours",
+        "PENDING": "Pending homework"
+      },
+      "LESSONS": {
+        "TITLE": "Lessons — access and progress",
+        "COUNT_ONE": "1 lesson",
+        "COUNT_MANY": "{{count}} lessons",
+        "COLUMNS": {
+          "LESSON": "Lesson",
+          "METHOD": "Access method",
+          "GRANTED_BY": "Granted by",
+          "STATUS": "Status",
+          "ACTION": "Action"
+        },
+        "REMOVE": "Remove",
+        "EMPTY": {
+          "TITLE": "No lessons yet",
+          "MESSAGE": "This student doesn't have access to any lessons right now"
+        }
+      },
+      "PROGRESS": {
+        "VALUE": "{{value}}%"
+      },
+      "ACTIVITY": {
+        "TITLE": "Recent activity",
+        "EMPTY": {
+          "TITLE": "No activity yet",
+          "MESSAGE": "New student activity will show up here"
+        }
+      },
+      "MODAL": {
+        "TITLE": "Remove lesson access",
+        "MESSAGE": "Are you sure you want to remove {{name}}'s access to \"{{lesson}}\"? They won't be able to open the content anymore.",
+        "CANCEL": "Cancel",
+        "CONFIRM": "Remove access",
+        "REMOVING": "Removing..."
+      },
+      "TOAST": {
+        "REMOVED": "Lesson access removed",
+        "REMOVE_FAILED": "Couldn't remove access. Please try again."
+      },
+      "ERROR": {
+        "TITLE": "Something went wrong",
+        "MESSAGE": "We couldn't load this student. Please try again.",
+        "RETRY": "Try again"
+      }
+    },
+    "STUDENT_FORM": {
+      "NAV": {
+        "BACK": "Students list"
+      },
+      "HEADER": {
+        "TITLE_ADD": "Add a new student",
+        "TITLE_EDIT": "Edit student details",
+        "SUBTITLE_ADD": "Enter the student's details and they'll appear in the list right away",
+        "SUBTITLE_EDIT": "Update the details you need, then save your changes"
+      },
+      "LOADING": {
+        "LABEL": "Loading form..."
+      },
+      "FIELDS": {
+        "FULL_NAME": "Full name",
+        "FIRST_NAME": "First name",
+        "SECOND_NAME": "Father's name",
+        "THIRD_NAME": "Grandfather's name",
+        "LAST_NAME": "Family name",
+        "MOBILE": "Mobile number",
+        "EMAIL": "Email",
+        "EMAIL_HINT": "Google accounts only (@gmail.com)",
+        "PASSWORD": "Password",
+        "PASSWORD_PLACEHOLDER": "At least 8 characters",
+        "PASSWORD_KEEP": "(leave empty to keep the current one)",
+        "CONFIRM_PASSWORD": "Confirm password",
+        "CONFIRM_PLACEHOLDER": "Re-enter the password",
+        "CONFIRM_IF_CHANGED": "(if you changed the password)",
+        "SHOW_PASSWORD": "Show password",
+        "HIDE_PASSWORD": "Hide password",
+        "GRADE": "Grade",
+        "GRADE_PLACEHOLDER": "Select a grade",
+        "PARENT_SECTION": "Parent details",
+        "PARENT_MOBILE": "Parent's WhatsApp",
+        "PARENT_HINT": "They'll get their child's progress report on WhatsApp every week"
+      },
+      "STRENGTH": {
+        "WEAK": "Weak — add numbers and letters",
+        "MEDIUM": "Medium — okay, but could be stronger",
+        "STRONG": "Strong"
+      },
+      "ACTIONS": {
+        "CANCEL": "Cancel",
+        "SAVE_ADD": "Save student",
+        "SAVE_EDIT": "Save changes",
+        "SAVING": "Saving..."
+      },
+      "SUCCESS": {
+        "TITLE_ADD": "Student added!",
+        "TITLE_EDIT": "Changes saved!",
+        "MESSAGE_ADD": "The student's details were saved and added to your students list.",
+        "MESSAGE_EDIT": "The student's details were updated successfully.",
+        "BACK": "Back to the list",
+        "ADD_ANOTHER": "Add another student"
+      },
+      "ERRORS": {
+        "NAME_REQUIRED": "Every part of the name is required (at least 2 characters each)",
+        "NAME_INVALID": "The name can only contain letters",
+        "NAME_MAX": "Each part of the name can't exceed 20 characters",
+        "MOBILE": "Enter a valid Egyptian mobile number (11 digits starting with 01)",
+        "PARENT_MOBILE": "Enter a valid parent WhatsApp number",
+        "SAME_PHONES": "The student's and parent's numbers must be different",
+        "EMAIL_REQUIRED": "Email is required",
+        "EMAIL_GMAIL": "The email must end with @gmail.com",
+        "EMAIL_MAX": "The email is too long",
+        "PASSWORD_REQUIRED": "Password is required",
+        "PASSWORD_MIN": "Password must be at least 8 characters",
+        "PASSWORD_MAX": "Password can't exceed 128 characters",
+        "PASSWORD_SPACES": "Password can't contain spaces",
+        "PASSWORD_UPPER": "Password needs at least one uppercase letter",
+        "PASSWORD_LOWER": "Password needs at least one lowercase letter",
+        "PASSWORD_DIGIT": "Password needs at least one number",
+        "PASSWORD_SPECIAL": "Password needs a special character (like @, # or !)",
+        "CONFIRM_REQUIRED": "Confirm the password",
+        "MISMATCH": "Passwords don't match",
+        "GRADE_REQUIRED": "Select a grade"
+      },
+      "TOAST": {
+        "FIX_ERRORS": "Fix the errors in the form first",
+        "CREATE_FAILED": "Something went wrong while saving the student. Please try again.",
+        "UPDATE_FAILED": "Something went wrong while saving the changes. Please try again."
+      },
+      "ERROR": {
+        "TITLE": "Something went wrong",
+        "MESSAGE": "We couldn't load the form. Please try again.",
+        "RETRY": "Try again"
+      }
+    },
+    "GRANT_LESSON": {
+      "NAV": {
+        "BACK": "Students list"
+      },
+      "HEADER": {
+        "TITLE": "Grant lesson access",
+        "SUBTITLE": "Find the student and choose the lesson they should get"
+      },
+      "LOADING": {
+        "LABEL": "Loading..."
+      },
+      "STUDENT": {
+        "TITLE": "Choose a student",
+        "SEARCH_PLACEHOLDER": "Search by name or mobile number...",
+        "CHANGE": "Change",
+        "NO_RESULTS": "No results for this search",
+        "EMPTY": {
+          "TITLE": "No students yet",
+          "MESSAGE": "Add a student first, then you can grant them lessons",
+          "ADD": "Add student"
+        }
+      },
+      "LESSONS": {
+        "TITLE": "Choose a lesson",
+        "CHAPTERS_ONE": "1 chapter",
+        "CHAPTERS_MANY": "{{count}} chapters",
+        "GRANTED_BADGE": "Granted",
+        "EMPTY": {
+          "TITLE": "No lessons yet",
+          "MESSAGE": "Create a lesson first, then you can grant it to students"
+        }
+      },
+      "SETTINGS": {
+        "TITLE": "Grant settings",
+        "ACTION_LABEL": "Action",
+        "MODE_GRANT": "Grant lesson",
+        "MODE_REVOKE": "Revoke access",
+        "MODE_NONE": "Choose a lesson first",
+        "DAYS": "Validity (days)",
+        "DAYS_ERROR": "Enter a number of days from 1 to 365",
+        "NOTE": "Note (optional)",
+        "NOTE_PLACEHOLDER": "Reason for the grant or any note..."
+      },
+      "SUMMARY": {
+        "EMPTY": "Choose a student and a lesson first",
+        "PICK_LESSON": "{{name}} — choose the lesson to grant",
+        "GRANT": "Grant \"{{lesson}}\" to {{name}}",
+        "REVOKE": "Revoke \"{{lesson}}\" from {{name}}",
+        "META_GRANT": "Valid for {{days}} days",
+        "META_REVOKE": "Access will be removed immediately"
+      },
+      "ACTIONS": {
+        "GRANT": "Grant lesson",
+        "REVOKE": "Revoke access",
+        "SAVING": "Working..."
+      },
+      "SUCCESS": {
+        "TITLE_GRANT": "Lesson granted!",
+        "TITLE_REVOKE": "Access revoked!",
+        "MESSAGE_GRANT": "\"{{lesson}}\" was granted to {{name}}. It's active for {{days}} days.",
+        "MESSAGE_REVOKE": "{{name}}'s access to \"{{lesson}}\" was removed.",
+        "ANOTHER": "Grant another lesson",
+        "BACK": "Students list"
+      },
+      "TOAST": {
+        "GRANT_FAILED": "Couldn't grant the lesson. Please try again.",
+        "REVOKE_FAILED": "Couldn't revoke access. Please try again.",
+        "ENROLLED_FAILED": "Couldn't load the student's lessons. Please try again."
+      },
+      "ERROR": {
+        "TITLE": "Something went wrong",
+        "MESSAGE": "We couldn't load students and lessons. Please try again.",
+        "RETRY": "Try again"
+      }
+    },
+    "SEND_REPORT": {
+      "NAV": {
+        "BACK": "Students list"
+      },
+      "HEADER": {
+        "TITLE": "Send reports",
+        "SUBTITLE": "Choose the students and report type, then send it to their parents on WhatsApp"
+      },
+      "LOADING": {
+        "LABEL": "Loading students..."
+      },
+      "STUDENTS": {
+        "TITLE": "Choose students",
+        "SEARCH_PLACEHOLDER": "Search by student name...",
+        "SELECT_ALL": "Select all",
+        "SELECTED": "{{count}} selected",
+        "NO_RESULTS": "No results for this search",
+        "EMPTY": {
+          "TITLE": "No students yet",
+          "MESSAGE": "Add a student first, then you can send them reports",
+          "ADD": "Add student"
+        }
+      },
+      "TYPES": {
+        "TITLE": "Report type",
+        "GRADES": {
+          "LABEL": "Grades report",
+          "DESC": "Quiz average and performance"
+        },
+        "PROGRESS": {
+          "LABEL": "Overall progress report",
+          "DESC": "Grades and completed lessons"
+        }
+      },
+      "PERIOD": {
+        "TITLE": "Time period",
+        "FROM": "From",
+        "TO": "To",
+        "ERROR": "Choose a valid period: the start must be before the end, and the end can't be in the future"
+      },
+      "PREVIEW": {
+        "TITLE": "Report preview",
+        "EMPTY": "Choose students and a report type to see a preview",
+        "STUDENTS": "Students",
+        "MORE": "+{{count}} more",
+        "COUNT": "Reports",
+        "COUNT_ONE": "1 report",
+        "COUNT_MANY": "{{count}} reports",
+        "PERIOD": "Period",
+        "CHANNEL": "Sent via",
+        "CHANNEL_VALUE": "Parent's WhatsApp",
+        "INCLUDES": "The report includes:"
+      },
+      "INCLUDES": {
+        "QUIZ_AVG": "Quiz average",
+        "HIGH_LOW": "Highest and lowest score",
+        "CLASS_COMPARE": "Comparison with the class average",
+        "COMPLETED_LESSONS": "Completed lessons",
+        "TEACHER_NOTES": "Teacher's notes"
+      },
+      "ACTIONS": {
+        "SEND": "Send via WhatsApp",
+        "SENDING": "Sending..."
+      },
+      "SUCCESS": {
+        "TITLE": "Sent!",
+        "MESSAGE_ONE": "1 report was sent to the parent on WhatsApp successfully",
+        "MESSAGE_MANY": "{{count}} reports were sent to the parents on WhatsApp successfully",
+        "AGAIN": "Send more reports",
+        "BACK": "Students list"
+      },
+      "TOAST": {
+        "SEND_FAILED": "Couldn't send the reports. Please try again."
+      },
+      "ERROR": {
+        "TITLE": "Something went wrong",
+        "MESSAGE": "We couldn't load your students. Please try again.",
+        "RETRY": "Try again"
+      }
+    },
+    "CODES": {
+      "HEADER": {
+        "TITLE": "Lesson codes",
+        "SUBTITLE": "Create and manage lesson access codes"
+      },
+      "TOOLBAR": {
+        "SEARCH_PLACEHOLDER": "Search by lesson name...",
+        "YEAR_FILTER_LABEL": "Filter by academic year",
+        "YEAR_ALL": "All academic years",
+        "STATUS_FILTER_LABEL": "Filter by status",
+        "STATUS_ALL": "All statuses",
+        "STATUS_ACTIVE": "Available codes",
+        "STATUS_USED": "Used codes",
+        "LESSON_FILTER_LABEL": "Filter by lesson",
+        "LESSON_ALL": "All lessons",
+        "CREATE": "Create new codes"
+      },
+      "LIST": {
+        "LOADING": "Loading codes..."
+      },
+      "CARD": {
+        "TOTAL": "Total codes",
+        "USED": "Used",
+        "AVAILABLE": "Available",
+        "USAGE": "Usage",
+        "VIEW": "View codes",
+        "ADD": "Add codes"
+      },
+      "EMPTY": {
+        "NONE_TITLE": "No codes yet",
+        "NONE_MESSAGE": "Start by creating the first batch of codes for your lesson",
+        "FILTERED_TITLE": "No matching batches",
+        "FILTERED_MESSAGE": "Try changing your search or filters"
+      },
+      "ERROR": {
+        "TITLE": "Something went wrong",
+        "MESSAGE": "We couldn't load your codes. Please try again.",
+        "RETRY": "Try again"
+      }
+    },
+    "CODES_GENERATE": {
+      "NAV": {
+        "BACK": "Codes list"
+      },
+      "HEADER": {
+        "TITLE": "Create new codes",
+        "SUBTITLE": "Choose the academic year and lesson, then set how many codes you need"
+      },
+      "LOADING": {
+        "LABEL": "Loading..."
+      },
+      "FIELDS": {
+        "YEAR": "Academic year",
+        "YEAR_PLACEHOLDER": "Select an academic year...",
+        "LESSON": "Lesson",
+        "LESSON_PLACEHOLDER": "Select a lesson...",
+        "LESSON_PICK_YEAR": "Select an academic year first",
+        "LESSON_NONE": "No lessons in this year",
+        "COUNT": "Number of codes",
+        "COUNT_DEC": "Decrease the number",
+        "COUNT_INC": "Increase the number",
+        "PREFIX": "Code prefix",
+        "OPTIONAL": "(optional)",
+        "PREFIX_PLACEHOLDER": "e.g. STAT"
+      },
+      "ERRORS": {
+        "YEAR": "Select an academic year",
+        "LESSON": "Select a lesson first",
+        "COUNT": "The number must be between 1 and 100",
+        "PREFIX": "The prefix must be 3 to 6 English letters"
+      },
+      "ACTIONS": {
+        "CANCEL": "Cancel",
+        "GENERATE": "Create codes",
+        "GENERATING": "Creating..."
+      },
+      "SUCCESS": {
+        "TITLE": "Codes created!",
+        "MESSAGE_ONE": "1 code was created for \"{{lesson}}\".",
+        "MESSAGE_MANY": "{{count}} codes were created for \"{{lesson}}\".",
+        "VIEW_LIST": "View codes list",
+        "AGAIN": "Create more codes"
+      },
+      "TOAST": {
+        "CREATE_FAILED": "Couldn't create the codes. Please try again."
+      },
+      "EMPTY": {
+        "TITLE": "No lessons yet",
+        "MESSAGE": "Create a lesson first, then you can create codes for it"
+      },
+      "ERROR": {
+        "TITLE": "Something went wrong",
+        "MESSAGE": "We couldn't load the academic years and lessons. Please try again.",
+        "RETRY": "Try again"
+      }
+    },
+    "CODES_BATCH": {
+      "NAV": {
+        "BACK": "Codes list"
+      },
+      "LOADING": {
+        "LABEL": "Loading codes..."
+      },
+      "HEADER": {
+        "META_ONE": "Created: {{date}} — 1 code",
+        "META_MANY": "Created: {{date}} — {{count}} codes"
+      },
+      "STATS": {
+        "TITLE": "Batch statistics",
+        "TOTAL": "Total codes",
+        "USED": "Used",
+        "AVAILABLE": "Available",
+        "USAGE": "Usage rate",
+        "PERCENT": "{{value}}%"
+      },
+      "TOOLBAR": {
+        "SEARCH_PLACEHOLDER": "Search by code or student name...",
+        "STATUS_LABEL": "Filter by status",
+        "STATUS_ALL": "All codes",
+        "STATUS_USED": "Used only",
+        "STATUS_AVAILABLE": "Available only",
+        "COPY_ALL": "Copy all codes",
+        "COPIED": "Copied!"
+      },
+      "COLUMNS": {
+        "CODE": "Code",
+        "STATUS": "Status",
+        "USED_BY": "Used by",
+        "COPY": "Copy"
+      },
+      "STATUS": {
+        "USED": "Used",
+        "AVAILABLE": "Available"
+      },
+      "ROW": {
+        "COPY": "Copy",
+        "COPIED": "Copied"
+      },
+      "EMPTY": {
+        "TITLE": "No matching codes",
+        "MESSAGE": "Try changing your search or filter"
+      },
+      "NOT_FOUND": {
+        "TITLE": "Batch not found",
+        "BACK": "Back to the list"
+      },
+      "TOAST": {
+        "COPY_FAILED": "Couldn't copy. Please try again."
+      },
+      "ERROR": {
+        "TITLE": "Something went wrong",
+        "MESSAGE": "We couldn't load this batch. Please try again.",
+        "RETRY": "Try again"
+      }
+    },
+    "FINANCES": {
+      "HEADER": {
+        "TITLE": "Earnings",
+        "SUBTITLE": "A summary of your revenue and net earnings after platform fees"
+      },
+      "LOADING": {
+        "LABEL": "Loading earnings..."
+      },
+      "SUMMARY": {
+        "TITLE": "Earnings summary",
+        "TOTAL_LABEL": "Total revenue",
+        "TOTAL_SUB": "Since the account was created",
+        "MONTH_LABEL": "This month",
+        "MONTH_SUB_UP": "+{{value}} vs last month",
+        "MONTH_SUB_DOWN": "-{{value}} vs last month",
+        "FEE_LABEL": "Platform fee ({{value}})",
+        "FEE_SUB": "{{value}} of the total",
+        "NET_LABEL": "Net earnings",
+        "NET_SUB": "After platform fees"
+      },
+      "CHART": {
+        "TITLE": "Monthly revenue",
+        "SUBTITLE": "Your total revenue after platform fees",
+        "SERIES": "Revenue",
+        "ARIA": "Bar chart of monthly revenue",
+        "EMPTY": {
+          "TITLE": "No monthly revenue yet",
+          "MESSAGE": "It will show up here after the first purchase"
+        }
+      },
+      "TRANSACTIONS": {
+        "TITLE": "Transactions",
+        "SUBTITLE_ONE": "1 transaction",
+        "SUBTITLE_MANY": "{{count}} transactions",
+        "LOADING": "Loading transactions...",
+        "COLUMNS": {
+          "STUDENT": "Student and lesson",
+          "AMOUNT": "Amount",
+          "FEE": "Platform fee",
+          "NET": "Net",
+          "DATE": "Date"
+        },
+        "PAGE_ERROR": {
+          "MESSAGE": "We couldn't load the transactions. Please try again.",
+          "RETRY": "Try again"
+        },
+        "EMPTY": {
+          "TITLE": "No transactions yet",
+          "MESSAGE": "Transactions will show up here after the first purchase"
+        }
+      },
+      "ERROR": {
+        "TITLE": "Something went wrong",
+        "MESSAGE": "We couldn't load your earnings. Please try again.",
+        "RETRY": "Try again"
+      }
+    },
+    "ASSISTANTS": {
+      "HEADER": {
+        "TITLE": "Assistants",
+        "SUBTITLE": "Manage the permissions of the assistants who help you on the platform",
+        "ADD": "Add assistant"
+      },
+      "LOADING": {
+        "LABEL": "Loading assistants..."
+      },
+      "CARD": {
+        "EDIT": "Edit",
+        "DELETE": "Delete"
+      },
+      "PERMISSIONS": {
+        "MANAGE_CONTENT": "Manage lesson content",
+        "EVALUATE_STUDENTS": "Grading and evaluation",
+        "MANAGE_ENROLLMENTS": "Manage students",
+        "VIEW_REPORTS": "Manage reports"
+      },
+      "FORM": {
+        "TITLE_ADD": "New assistant details",
+        "TITLE_EDIT": "Edit assistant details",
+        "FIELDS": {
+          "FIRST_NAME": "First name",
+          "FIRST_NAME_PLACEHOLDER": "e.g. Ahmed",
+          "SECOND_NAME": "Last name",
+          "SECOND_NAME_PLACEHOLDER": "e.g. Sami",
+          "PHONE": "Mobile number",
+          "EMAIL": "Email",
+          "PASSWORD": "Password",
+          "PASSWORD_PLACEHOLDER_ADD": "Choose a strong password",
+          "PASSWORD_PLACEHOLDER_EDIT": "Leave empty to keep it unchanged",
+          "CONFIRM": "Confirm password",
+          "CONFIRM_PLACEHOLDER": "Re-enter the password",
+          "OPTIONAL": "(optional)",
+          "SHOW_PASSWORD": "Show password",
+          "HIDE_PASSWORD": "Hide password",
+          "PERMISSIONS": "Permissions"
+        },
+        "ACTIONS": {
+          "CANCEL": "Cancel",
+          "SAVE_ADD": "Add assistant",
+          "SAVE_EDIT": "Save changes",
+          "SAVING": "Saving..."
+        }
+      },
+      "ERRORS": {
+        "NAME_REQUIRED": "The name is required",
+        "NAME_INVALID": "The name can only contain letters",
+        "PHONE": "Enter a valid number in international format (like +201012345678)",
+        "EMAIL_REQUIRED": "Email is required",
+        "EMAIL_INVALID": "Enter a valid email",
+        "PASSWORD_REQUIRED": "Password is required",
+        "PASSWORD_WEAK": "Weak password (8+ characters, upper and lower case, a number and a symbol)",
+        "CONFIRM_REQUIRED": "Confirm the password",
+        "MISMATCH": "Passwords don't match"
+      },
+      "DELETE": {
+        "TITLE": "Delete assistant",
+        "MESSAGE": "Are you sure you want to delete \"{{name}}\" from your assistants? All their permissions will be removed immediately.",
+        "CANCEL": "Cancel",
+        "CONFIRM": "Delete assistant",
+        "DELETING": "Deleting..."
+      },
+      "EMPTY": {
+        "TITLE": "No assistants yet",
+        "MESSAGE": "Tap \"Add assistant\" to add the first member of your team"
+      },
+      "TOAST": {
+        "ADDED": "Assistant added",
+        "UPDATED": "Assistant details updated",
+        "DELETED": "Assistant deleted",
+        "PERMISSIONS_UPDATED": "Permissions updated",
+        "PERMISSIONS_FAILED": "Couldn't update the permissions. Please try again.",
+        "SAVE_FAILED": "Couldn't save the assistant. Please try again.",
+        "DELETE_FAILED": "Couldn't delete the assistant. Please try again.",
+        "FIX_ERRORS": "Fix the errors in the form first"
+      },
+      "ERROR": {
+        "TITLE": "Something went wrong",
+        "MESSAGE": "We couldn't load your assistants. Please try again.",
+        "RETRY": "Try again"
+      }
+    },
+    "LIST": {
+      "LOADING": "Loading teachers",
+      "BREADCRUMB": {
+        "HOME": "Home",
+        "TEACHERS": "Teachers"
+      },
+      "TITLE": "Our top teachers",
+      "COUNT": "{{count}} teachers on the platform",
+      "RESULTS": "{{count}} results",
+      "SEARCH": {
+        "PLACEHOLDER": "Search for a teacher or subject"
+      },
+      "FILTERS": {
+        "LABEL": "Filter teachers",
+        "ALL": "All",
+        "FEATURED": "Featured",
+        "MY_YEAR": "Teaches my year"
+      },
+      "ERROR": {
+        "TITLE": "Something went wrong",
+        "DESCRIPTION": "Check your internet connection and try again.",
+        "RETRY": "Try again"
+      },
+      "EMPTY": {
+        "TITLE": "No teachers yet",
+        "DESCRIPTION": "Teachers will show up here once they're added."
+      },
+      "NO_MATCH": {
+        "TITLE": "No matching teachers",
+        "DESCRIPTION": "Try a different search or remove the filter.",
+        "ACTION": "Clear search and filter"
+      }
+    },
+    "CARD": {
+      "TEACHES_MY_YEAR": "Teaches your year",
+      "FEATURED": "Featured",
+      "LESSON_ONE": "lesson",
+      "LESSON_MANY": "lessons",
+      "YEARS_SEPARATOR": ", ",
+      "YEARS_MORE": "and {{count}} more",
+      "VIEW_PROFILE": "View profile",
+      "VIEW_PROFILE_OF": "View the profile of {{name}}"
+    },
+    "PROFILE": {
+      "LOADING": "Loading profile",
+      "LESSON_CARD": {
+        "SECTIONS": "{{count}} sections",
+        "STUDENTS": "{{count}} students",
+        "FREE": "Free",
+        "VIEW": "View lesson"
+      },
+      "BREADCRUMB": {
+        "HOME": "Home",
+        "TEACHERS": "Teachers"
+      },
+      "ERROR": {
+        "TITLE": "Something went wrong",
+        "DESCRIPTION": "We couldn't load this profile right now. Please try again.",
+        "RETRY": "Try again",
+        "BACK": "Back to teachers"
+      },
+      "EMPTY": {
+        "TITLE": "We couldn't find this teacher",
+        "DESCRIPTION": "The profile may be unavailable or may have been removed.",
+        "ACTION": "Browse teachers"
+      },
+      "HERO": {
+        "FEATURED": "Featured",
+        "BROWSE": "Browse lessons",
+        "CONTACT": "Contact the teacher"
+      },
+      "STATS": {
+        "LABEL": "Statistics",
+        "STUDENTS": "Students",
+        "LESSONS": "Lessons",
+        "EXPERIENCE": "Years of experience",
+        "YEARS": "Academic years"
+      },
+      "ANNOUNCEMENT": {
+        "UNTIL": "Available until {{date}}",
+        "CLOSE": "Close announcement"
+      },
+      "YEARS": {
+        "TITLE": "Academic years"
+      },
+      "LESSONS": {
+        "TITLE": "Latest lessons",
+        "VIEW_ALL": "View all lessons"
+      },
+      "HOW": {
+        "TITLE": "How to start"
+      },
+      "STEPS": {
+        "AUTH": {
+          "TITLE": "Create your account",
+          "TEXT": "Sign in or create a new account to subscribe to lessons and contact the teacher.",
+          "LOGIN": "Sign in",
+          "REGISTER": "Create account"
+        },
+        "CHOOSE": {
+          "TITLE": "Choose a lesson",
+          "TEXT": "Browse the teacher's lessons and pick the one that fits your school year."
+        },
+        "SUBSCRIBE": {
+          "TITLE": "Subscribe to the lesson",
+          "TEXT": "Pay online or redeem a lesson code."
+        },
+        "START": {
+          "TITLE": "Start learning",
+          "TEXT": "Watch the sections in order, take the quiz and track your progress."
+        }
+      },
+      "ABOUT": {
+        "TITLE": "About the teacher"
+      },
+      "CONTACT": {
+        "TITLE": "Get in touch",
+        "START_CHAT": "Start a chat with the teacher",
+        "PLATFORMS": {
+          "WHATSAPP": "WhatsApp",
+          "TELEGRAM": "Telegram",
+          "YOUTUBE": "YouTube",
+          "FACEBOOK": "Facebook",
+          "INSTAGRAM": "Instagram",
+          "TIKTOK": "TikTok",
+          "WEBSITE": "Website"
+        }
+      }
+    },
+    "QUIZZES": {
+      "PANEL": {
+        "KPI": {
+          "TOTAL_TITLE": "Total quizzes",
+          "TOTAL_SUBTITLE": "quizzes",
+          "PENDING_TITLE": "Pending grading",
+          "PENDING_SUBTITLE": "answers awaiting review",
+          "AVG_TITLE": "Average score",
+          "AVG_SUBTITLE": "of graded",
+          "SUBMITTED_TITLE": "Total attempts",
+          "SUBMITTED_SUBTITLE": "students submitted"
+        },
+        "TOOLBAR": {
+          "SEARCH_PLACEHOLDER": "Search quizzes...",
+          "CREATE_EXAM": "Create new exam",
+          "CREATE_QUIZ": "Create new quiz"
+        },
+        "STATUS": {
+          "ALL": "All statuses",
+          "ACTIVE": "Active",
+          "PENDING_GRADING": "Pending grading",
+          "COMPLETED": "Completed"
+        },
+        "STATES": {
+          "LOADING": "Loading...",
+          "ERROR": "Something went wrong while loading data",
+          "RETRY": "Try again",
+          "EMPTY": "No quizzes match these criteria"
+        },
+        "TABLE": {
+          "HEADERS": {
+            "TITLE": "Quiz title",
+            "AVAILABLE_FROM": "Available from",
+            "DUE_DATE": "To",
+            "QUESTIONS_COUNT": "Questions",
+            "PENDING_GRADING": "Pending grading",
+            "AVG_SCORE": "Average score",
+            "STATUS": "Status",
+            "ACTIONS": "Actions"
+          },
+          "QUESTIONS_COUNT": "{{count}} questions",
+          "ACTIONS": {
+            "RESULTS": "Results",
+            "DELETE": "Delete"
+          }
+        },
+        "TOAST": {
+          "CREATED": "Quiz created successfully",
+          "CREATE_FAILED": "Something went wrong while creating the quiz",
+          "DELETED": "Quiz deleted successfully",
+          "DELETE_FAILED": "Something went wrong while deleting"
+        }
+      },
+      "CREATE": {
+        "HEADER": {
+          "EXAM_TITLE": "Create comprehensive exam",
+          "QUIZ_TITLE": "Create quiz",
+          "CLOSE_ARIA": "Close"
+        },
+        "FORM": {
+          "TITLE_LABEL": "Quiz title",
+          "TITLE_PLACEHOLDER_EXAM": "e.g. Comprehensive Exam — Unit 3",
+          "TITLE_PLACEHOLDER_QUIZ": "e.g. Lesson 5 Quiz",
+          "TITLE_ERROR": "Please enter the quiz title",
+          "DESCRIPTION_LABEL": "Student instructions",
+          "DESCRIPTION_PLACEHOLDER": "Write any instructions or notes for students before starting...",
+          "TYPE_LABEL": "Type",
+          "TYPE_EXAM": "Comprehensive exam",
+          "TYPE_QUIZ": "Lesson quiz",
+          "ACADEMIC_YEAR": "Academic year",
+          "LESSON": "Lesson",
+          "AVAILABLE_FROM": "Available from",
+          "DUE_DATE": "To",
+          "DURATION": "Duration (minutes)"
+        },
+        "SOURCE": {
+          "LABEL": "Question source",
+          "MANUAL": "Write questions",
+          "FILE": "Generate from file"
+        },
+        "AI": {
+          "UPLOAD_CTA": "Click to upload a PDF file",
+          "UPLOAD_HINT": "PDF only · Max 10 MB",
+          "START_BTN": "Start AI question generation",
+          "EXTRACTING_QUESTION": "Extracting question...",
+          "CANCEL_BTN": "Cancel generation",
+          "COMPLETED_TITLE": "Extracted {{count}} questions successfully!",
+          "COMPLETED_DESC": "Questions were moved to the manual editor. You can review and edit them before submitting.",
+          "GO_TO_REVIEW": "Go to questions review",
+          "ERROR_TITLE": "An error occurred",
+          "RETRY_BTN": "Try again",
+          "UPLOAD_ANOTHER": "Upload another file",
+          "PHASES": {
+            "UPLOADING": "Uploading and processing file...",
+            "FAILED": "Extraction failed",
+            "NO_JOB_ID": "Job ID was not received",
+            "FETCHING": "Fetching questions...",
+            "DONE": "Completed!",
+            "NO_QUESTIONS": "No questions were found in the file",
+            "FETCH_FAILED": "Failed to fetch questions",
+            "CONNECTION_ERROR": "Connection error occurred"
+          }
+        },
+        "QUESTIONS": {
+          "TITLE": "Questions",
+          "TOTAL_DEGREE": "Total score: {{total}}",
+          "TEXT_PLACEHOLDER": "Write the question text here...",
+          "TYPES": {
+            "MCQ": "Multiple choice",
+            "TRUE_FALSE": "True or False",
+            "WRITTEN": "Written answer"
+          },
+          "CHOICE_PLACEHOLDER": "Option {{letter}}",
+          "CHOICE_LETTERS": ["A", "B", "C", "D"],
+          "CORRECT_LABEL": "Correct",
+          "MODEL_ANSWER_LABEL": "Model answer (optional)",
+          "MODEL_ANSWER_PLACEHOLDER": "Write the expected model answer...",
+          "DEGREE_LABEL": "Question score",
+          "ADD_BTN": "Add question"
+        },
+        "FOOTER": {
+          "CANCEL": "Cancel",
+          "SUBMITTING": "Submitting...",
+          "SUBMIT_EXAM": "Send exam to students",
+          "SUBMIT_QUIZ": "Send quiz to students"
+        }
+      },
+      "DELETE": {
+        "TITLE": "Confirm deletion",
+        "MESSAGE_PREFIX": "Are you sure you want to delete \"",
+        "MESSAGE_SUFFIX": "\"? This action cannot be undone.",
+        "CANCEL": "Cancel",
+        "CONFIRM": "Delete quiz"
+      },
+      "GRADING": {
+        "SIDEBAR": {
+          "TITLE": "Students",
+          "BACK": "Back to list",
+          "STATUS": {
+            "GRADED": "Graded",
+            "SECURITY_REVIEW": "Security review",
+            "PENDING_WRITTEN": "{{count}} pending questions",
+            "PENDING": "Pending grading"
+          }
+        },
+        "STATES": {
+          "LOADING": "Loading attempt...",
+          "EMPTY": "Select a student to start grading"
+        },
+        "HEADER": {
+          "SUBMITTED_AT": "Submitted: {{date}}",
+          "TOTAL_SCORE": "Total score"
+        },
+        "QUESTIONS": {
+          "TYPES": {
+            "MCQ": "MCQ",
+            "TRUE_FALSE": "True/False",
+            "WRITTEN": "Written"
+          },
+          "AUTO_GRADED": "Auto · {{score}}/{{degree}}",
+          "STUDENT_ANSWER": "Student answer",
+          "CORRECT_ANSWER": "Correct answer",
+          "MODEL_ANSWER": "Model answer",
+          "SCORE_LABEL": "Question score"
+        },
+        "SECURITY": {
+          "TITLE": "Security alerts",
+          "TAB_SWITCH": "Tab switches:",
+          "COPY_PASTE": "Copy/paste:",
+          "PENALTY_LABEL": "Penalty points",
+          "FINAL_SCORE": "Final score after penalty"
+        },
+        "FOOTER": {
+          "SAVING": "Saving...",
+          "CONFIRM_OVERRIDE": "Confirm score",
+          "SAVE_GRADE": "Save grading"
+        }
+      },
+      "HEADER": {
+        "TITLE": "Quizzes & Grading",
+        "SUBTITLE": "Create exams and grade student answers — all in one place"
+      },
+      "GRADING_PANEL": {
+        "KPI": {
+          "TOTAL_TITLE": "Total attempts",
+          "TOTAL_SUBTITLE": "on this page",
+          "PENDING_TITLE": "Pending grading",
+          "PENDING_SUBTITLE": "answers not graded yet",
+          "REVIEW_TITLE": "Security review",
+          "REVIEW_SUBTITLE": "attempts held for review",
+          "GRADED_TITLE": "Graded",
+          "GRADED_AVG": "Average {{avg}}%"
+        },
+        "FILTER": {
+          "ALL_RESULTS": "All results"
+        },
+        "TOOLBAR": {
+          "SEARCH_PLACEHOLDER": "Search by student or quiz name...",
+          "STATUS_ALL": "All statuses",
+          "STATUS_SUBMITTED": "Pending grading",
+          "STATUS_GRADED": "Graded"
+        },
+        "STATES": {
+          "LOADING": "Loading...",
+          "ERROR": "Something went wrong while loading data",
+          "RETRY": "Try again",
+          "EMPTY": "No results match these criteria"
+        },
+        "TABLE": {
+          "HEADERS": {
+            "STUDENT_NAME": "Student name",
+            "QUIZ_TITLE": "Quiz title",
+            "SUBMITTED_AT": "Submitted at",
+            "TAB_SWITCH": "Tab switches",
+            "COPY_PASTE": "Copy/paste",
+            "SCORE": "Score",
+            "STATUS": "Status",
+            "ACTIONS": "Actions"
+          },
+          "STATUS": {
+            "GRADED": "Graded",
+            "PENDING_WRITTEN": "{{count}} pending questions",
+            "PENDING": "Pending grading"
+          },
+          "ACTIONS": {
+            "GRADE": "Grade",
+            "SECURITY_REVIEW": "Security review",
+            "GRADED_CHECK": "Graded ✓"
+          }
+        },
+        "TOAST": {
+          "LOAD_ATTEMPT_FAILED": "Something went wrong while loading the attempt",
+          "GRADE_SAVED": "Grading saved successfully",
+          "GRADE_FAILED": "Something went wrong while saving grading",
+          "OVERRIDE_SAVED": "Score updated successfully",
+          "OVERRIDE_FAILED": "Something went wrong while updating the score"
+        }
+      }
+    },
+    "ASSIGNMENTS": {
+      "PANEL": {
+        "KPI": {
+          "TOTAL_TITLE": "Total assignments",
+          "TOTAL_SUBTITLE": "on this page",
+          "PENDING_TITLE": "Pending grading",
+          "PENDING_SUBTITLE": "assignments not graded yet",
+          "GRADING_TITLE": "In grading",
+          "GRADING_SUBTITLE": "being graded now",
+          "GRADED_TITLE": "Graded",
+          "GRADED_AVG": "Average {{avg}}%"
+        },
+        "TOOLBAR": {
+          "SEARCH_PLACEHOLDER": "Search by student name...",
+          "ALL_LESSONS": "All lessons",
+          "STATUS_ALL": "All statuses",
+          "STATUS_PENDING": "Pending grading",
+          "STATUS_GRADING": "In grading",
+          "STATUS_GRADED": "Graded",
+          "STATUS_NOT_SUBMITTED": "Not submitted"
+        },
+        "STATES": {
+          "LOADING": "Loading...",
+          "ERROR": "Something went wrong while loading assignments",
+          "RETRY": "Try again",
+          "EMPTY": "No assignments match these criteria"
+        },
+        "TABLE": {
+          "HEADERS": {
+            "STUDENT_NAME": "Student name",
+            "LESSON": "Lesson",
+            "FILE": "File",
+            "SUBMITTED_AT": "Submitted at",
+            "SCORE": "Score",
+            "STATUS": "Status",
+            "ACTIONS": "Actions"
+          },
+          "VIEW_FILE": "View",
+          "GRADING_BY": "{{name}} is grading now",
+          "STATUS": {
+            "NOT_SUBMITTED": "Not submitted",
+            "PENDING": "Pending grading",
+            "GRADING": "In grading",
+            "GRADED": "Graded"
+          },
+          "ACTIONS": {
+            "GRADED_CHECK": "Graded ✓",
+            "LOCKED": "Locked",
+            "GRADE": "Grade"
+          }
+        },
+        "TOAST": {
+          "LOAD_DETAIL_FAILED": "Something went wrong while loading assignment details",
+          "OPEN_FILE_FAILED": "Something went wrong while opening the file",
+          "GRADE_SAVED": "Grading saved successfully",
+          "GRADE_FAILED": "Something went wrong while saving grading"
+        }
+      },
+      "GRADING": {
+        "SIDEBAR": {
+          "TITLE": "Students",
+          "BACK": "Back to list",
+          "STATUS_PENDING": "Pending grading",
+          "STATUS_GRADING": "In grading",
+          "EMPTY": "No assignments to grade"
+        },
+        "STATES": {
+          "LOADING": "Loading assignment...",
+          "EMPTY": "Select a student to start grading"
+        },
+        "HEADER": {
+          "SUBMITTED_AT": "Submitted: {{date}}",
+          "DUE_DATE": "Due date: {{date}}",
+          "LATE": "Late submission",
+          "ON_TIME": "On time"
+        },
+        "FILE": {
+          "TITLE": "Assignment file",
+          "OPENING": "Opening file...",
+          "HINT": "Click to view or download"
+        },
+        "SCORE": {
+          "LABEL": "Score",
+          "PERCENT": "{{percent}}%",
+          "OUT_OF": "out of {{max}} points"
+        },
+        "NOTE": {
+          "LABEL": "Note for student (optional)",
+          "PLACEHOLDER": "Write a note or feedback on the assignment..."
+        },
+        "FOOTER": {
+          "SAVING": "Saving...",
+          "SAVE_GRADE": "Save grading"
+        },
+        "TOAST": {
+          "OPEN_FILE_FAILED": "Something went wrong while opening the file"
+        }
+      }
+    }
+  },
+  "PAYMENT": {
+    "HISTORY": {
+      "BREADCRUMB": {
+        "CURRENT": "Payment history"
+      },
+      "TITLE": "Payment history",
+      "SUBTITLE": "All the purchases you've made",
+      "LOADING": "Loading payments...",
+      "STATS": {
+        "TOTAL": "Total paid (EGP)",
+        "PURCHASED": "Lessons purchased",
+        "ACTIVE": "Active lessons",
+        "EXPIRED": "Expired lessons"
+      },
+      "FILTERS": {
+        "LABEL": "Filter payments",
+        "ALL": "All",
+        "ONLINE": "Online",
+        "CODE": "Code",
+        "TEACHER_GRANT": "Teacher grant"
+      },
+      "CARD": {
+        "CURRENCY": "EGP",
+        "RENEW": "Renew lesson",
+        "ENTER": "Open lesson",
+        "STATUS": {
+          "PAID": "Paid",
+          "EXPIRED": "Expired"
+        },
+        "METHOD": {
+          "CODE": "Code",
+          "ONLINE": "Online",
+          "TEACHER_GRANT": "Teacher grant"
+        }
+      },
+      "EMPTY": {
+        "NONE": {
+          "TITLE": "No payments yet",
+          "DESCRIPTION": "Lessons you buy will show up here"
+        },
+        "FILTERED": {
+          "TITLE": "No payments with this method",
+          "DESCRIPTION": "Try another filter"
+        }
+      },
+      "ERROR": {
+        "TITLE": "We couldn't load your payments",
+        "DESCRIPTION": "Something went wrong. Please try again in a moment.",
+        "RETRY": "Try again"
+      }
+    }
+  }
+}

@@ -1,0 +1,30 @@
+.notification-item {
+  border: 0;
+  background: transparent;
+  transition: background 200ms var(--ease-out-custom);
+}
+
+.notification-item:hover,
+.notification-item:focus-visible {
+  background: var(--surface2);
+}
+
+.notification-item.unread {
+  background: rgba(var(--accent-rgb), 0.06);
+}
+
+.notification-icon {
+  background: rgba(var(--accent-rgb), 0.12);
+  color: var(--ink2);
+}
+
+.notification-item.unread .notification-icon {
+  background: rgba(var(--accent-rgb), 0.2);
+  color: var(--color-primary-light);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notification-item {
+    transition-duration: 1ms;
+  }
+}

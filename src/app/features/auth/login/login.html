@@ -1,0 +1,399 @@
+<div
+  class="text-ink relative flex min-h-dvh items-center justify-center overflow-hidden p-4 font-['Cairo'] md:p-6 lg:p-10"
+>
+  <div
+    class="bg-surface border-border relative z-10 w-full max-w-120 rounded-3xl border p-6 will-change-transform perspective-distant md:p-8 lg:p-10"
+    tabindex="-1"
+    ngmMotion
+    [initial]="cardInitial"
+    [animate]="cardEntrance"
+    [transition]="cardEntranceOptions"
+    [layout]="true"
+  >
+    <h1 class="text-ink mb-2 text-center text-2xl font-extrabold tracking-tight">
+      {{ 'AUTH.LOGIN_TITLE' | translate }}
+    </h1>
+    <p class="text-muted mb-6 text-center text-xs">
+      {{ 'AUTH.LOGIN_SUBTITLE' | translate }}
+    </p>
+
+    <div class="bg-surface-subtle border-border relative isolate mb-6 flex rounded-xl border p-1">
+      <div
+        class="segmented-thumb bg-primary z-[-1] rounded-lg"
+        tabindex="-1"
+        [attr.data-position]="loginMethod() === 'phone' ? 'start' : 'end'"
+      ></div>
+
+      <button
+        type="button"
+        (click)="setLoginMethod('phone')"
+        class="segmented-option flex-1 rounded-lg px-4 py-2.5 text-sm font-semibold"
+        [class.text-white]="loginMethod() === 'phone'"
+        [class.text-muted]="loginMethod() !== 'phone'"
+        [attr.aria-pressed]="loginMethod() === 'phone'"
+      >
+        <span class="flex items-center justify-center gap-2 font-bold">
+          <ng-icon name="phosphorDeviceMobileCameraDuotone" />
+          {{ 'AUTH.PHONE' | translate }}
+        </span>
+      </button>
+
+      <button
+        type="button"
+        (click)="setLoginMethod('email')"
+        class="segmented-option flex-1 rounded-lg px-4 py-2.5 text-sm font-semibold"
+        [class.text-white]="loginMethod() === 'email'"
+        [class.text-muted]="loginMethod() !== 'email'"
+        [attr.aria-pressed]="loginMethod() === 'email'"
+      >
+        <span class="flex items-center justify-center gap-2 font-bold">
+          <ng-icon name="lucideMail" />
+          {{ 'AUTH.EMAIL' | translate }}
+        </span>
+      </button>
+    </div>
+
+    <form
+      [formGroup]="loginForm"
+      (ngSubmit)="onSubmit()"
+      class="flex flex-col gap-5"
+      novalidate
+      tabindex="-1"
+      ngmMotion
+      [layout]="true"
+      [transition]="layoutTransition"
+    >
+      <div>
+        @if (loginMethod() === 'phone') {
+          <div>
+            <label
+              for="mobile"
+              class="text-ink-subtle mb-2 flex items-center gap-2 text-xs font-bold"
+            >
+              <span>{{ 'AUTH.MOBILE_NUMBER' | translate }}</span>
+              <span class="text-coral text-xs leading-none">*</span>
+            </label>
+            <div
+              class="relative"
+              dir="ltr"
+              tabindex="-1"
+              ngmMotion
+              [animate]="fieldShake('mobile')"
+              [transition]="invalidFieldTransition"
+            >
+              <span
+                class="text-muted pointer-events-none absolute inset-e-4 top-1/2 -translate-y-1/2"
+              >
+                <ng-icon name="phosphorDeviceMobileCameraDuotone" />
+              </span>
+              <input
+                formControlName="mobile"
+                type="tel"
+                inputmode="tel"
+                placeholder="01xxxxxxxxx or +201xxxxxxxxx"
+                dir="ltr"
+                (input)="onPhoneInput($event)"
+                class="bg-surface-subtle border-border placeholder-muted focus:border-border-focus h-12 w-full rounded-xl border-2 px-4 pe-10 text-start text-base font-semibold transition-all focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)] focus:outline-none"
+                [class.border-coral]="
+                  loginForm.get('mobile')?.invalid &&
+                  (loginForm.get('mobile')?.touched || submitted())
+                "
+                [class.border-mint]="
+                  loginForm.get('mobile')?.valid &&
+                  (loginForm.get('mobile')?.touched || submitted())
+                "
+                (focus)="markControlFocused('mobile')"
+                (blur)="markControlBlurred('mobile')"
+              />
+            </div>
+            <div
+              class="min-h-1 pt-1.5"
+              aria-live="polite"
+            >
+              @if (
+                loginForm.get('mobile')?.errors?.['required'] &&
+                (loginForm.get('mobile')?.touched || submitted())
+              ) {
+                <div
+                  animate.enter="error-in"
+                  animate.leave="error-out"
+                  class="text-coral flex items-center gap-1 text-xs"
+                >
+                  <ng-icon name="phosphorWarningCircle" />
+                  {{ 'VALIDATION.MOBILE_REQUIRED' | translate }}
+                </div>
+              }
+              @if (
+                loginForm.get('mobile')?.errors?.['pattern'] &&
+                (loginForm.get('mobile')?.touched || submitted())
+              ) {
+                <div
+                  animate.enter="error-in"
+                  animate.leave="error-out"
+                  class="text-coral flex items-center gap-1 text-xs"
+                >
+                  <ng-icon name="phosphorWarningCircle" />
+                  {{ 'VALIDATION.EGYPTIAN_MOBILE' | translate }}
+                </div>
+              }
+              @if (
+                serverErrorOf(loginForm.get('mobile')) &&
+                (loginForm.get('mobile')?.touched || submitted())
+              ) {
+                <div
+                  animate.enter="error-in"
+                  animate.leave="error-out"
+                  class="text-coral flex items-center gap-1 text-xs"
+                  role="alert"
+                >
+                  <ng-icon name="phosphorWarningCircle" />
+                  {{ serverErrorOf(loginForm.get('mobile')) }}
+                </div>
+              }
+            </div>
+          </div>
+        } @else {
+          <div>
+            <label
+              for="email"
+              class="text-ink-subtle mb-2 flex items-center gap-2 text-xs font-bold"
+            >
+              <span>{{ 'AUTH.EMAIL' | translate }}</span>
+              <span class="text-coral text-xs leading-none">*</span>
+            </label>
+            <div
+              class="relative"
+              dir="ltr"
+              tabindex="-1"
+              ngmMotion
+              [animate]="fieldShake('email')"
+              [transition]="invalidFieldTransition"
+            >
+              <span
+                class="text-muted pointer-events-none absolute inset-e-4 top-1/2 -translate-y-1/2"
+              >
+                <ng-icon name="lucideMail" />
+              </span>
+              <input
+                formControlName="email"
+                type="email"
+                placeholder="yourname@gmail.com"
+                dir="ltr"
+                class="bg-surface-subtle border-border placeholder-muted focus:border-border-focus h-12 w-full rounded-xl border-2 px-4 pe-10 text-start text-base font-semibold transition-all focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)] focus:outline-none"
+                [class.border-coral]="
+                  loginForm.get('email')?.invalid &&
+                  (loginForm.get('email')?.touched || submitted())
+                "
+                [class.border-mint]="
+                  loginForm.get('email')?.valid && (loginForm.get('email')?.touched || submitted())
+                "
+                (focus)="markControlFocused('email')"
+                (blur)="markControlBlurred('email')"
+              />
+            </div>
+            <div
+              class="min-h-1 pt-1.5"
+              aria-live="polite"
+            >
+              @if (
+                loginForm.get('email')?.errors?.['invalidGmail'] &&
+                (loginForm.get('email')?.touched || submitted())
+              ) {
+                <div
+                  animate.enter="error-in"
+                  animate.leave="error-out"
+                  class="text-coral flex items-center gap-1 text-xs"
+                >
+                  <ng-icon name="phosphorWarningCircle" />
+                  {{ 'VALIDATION.EMAIL_MUST_BE_GMAIL' | translate }}
+                </div>
+              }
+              @if (
+                loginForm.get('email')?.errors?.['required'] &&
+                (loginForm.get('email')?.touched || submitted())
+              ) {
+                <div
+                  animate.enter="error-in"
+                  animate.leave="error-out"
+                  class="text-coral flex items-center gap-1 text-xs"
+                >
+                  <ng-icon name="phosphorWarningCircle" />
+                  {{ 'VALIDATION.EMAIL_REQUIRED' | translate }}
+                </div>
+              }
+              @if (
+                serverErrorOf(loginForm.get('email')) &&
+                (loginForm.get('email')?.touched || submitted())
+              ) {
+                <div
+                  animate.enter="error-in"
+                  animate.leave="error-out"
+                  class="text-coral flex items-center gap-1 text-xs"
+                  role="alert"
+                >
+                  <ng-icon name="phosphorWarningCircle" />
+                  {{ serverErrorOf(loginForm.get('email')) }}
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+
+      <div
+        tabindex="-1"
+        ngmMotion
+        [layout]="true"
+        [transition]="layoutTransition"
+      >
+        <label
+          for="password"
+          class="text-ink-subtle mb-2 flex items-center gap-2 text-xs font-bold"
+        >
+          <span>{{ 'AUTH.PASSWORD' | translate }}</span>
+          <span class="text-coral text-xs leading-none">*</span>
+        </label>
+        <div
+          class="relative"
+          dir="ltr"
+          tabindex="-1"
+          ngmMotion
+          [animate]="fieldShake('password')"
+          [transition]="invalidFieldTransition"
+        >
+          <input
+            dir="ltr"
+            formControlName="password"
+            [type]="showPassword() ? 'text' : 'password'"
+            placeholder="••••••••"
+            class="bg-surface-subtle border-border placeholder-muted focus:border-border-focus h-12 w-full rounded-xl border-2 px-4 pe-10 text-base font-semibold transition-all focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)] focus:outline-none"
+            [class.border-coral]="
+              loginForm.get('password')?.invalid &&
+              (loginForm.get('password')?.touched || submitted())
+            "
+            [class.border-mint]="
+              loginForm.get('password')?.valid &&
+              (loginForm.get('password')?.touched || submitted())
+            "
+            (focus)="markControlFocused('password')"
+            (blur)="markControlBlurred('password')"
+          />
+          <button
+            type="button"
+            (click)="showPassword.update((prev) => !prev)"
+            class="text-muted hover:text-ink hover:bg-primary/10 absolute inset-e-4 top-1/2 h-4 w-4 -translate-y-1/2 transition-colors"
+          >
+            @if (showPassword()) {
+              <ng-icon
+                ngmMotion
+                [initial]="{ opacity: 0.5 }"
+                [animate]="{ opacity: 1 }"
+                [whileTap]="{ y: 2 }"
+                [transition]="{ duration: 200, type: 'spring', stiffness: 260 }"
+                name="phosphorEyeBold"
+              />
+            } @else {
+              <ng-icon
+                ngmMotion
+                [initial]="{ opacity: 0.5 }"
+                [animate]="{ opacity: 1 }"
+                [whileTap]="{ y: 2 }"
+                [transition]="{ duration: 200, type: 'spring', stiffness: 260 }"
+                name="phosphorEyeSlashBold"
+              />
+            }
+          </button>
+        </div>
+        <div
+          class="min-h-2 pt-1.5"
+          aria-live="polite"
+        >
+          @if (
+            loginForm.get('password')?.errors?.['required'] &&
+            (loginForm.get('password')?.touched || submitted())
+          ) {
+            <div
+              animate.enter="error-in"
+              animate.leave="error-out"
+              class="text-coral flex items-center gap-1 text-xs"
+            >
+              <ng-icon name="phosphorWarningCircle" />
+              {{ 'VALIDATION.PASSWORD_REQUIRED' | translate }}
+            </div>
+          }
+          @if (
+            serverErrorOf(loginForm.get('password')) &&
+            (loginForm.get('password')?.touched || submitted())
+          ) {
+            <div
+              animate.enter="error-in"
+              animate.leave="error-out"
+              class="text-coral flex items-center gap-1 text-xs"
+              role="alert"
+            >
+              <ng-icon name="phosphorWarningCircle" />
+              {{ serverErrorOf(loginForm.get('password')) }}
+            </div>
+          }
+        </div>
+        <p class="mt-2 text-start text-xs">
+          <a
+            routerLink="/forgot-password"
+            class="text-primary-light hover:text-lavender no-underline transition-colors"
+          >
+            {{ 'AUTH.FORGOT_PASSWORD' | translate }}
+          </a>
+        </p>
+      </div>
+
+      <button
+        type="submit"
+        class="bg-primary relative mt-2 w-full overflow-hidden rounded-full border-none px-8 py-4 font-['Cairo'] text-base font-bold text-white shadow-[0_6px_28px_var(--color-primary-glow)] transition-all hover:scale-[1.03] hover:shadow-[0_10px_40px_rgba(var(--color-primary-rgb),0.51)] active:scale-[0.97] disabled:transform-none disabled:cursor-not-allowed disabled:opacity-60"
+        [disabled]="loginForm.invalid || authService.isLoading()"
+      >
+        <span
+          [class.opacity-0]="authService.isLoading()"
+          class="transition-opacity"
+          >{{ 'AUTH.LOGIN_BUTTON' | translate }}</span
+        >
+        @if (authService.isLoading()) {
+          <span
+            class="absolute inset-0 flex animate-spin items-center justify-center"
+            aria-hidden="true"
+          >
+            <svg
+              class="h-5 w-5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.5"
+                d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"
+              />
+            </svg>
+          </span>
+        }
+      </button>
+    </form>
+
+    <div class="my-7 flex items-center gap-3">
+      <div class="bg-border h-px flex-1"></div>
+      <span class="text-muted text-xs tracking-wider whitespace-nowrap">{{
+        'AUTH.OR' | translate
+      }}</span>
+      <div class="bg-border h-px flex-1"></div>
+    </div>
+
+    <p class="text-muted text-center text-xs">
+      {{ 'AUTH.NO_ACCOUNT' | translate }}
+      <a
+        routerLink="/register"
+        class="text-primary-light hover:text-muted font-bold no-underline transition-colors"
+        >{{ 'AUTH.REGISTER_FREE' | translate }}</a
+      >
+    </p>
+  </div>
+</div>

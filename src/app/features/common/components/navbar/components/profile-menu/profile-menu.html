@@ -1,0 +1,23 @@
+<button #trigger type="button"
+  class="border-border hover:border-border-focus text-ink flex h-10 cursor-pointer items-center gap-2 rounded-full border bg-transparent ps-0.75 pe-3 text-sm font-semibold transition-colors duration-200 @max-[1159px]/nav:pe-0.75"
+  aria-haspopup="dialog" [attr.aria-expanded]="isOpen()" [attr.aria-label]="'NAVBAR.ACCOUNT' | translate"
+  (click)="isOpen.set(!isOpen())">
+  <span class="bg-primary grid size-8 place-items-center rounded-full text-sm font-extrabold text-white"
+    aria-hidden="true">
+    {{ initial() }}
+  </span>
+  <span class="max-w-32 truncate @max-[1159px]/nav:hidden">{{ name() }}</span>
+  <ng-icon name="lucideChevronDown"
+    class="text-muted transition-transform duration-300 motion-reduce:transition-none @max-[1159px]/nav:hidden"
+    [class.rotate-180]="isOpen()" aria-hidden="true" />
+</button>
+
+<ng-template cdkConnectedOverlay [cdkConnectedOverlayOrigin]="trigger" [cdkConnectedOverlayOpen]="isOpen()"
+  [cdkConnectedOverlayPositions]="positions" [cdkConnectedOverlayPush]="true"
+  (overlayOutsideClick)="onOutsideClick($event)" (overlayKeydown)="onKeydown($event)" (detach)="isOpen.set(false)">
+  <div cdkTrapFocus [cdkTrapFocusAutoCapture]="true" role="dialog"
+    class="border-border bg-surface animate-fade-slide-up w-72 max-w-[calc(100vw-2rem)] rounded-2xl border p-1.5 shadow-[0_16px_48px_rgba(0,0,0,0.24)]"
+    [attr.aria-label]="'NAVBAR.ACCOUNT' | translate">
+    <app-account-card (navigated)="isOpen.set(false)" />
+  </div>
+</ng-template>

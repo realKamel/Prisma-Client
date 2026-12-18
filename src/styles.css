@@ -1,358 +1,474 @@
-@font-face {
-  font-family: 'Cairo';
-  src: url('/fonts/Cairo-VariableFont.woff2');
-  font-weight: 200 900;
-  font-display: swap;
-}
-
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@200..1000&display=swap');
+@layer ng-icon;
+@import '@ng-select/ng-select/themes/default.theme.css';
 @import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'driver.js/dist/driver.css';
+/*
+   ## TAILWIND V4 THEME — SEMANTIC COLOR TOKENS
+   Color tokens are defined DIRECTLY here (no var() indirection), so utilities
+   like bg-primary, text-primary-light, bg-surface, text-muted, border-border
+   are generated automatically. Default values = Blue / Dark. Runtime theme
+   and accent switching override these tokens via [data-theme] / [data-accent]
+   below, and utilities resolve to whatever value is active.
+    */
 
-@import 'bootstrap-icons';
+@theme {
+  /* Primary: Midnight Blue */
+  --color-primary: #343b91;
+  --color-primary-light: #626bc0;
+  --color-primary-glow: rgba(52, 59, 145, 0.18);
 
-@plugin "vidstack/tailwind.cjs";
+  /* Backgrounds */
+  --color-main: #08090d;
+  --color-main-subtle: #0b0d15;
+  --color-nav: rgba(8, 9, 13, 0.96);
 
-/* ═══════════════════════════════════════
-   TAILWIND v4 THEME TOKENS
-═══════════════════════════════════════ */
+  /* Surfaces */
+  --color-surface: #0e111b;
+  --color-surface-subtle: #121625;
 
-/* @theme {
-  --color-bg: #1e202c;
-  --color-bg2: #31323e;
-  --color-purple: #60519b;
-  --color-purple-lt: #a090d0;
-  --color-lavender: #bfc0d1;
-  --color-surface: #272836;
-  --color-surface2: #2e2f3d;
-  --color-ink: #f0eff8;
-  --color-ink2: #d0cfe8;
-  --color-muted: #9190a8;
+  /* Typography */
+  --color-ink: #f0f0f5;
+  --color-ink-subtle: #bfc1d0;
+  --color-ink-inverse: #191827;
+  --color-muted: #818496;
+
+  /* Semantic accents -> text-lavender, text-star, text-mint, text-coral */
+  --color-lavender: #b0c6e3;
   --color-star: #f7c948;
   --color-mint: #4ecb8d;
   --color-coral: #f06a6a;
+  --color-purple: #8b5cf6;
 
-  --radius-card: 28px;
-  --radius-pill: 100px;
+  /* Borders */
+  --color-border: rgba(98, 107, 192, 0.12);
+  --color-border-focus: rgba(98, 107, 192, 0.55);
 
+  /* Fonts */
   --font-cairo: 'Cairo', sans-serif;
-} */
+  --font-sans: var(--font-cairo);
 
-/* ═══════════════════════════════════════
-    DESIGN TOKENS
-    Dark mode (default)
-═══════════════════════════════════════ */
-:root {
-  --bg: #1e202c;
-  --bg2: #31323e;
-  --nav-bg: rgba(30, 32, 44, 0.78);
-  --purple: #60519b;
-  --purple-lt: #a090d0;
-  --accent-rgb: 91, 77, 147;
-  --purple-glow: rgba(96, 81, 155, 0.3);
-  --lavender: #bfc0d1;
-  --surface: #272836;
-  --surface2: #2e2f3d;
-  --hero-gradient: linear-gradient(135deg, #3a2f6e 0%, #5b4b9a 50%, #7b6bb8 100%);
-  --ink: #f0eff8;
-  --ink2: #d0cfe8;
-  --muted: #9190a8;
-  --star: #f7c948;
-  --mint: #4ecb8d;
-  --coral: #f06a6a;
-  --border: rgba(96, 81, 155, 0.22);
-  --border-focus: rgba(96, 81, 155, 0.75);
-  --font: 'Cairo', sans-serif;
-  --mono: 'Cairo', sans-serif;
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Border Radii -> generates rounded-card, rounded-pill */
   --radius-card: 28px;
   --radius-pill: 100px;
+  /* Recurring in-between radii (no default Tailwind step matches) -> rounded-10, rounded-14, rounded-20 */
+  --radius-10: 10px;
+  --radius-14: 14px;
+  --radius-20: 20px;
+
+  /* Custom Easings -> generates ease-spring, ease-out-custom */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out-custom: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Animations -> generates animate-card-in, animate-shake, etc. */
+  --animate-card-in: cardIn 300ms var(--ease-spring) forwards;
+  --animate-fade-slide-up: fadeSlideUp 350ms var(--ease-out-custom) forwards;
+  --animate-pop-in: popIn 250ms var(--ease-spring) forwards;
+  --animate-shake: shake 400ms ease-in-out;
+  --animate-streak-pop: popIn 400ms var(--ease-spring) both;
+  --animate-ring: ring 2s ease-out infinite;
+  --animate-sheen: sheen 1.4s ease-out 0.4s both;
+  --animate-ember: ember 2.6s ease-in infinite;
+  --animate-flicker: flicker 1.8s ease-in-out infinite;
+  --animate-glow: glow 2.4s ease-in-out infinite;
 }
 
-/* ── LIGHT MODE ── */
-[data-theme='light'] {
-  --bg: #f7f6ff;
-  --bg2: #eeeaff;
-  --nav-bg: rgba(247, 246, 255, 0.82);
-  --purple-glow: rgba(96, 81, 155, 0.14);
-  --lavender: #5a5880;
-  --purple-lt: #7b6bb8;
-  --surface: #ffffff;
-  --surface2: #f0eeff;
-  --ink: #16142a;
-  --ink2: #3d3960;
-  --muted: #7572a0;
-  --border: rgba(96, 81, 155, 0.18);
-  --border-focus: rgba(96, 81, 155, 0.65);
-}
+/*
+   2. DYNAMIC CSS VARIABLE DEFINITIONS (Themes & Accents)
+    */
 
-[data-accent="teal"] {
-  --purple:      #075a4f;             /* AAA 7.11:1 white text on button */
-  --purple-lt:   #7fccc1;             /* AAA 7.11:1 on surface2 (dark) */
-  --accent-rgb:  7, 90, 79;           /* tints/glows/background blob follow teal */
-  --purple-glow: rgba(7,90,79,0.30);
-  --border:      rgba(7,90,79,0.22);
-  --border-focus:rgba(7,90,79,0.75);
-  --bg:          #172321;
-  --bg2:         #2a3534;
-  --surface:     #1f2b2a;
-  --surface2:    #263331;
-  --hero-gradient: linear-gradient(135deg, #2f6e66 0%, #4b9a90 50%, #6bb8ae 100%);
-}
+/* ── DEPRECATED ALIASES (backward compatibility) ──
+   Old variable names are still referenced across the codebase
+   (var(--purple), var(--bg), var(--surface), var(--ink), …). They now resolve
+   to the semantic tokens defined in @theme, so they keep working AND follow
+   the active theme/accent automatically. Prefer the --color-* tokens / the
+   generated utilities (bg-primary, text-primary-light, …) in new code. */
+:root {
+  /* Alpha-compositing helper: RGB triplet for rgba()/color-mix() */
+  --color-primary-rgb: 37, 80, 134;
 
-[data-accent="teal"][data-theme="light"] {
-  --purple-lt:   #075a4f;             /* AAA 7.21:1 on light surface2 */
-  --purple-glow: rgba(7,90,79,0.14);
-  --border:      rgba(7,90,79,0.18);
-  --border-focus:rgba(7,90,79,0.65);
-  --bg:          #f0f9f8;
-  --bg2:         #ddf1ee;
-  --surface:     #ffffff;             /* light cards stay white (override the dark [data-accent] value) */
-  --surface2:    #e3f3f1;
-}
+  --purple: var(--color-primary);
+  --purple-lt: var(--color-primary-light);
+  --purple-glow: var(--color-primary-glow);
+  --accent-rgb: var(--color-primary-rgb);
 
-/* ── BLUE ── */
-[data-accent="blue"] {
-  --purple:      #255086;             /* AAA 7.15:1 white text on button */
-  --purple-lt:   #a1c2ea;             /* AAA 7.18:1 on surface2 (dark) */
-  --accent-rgb:  37, 80, 134;         /* tints/glows/background blob follow blue */
-  --purple-glow: rgba(37,80,134,0.30);
-  --border:      rgba(37,80,134,0.22);
-  --border-focus:rgba(37,80,134,0.75);
-  --bg:          #1b2128;
-  --bg2:         #2e333a;
-  --surface:     #232a31;
-  --surface2:    #2a3138;
+  --bg: var(--color-main);
+  --bg2: var(--color-main-subtle);
+  --nav-bg: var(--color-nav);
+  --lavender: var(--color-lavender);
+
+  --surface: var(--color-surface);
+  --surface2: var(--color-surface-subtle);
+
   --hero-gradient: linear-gradient(135deg, #2f4b6e 0%, #4b6e9a 50%, #6b8db8 100%);
+
+  --ink: var(--color-ink);
+  --ink2: var(--color-ink-subtle);
+  --muted: var(--color-muted);
+
+  --star: var(--color-star);
+  --mint: var(--color-mint);
+  --coral: var(--color-coral);
+
+  --border: var(--color-border);
+  --border-focus: var(--color-border-focus);
+
+  /* Success -> Completed items, passed tests, active status */
+  --color-success: #22c55e;
+  --color-success-light: #4ade80;
+  --color-success-subtle: rgba(34, 197, 94, 0.15);
+
+  /* Warning -> Pending actions, deadlines, in-progress tasks */
+  --color-warning: #f59e0b;
+  --color-warning-light: #fbbf24;
+  --color-warning-subtle: rgba(245, 158, 11, 0.15);
+
+  /* Error / Danger -> Failed submission, live indicator, destructive actions */
+  --color-danger: #ef4444;
+  --color-danger-light: #f87171;
+  --color-danger-subtle: rgba(239, 68, 68, 0.15);
+
+  /* Info -> Announcements, tips, general highlights */
+  --color-info: #3b82f6;
+  --color-info-light: #60a5fa;
+  --color-info-subtle: rgba(59, 130, 246, 0.15);
 }
 
-[data-accent="blue"][data-theme="light"] {
-  --purple-lt:   #255086;             /* AAA 7.25:1 on light surface2 */
-  --purple-glow: rgba(37,80,134,0.14);
-  --border:      rgba(37,80,134,0.18);
-  --border-focus:rgba(37,80,134,0.65);
-  --bg:          #f3f7fc;
-  --bg2:         #e4edf9;
-  --surface:     #ffffff;             /* light cards stay white (override the dark [data-accent] value) */
-  --surface2:    #e9f1fa;
+/* ── THEME: LIGHT (overrides the semantic tokens) ── */
+[data-theme='light'] {
+  /* Backgrounds */
+  --color-main: #faf8fc;
+  --color-main-subtle: #f0eef7;
+  --color-nav: rgba(250, 248, 252, 0.92);
+
+  /* Surfaces */
+  --color-surface: #ffffff;
+  --color-surface-subtle: #f4f2f9;
+
+  /* Primary: Midnight Blue */
+  --color-primary: #343b91;
+  --color-primary-glow: rgba(52, 59, 145, 0.14);
+  --color-primary-light: #626bc0;
+  --color-lavender: #b9bce5;
+
+  /* Typography */
+  --color-ink: #191827;
+  --color-ink-inverse: #f0f0f5;
+  --color-ink-subtle: #49475b;
+  --color-muted: #858397;
+
+  /* Borders */
+  --color-border: rgba(52, 59, 145, 0.12);
+  --color-border-focus: rgba(52, 59, 145, 0.65);
+
+  /* Status tokens — darkened for light backgrounds (WCAG AA) */
+  --color-star: #f59e0b;
+  --color-mint: #15803d;
+  --color-coral: #b91c1c;
 }
 
-/* ── THEME TRANSITION ── */
-.theme-switch * {
+/* ── ACCENT: PURPLE (DARK) ── */
+[data-accent='purple'] {
+  --color-primary: #60519b;
+  --color-primary-light: #a090d0;
+  --color-primary-rgb: 91, 77, 147;
+  --color-primary-glow: rgba(96, 81, 155, 0.3);
+  --hero-gradient: linear-gradient(135deg, #3a2f6e 0%, #5b4b9a 50%, #7b6bb8 100%);
+  --color-lavender: #bfc0d1;
+
+  --color-main: #1e202c;
+  --color-main-subtle: #31323e;
+  --color-nav: rgba(30, 32, 44, 0.78);
+  --color-surface: #272836;
+  --color-surface-subtle: #2e2f3d;
+
+  --color-ink: #f0eff8;
+  --color-ink-subtle: #d0cfe8;
+  --color-muted: #9190a8;
+
+  --color-border: rgba(96, 81, 155, 0.22);
+  --color-border-focus: rgba(96, 81, 155, 0.75);
+}
+
+/* ACCENT: PURPLE (LIGHT) */
+[data-accent='purple'][data-theme='light'] {
+  --color-primary-light: #7b6bb8;
+  --color-primary-glow: rgba(96, 81, 155, 0.14);
+
+  --color-main: #f7f6ff;
+  --color-main-subtle: #eeeaff;
+  --color-nav: rgba(247, 246, 255, 0.82);
+  --color-surface: #ffffff;
+  --color-surface-subtle: #f0eeff;
+
+  --color-ink: #16142a;
+  --color-ink-subtle: #3d3960;
+  --color-muted: #7572a0;
+
+  --color-border: rgba(96, 81, 155, 0.18);
+  --color-border-focus: rgba(96, 81, 155, 0.65);
+}
+
+/* ── ACCENT: TEAL (DARK) ── */
+[data-accent='teal'] {
+  --color-primary: #075a4f;
+  --color-primary-light: #7fccc1;
+  --color-primary-rgb: 7, 90, 79;
+  --color-primary-glow: rgba(7, 90, 79, 0.3);
+  --hero-gradient: linear-gradient(135deg, #2f6e66 0%, #4b9a90 50%, #6bb8ae 100%);
+  --color-lavender: #a8cdca;
+
+  --color-main: #172321;
+  --color-main-subtle: #2a3534;
+  --color-nav: rgba(23, 35, 33, 0.78);
+  --color-surface: #1f2b2a;
+  --color-surface-subtle: #263331;
+
+  --color-ink: #eff8f7;
+  --color-ink-subtle: #cbe6e3;
+  --color-muted: #83a8a3;
+
+  --color-border: rgba(7, 90, 79, 0.22);
+  --color-border-focus: rgba(7, 90, 79, 0.75);
+}
+
+/* ACCENT: TEAL (LIGHT) */
+[data-accent='teal'][data-theme='light'] {
+  --color-primary-light: #075a4f;
+  --color-primary-glow: rgba(7, 90, 79, 0.14);
+
+  --color-main: #f0f9f8;
+  --color-main-subtle: #ddf1ee;
+  --color-nav: rgba(240, 249, 248, 0.82);
+  --color-surface: #ffffff;
+  --color-surface-subtle: #e3f3f1;
+
+  --color-ink: #0e201e;
+  --color-ink-subtle: #25423f;
+  --color-muted: #5e8480;
+
+  --color-border: rgba(7, 90, 79, 0.18);
+  --color-border-focus: rgba(7, 90, 79, 0.65);
+}
+
+/* ── ACCENT: DEEP INDIGO BLUE (#111555) (DARK) ── */
+[data-accent='gray'] {
+  --color-primary: #111555;
+  --color-primary-light: #7a82da;
+  --color-primary-rgb: 17, 21, 85;
+  --color-primary-glow: rgba(17, 21, 85, 0.45);
+  --hero-gradient: linear-gradient(135deg, #0b0d38 0%, #111555 50%, #222988 100%);
+  --color-lavender: #a8aee8;
+
+  --color-main: #0c0e22;
+  --color-main-subtle: #171a38;
+  --color-nav: rgba(12, 14, 34, 0.82);
+  --color-surface: #151833;
+  --color-surface-subtle: #1f2347;
+
+  --color-ink: #f0f1fa;
+  --color-ink-subtle: #d3d6f3;
+  --color-muted: #8388bd;
+
+  --color-border: rgba(122, 130, 218, 0.22);
+  --color-border-focus: rgba(122, 130, 218, 0.75);
+
+  /* Status Tokens */
+  --color-star: var(--color-warning);
+  --color-mint: var(--color-success);
+  --color-coral: var(--color-danger);
+}
+
+/* ── ACCENT: DEEP INDIGO BLUE (#111555) (LIGHT) ── */
+[data-accent='gray'][data-theme='light'] {
+  --color-primary: #111555;
+  --color-primary-light: #232a82;
+  --color-primary-rgb: 17, 21, 85;
+  --color-primary-glow: rgba(17, 21, 85, 0.15);
+
+  --color-main: #f4f5fc;
+  --color-main-subtle: #e8eaf7;
+  --color-nav: rgba(244, 245, 252, 0.85);
+  --color-surface: #ffffff;
+  --color-surface-subtle: #f0f2fa;
+
+  --color-ink: #0a0c27;
+  --color-ink-subtle: #1d2159;
+  --color-muted: #53588a;
+
+  --color-border: rgba(17, 21, 85, 0.18);
+  --color-border-focus: rgba(17, 21, 85, 0.65);
+
+  /* Status Tokens */
+  --color-star: #f59e0b;
+  --color-mint: #16a34a;
+  --color-coral: #dc2626;
+}
+
+[data-accent='sage'] {
+  --color-primary: #609685;
+  --color-primary-light: #83b2a2;
+  --color-primary-rgb: 96, 150, 133;
+  --color-primary-glow: rgba(96, 150, 133, 0.35);
+  --hero-gradient: linear-gradient(135deg, #233b33 0%, #3a5e53 50%, #609685 100%);
+  --color-lavender: #b5d5ca;
+
+  /* Page Backgrounds & Surfaces */
+  --color-main: #22201e;
+  --color-main-subtle: #2d2a28;
+  --color-nav: rgba(34, 32, 30, 0.82);
+  --color-surface: #2b2826;
+  --color-surface-subtle: #363330;
+
+  /* Typography */
+  --color-ink: #f6f4f0;
+  --color-ink-subtle: #d8d4cc;
+  --color-muted: #9e988f;
+
+  /* Borders */
+  --color-border: rgba(90, 144, 127, 0.35);
+  --color-border-focus: #5a907f;
+}
+
+/* LIGHT THEME SPECIFIC OVERRIDES */
+[data-accent='sage'][data-theme='light'] {
+  --color-primary: #5a907f;
+  --color-primary-light: #3d685b;
+  --color-primary-glow: rgba(90, 144, 127, 0.16);
+
+  /* Page Backgrounds & Surfaces */
+  --color-main: #f6f4f0;
+  --color-main-subtle: #eae6df;
+  --color-nav: rgba(246, 244, 240, 0.85);
+  --color-surface: #ffffff;
+  --color-surface-subtle: #f0ebe2;
+
+  /* Typography */
+  --color-ink: #22201e;
+  --color-ink-subtle: #3f3b37;
+  --color-muted: #736d64;
+
+  /* Borders */
+  --color-border: rgba(90, 144, 127, 0.25);
+  --color-border-focus: #5a907f;
+}
+
+/* ==========================================================================
+   2b. ng-select — THEME BRIDGE
+   --------------------------------------------------------------------------
+   ng-select's dropdown panel is rendered by the CDK overlay and appended to
+   <body>, i.e. OUTSIDE any component's view-encapsulation scope. These
+   variables therefore MUST live on :root (a common ancestor of both the
+   control AND the panel) — declaring them in a component stylesheet scopes
+   them to elements that never match (`:root[_ngcontent-…]`, and the panel
+   never carries the component attribute) which silently leaves everything on
+   the default palette.
+   Every value points at a semantic token, so the control and the panel follow
+   [data-theme] / [data-accent] at paint time — no recompile, no ::ng-deep.
+   NOTE: `selected`, `marked`, `arrow*`, `clear*` and `border-*` are Sass-derived
+   tints of `--ng-select-highlight` in the source theme; CSS cannot recompute
+   them, so they are set explicitly here too.
+   ========================================================================== */
+:root {
+  /* Control surface — mirrors the form's `h-12 rounded-xl bg-surface-subtle` inputs */
+  --ng-select-bg: var(--color-surface-subtle);
+  --ng-select-border: var(--color-border);
+  --ng-select-border-radius: 0px 12px 12px 0;
+  --ng-select-height: 48px;
+  --ng-select-primary-text: var(--color-ink);
+  --ng-select-input-text: var(--color-ink);
+  --ng-select-placeholder: var(--color-muted);
+  --ng-select-value-text: var(--color-ink);
+  --ng-select-value-padding-left: 16px;
+  --ng-select-disabled-text: var(--color-main-subtle);
+
+  /* Focus + open states */
+  --ng-select-highlight: var(--color-border-focus);
+  --ng-select-box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary-light) 28%, transparent);
+  --ng-select-container-hover-shadow: none;
+  --ng-select-border-dark: var(--color-border-focus);
+  --ng-select-border-light: var(--color-border);
+  --ng-select-border-lighter: var(--color-border);
+
+  /* Selected / keyboard-marked rows (derived shades — set explicitly) */
+  --ng-select-selected: color-mix(in srgb, var(--color-primary) 18%, transparent);
+  --ng-select-selected-text: var(--color-ink);
+  --ng-select-selected-hover: color-mix(in srgb, var(--color-primary) 28%, transparent);
+  --ng-select-selected-border: color-mix(in srgb, var(--color-primary) 36%, transparent);
+  --ng-select-marked: color-mix(in srgb, var(--color-primary) 12%, transparent);
+  --ng-select-marked-text: var(--color-ink);
+
+  /* Arrow + clear glyphs (derived shades — set explicitly) */
+  --ng-select-arrow: var(--color-muted);
+  --ng-select-arrow-hover: var(--color-ink);
+  --ng-select-arrow-active: var(--color-ink);
+  --ng-select-clear: var(--color-muted);
+  --ng-select-clear-hover: var(--color-coral);
+
+  /* Dropdown panel */
+  --ng-select-dropdown-bg: var(--color-surface);
+  --ng-select-dropdown-border: var(--color-border);
+  --ng-select-dropdown-option-bg: transparent;
+  --ng-select-dropdown-option-text: var(--color-ink-subtle);
+  --ng-select-dropdown-option-disabled: var(--color-muted);
+  --ng-select-dropdown-optgroup-text: var(--color-muted);
+  --ng-select-dropdown-optgroup-marked: var(--color-ink);
+  --ng-select-dropdown-shadow: 0 16px 40px -12px rgb(0 0 0 / 0.45), 0 4px 12px rgb(0 0 0 / 0.22);
+}
+
+/* Match the app's inputs: color-only transition, no layout shift on focus */
+.ng-select .ng-select-container {
   transition:
-    background-color 380ms,
-    background 380ms,
-    color 380ms,
-    border-color 380ms !important;
+    border-color 180ms var(--ease-out-custom),
+    box-shadow 180ms var(--ease-out-custom);
 }
 
-/* ═══════════════════════════════════════
-    RESET + BODY
-═══════════════════════════════════════ */
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-  /* margin: 0;
-  padding: 0; */
+.ng-select.ng-select-single .ng-select-container .ng-value-container .ng-input {
+  top: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
 }
 
+/* ==========================================================================
+   3. GLOBAL BASE STYLES & ANIMATIONS
+   ========================================================================== */
 html {
   scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--color-primary-light) 30%, transparent) transparent;
 }
+
+/* Layout tokens: the fixed navbar is 4rem of bar plus its 1px bottom border. */
+:root {
+  --app-navbar-height: 4.0625rem;
+}
+
 body {
-  font-family: var(--font);
+  font-family: var(--font-cairo);
   background: var(--bg);
   color: var(--ink);
-  direction: rtl;
-  min-height: 100vh;
+  direction: inherit;
+  min-height: 100dvh;
   overflow-x: hidden;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
 
-/* ═══════════════════════════════════════
-    KEYFRAMES
-═══════════════════════════════════════ */
-@keyframes spinBtn {
-  to {
-    transform: rotate(360deg);
-  }
-}
-@keyframes circleIn {
-  from {
-    stroke-dashoffset: 166;
-    opacity: 0;
-  }
-  to {
-    stroke-dashoffset: 0;
-    opacity: 1;
-  }
-}
-@keyframes checkIn {
-  0% {
-    stroke-dashoffset: 50;
-    opacity: 0;
-  }
-  40% {
-    opacity: 1;
-  }
-  100% {
-    stroke-dashoffset: 0;
-  }
-}
-@keyframes fadeSlideUp {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@keyframes panelIn {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@keyframes strokeDraw {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-@keyframes successPop {
-  from {
-    transform: scale(0.4);
-    opacity: 0;
-  }
-  to {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
-@keyframes ripple {
-  to {
-    transform: scale(2.8);
-    opacity: 0;
-  }
-}
-@keyframes pulse {
-  0%,
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-  50% {
-    transform: scale(1.25);
-    opacity: 0.5;
-  }
-}
-@keyframes slideUp {
-  from {
-    opacity: 0;
-    transform: translateY(32px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@keyframes cardIn {
-  from {
-    opacity: 0;
-    transform: translateY(32px) scale(0.97);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-/* ═══════════════════════════════════════
-    SCROLL REVEAL
-═══════════════════════════════════════ */
-.reveal {
-  opacity: 0;
-  transform: translateY(24px);
-  transition:
-    opacity 700ms var(--ease-out),
-    transform 700ms var(--ease-out);
-  transition-delay: var(--d, 0ms);
-}
-.reveal.in {
-  opacity: 1;
-  transform: none;
-}
-
-/* ═══════════════════════════════════════
-    REDUCED MOTION
-═══════════════════════════════════════ */
-@media (prefers-reduced-motion: reduce) {
-  * {
-    animation: none !important;
-    transition-duration: 1ms !important;
-  }
-  .reveal {
-    opacity: 1 !important;
-    transform: none !important;
-  }
-}
-
-/*ResetPassword*/
-
-/* ── Shared button used across all forgot-password components ── */
-.fp-btn {
-  width: 100%;
-  background: var(--purple);
-  color: #fff;
-  border: none;
-  border-radius: 9999px;
-  padding: 16px 32px;
-  font-size: 1rem;
-  font-weight: 700;
-  font-family: var(--font);
+button:hover:not(:disabled) {
   cursor: pointer;
-  position: relative;
-  overflow: hidden;
-  box-shadow: 0 6px 28px var(--purple-glow);
-  transition:
-    transform 150ms var(--ease-spring),
-    box-shadow 280ms,
-    opacity 200ms;
-  margin-top: 8px;
-}
-.fp-btn:hover {
-  transform: scale(1.03);
-  box-shadow: 0 10px 40px rgba(var(--accent-rgb), 0.51);
-}
-.fp-btn:active {
-  transform: scale(0.97);
-}
-.fp-btn:disabled {
-  opacity: 0.6;
-  transform: none;
-  cursor: not-allowed;
 }
 
-/* ── RTL pages need ltr on specific inputs ── */
-.dir-ltr {
-  direction: ltr;
-}
-
-/* ── Keyframes Tailwind references via animate-[...] ── */
+/* Keyframe Definitions */
 @keyframes cardIn {
   from {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(16px) scale(0.97);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
   }
 }
 
@@ -369,12 +485,91 @@ body {
 
 @keyframes popIn {
   from {
-    scale: 0.4;
+    transform: scale(0.4);
     opacity: 0;
   }
   to {
-    scale: 1;
+    transform: scale(1);
     opacity: 1;
+  }
+}
+@keyframes ring {
+  0% {
+    box-shadow: 0 0 0 0 rgba(var(--color-primary-rgb), 0.55);
+  }
+  100% {
+    box-shadow: 0 0 0 10px rgba(var(--color-primary-rgb), 0);
+  }
+}
+
+@keyframes sheen {
+  from {
+    transform: translateX(-120%) skewX(-20deg);
+  }
+  to {
+    transform: translateX(420%) skewX(-20deg);
+  }
+}
+
+@keyframes ember {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(1);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--ember-x, 0px), -48px) scale(0.2);
+  }
+}
+
+@keyframes flicker {
+  0%,
+  100% {
+    transform: scale(1) rotate(-2deg);
+  }
+  25% {
+    transform: scale(1.06, 1.1) rotate(2deg);
+  }
+  50% {
+    transform: scale(0.97, 1.04) rotate(-1deg);
+  }
+  75% {
+    transform: scale(1.04, 1.08) rotate(1.5deg);
+  }
+}
+
+@keyframes glow {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.15);
+  }
+}
+@keyframes barPulse {
+  0%,
+  100% {
+    filter: brightness(1);
+    box-shadow: 0 0 0 0 rgba(var(--color-primary-rgb), 0);
+  }
+  50% {
+    filter: brightness(1.3);
+    box-shadow: 0 0 14px 2px rgba(var(--color-primary-rgb), 0.55);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bar-pulse {
+    animation: barPulse 2s ease-in-out infinite;
+  }
+  html {
+    scroll-behavior: auto;
   }
 }
 
@@ -397,31 +592,862 @@ body {
   }
 }
 
-.chip {
-  display: inline-flex;
+@keyframes vt-old-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-new-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ── Dashboard-specific ── */
+[data-route='dashboard']::view-transition-new(root) {
+  animation: vt-dashboard-in 320ms cubic-bezier(0, 0, 0.2, 1) both;
+}
+
+@keyframes vt-dashboard-in {
+  from {
+    opacity: 0;
+    transform: translateX(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* ── Respect `prefers-reduced-motion` ── */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(root),
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}
+
+/* ==========================================================================
+   5. GLOBAL ENTER / LEAVE ANIMATION CLASSES
+   For use with `animate.enter` / `animate.leave`:
+
+     <div animate.enter="'anim-fade-up'" animate.leave="'anim-fade-up-out'">
+
+   Enter classes animate TO the element's natural state; leave classes animate
+   AWAY and hold the hidden state until Angular removes the node. Durations and
+   easings mirror the presets in src/app/shared/animations/*.animations.ts.
+   Reduced-motion users are handled by the global block at the bottom of this
+   file (animations collapse to ~0ms instead of being removed, so `animate.leave`
+   still removes nodes promptly).
+   ========================================================================== */
+
+/* Fade — pure opacity. Mirrors fadeInitial / fadeAnimate. */
+@keyframes anim-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes anim-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.anim-fade {
+  animation: anim-fade-in 220ms var(--ease-out-custom) both;
+}
+.anim-fade-out {
+  animation: anim-fade-out 180ms var(--ease-out-custom) both;
+}
+
+/* Fade + slide up. Mirrors pageEntrance / contentEntrance. */
+@keyframes anim-fade-up-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes anim-fade-up-out {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+.anim-fade-up {
+  animation: anim-fade-up-in 320ms var(--ease-out-custom) both;
+}
+.anim-fade-up-out {
+  animation: anim-fade-up-out 240ms var(--ease-out-custom) both;
+}
+
+/* Scale — fade + scale. Mirrors scaleEntrance. */
+@keyframes anim-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes anim-scale-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+.anim-scale {
+  animation: anim-scale-in 300ms var(--ease-spring) both;
+}
+.anim-scale-out {
+  animation: anim-scale-out 200ms var(--ease-out-custom) both;
+}
+
+/* Pop — springy overshoot from above. Mirrors popEntrance. */
+@keyframes anim-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes anim-pop-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+}
+.anim-pop {
+  animation: anim-pop-in 280ms var(--ease-spring) both;
+}
+.anim-pop-out {
+  animation: anim-pop-out 180ms var(--ease-out-custom) both;
+}
+
+/* Blur reveal — unblurs, lifts and fades. Mirrors blurReveal. */
+@keyframes anim-blur-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+@keyframes anim-blur-out {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(8px);
+    filter: blur(8px);
+  }
+}
+.anim-blur {
+  animation: anim-blur-in 500ms var(--ease-out-custom) both;
+}
+.anim-blur-out {
+  animation: anim-blur-out 240ms var(--ease-out-custom) both;
+}
+
+/* Card — 3D tilt settle. Mirrors loginCardInitial / loginCardEntrance. */
+@keyframes anim-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.96) rotateX(-6deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotateX(0);
+  }
+}
+@keyframes anim-card-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98) rotateX(4deg);
+  }
+}
+.anim-card {
+  animation: anim-card-in 420ms var(--ease-spring) both;
+  transform-origin: center top;
+}
+.anim-card-out {
+  animation: anim-card-out 220ms var(--ease-out-custom) both;
+  transform-origin: center top;
+}
+
+/* Overlay — backdrop fade. Mirrors fadeTransition. */
+.anim-overlay {
+  animation: anim-fade-in 280ms var(--ease-out-custom) both;
+}
+.anim-overlay-out {
+  animation: anim-fade-out 220ms var(--ease-out-custom) both;
+}
+
+/* Validation message — the enter/leave pair shared by every form field
+   (`animate.enter="error-in"` / `animate.leave="error-out"`).
+   `both` fill mode matters here: enter holds the "from" frame before it starts
+   and leave holds the hidden end frame until Angular removes the node, otherwise
+   the message flashes for one frame on either side.
+   Reduced motion is covered by the global `prefers-reduced-motion` block. */
+@keyframes error-in-kf {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.error-in {
+  animation: error-in-kf 0.25s ease-out both;
+}
+
+@keyframes error-out-kf {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+.error-out {
+  animation: error-out-kf 0.2s ease-in both;
+}
+
+/* ==========================================================================
+   5. REUSABLE COMPONENT UTILITIES
+   ========================================================================== */
+@layer components {
+  /* Action Button Component */
+  .fp-btn {
+    @apply bg-primary relative mt-2 w-full cursor-pointer overflow-hidden rounded-full border-none px-8 py-4 font-sans text-base font-bold text-white disabled:transform-none disabled:cursor-not-allowed disabled:opacity-60;
+    box-shadow: 0 6px 28px var(--color-primary-glow);
+    transition:
+      transform 150ms var(--ease-spring),
+      box-shadow 280ms,
+      opacity 200ms;
+  }
+
+  .fp-btn:hover:not(:disabled) {
+    transform: scale(1.03);
+    box-shadow: 0 10px 40px rgba(var(--color-primary-rgb), 0.51);
+  }
+
+  .fp-btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  /* Filter Chip Component */
+  .chip {
+    @apply text-muted border-border rounded-pill hover:text-ink-subtle hover:border-border-focus inline-flex items-center gap-2 border bg-transparent px-4 py-2 font-sans text-xs font-bold transition-all duration-200;
+  }
+
+  .chip.active {
+    color: var(--color-primary-light);
+    background: rgba(var(--color-primary-rgb), 0.12);
+    border-color: rgba(var(--color-primary-rgb), 0.4);
+  }
+
+  /*
+     Segmented Switch — two-option toggle (e.g. the login method picker).
+     The thumb parks at the inline-start edge and slides to the middle of the
+     track. `inset-inline-start` is a logical property, so the travel flips on
+     its own in RTL without a mirrored rule. 4px matches the track's `p-1`
+     padding and the width matches one of two equal flex columns.
+     Easing avoids overshoot (unlike --ease-spring) so the thumb never pokes
+     past the track while travelling.
+      */
+  .segmented-thumb {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    inset-inline-start: 4px;
+    width: calc(50% - 4px);
+    transition: inset-inline-start 280ms var(--ease-out-custom);
+  }
+
+  .segmented-thumb[data-position='end'] {
+    inset-inline-start: 50%;
+  }
+
+  .segmented-option {
+    transition:
+      color 200ms var(--ease-out-custom),
+      transform 150ms var(--ease-spring);
+  }
+
+  .segmented-option:active {
+    transform: scale(0.97);
+  }
+
+  /* Section card */
+  .pf-card {
+    @apply rounded-card border-border bg-surface border p-5 sm:p-7;
+  }
+
+  .pf-card-title {
+    @apply text-ink flex items-center gap-2 text-lg font-bold;
+  }
+
+  /* Form pieces */
+  .pf-label {
+    @apply text-ink-subtle mb-1.5 block text-sm font-semibold;
+  }
+
+  .pf-hint {
+    @apply text-muted mt-1.5 text-xs leading-relaxed;
+  }
+
+  .pf-input {
+    @apply bg-surface-subtle border-border text-ink placeholder:text-muted focus:border-border-focus h-12 w-full rounded-xl border px-4 text-sm transition-colors focus:ring-2 focus:ring-[rgba(var(--color-primary-rgb),0.25)] focus:outline-none disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  /* Buttons */
+  .pf-btn-primary {
+    @apply bg-primary rounded-pill inline-flex cursor-pointer items-center justify-center gap-2 px-6 py-2.5 text-sm font-bold text-white shadow-[0_6px_28px_var(--color-primary-glow)] transition-transform hover:scale-[1.03] active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:scale-100 disabled:active:scale-100;
+  }
+
+  .pf-btn-ghost {
+    @apply border-border text-ink-subtle hover:border-border-focus hover:text-ink rounded-pill inline-flex cursor-pointer items-center justify-center gap-2 border px-6 py-2.5 text-sm font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+  }
+}
+
+/* Scroll Reveal */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 700ms var(--ease-out-custom),
+    transform 700ms var(--ease-out-custom);
+  transition-delay: var(--d, 0ms);
+}
+
+.reveal.in {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Collapse to ~0ms instead of `animation: none` so animationend still fires
+     and `animate.leave` removes nodes promptly (instead of after the 4s cap). */
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* Define animations for the isolated target name */
+::view-transition-old(dynamic-content-view) {
+  animation: slide-out-left 0.35s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+::view-transition-new(dynamic-content-view) {
+  animation: slide-in-left 0.35s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes slide-out-left {
+  from {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+}
+
+@keyframes slide-in-left {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+/* ==========================================================================
+   6. PRODUCT TOUR (Driver.js)
+   --------------------------------------------------------------------------
+   The popover is appended to <body>, outside component encapsulation, so it
+   has to be styled here (same reason as the ng-select bridge). Everything
+   reads semantic tokens, so every accent x light/dark works with no extra code.
+   ========================================================================== */
+
+.driver-popover.tour-popover {
+  --tour-bg: var(--color-surface);
+
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 12px;
+  row-gap: 4px;
   align-items: center;
+  width: max-content;
+  min-width: min(280px, calc(100vw - 32px));
+  max-width: min(340px, calc(100vw - 32px));
+  padding: 18px;
+  border-radius: var(--radius-20);
+  background: var(--tour-bg);
+  color: var(--color-ink);
+  box-shadow:
+    0 0 0 1px var(--color-border),
+    0 24px 60px -16px rgb(0 0 0 / 0.55),
+    0 0 40px -8px var(--color-primary-glow);
+  animation: anim-pop-in 340ms var(--ease-spring) both;
+}
+
+.driver-popover.tour-popover * {
+  font-family: var(--font-cairo);
+}
+
+.tour-popover .tour-badge {
+  grid-column: 1;
+  grid-row: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--color-primary-light);
+  border-radius: var(--radius-14);
+  background: color-mix(in srgb, var(--color-primary) 18%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-primary) 36%, transparent);
+  animation: popIn 420ms var(--ease-spring) 60ms both;
+}
+.tour-popover .tour-badge svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+}
+
+.tour-popover .driver-popover-title {
+  grid-column: 2;
+  grid-row: 1;
+  padding-inline-end: 26px; /* room for the close button */
+  color: var(--color-ink);
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.4;
+  animation: tour-rise 380ms var(--ease-out-custom) 90ms both;
+}
+.tour-popover:not(:has(.tour-badge)) .driver-popover-title {
+  grid-column: 1 / -1;
+}
+
+.tour-popover .driver-popover-description {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  margin: 6px 0 0;
+  color: var(--color-ink-subtle);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.75;
+  animation: tour-rise 380ms var(--ease-out-custom) 150ms both;
+}
+
+/* Footer: dots on the start side, buttons on the end side */
+.tour-popover .driver-popover-footer {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  animation: tour-rise 380ms var(--ease-out-custom) 210ms both;
+}
+
+.tour-popover .driver-popover-navigation-btns {
+  display: flex;
   gap: 8px;
+}
+
+.tour-popover .driver-popover-footer button {
+  --btn-bg: transparent;
+  --btn-fg: var(--color-ink-subtle);
+  --btn-bd: var(--color-border);
+
+  padding: 8px 18px;
+  border: 1px solid var(--btn-bd);
+  border-radius: var(--radius-pill);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
   font-size: 13px;
   font-weight: 700;
-  font-family: var(--mono);
-  color: var(--muted);
-  background: transparent;
-  border: 1px solid var(--border);
-  padding: 8px 16px;
-  border-radius: var(--radius-pill);
-  cursor: none;
-  transition: all 200ms;
+  line-height: 1.2;
+  text-shadow: none;
+  transition:
+    transform 150ms var(--ease-spring),
+    border-color 200ms,
+    color 200ms,
+    box-shadow 280ms;
 }
-.chip:hover {
-  color: var(--ink2);
-  border-color: var(--border-focus);
+.tour-popover .driver-popover-footer button:hover {
+  --btn-bd: var(--color-border-focus);
+  --btn-fg: var(--color-ink);
 }
-.chip.active {
-  color: var(--purple-lt);
-  background: rgba(var(--accent-rgb), 0.12);
-  border-color: rgba(var(--accent-rgb), 0.4);
+.tour-popover .driver-popover-footer button:active {
+  transform: scale(0.96);
 }
-.chip-count {
-  font-size: 11px;
-  opacity: 0.7;
+.tour-popover .driver-popover-footer .driver-popover-next-btn {
+  --btn-bg: var(--color-primary);
+  --btn-fg: #fff;
+  --btn-bd: transparent;
+  box-shadow: 0 6px 20px var(--color-primary-glow);
+}
+.tour-popover .driver-popover-footer .driver-popover-next-btn:hover {
+  --btn-bd: transparent;
+  --btn-fg: #fff;
+  transform: scale(1.04);
+}
+/* No "previous" on step 1 */
+.tour-popover .driver-popover-footer .driver-popover-prev-btn.driver-popover-btn-disabled {
+  display: none;
+}
+.tour-popover button:focus-visible {
+  outline: 2px solid var(--color-primary-light);
+  outline-offset: 2px;
+}
+
+/* Close (= skip) sits at the inline-end corner */
+.tour-popover .driver-popover-close-btn {
+  top: 10px;
+  right: auto;
+  left: auto;
+  inset-inline-end: 10px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: var(--color-muted);
+  font-size: 18px;
+  line-height: 1;
+  transition:
+    background-color 180ms,
+    color 180ms;
+}
+.tour-popover .driver-popover-close-btn:hover {
+  background: var(--color-surface-subtle);
+  color: var(--color-ink);
+}
+
+/* Arrow: Driver hard-codes white per side */
+.tour-popover .driver-popover-arrow-side-left {
+  border-left-color: var(--tour-bg);
+}
+.tour-popover .driver-popover-arrow-side-right {
+  border-right-color: var(--tour-bg);
+}
+.tour-popover .driver-popover-arrow-side-top {
+  border-top-color: var(--tour-bg);
+}
+.tour-popover .driver-popover-arrow-side-bottom {
+  border-bottom-color: var(--tour-bg);
+}
+
+@keyframes tour-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .tour-popover .driver-popover-footer button {
+    padding: 10px 20px;
+  }
+}
+
+/* Your global block collapses durations; this stops the stagger delays too */
+@media (prefers-reduced-motion: reduce) {
+  .driver-popover.tour-popover,
+  .driver-popover.tour-popover * {
+    animation-delay: 0s !important;
+  }
+}
+
+/* ── 1. Direction-aware step transitions ── */
+.driver-popover.tour-popover[data-dir='back'] {
+  --tour-from: -14px;
+}
+/* Later steps skip the springy pop; the content slide does the work */
+.driver-popover.tour-popover[data-phase='next'] {
+  animation: tour-arrive 260ms var(--ease-out-custom) 260ms both;
+}
+.driver-popover.tour-popover[data-phase='next'] .tour-badge {
+  animation-delay: 320ms;
+}
+.driver-popover.tour-popover[data-phase='next'] .driver-popover-title {
+  animation-delay: 350ms;
+}
+.driver-popover.tour-popover[data-phase='next'] .driver-popover-description {
+  animation-delay: 400ms;
+}
+.driver-popover.tour-popover[data-phase='next'] .driver-popover-footer {
+  animation-delay: 450ms;
+}
+
+@keyframes tour-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes tour-slide {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--tour-from, 14px) * var(--tour-sign, 1)));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ── 2. Living badge icons ── */
+.tour-badge[data-motion='float'] svg {
+  animation: tour-float 2.8s ease-in-out 0.6s infinite;
+}
+.tour-badge[data-motion='pulse'] svg {
+  animation: tour-pulse 2s ease-in-out 0.6s infinite;
+}
+.tour-badge[data-motion='flicker'] svg {
+  transform-origin: 50% 85%;
+  animation: flicker 1.8s ease-in-out infinite; /* reuses the streak card's keyframe */
+}
+@keyframes tour-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2.5px);
+  }
+}
+@keyframes tour-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.12);
+  }
+}
+
+/* ── 3. Overlay fade-in + sheen on the primary button ── */
+.driver-overlay {
+  animation: anim-fade-in 320ms var(--ease-out-custom) backwards;
+}
+.tour-popover .driver-popover-footer .driver-popover-next-btn {
+  position: relative;
+  overflow: hidden;
+}
+.tour-popover .driver-popover-next-btn::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0; /* physical on purpose: the sweep is direction-independent */
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.3), transparent);
+  transform: translateX(-120%) skewX(-20deg);
+  animation: tour-sheen 3.6s ease-in-out 1.2s infinite;
+  pointer-events: none;
+}
+@keyframes tour-sheen {
+  0%,
+  60% {
+    transform: translateX(-120%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(420%) skewX(-20deg);
+  }
+}
+
+/* ── 4. Finish sparkles (reuses `ember`) ── */
+.tour-burst {
+  position: fixed;
+  z-index: 1000000001; /* above Driver's popover */
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.tour-burst i {
+  position: absolute;
+  top: -3px;
+  left: -3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-star);
+  animation: ember 900ms ease-out var(--d, 0ms) both;
+}
+.tour-burst i:nth-child(3n) {
+  background: var(--color-primary-light);
+}
+.tour-burst i:nth-child(3n + 1) {
+  background: var(--color-mint);
+  width: 5px;
+  height: 5px;
+}
+
+/* ── 5. Connected progress dots ── */
+.tour-popover .driver-popover-progress-text {
+  align-items: center;
+  gap: 4px;
+}
+.tour-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-muted) 35%, transparent);
+  transition: background-color 200ms;
+}
+.tour-dot.is-done {
+  background: color-mix(in srgb, var(--color-primary-light) 70%, transparent);
+}
+.tour-dot.is-active {
+  background: var(--color-primary-light);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary-light) 28%, transparent);
+  animation: popIn 420ms var(--ease-spring) 200ms both;
+}
+.tour-link {
+  position: relative;
+  width: 14px;
+  height: 2px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--color-muted) 28%, transparent);
+}
+.tour-link.is-done::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--color-primary-light);
+  /* fills from the inline-start side: left in LTR, right in RTL */
+  transform-origin: calc(50% - 50% * var(--tour-sign, 1)) 50%;
+}
+.tour-link.is-new::after {
+  animation: tour-link-fill 360ms var(--ease-out-custom) 80ms both;
+}
+@keyframes tour-link-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Global styles for ImagePlaceholderDirective (appImagePlaceholder).*/
+.app-img-ph {
+  --ph-logo: url('/assets/logo/wasla-ph-black.svg'); /* light theme */
+  --ph-grain: none;
+  --ph-gradient: none;
+  background-image: var(--ph-logo), var(--ph-grain), var(--ph-gradient);
+  background-repeat: no-repeat, repeat, no-repeat;
+  background-position: center;
+  background-size:
+    min(46%, 110px) auto,
+    160px 160px,
+    cover;
+}
+
+:root:not([data-theme='light']) .app-img-ph {
+  --ph-logo: url('/assets/logo/wasla-ph-white.svg');
+}
+
+/* frosted gradient, only for empty / error */
+.app-img-ph-fallback {
+  --ph-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --ph-gradient: linear-gradient(135deg, #e0e7ff, #c7d2fe 55%, #a5b4fc); /* light theme */
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18);
+}
+:root:not([data-theme='light']) .app-img-ph-fallback {
+  --ph-gradient: linear-gradient(135deg, #0f172a, #1e3a8a 55%, #4338ca);
+}
+.logo-for-light,
+.logo-for-dark {
+  height: 2.5rem;
+  width: auto;
+  flex-shrink: 0;
+  transition: transform 220ms var(--ease-spring);
+}
+
+.nav-logo:hover .logo-for-light,
+.nav-logo:hover .logo-for-dark {
+  transform: rotate(-8deg) scale(1.08);
+}
+
+.logo-for-light {
+  display: none;
+}
+:root[data-theme='light'] .logo-for-light {
+  display: block;
+}
+:root[data-theme='light'] .logo-for-dark {
+  display: none;
 }

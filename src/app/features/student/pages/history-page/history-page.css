@@ -1,0 +1,6 @@
+/*
+  History page styling now relies entirely on the global semantic tokens and
+  generated utilities defined in src/styles.css (bg-main, bg-surface,
+  border-border, bg-primary, text-ink, text-muted, rounded-card, …), so no
+  component-level overrides are needed here.
+*/

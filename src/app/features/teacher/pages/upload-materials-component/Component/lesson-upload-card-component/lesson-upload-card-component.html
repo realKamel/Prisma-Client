@@ -1,0 +1,109 @@
+<section class="rounded-card border-border bg-surface border p-6 sm:p-8">
+  <div
+    class="border-border text-muted mb-5 border-b pb-3 text-xs font-bold tracking-wider uppercase"
+  >
+    اختر الدرس
+  </div>
+
+  <div class="relative mb-7">
+    <select
+      [value]="selectedLessonId() ?? ''"
+      (change)="onSelectChange($event)"
+      class="border-border bg-surface-subtle text-ink focus:border-border-focus h-12 w-full appearance-none rounded-xl border px-4 ps-11 text-base font-semibold focus:outline-none"
+    >
+      <option value="">— اختر درس —</option>
+      @for (lesson of lessons(); track lesson) {
+        <option [value]="lesson.id">{{ lesson.title }}</option>
+      }
+    </select>
+    <ng-icon
+      name="bootstrapChevronDown"
+      class="text-muted pointer-events-none absolute inset-s-4 top-1/2 -translate-y-1/2 text-sm"
+    ></ng-icon>
+  </div>
+
+  <div
+    class="border-border text-muted mb-5 border-b pb-3 text-xs font-bold tracking-wider uppercase"
+  >
+    ارفع ملفات جديدة
+  </div>
+
+  <label
+    (dragover)="onDragOver($event)"
+    (dragleave)="onDragLeave()"
+    (drop)="onDrop($event)"
+    [class]="
+      isDragOver()
+        ? 'border-primary bg-[color-mix(in_srgb,var(--color-primary)_6%,transparent)]'
+        : 'border-border'
+    "
+    class="hover:border-primary mb-6 flex cursor-pointer flex-col items-center gap-3 rounded-2xl border-2 border-dashed p-12 text-center transition-colors"
+  >
+    <div
+      class="flex h-14 w-14 items-center justify-center rounded-xl bg-[color-mix(in_srgb,var(--color-primary)_12%,transparent)]"
+    >
+      <ng-icon
+        name="bootstrapCloudArrowUp"
+        class="text-primary-light text-2xl"
+      ></ng-icon>
+    </div>
+    <div class="text-ink text-base font-bold">اسحب الملفات هنا أو اضغط للاختيار</div>
+    <div class="text-muted text-xs">PDF · MP4 · MOV · PPT — حجم أقصى ٥٠٠ ميجا للملف</div>
+    <input
+      type="file"
+      multiple
+      accept=".pdf,.mp4,.mov,.ppt,.pptx,.docx"
+      class="hidden"
+      (change)="onFileInputChange($event)"
+    />
+  </label>
+
+  <!-- Queue -->
+  @if (queueFiles().length) {
+    <div class="mb-5 flex flex-col gap-2">
+      @for (file of queueFiles(); track file; let i = $index) {
+        <div class="border-border bg-surface-subtle flex items-center gap-3 rounded-xl border p-3">
+          <div
+            [class]="fileTypeIconClasses(file.type)"
+            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-xs font-black"
+          >
+            {{ fileTypeLabel(file.type) }}
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="text-ink truncate text-sm font-bold">{{ file.name }}</div>
+            <div class="text-muted text-xs">{{ file.size }}</div>
+          </div>
+          <button
+            type="button"
+            (click)="queueItemRemoved.emit(i)"
+            aria-label="إزالة"
+            class="text-muted hover:text-coral flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors hover:bg-[color-mix(in_srgb,var(--color-coral)_14%,transparent)]"
+          >
+            <ng-icon
+              name="bootstrapXLg"
+              class="text-sm"
+            ></ng-icon>
+          </button>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- Upload button -->
+  <button
+    type="button"
+    [disabled]="!canUpload() || isUploading()"
+    (click)="upload.emit()"
+    class="bg-primary flex h-12 w-full items-center justify-center gap-2 rounded-xl text-base font-bold text-white transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
+  >
+    @if (isUploading()) {
+      <span
+        class="h-5 w-5 animate-spin rounded-full border-2 border-white/35 border-t-white"
+      ></span>
+    }
+    @if (!isUploading()) {
+      <ng-icon name="bootstrapCloudArrowUp"></ng-icon>
+    }
+    {{ isUploading() ? 'جاري الرفع...' : 'ارفع الملفات' }}
+  </button>
+</section>

@@ -1,0 +1,504 @@
+<div class="text-ink mx-auto max-w-5xl p-4 pt-20 font-['Cairo'] md:p-6 lg:p-8">
+  <!-- Back -->
+  <a
+    routerLink="/dashboard/mystudents"
+    class="text-primary-light hover:text-lavender mb-5 inline-flex min-h-10 items-center gap-2 text-sm font-bold transition-colors"
+  >
+    <ng-icon
+      name="bootstrapArrowRight"
+      class="ltr:rotate-180"
+    />
+    {{ 'TEACHER.GRANT_LESSON.NAV.BACK' | translate }}
+  </a>
+
+  <!-- Header -->
+  <header
+    class="mb-6"
+    ngmMotion
+    [initial]="{ opacity: 0, y: -8 }"
+    [animate]="{ opacity: 1, y: 0 }"
+    [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
+  >
+    <h1 class="text-ink mb-2 text-2xl font-extrabold md:text-3xl">
+      {{ 'TEACHER.GRANT_LESSON.HEADER.TITLE' | translate }}
+    </h1>
+    <p class="text-muted text-sm">{{ 'TEACHER.GRANT_LESSON.HEADER.SUBTITLE' | translate }}</p>
+  </header>
+
+  @if (loading()) {
+    <!-- Skeleton -->
+    <div
+      role="status"
+      aria-busy="true"
+      class="flex animate-pulse flex-col gap-6"
+    >
+      <span class="sr-only">{{ 'TEACHER.GRANT_LESSON.LOADING.LABEL' | translate }}</span>
+      <div class="bg-surface border-border rounded-card border p-6 shadow-sm md:p-8">
+        <div class="bg-surface-subtle mb-4 h-5 w-32 rounded"></div>
+        <div class="bg-surface-subtle h-12 rounded-xl"></div>
+      </div>
+      <div class="bg-surface border-border rounded-card border p-6 shadow-sm md:p-8">
+        <div class="bg-surface-subtle mb-4 h-5 w-32 rounded"></div>
+        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          @for (n of skeletonCards; track n) {
+            <div class="bg-surface-subtle h-20 rounded-xl"></div>
+          }
+        </div>
+      </div>
+      <div class="bg-surface border-border rounded-card h-24 border shadow-sm"></div>
+    </div>
+  } @else if (failed()) {
+    <!-- Failed -->
+    <div
+      role="alert"
+      class="bg-surface border-coral rounded-card border p-6 text-center shadow-sm md:p-8"
+      ngmMotion
+      [initial]="{ opacity: 0, scale: 0.95 }"
+      [animate]="{ opacity: 1, scale: 1 }"
+      [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
+    >
+      <div
+        class="bg-surface-subtle text-coral rounded-20 mx-auto mb-4 flex h-16 w-16 items-center justify-center"
+        ngmMotion
+        [initial]="{ opacity: 0, scale: 0.4, rotate: -15 }"
+        [animate]="{ opacity: 1, scale: 1, rotate: 0 }"
+        [transition]="{ type: 'spring', stiffness: 260, damping: 16, delay: 0.1 }"
+      >
+        <ng-icon
+          name="bootstrapExclamationTriangle"
+          class="text-3xl"
+        />
+      </div>
+      <h2 class="text-ink text-lg font-black">{{ 'TEACHER.GRANT_LESSON.ERROR.TITLE' | translate }}</h2>
+      <p class="text-muted mt-1 mb-5 text-sm">
+        {{ 'TEACHER.GRANT_LESSON.ERROR.MESSAGE' | translate }}
+      </p>
+      <button
+        type="button"
+        class="fp-btn w-auto! px-6 py-2"
+        (click)="retry()"
+      >
+        {{ 'TEACHER.GRANT_LESSON.ERROR.RETRY' | translate }}
+      </button>
+    </div>
+  } @else if (showSuccess()) {
+    <!-- Success -->
+    <section
+      role="status"
+      class="bg-surface border-border rounded-card flex flex-col items-center gap-4 border p-8 text-center shadow-sm md:p-12"
+      ngmMotion
+      [initial]="{ opacity: 0, scale: 0.95 }"
+      [animate]="{ opacity: 1, scale: 1 }"
+      [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
+    >
+      <div
+        class="rounded-20 flex h-16 w-16 items-center justify-center"
+        [class]="lastAction() === 'grant' ? 'bg-mint/15 text-mint' : 'bg-coral/15 text-coral'"
+        ngmMotion
+        [initial]="{ opacity: 0, scale: 0.4, rotate: -20 }"
+        [animate]="{ opacity: 1, scale: 1, rotate: 0 }"
+        [transition]="{ type: 'spring', stiffness: 260, damping: 16, delay: 0.1 }"
+      >
+        <ng-icon
+          [name]="lastAction() === 'grant' ? 'bootstrapCheckLg' : 'bootstrapXLg'"
+          class="text-3xl"
+        />
+      </div>
+      <h2 class="text-ink text-2xl font-extrabold">
+        {{
+          (lastAction() === 'grant'
+            ? 'TEACHER.GRANT_LESSON.SUCCESS.TITLE_GRANT'
+            : 'TEACHER.GRANT_LESSON.SUCCESS.TITLE_REVOKE'
+          ) | translate
+        }}
+      </h2>
+      <p class="text-muted max-w-md text-base leading-relaxed font-semibold break-words">
+        {{
+          (lastAction() === 'grant'
+            ? 'TEACHER.GRANT_LESSON.SUCCESS.MESSAGE_GRANT'
+            : 'TEACHER.GRANT_LESSON.SUCCESS.MESSAGE_REVOKE'
+          )
+            | translate
+              : {
+                  lesson: selectedLesson()?.title ?? '',
+                  name: selectedStudent()?.name ?? '',
+                  days: (validityDays() | number),
+                }
+        }}
+      </p>
+      <div class="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+        <button
+          type="button"
+          (click)="reset()"
+          class="bg-primary flex h-12 items-center justify-center rounded-xl px-6 text-sm font-bold text-white shadow-[0_6px_18px_rgba(var(--color-primary-rgb),0.30)] transition-opacity hover:opacity-90 active:scale-95"
+        >
+          {{ 'TEACHER.GRANT_LESSON.SUCCESS.ANOTHER' | translate }}
+        </button>
+        <a
+          routerLink="/dashboard/mystudents"
+          class="border-border bg-surface-subtle text-ink hover:border-border-focus flex h-12 items-center justify-center rounded-xl border-2 px-6 text-sm font-bold transition-colors active:scale-95"
+        >
+          {{ 'TEACHER.GRANT_LESSON.SUCCESS.BACK' | translate }}
+        </a>
+      </div>
+    </section>
+  } @else {
+    <!-- Student -->
+    <section
+      class="bg-surface border-border rounded-card mb-6 border p-6 shadow-sm md:p-8"
+      ngmMotion
+      [initial]="{ opacity: 0, y: 16 }"
+      [animate]="{ opacity: 1, y: 0 }"
+      [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
+    >
+      <h2 class="text-ink mb-4 flex items-center gap-2 text-lg font-black">
+        <ng-icon
+          name="bootstrapPerson"
+          class="text-primary-light"
+        />
+        {{ 'TEACHER.GRANT_LESSON.STUDENT.TITLE' | translate }}
+      </h2>
+
+      @if (selectedStudent(); as s) {
+        <div
+          class="bg-mint/10 border-mint/30 flex items-center gap-3 rounded-2xl border p-4"
+          ngmMotion
+          [initial]="{ opacity: 0, scale: 0.95 }"
+          [animate]="{ opacity: 1, scale: 1 }"
+          [transition]="{ type: 'spring', stiffness: 300, damping: 24 }"
+        >
+          <div
+            class="from-primary to-primary/60 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-linear-to-br text-sm font-bold text-white shadow-[0_2px_8px_rgba(var(--color-primary-rgb),0.30)]"
+          >
+            {{ getInitials(s.name) }}
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="text-ink leading-snug font-bold break-words">{{ s.name }}</div>
+            <div class="text-muted mt-0.5 text-xs break-words">
+              {{ s.grade }}
+              @if (s.phone) {
+                · <span dir="ltr">{{ s.phone }}</span>
+              }
+            </div>
+          </div>
+          <button
+            type="button"
+            (click)="clearStudent()"
+            class="border-border text-muted hover:text-coral hover:border-coral/40 min-h-10 shrink-0 rounded-full border px-4 text-xs font-bold transition-colors active:scale-95"
+          >
+            {{ 'TEACHER.GRANT_LESSON.STUDENT.CHANGE' | translate }}
+          </button>
+        </div>
+      } @else if (students().length === 0) {
+        <div class="py-6 text-center">
+          <div
+            class="bg-surface-subtle text-muted rounded-20 mx-auto mb-4 flex h-16 w-16 items-center justify-center"
+          >
+            <ng-icon
+              name="bootstrapInbox"
+              class="text-3xl"
+            />
+          </div>
+          <p class="text-ink text-base font-black">
+            {{ 'TEACHER.GRANT_LESSON.STUDENT.EMPTY.TITLE' | translate }}
+          </p>
+          <p class="text-muted mt-1 mb-4 text-sm">
+            {{ 'TEACHER.GRANT_LESSON.STUDENT.EMPTY.MESSAGE' | translate }}
+          </p>
+          <a
+            routerLink="/dashboard/mystudents/add"
+            class="bg-primary inline-flex h-11 items-center justify-center rounded-xl px-5 text-sm font-bold text-white transition-opacity hover:opacity-90 active:scale-95"
+          >
+            {{ 'TEACHER.GRANT_LESSON.STUDENT.EMPTY.ADD' | translate }}
+          </a>
+        </div>
+      } @else {
+        <app-search-input
+          [placeholder]="'TEACHER.GRANT_LESSON.STUDENT.SEARCH_PLACEHOLDER' | translate"
+          [content]="searchQuery()"
+          (contentChange)="onSearch($event)"
+          className="bg-surface-subtle border-border text-ink placeholder-muted focus:border-border-focus h-12 w-full rounded-xl border-2 ps-4 pe-10 text-base font-semibold transition-all focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)] focus:outline-none"
+        ></app-search-input>
+
+        @if (searchQuery().trim()) {
+          @if (searchResults().length > 0) {
+            <ul class="mt-4 flex max-h-72 flex-col gap-2 overflow-y-auto">
+              @for (s of searchResults(); track s.id; let i = $index) {
+                <li
+                  ngmMotion
+                  [initial]="{ opacity: 0, y: 8 }"
+                  [animate]="{ opacity: 1, y: 0 }"
+                  [transition]="{ type: 'spring', stiffness: 300, damping: 28, delay: delay(i) }"
+                >
+                  <button
+                    type="button"
+                    (click)="selectStudent(s)"
+                    class="border-border bg-surface-subtle hover:border-border-focus flex min-h-14 w-full items-center gap-3 rounded-xl border p-3 text-start transition-colors hover:bg-[rgba(var(--color-primary-rgb),0.06)]"
+                  >
+                    <span
+                      class="from-primary to-primary/60 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-linear-to-br text-sm font-bold text-white"
+                    >
+                      {{ getInitials(s.name) }}
+                    </span>
+                    <span class="min-w-0 flex-1">
+                      <span class="text-ink block leading-snug font-bold break-words">
+                        {{ s.name }}
+                      </span>
+                      <span class="text-muted block text-xs break-words">
+                        {{ s.grade }}
+                        @if (s.phone) {
+                          · <span dir="ltr">{{ s.phone }}</span>
+                        }
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="text-muted mt-4 p-4 text-center text-sm">
+              {{ 'TEACHER.GRANT_LESSON.STUDENT.NO_RESULTS' | translate }}
+            </p>
+          }
+        }
+      }
+    </section>
+
+    <!-- Lessons (locked until a student is chosen) -->
+    <section
+      class="bg-surface border-border rounded-card mb-6 border p-6 shadow-sm md:p-8"
+      ngmMotion
+      [initial]="{ opacity: 0, y: 16 }"
+      [animate]="{ opacity: 1, y: 0 }"
+      [transition]="{ type: 'spring', stiffness: 280, damping: 26, delay: 0.05 }"
+    >
+      <div
+        class="transition-opacity duration-300"
+        [class]="lessonsLocked() ? 'opacity-40' : 'opacity-100'"
+        [attr.inert]="lessonsLocked() ? '' : null"
+      >
+        <h2 class="text-ink mb-4 flex items-center gap-2 text-lg font-black">
+          <ng-icon
+            name="bootstrapBook"
+            class="text-primary-light"
+          />
+          {{ 'TEACHER.GRANT_LESSON.LESSONS.TITLE' | translate }}
+        </h2>
+
+        @if (lessons().length === 0) {
+          <div class="py-6 text-center">
+            <div
+              class="bg-surface-subtle text-muted rounded-20 mx-auto mb-4 flex h-16 w-16 items-center justify-center"
+            >
+              <ng-icon
+                name="bootstrapInbox"
+                class="text-3xl"
+              />
+            </div>
+            <p class="text-ink text-base font-black">
+              {{ 'TEACHER.GRANT_LESSON.LESSONS.EMPTY.TITLE' | translate }}
+            </p>
+            <p class="text-muted mt-1 text-sm">
+              {{ 'TEACHER.GRANT_LESSON.LESSONS.EMPTY.MESSAGE' | translate }}
+            </p>
+          </div>
+        } @else {
+          <div
+            role="radiogroup"
+            [attr.aria-label]="'TEACHER.GRANT_LESSON.LESSONS.TITLE' | translate"
+            class="grid max-h-96 gap-3 overflow-y-auto sm:grid-cols-2 lg:grid-cols-3"
+          >
+            @for (l of lessons(); track l.id; let i = $index) {
+              <button
+                type="button"
+                role="radio"
+                [attr.aria-checked]="selectedLesson()?.id === l.id"
+                (click)="selectLesson(l)"
+                class="flex min-h-20 items-center gap-3 rounded-xl border p-4 text-start transition-colors"
+                [class]="
+                  selectedLesson()?.id === l.id
+                    ? 'border-primary bg-primary-glow'
+                    : 'border-border bg-surface-subtle hover:border-border-focus'
+                "
+                ngmMotion
+                [initial]="{ opacity: 0, y: 10 }"
+                [animate]="{ opacity: 1, y: 0 }"
+                [transition]="{ type: 'spring', stiffness: 300, damping: 28, delay: delay(i) }"
+              >
+                <span
+                  class="bg-mint/15 text-mint flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-lg"
+                >
+                  <ng-icon name="bootstrapBook" />
+                </span>
+                <span class="min-w-0 flex-1">
+                  <span class="text-ink block leading-snug font-bold break-words">
+                    {{ l.title }}
+                  </span>
+                  <span class="text-muted block text-xs">
+                    {{ chaptersKey(l.chapters) | translate: { count: (l.chapters | number) } }}
+                  </span>
+                </span>
+                <span class="flex shrink-0 items-center gap-2">
+                  @if (enrolledLessonIds().has(l.id)) {
+                    <span class="text-mint bg-mint/15 rounded-full px-2 py-0.5 text-xs font-bold">
+                      {{ 'TEACHER.GRANT_LESSON.LESSONS.GRANTED_BADGE' | translate }}
+                    </span>
+                  }
+                  <span
+                    class="flex h-5 w-5 items-center justify-center rounded-full border-2"
+                    [class]="selectedLesson()?.id === l.id ? 'border-primary' : 'border-border'"
+                    aria-hidden="true"
+                  >
+                    <span
+                      class="bg-primary h-2.5 w-2.5 rounded-full transition-transform"
+                      [class]="selectedLesson()?.id === l.id ? 'scale-100' : 'scale-0'"
+                    ></span>
+                  </span>
+                </span>
+              </button>
+            }
+          </div>
+        }
+      </div>
+    </section>
+
+    <!-- Settings (locked until a lesson is chosen) -->
+    <section
+      class="bg-surface border-border rounded-card mb-6 border p-6 shadow-sm md:p-8"
+      ngmMotion
+      [initial]="{ opacity: 0, y: 16 }"
+      [animate]="{ opacity: 1, y: 0 }"
+      [transition]="{ type: 'spring', stiffness: 280, damping: 26, delay: 0.1 }"
+    >
+      <div
+        class="transition-opacity duration-300"
+        [class]="settingsLocked() ? 'opacity-40' : 'opacity-100'"
+        [attr.inert]="settingsLocked() ? '' : null"
+      >
+        <h2 class="text-ink mb-4 flex items-center gap-2 text-lg font-black">
+          <ng-icon
+            name="bootstrapSliders"
+            class="text-primary-light"
+          />
+          {{ 'TEACHER.GRANT_LESSON.SETTINGS.TITLE' | translate }}
+        </h2>
+
+        <div class="text-ink-subtle mb-2 text-xs font-bold">
+          {{ 'TEACHER.GRANT_LESSON.SETTINGS.ACTION_LABEL' | translate }}
+        </div>
+        <div
+          class="mb-5 flex h-11 items-center justify-center rounded-xl border text-sm font-bold"
+          [class]="
+            mode() === 'grant'
+              ? 'text-mint border-mint/35 bg-mint/10'
+              : mode() === 'revoke'
+                ? 'text-coral border-coral/35 bg-coral/10'
+                : 'border-border bg-surface-subtle text-muted'
+          "
+        >
+          {{
+            (mode() === 'grant'
+              ? 'TEACHER.GRANT_LESSON.SETTINGS.MODE_GRANT'
+              : mode() === 'revoke'
+                ? 'TEACHER.GRANT_LESSON.SETTINGS.MODE_REVOKE'
+                : 'TEACHER.GRANT_LESSON.SETTINGS.MODE_NONE'
+            ) | translate
+          }}
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div>
+            <label
+              for="grant-days"
+              class="text-ink-subtle mb-2 block text-xs font-bold"
+            >
+              {{ 'TEACHER.GRANT_LESSON.SETTINGS.DAYS' | translate }}
+            </label>
+            <input
+              id="grant-days"
+              type="number"
+              inputmode="numeric"
+              min="1"
+              max="365"
+              dir="ltr"
+              [ngModel]="validityDays()"
+              (ngModelChange)="onDays($event)"
+              [disabled]="mode() === 'revoke'"
+              class="bg-surface-subtle text-ink focus:border-border-focus h-12 w-full rounded-xl border-2 px-4 text-base font-semibold transition-colors focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)] focus:outline-none disabled:opacity-40"
+              [class]="showDaysError() ? 'border-coral' : 'border-border'"
+            />
+            @if (showDaysError()) {
+              <p
+                class="text-coral mt-2 text-xs"
+                role="alert"
+              >
+                {{ 'TEACHER.GRANT_LESSON.SETTINGS.DAYS_ERROR' | translate }}
+              </p>
+            }
+          </div>
+          <div>
+            <label
+              for="grant-note"
+              class="text-ink-subtle mb-2 block text-xs font-bold"
+            >
+              {{ 'TEACHER.GRANT_LESSON.SETTINGS.NOTE' | translate }}
+            </label>
+            <input
+              id="grant-note"
+              type="text"
+              autocomplete="off"
+              [ngModel]="grantNote()"
+              (ngModelChange)="grantNote.set($event)"
+              [disabled]="mode() === 'revoke'"
+              [placeholder]="'TEACHER.GRANT_LESSON.SETTINGS.NOTE_PLACEHOLDER' | translate"
+              class="bg-surface-subtle border-border text-ink placeholder-muted focus:border-border-focus h-12 w-full rounded-xl border-2 px-4 text-base font-semibold transition-colors focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)] focus:outline-none disabled:opacity-40"
+            />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <section
+      class="bg-surface border-border rounded-card flex flex-col gap-4 border p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between md:p-6"
+      ngmMotion
+      [initial]="{ opacity: 0, y: 16 }"
+      [animate]="{ opacity: 1, y: 0 }"
+      [transition]="{ type: 'spring', stiffness: 280, damping: 26, delay: 0.15 }"
+    >
+      <div class="min-w-0 flex-1">
+        <div class="text-ink leading-snug font-bold break-words">
+          {{ summary().key | translate: summary().params }}
+        </div>
+        @if (metaKey(); as mk) {
+          <div class="text-muted mt-1 text-xs">
+            {{ mk | translate: { days: (validityDays() | number) } }}
+          </div>
+        }
+      </div>
+      <button
+        type="button"
+        (click)="submit()"
+        [disabled]="!canSubmit()"
+        class="flex h-12 w-full items-center justify-center rounded-xl px-8 text-sm font-bold text-white transition-opacity hover:opacity-90 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
+        [class]="
+          mode() === 'revoke'
+            ? 'bg-coral shadow-[0_4px_16px_rgba(240,106,106,0.28)]'
+            : 'bg-primary shadow-[0_6px_18px_rgba(var(--color-primary-rgb),0.30)]'
+        "
+        ngmMotion
+        [whileHover]="{ scale: 1.03 }"
+        [transition]="{ type: 'spring', stiffness: 400, damping: 22 }"
+      >
+        {{
+          (saving()
+            ? 'TEACHER.GRANT_LESSON.ACTIONS.SAVING'
+            : mode() === 'revoke'
+              ? 'TEACHER.GRANT_LESSON.ACTIONS.REVOKE'
+              : 'TEACHER.GRANT_LESSON.ACTIONS.GRANT'
+          ) | translate
+        }}
+      </button>
+    </section>
+  }
+</div>

@@ -1,0 +1,9 @@
+/*
+ * The staff shell has no navbar, so full-bleed pages need no top offset. Below
+ * `md` the floating menu button (`top-4` + `h-11`, plus 8px) needs clearance.
+ */
+@media (width < 48rem) {
+  :host {
+    --app-shell-inset-top: 4.25rem;
+  }
+}

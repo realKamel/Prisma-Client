@@ -1,0 +1,124 @@
+<div
+  class="rounded-card border-border bg-surface border"
+  ngmMotion
+  [initial]="{ opacity: 0, y: 16 }"
+  [animate]="{ opacity: 1, y: 0 }"
+  [transition]="{ type: 'spring', stiffness: 280, damping: 26, delay: 0.15 }"
+>
+  <!-- Empty state -->
+  @if (teachers().length < 0) {
+    <div
+      class="flex flex-col items-center gap-3 px-6 py-16 text-center"
+      ngmMotion
+      [initial]="{ opacity: 0, scale: 0.95 }"
+      [animate]="{ opacity: 1, scale: 1 }"
+    >
+      <ng-icon
+        name="bootstrapPeople"
+        class="text-muted text-4xl"
+      ></ng-icon>
+      <div class="text-ink text-base font-bold">لا توجد نتائج</div>
+      <div class="text-muted text-xs">جرّب تغيير كلمة البحث أو الفلاتر</div>
+    </div>
+  }
+  <!-- Table -->
+  @else {
+    <div class="scrollbar-none overflow-x-auto">
+      <table
+        class="w-full text-sm"
+        aria-label="جدول المعلمين"
+      >
+        <thead>
+          <tr class="border-border border-b">
+            <th class="text-muted px-5 py-4 text-start text-xs font-bold">المعلم</th>
+            <th class="text-muted px-5 py-4 text-start text-xs font-bold">المادة</th>
+            <th class="text-muted px-5 py-4 text-start text-xs font-bold">الطلاب</th>
+            <th class="text-muted px-5 py-4 text-start text-xs font-bold">الإيرادات (جنيه)</th>
+            <th class="text-muted px-5 py-4 text-start text-xs font-bold">الحالة</th>
+            <th class="text-muted px-5 py-4 text-start text-xs font-bold">الإجراءات</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (teacher of teachers(); track teacher.id; let i = $index) {
+            <tr
+              class="border-border border-b transition-colors last:border-0 hover:bg-[color-mix(in_srgb,var(--color-ink)_2%,transparent)]"
+              ngmMotion
+              [initial]="{ opacity: 0, y: 8 }"
+              [animate]="{ opacity: 1, y: 0 }"
+              [transition]="{ type: 'spring', stiffness: 300, damping: 28, delay: i * 0.03 }"
+            >
+              <!-- Avatar + name + phone -->
+              <td class="px-5 py-4">
+                <div class="flex items-center gap-3">
+                  <div
+                    class="bg-surface-subtle text-primary-light flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-base font-black"
+                  >
+                    {{ teacher.name.charAt(0) }}
+                  </div>
+                  <div class="min-w-0">
+                    <div class="text-ink text-sm font-bold">{{ teacher.name }}</div>
+                    <div class="dir-ltr text-muted text-xs">{{ teacher.phone }}</div>
+                  </div>
+                </div>
+              </td>
+              <!-- Subject -->
+              <td class="text-ink-subtle px-5 py-4 text-sm">{{ teacher.subject }}</td>
+              <!-- Students -->
+              <td class="text-ink-subtle px-5 py-4 text-sm">{{ teacher.students | number }}</td>
+              <!-- Revenue -->
+              <td
+                class="px-5 py-4 text-sm font-bold"
+                [class.text-mint]="teacher.revenue > 0"
+                [class.text-muted]="teacher.revenue <= 0"
+              >
+                {{ teacher.revenue | number | currency: 'EGP' }}
+              </td>
+              <!-- Status pill -->
+              <td class="px-5 py-4">
+                <span
+                  class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold"
+                  [class]="statusPillClasses(teacher.status)"
+                >
+                  <span
+                    class="h-1.5 w-1.5 rounded-full"
+                    [class]="statusDotClasses(teacher.status)"
+                  ></span>
+                  {{ STATUS_LABELS[teacher.status] }}
+                </span>
+              </td>
+              <!-- Actions -->
+              <td class="px-5 py-4">
+                <div class="flex flex-wrap items-center gap-2">
+                  <!-- Active teacher -> Suspend -->
+                  @if (teacher.status === 'active') {
+                    <button
+                      type="button"
+                      (click)="openSuspend.emit(teacher.id)"
+                      ngmMotion
+                      [whileTap]="{ scale: 0.95 }"
+                      class="text-coral cursor-pointer rounded-lg border border-[color-mix(in_srgb,var(--color-coral)_30%,transparent)] px-3 py-1.5 text-xs font-bold transition-colors hover:bg-[color-mix(in_srgb,var(--color-coral)_10%,transparent)]"
+                    >
+                      إيقاف
+                    </button>
+                  }
+                  <!-- Suspended teacher -> Reactivate -->
+                  @if (teacher.status === 'suspended') {
+                    <button
+                      type="button"
+                      (click)="activate.emit(teacher.id)"
+                      ngmMotion
+                      [whileTap]="{ scale: 0.95 }"
+                      class="text-mint cursor-pointer rounded-lg border border-[color-mix(in_srgb,var(--color-mint)_30%,transparent)] px-3 py-1.5 text-xs font-bold transition-colors hover:bg-[color-mix(in_srgb,var(--color-mint)_10%,transparent)]"
+                    >
+                      إعادة تفعيل
+                    </button>
+                  }
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

@@ -1,3 +1,12 @@
 {
-  "html.customData": ["./node_modules/vidstack/vscode.html-data.json"]
+  "chat.tools.terminal.autoApprove": {
+    "git add": true,
+    "git commit": true
+  },
+  "cSpell.words": [
+    "bento",
+    "hlsjs",
+    "videojs",
+    "WASLA"
+  ]
 }

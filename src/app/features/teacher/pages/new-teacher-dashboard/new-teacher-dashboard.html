@@ -1,0 +1,430 @@
+<main
+  class="mx-auto flex min-h-dvh max-w-7xl flex-col gap-7 p-4 pt-20 md:p-6 lg:p-8"
+  ngmMotion
+  [initial]="{ opacity: 0, y: 16 }"
+  [animate]="{ opacity: 1, y: 0 }"
+  [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
+>
+  @if (teacherStore.error()) {
+    <section class="flex flex-1 flex-col items-center justify-center py-20 text-center">
+      <div
+        class="bg-coral/10 text-coral mb-6 grid size-16 place-items-center rounded-full text-2xl font-black"
+        aria-hidden="true"
+      >
+        !
+      </div>
+
+      <h1 class="text-ink text-2xl font-black tracking-tight">
+        {{ 'TEACHER_DASHBOARD_PAGE.FAILED_TITLE' | translate }}
+      </h1>
+      <p class="text-muted mt-2 max-w-md text-sm leading-relaxed">
+        {{ 'TEACHER_DASHBOARD_PAGE.FAILED_MESSAGE' | translate }}
+      </p>
+
+      <button
+        type="button"
+        class="bg-primary mt-7 inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-6 text-sm font-bold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+        [disabled]="teacherStore.loading()"
+        (click)="retryDashboard()"
+      >
+        @if (teacherStore.loading()) {
+          <span
+            class="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white"
+          ></span>
+          {{ 'TEACHER_DASHBOARD_PAGE.RETRYING' | translate }}
+        } @else {
+          <span aria-hidden="true">↻</span>
+          {{ 'TEACHER_DASHBOARD_PAGE.RETRY' | translate }}
+        }
+      </button>
+    </section>
+  } @else {
+    <!-- Header + range -->
+    <header class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h1 class="text-ink text-3xl leading-tight font-black tracking-tight sm:text-4xl">
+          {{ 'TEACHER_DASHBOARD_PAGE.GREETING_PREFIX' | translate }} {{ firstName() }}
+          {{ secondName() }}
+        </h1>
+        <p class="text-muted mt-1 text-sm">
+          {{ 'TEACHER_DASHBOARD_PAGE.SUBTITLE' | translate }}
+        </p>
+      </div>
+
+      <div
+        role="tablist"
+        class="flex gap-2.5"
+        appTourStep="teacher-welcome-range"
+      >
+        @for (r of ranges; track r) {
+          <button
+            type="button"
+            role="tab"
+            class="min-h-11 cursor-pointer rounded-full border px-5 text-sm font-bold transition-colors"
+            [attr.aria-selected]="range() === r"
+            [class]="
+              range() === r
+                ? 'bg-primary border-primary text-white'
+                : 'bg-surface border-border text-ink hover:bg-surface-subtle'
+            "
+            (click)="range.set(r)"
+          >
+            {{ 'TEACHER_DASHBOARD_PAGE.RANGE_' + r | translate }}
+          </button>
+        }
+      </div>
+    </header>
+
+    <!-- Hero (graph request) -->
+    @if (teacherStore.graphLoading() && !teacherStore.earnings()) {
+      <div class="bg-surface border-border rounded-card h-72 animate-pulse border"></div>
+    } @else {
+      @let t = totals();
+
+      <!-- Hero -->
+      <section
+        appTourStep="teacher-welcome-hero"
+        class="bg-surface border-border rounded-card flex flex-wrap items-center gap-8 border p-6 sm:p-8 lg:gap-10"
+      >
+        <div class="min-w-72 flex-[1_1_300px]">
+          <p class="text-muted text-sm">
+            {{ 'TEACHER_DASHBOARD_PAGE.EARNINGS_LAST_DAYS' | translate: { days: rangeLabel() } }}
+          </p>
+
+          <div class="mt-2 mb-3 flex items-baseline gap-2.5">
+            <div
+              [appCountUp]="t.earning"
+              mode="number"
+              class="text-star text-5xl leading-tight font-black sm:text-[3.5rem]"
+            ></div>
+            <span class="text-muted text-lg font-bold">{{
+              'COMMON.CURRENCY_EGP' | translate
+            }}</span>
+          </div>
+
+          @if (t.earningDelta !== null) {
+            @let d = deltaView(t.earningDelta);
+            <span
+              class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold"
+              [class]="d.chip"
+            >
+              {{ d.arrow }} {{ d.value | number: '1.0-0'
+              }}{{ 'TEACHER_DASHBOARD_PAGE.PERCENT_SUFFIX' | translate }}
+              {{ 'TEACHER_DASHBOARD_PAGE.VS_PREVIOUS_PERIOD' | translate }}
+            </span>
+          }
+
+          <div class="mt-8 flex">
+            <div class="min-w-0 flex-1 ps-0">
+              <div class="text-ink text-2xl font-black">{{ t.enrollments | number }}</div>
+              <div class="text-muted text-xs">
+                {{ 'TEACHER_DASHBOARD_PAGE.NEW_ENROLLMENTS' | translate }}
+              </div>
+            </div>
+            <div class="border-border min-w-0 flex-1 border-s px-5">
+              <div class="text-ink text-2xl font-black">
+                @if (teacherStore.stats(); as s) {
+                  {{ s.totalActiveStudents | number }}
+                } @else {
+                  <span
+                    class="bg-surface-subtle inline-block h-7 w-12 animate-pulse rounded"
+                  ></span>
+                }
+              </div>
+              <div class="text-muted text-xs">
+                {{ 'TEACHER_DASHBOARD_PAGE.ACTIVE_STUDENTS' | translate }}
+              </div>
+            </div>
+            <div class="border-border min-w-0 flex-1 border-s px-5">
+              <div class="text-ink text-2xl font-black">
+                @if (teacherStore.stats(); as s) {
+                  {{ s.overallCompletionRate | number: '1.0-0'
+                  }}{{ 'TEACHER_DASHBOARD_PAGE.PERCENT_SUFFIX' | translate }}
+                } @else {
+                  <span
+                    class="bg-surface-subtle inline-block h-7 w-12 animate-pulse rounded"
+                  ></span>
+                }
+              </div>
+              <div class="text-muted text-xs">
+                {{ 'TEACHER_DASHBOARD_PAGE.COMPLETION_RATE' | translate }}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="min-w-72 flex-[2_1_420px]">
+          @defer (on viewport) {
+            <apx-chart
+              [series]="series()"
+              [chart]="chart"
+              [colors]="colors"
+              [stroke]="stroke"
+              [fill]="fill"
+              [markers]="markers()"
+              [legend]="legend"
+              [dataLabels]="dataLabels"
+              [xaxis]="xaxis()"
+              [yaxis]="yaxis"
+              [grid]="grid"
+              [tooltip]="tooltip"
+              [states]="states"
+            ></apx-chart>
+          } @placeholder {
+            <div class="bg-surface-subtle h-65 animate-pulse rounded-2xl"></div>
+          }
+        </div>
+      </section>
+    }
+
+    <!-- Everything else (main request) -->
+    @if (teacherStore.loading()) {
+      <div class="bg-surface border-border rounded-card h-44 animate-pulse border"></div>
+      <div class="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-6">
+        <div
+          class="bg-surface border-border rounded-card h-80 animate-pulse border lg:col-span-7"
+        ></div>
+        <div
+          class="bg-surface border-border rounded-card h-80 animate-pulse border lg:col-span-5"
+        ></div>
+      </div>
+    } @else {
+      <!-- Tasks -->
+      <section
+        aria-labelledby="tasks-title"
+        appTourStep="teacher-welcome-tasks"
+        class="bg-surface border-border rounded-card border"
+      >
+        <header class="flex items-center justify-between gap-3 px-5 pt-5 pb-3">
+          <h2
+            id="tasks-title"
+            class="text-ink m-0 text-base font-black"
+          >
+            {{ 'TEACHER_DASHBOARD_PAGE.TASKS_TITLE' | translate }}
+          </h2>
+          @if (allTasks().length) {
+            <span class="bg-star/15 text-star rounded-full px-3 py-1 text-xs font-bold">
+              {{
+                'TEACHER_DASHBOARD_PAGE.TASKS_TOTAL' | translate: { COUNT: (totalTasks() | number) }
+              }}
+            </span>
+          }
+        </header>
+
+        @if (allTasks().length) {
+          <ul class="m-0 flex list-none flex-col gap-1 p-2 pt-0">
+            @for (task of allTasks(); track task.id; let i = $index) {
+              <li
+                ngmMotion
+                [initial]="{ opacity: 0, x: -12 }"
+                [animate]="{ opacity: 1, x: 0 }"
+                [transition]="{
+                  type: 'spring',
+                  stiffness: 300,
+                  damping: 28,
+                  delay: 0.1 + i * 0.06,
+                }"
+              >
+                <a
+                  [routerLink]="task.route"
+                  class="group hover:bg-primary/10 focus-visible:ring-primary-light flex min-h-14 items-center gap-4 rounded-xl px-3 py-2.5 no-underline transition-colors duration-150 outline-none focus-visible:ring-2"
+                >
+                  <span
+                    class="bg-star/15 text-star grid min-h-12 min-w-12 shrink-0 place-items-center rounded-xl px-2 text-xl font-black tabular-nums"
+                  >
+                    {{ task.count | number }}
+                  </span>
+
+                  <span class="min-w-0 flex-1">
+                    <span class="text-ink block text-sm font-bold">{{
+                      task.label | translate
+                    }}</span>
+                    <span
+                      class="bg-surface-subtle mt-2 block h-1 overflow-hidden rounded-full"
+                      aria-hidden="true"
+                    >
+                      <span
+                        ngmMotion
+                        class="bg-star block h-full origin-left rounded-full rtl:origin-right"
+                        [style.width.%]="barWidth(task.count)"
+                        [initial]="{ scaleX: 0 }"
+                        [animate]="{ scaleX: 1 }"
+                        [transition]="{ duration: 0.6, ease: 'easeOut', delay: 0.3 + i * 0.06 }"
+                      ></span>
+                    </span>
+                  </span>
+
+                  <span
+                    class="text-primary-light flex shrink-0 items-center gap-1 text-sm font-bold"
+                  >
+                    <span class="sr-only sm:not-sr-only">{{ task.cta | translate }}</span>
+                    <ng-icon
+                      name="lucideChevronRight"
+                      class="text-base transition-transform duration-150 group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
+                    />
+                  </span>
+                </a>
+              </li>
+            }
+          </ul>
+        } @else {
+          <div class="flex items-center gap-4 px-5 pt-1 pb-5">
+            <span
+              class="bg-mint/15 text-mint grid size-11 shrink-0 place-items-center rounded-full"
+            >
+              <ng-icon
+                name="lucideCheck"
+                class="text-xl"
+              />
+            </span>
+            <p class="text-muted m-0 text-sm">
+              {{ 'TEACHER_DASHBOARD_PAGE.TASKS_EMPTY' | translate }}
+            </p>
+          </div>
+        }
+      </section>
+
+      <!-- Lessons performance + activity -->
+      <div
+        class="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-6"
+        appTourStep="teacher-welcome-insights"
+      >
+        <section class="bg-surface border-border rounded-card border p-5 sm:p-6 lg:col-span-7">
+          <h2 class="text-ink text-base font-bold">
+            {{ 'TEACHER_DASHBOARD_PAGE.LESSONS_PERFORMANCE_TITLE' | translate }}
+          </h2>
+          <p class="text-muted mt-1 mb-4 text-xs">
+            {{ 'TEACHER_DASHBOARD_PAGE.LESSONS_PERFORMANCE_SUBTITLE' | translate }}
+          </p>
+
+          @if (teacherStore.bestSales().length === 0) {
+            <p class="text-muted py-10 text-center text-xs">
+              {{ 'TEACHER_DASHBOARD_PAGE.NO_DATA' | translate }}
+            </p>
+          } @else {
+            <ul class="flex flex-col gap-3">
+              @for (lesson of teacherStore.bestSales(); track lesson.lessonId; let i = $index) {
+                <li class="bg-surface-subtle flex items-center gap-4 rounded-2xl p-3">
+                  <span
+                    class="bg-surface text-muted border-border grid size-9 shrink-0 place-items-center rounded-full border text-sm font-black"
+                  >
+                    {{ i + 1 }}
+                  </span>
+
+                  <div class="min-w-0 flex-1">
+                    <div class="text-ink truncate text-sm font-bold">
+                      {{
+                        lesson.lessonTitle ||
+                          ('TEACHER_DASHBOARD_PAGE.LESSON_PREFIX' | translate) + lesson.lessonId
+                      }}
+                    </div>
+                    <div class="text-muted mt-1 text-xs">
+                      {{ lesson.studentCount | number }}
+                      {{ 'TEACHER_DASHBOARD_PAGE.STUDENTS_SUFFIX' | translate }}
+                    </div>
+
+                    <div class="mt-2.5 flex items-center gap-2">
+                      <div class="bg-border h-1.5 flex-1 overflow-hidden rounded-full">
+                        <div
+                          class="bg-mint h-full rounded-full"
+                          [style.width.%]="lesson.completionRate"
+                        ></div>
+                      </div>
+                      <span class="text-muted shrink-0 text-xs">
+                        {{ lesson.completionRate | number: '1.0-0'
+                        }}{{ 'TEACHER_DASHBOARD_PAGE.PERCENT_SUFFIX' | translate }}
+                        {{ 'TEACHER_DASHBOARD_PAGE.COMPLETION_LABEL' | translate }}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div class="text-star shrink-0 text-sm font-bold">
+                    {{ lesson.amount | number }} {{ 'COMMON.CURRENCY_EGP' | translate }}
+                  </div>
+                </li>
+              }
+            </ul>
+          }
+        </section>
+
+        <section
+          class="bg-surface border-border rounded-card flex flex-col border p-5 sm:p-6 lg:col-span-5"
+        >
+          <div
+            role="tablist"
+            class="bg-surface-subtle border-border mb-4 inline-flex self-start rounded-full border p-1"
+          >
+            <button
+              type="button"
+              role="tab"
+              class="min-h-9 cursor-pointer rounded-full px-3.5 text-xs font-semibold transition-colors"
+              [attr.aria-selected]="tab() === 'sales'"
+              [class]="tab() === 'sales' ? 'bg-primary text-white' : 'text-muted hover:text-ink'"
+              (click)="tab.set('sales')"
+            >
+              {{ 'TEACHER_DASHBOARD_PAGE.RECENT_SALES_TAB' | translate }}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              class="min-h-9 cursor-pointer rounded-full px-3.5 text-xs font-semibold transition-colors"
+              [attr.aria-selected]="tab() === 'mine'"
+              [class]="tab() === 'mine' ? 'bg-primary text-white' : 'text-muted hover:text-ink'"
+              (click)="tab.set('mine')"
+            >
+              {{ 'TEACHER_DASHBOARD_PAGE.MY_ACTIVITY_TAB' | translate }}
+            </button>
+          </div>
+
+          <div class="flex max-h-124 scrollbar-thin flex-col gap-2 overflow-y-auto pe-1">
+            @if (tab() === 'sales') {
+              @for (sale of teacherStore.recentSales(); track $index) {
+                <div class="bg-surface-subtle/60 flex items-center gap-3 rounded-2xl p-3">
+                  <span
+                    class="bg-mint/10 text-mint grid size-9 shrink-0 place-items-center rounded-full text-sm font-black"
+                  >
+                    +
+                  </span>
+                  <div class="min-w-0 flex-1">
+                    <p class="text-ink truncate text-xs font-semibold">
+                      {{
+                        'TEACHER_DASHBOARD_PAGE.NEW_ENROLLMENT_IN'
+                          | translate: { lesson: sale.lessonTitle }
+                      }}
+                    </p>
+                    <span class="text-muted mt-0.5 block text-xs">
+                      {{ timeAgo(sale.createdAt) }}
+                    </span>
+                  </div>
+                  <div class="text-star shrink-0 text-xs font-bold">
+                    {{ sale.amount | number }} {{ 'COMMON.CURRENCY_EGP' | translate }}
+                  </div>
+                </div>
+              } @empty {
+                <p class="text-muted py-10 text-center text-xs">
+                  {{ 'TEACHER_DASHBOARD_PAGE.NO_RECENT_SALES' | translate }}
+                </p>
+              }
+            } @else {
+              @for (item of activity(); track item.id) {
+                <div class="bg-surface-subtle/60 flex items-start gap-3 rounded-2xl p-3">
+                  <div class="bg-primary-light mt-1.5 size-2 shrink-0 rounded-full"></div>
+                  <div>
+                    <p class="text-ink text-xs leading-normal font-semibold">{{ item.text }}</p>
+                    <span class="text-muted mt-0.5 block text-xs">
+                      {{ timeAgo(item.createdAt) }}
+                    </span>
+                  </div>
+                </div>
+              } @empty {
+                <p class="text-muted py-10 text-center text-xs">
+                  {{ 'TEACHER_DASHBOARD_PAGE.NO_ACTIVITY' | translate }}
+                </p>
+              }
+            }
+          </div>
+        </section>
+      </div>
+    }
+  }
+</main>

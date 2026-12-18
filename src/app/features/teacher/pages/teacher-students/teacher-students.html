@@ -1,0 +1,402 @@
+<div class="text-ink mx-auto max-w-7xl p-4 pt-20 font-['Cairo'] md:p-6 lg:p-8">
+  <!-- Header -->
+  <header
+    class="border-border from-primary/10 via-surface to-surface rounded-card relative mb-5 flex items-center gap-4 overflow-hidden border bg-linear-to-br p-4 shadow-sm md:mb-8 md:p-6"
+    ngmMotion
+    [initial]="{ opacity: 0, y: -8 }"
+    [animate]="{ opacity: 1, y: 0 }"
+    [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
+  >
+    <div
+      class="bg-primary flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-xl text-white shadow-[0_6px_18px_rgba(var(--color-primary-rgb),0.30)] md:h-14 md:w-14 md:text-2xl"
+      ngmMotion
+      [initial]="{ opacity: 0, scale: 0.4, rotate: -20 }"
+      [animate]="{ opacity: 1, scale: 1, rotate: 0 }"
+      [transition]="{ type: 'spring', stiffness: 260, damping: 16, delay: 0.1 }"
+    >
+      <ng-icon name="bootstrapPeople" />
+    </div>
+    <div class="min-w-0 flex-1">
+      <h1 class="text-ink mb-1 text-xl font-extrabold md:text-3xl">
+        {{ 'TEACHER.STUDENTS.HEADER.TITLE' | translate }}
+      </h1>
+      @if (loading()) {
+        <div
+          class="bg-surface-subtle h-4 w-48 max-w-full animate-pulse rounded"
+          aria-hidden="true"
+        ></div>
+      } @else if (!failed()) {
+        <p class="text-muted text-xs md:text-sm">
+          {{
+            summaryKey()
+              | translate
+                : { count: (students().length | number), lessons: (totalLessons() | number) }
+          }}
+        </p>
+      }
+    </div>
+  </header>
+
+  <!-- Toolbar -->
+  <div
+    class="mb-5 grid grid-cols-2 gap-3 md:mb-6 md:flex md:flex-wrap md:items-center"
+    ngmMotion
+    [initial]="{ opacity: 0, y: 10 }"
+    [animate]="{ opacity: 1, y: 0 }"
+    [transition]="{ type: 'spring', stiffness: 280, damping: 26, delay: 0.1 }"
+  >
+    <div class="col-span-2 md:min-w-56 md:flex-1">
+      <app-search-input
+        [placeholder]="'TEACHER.STUDENTS.TOOLBAR.SEARCH_PLACEHOLDER' | translate"
+        [content]="searchQuery()"
+        (contentChange)="onSearch($event)"
+        className="bg-surface-subtle border-border text-ink placeholder-muted focus:border-border-focus rounded-card h-12 w-full border-2 ps-4 pe-10 text-base font-semibold transition-all focus:shadow-[0_0_0_4px_rgba(var(--color-primary-rgb),0.10)] focus:outline-none"
+      ></app-search-input>
+    </div>
+
+    <!-- Lesson filter -->
+    <div class="min-w-0 md:w-48">
+      <app-select
+        [ngModel]="lessonFilter()"
+        (ngModelChange)="onLessonFilter($event)"
+        [disabled]="loading() || failed()"
+        [options]="lessonOptions()"
+        [defaultOption]="{
+          value: 'all',
+          label: 'TEACHER.STUDENTS.TOOLBAR.LESSON_ALL' | translate,
+        }"
+        [ariaLabel]="'TEACHER.STUDENTS.TOOLBAR.LESSON_FILTER_LABEL' | translate"
+        triggerClass="rounded-card border-border md:text-sm"
+      />
+    </div>
+
+    <!-- Grade filter -->
+    <div class="min-w-0 md:w-48">
+      <app-select
+        [ngModel]="gradeFilter()"
+        (ngModelChange)="onGradeFilter($event)"
+        [disabled]="loading() || failed()"
+        [options]="gradeSelectOptions()"
+        [defaultOption]="{
+          value: 'all',
+          label: 'TEACHER.STUDENTS.TOOLBAR.GRADE_ALL' | translate,
+        }"
+        [ariaLabel]="'TEACHER.STUDENTS.TOOLBAR.GRADE_FILTER_LABEL' | translate"
+        triggerClass="rounded-card border-border md:text-sm"
+      />
+    </div>
+
+    <!-- Add student -->
+    <a
+      routerLink="/dashboard/mystudents/add"
+      class="bg-primary rounded-card col-span-2 flex h-12 items-center justify-center gap-2 px-5 text-sm font-bold whitespace-nowrap text-white shadow-[0_6px_18px_rgba(var(--color-primary-rgb),0.30)] transition-opacity hover:opacity-90 active:scale-[0.97] md:col-auto"
+      ngmMotion
+      [whileHover]="{ scale: 1.03 }"
+      [transition]="{ type: 'spring', stiffness: 400, damping: 22 }"
+    >
+      <ng-icon
+        name="bootstrapPlusLg"
+        class="text-sm"
+      />
+      {{ 'TEACHER.STUDENTS.TOOLBAR.ADD' | translate }}
+    </a>
+  </div>
+
+  @if (loading()) {
+    <!-- Skeleton -->
+    <div
+      role="status"
+      aria-busy="true"
+      class="xl:bg-surface xl:border-border xl:rounded-card overflow-hidden xl:border xl:shadow-sm"
+    >
+      <span class="sr-only">{{ 'TEACHER.STUDENTS.LIST.LOADING' | translate }}</span>
+      <ul class="grid gap-3 md:grid-cols-2 xl:block xl:divide-y xl:divide-[var(--color-border)]">
+        @for (n of skeletonRows; track n) {
+          <li
+            class="bg-surface border-border rounded-card grid animate-pulse grid-cols-1 gap-4 border p-4 shadow-sm xl:grid-cols-[minmax(0,1fr)_7rem_5rem_5.5rem_6.5rem_8rem] xl:items-center xl:rounded-none xl:border-0 xl:px-6 xl:py-4 xl:shadow-none 2xl:grid-cols-[minmax(0,1fr)_8rem_6rem_6rem_7rem_16.5rem]"
+          >
+            <div class="flex items-center gap-3">
+              <div class="bg-surface-subtle h-11 w-11 shrink-0 rounded-full xl:h-9 xl:w-9"></div>
+              <div class="bg-surface-subtle h-4 w-48 max-w-full rounded"></div>
+            </div>
+            <div class="bg-surface-subtle grid grid-cols-2 gap-3 rounded-2xl p-3 xl:contents">
+              <div class="bg-border/60 h-8 rounded xl:hidden"></div>
+              <div class="bg-border/60 h-8 rounded xl:h-4 xl:w-16"></div>
+              <div class="bg-border/60 h-8 rounded xl:h-4 xl:w-8"></div>
+              <div class="bg-border/60 h-8 rounded xl:h-4 xl:w-12"></div>
+              <div class="bg-border/60 col-span-2 h-6 w-20 rounded-full xl:col-span-1"></div>
+            </div>
+            <div class="grid grid-cols-3 gap-2 xl:flex xl:justify-center">
+              <div class="bg-surface-subtle h-14 rounded-2xl xl:h-9 xl:w-9"></div>
+              <div class="bg-surface-subtle h-14 rounded-2xl xl:h-9 xl:w-9"></div>
+              <div class="bg-surface-subtle h-14 rounded-2xl xl:h-9 xl:w-9"></div>
+            </div>
+          </li>
+        }
+      </ul>
+    </div>
+  } @else if (failed()) {
+    <!-- Failed -->
+    <div
+      role="alert"
+      class="bg-surface border-coral rounded-card border p-6 text-center shadow-sm md:p-8"
+      ngmMotion
+      [initial]="{ opacity: 0, scale: 0.95 }"
+      [animate]="{ opacity: 1, scale: 1 }"
+      [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
+    >
+      <div
+        class="bg-surface-subtle text-coral rounded-20 mx-auto mb-4 flex h-16 w-16 items-center justify-center"
+        ngmMotion
+        [initial]="{ opacity: 0, scale: 0.4, rotate: -15 }"
+        [animate]="{ opacity: 1, scale: 1, rotate: 0 }"
+        [transition]="{ type: 'spring', stiffness: 260, damping: 16, delay: 0.1 }"
+      >
+        <ng-icon
+          name="bootstrapExclamationTriangle"
+          class="text-3xl"
+        />
+      </div>
+      <h2 class="text-ink text-lg font-black">{{ 'TEACHER.STUDENTS.ERROR.TITLE' | translate }}</h2>
+      <p class="text-muted mt-1 mb-5 text-sm">
+        {{ 'TEACHER.STUDENTS.ERROR.MESSAGE' | translate }}
+      </p>
+      <button
+        type="button"
+        class="fp-btn w-auto! px-6 py-2"
+        (click)="retry()"
+      >
+        {{ 'TEACHER.STUDENTS.ERROR.RETRY' | translate }}
+      </button>
+    </div>
+  } @else if (filtered().length === 0) {
+    <!-- Empty -->
+    <div
+      class="bg-surface border-border rounded-card border p-6 text-center shadow-sm md:p-8"
+      ngmMotion
+      [initial]="{ opacity: 0, scale: 0.95 }"
+      [animate]="{ opacity: 1, scale: 1 }"
+      [transition]="{ type: 'spring', stiffness: 280, damping: 26 }"
+    >
+      <div
+        class="bg-surface-subtle text-muted rounded-20 mx-auto mb-4 flex h-16 w-16 items-center justify-center"
+        ngmMotion
+        [initial]="{ opacity: 0, scale: 0.4, rotate: -15 }"
+        [animate]="{ opacity: 1, scale: 1, rotate: 0 }"
+        [transition]="{ type: 'spring', stiffness: 260, damping: 16, delay: 0.1 }"
+      >
+        <ng-icon
+          name="bootstrapInbox"
+          class="text-3xl"
+        />
+      </div>
+      <h2 class="text-ink text-lg font-black">{{ 'TEACHER.STUDENTS.EMPTY.TITLE' | translate }}</h2>
+      <p class="text-muted mt-1 text-sm">{{ 'TEACHER.STUDENTS.EMPTY.MESSAGE' | translate }}</p>
+    </div>
+  } @else {
+    <!-- List: cards below xl, table-like rows at xl -->
+    <div
+      class="xl:bg-surface xl:border-border xl:rounded-card overflow-hidden xl:border xl:shadow-sm"
+    >
+      <!-- Column headers (xl only). Grade lives under the name. -->
+      <div
+        aria-hidden="true"
+        class="border-border text-muted hidden items-end border-b px-6 py-4 text-xs leading-tight font-bold xl:grid xl:grid-cols-[minmax(0,1fr)_7rem_5rem_5.5rem_6.5rem_8rem] xl:gap-4 2xl:grid-cols-[minmax(0,1fr)_8rem_6rem_6rem_7rem_16.5rem]"
+      >
+        <span>{{ 'TEACHER.STUDENTS.COLUMNS.NAME' | translate }}</span>
+        <span>{{ 'TEACHER.STUDENTS.COLUMNS.LAST_ACTIVE' | translate }}</span>
+        <span>{{ 'TEACHER.STUDENTS.COLUMNS.LESSONS' | translate }}</span>
+        <span>{{ 'TEACHER.STUDENTS.COLUMNS.AVG_QUIZ' | translate }}</span>
+        <span>{{ 'TEACHER.STUDENTS.COLUMNS.STATUS' | translate }}</span>
+        <span class="text-center">{{ 'TEACHER.STUDENTS.COLUMNS.ACTIONS' | translate }}</span>
+      </div>
+
+      <ul class="grid gap-3 md:grid-cols-2 xl:block xl:divide-y xl:divide-[var(--color-border)]">
+        @for (s of paginated(); track s.id; let i = $index) {
+          <li
+            class="bg-surface border-border rounded-card grid grid-cols-1 gap-4 border p-4 shadow-sm transition-colors xl:grid-cols-[minmax(0,1fr)_7rem_5rem_5.5rem_6.5rem_8rem] xl:items-center xl:rounded-none xl:border-0 xl:px-6 xl:py-4 xl:shadow-none xl:hover:bg-[rgba(var(--color-primary-rgb),0.03)] 2xl:grid-cols-[minmax(0,1fr)_8rem_6rem_6rem_7rem_16.5rem]"
+            ngmMotion
+            [initial]="{ opacity: 0, y: 12 }"
+            [animate]="{ opacity: 1, y: 0 }"
+            [transition]="{ type: 'spring', stiffness: 300, damping: 28, delay: i * 0.04 }"
+          >
+            <!-- Name + avatar (+ grade at xl) -->
+            <div class="flex min-w-0 items-center gap-3">
+              <div
+                class="from-primary to-primary/60 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-linear-to-br text-sm font-bold text-white shadow-[0_2px_8px_rgba(var(--color-primary-rgb),0.30)] xl:h-9 xl:w-9 xl:text-xs"
+                ngmMotion
+                [initial]="{ scale: 0.5, opacity: 0 }"
+                [animate]="{ scale: 1, opacity: 1 }"
+                [transition]="{
+                  type: 'spring',
+                  stiffness: 320,
+                  damping: 18,
+                  delay: i * 0.04 + 0.1,
+                }"
+              >
+                {{ getInitials(s.name) }}
+              </div>
+              <div class="min-w-0">
+                <span class="text-ink block leading-snug font-bold break-words">{{ s.name }}</span>
+                <span class="text-muted mt-0.5 hidden text-xs break-words xl:block">
+                  {{ s.grade }}
+                </span>
+              </div>
+            </div>
+
+            <!-- Stats tile (2×2 + status on cards, table cells at xl) -->
+            <div
+              class="bg-surface-subtle grid grid-cols-2 gap-x-3 gap-y-4 rounded-2xl p-3 xl:contents"
+            >
+              <!-- Grade (cards only) -->
+              <div class="flex min-w-0 flex-col gap-0.5 xl:hidden">
+                <span class="text-muted text-xs">
+                  {{ 'TEACHER.STUDENTS.COLUMNS.GRADE' | translate }}
+                </span>
+                <span class="text-ink text-sm font-semibold break-words">{{ s.grade }}</span>
+              </div>
+
+              <!-- Last active -->
+              <div class="flex min-w-0 flex-col gap-0.5">
+                <span class="text-muted text-xs xl:sr-only">
+                  {{ 'TEACHER.STUDENTS.COLUMNS.LAST_ACTIVE' | translate }}
+                </span>
+                <span class="text-ink xl:text-muted text-sm font-semibold xl:text-xs">
+                  {{ s.lastActive | relativeTime }}
+                </span>
+              </div>
+
+              <!-- Lessons -->
+              <div class="flex min-w-0 flex-col gap-0.5">
+                <span class="text-muted text-xs xl:sr-only">
+                  {{ 'TEACHER.STUDENTS.COLUMNS.LESSONS' | translate }}
+                </span>
+                <span class="text-sm font-bold">{{ s.lessons | number }}</span>
+              </div>
+
+              <!-- Avg quiz -->
+              <div class="flex min-w-0 flex-col gap-0.5">
+                <span class="text-muted text-xs xl:sr-only">
+                  {{ 'TEACHER.STUDENTS.COLUMNS.AVG_QUIZ' | translate }}
+                </span>
+                <span
+                  class="text-sm font-bold"
+                  [class]="scoreClass(s.avgQuiz)"
+                >
+                  {{ 'TEACHER.STUDENTS.SCORE' | translate: { value: (s.avgQuiz | number) } }}
+                </span>
+                <div
+                  class="bg-border/60 mt-1 h-1.5 w-full overflow-hidden rounded-full xl:hidden"
+                  aria-hidden="true"
+                >
+                  <div
+                    class="h-full w-full rounded-full ltr:origin-left rtl:origin-right"
+                    [class]="scoreBg(s.avgQuiz)"
+                    ngmMotion
+                    [initial]="{ scaleX: 0 }"
+                    [animate]="{ scaleX: scoreScale(s.avgQuiz) }"
+                    [transition]="{
+                      type: 'spring',
+                      stiffness: 120,
+                      damping: 20,
+                      delay: i * 0.04 + 0.25,
+                    }"
+                  ></div>
+                </div>
+              </div>
+
+              <!-- Status -->
+              <div class="col-span-2 flex min-w-0 flex-col items-start gap-1 xl:col-span-1">
+                <span class="text-muted text-xs xl:sr-only">
+                  {{ 'TEACHER.STUDENTS.COLUMNS.STATUS' | translate }}
+                </span>
+                <span
+                  class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold whitespace-nowrap"
+                  [class]="
+                    s.active ? 'text-mint bg-mint/15' : 'bg-surface text-muted xl:bg-surface-subtle'
+                  "
+                >
+                  <span
+                    class="h-1.5 w-1.5 rounded-full"
+                    [class]="s.active ? 'bg-mint' : 'bg-muted'"
+                  ></span>
+                  {{
+                    (s.active ? 'TEACHER.STUDENTS.STATUS.ACTIVE' : 'TEACHER.STUDENTS.STATUS.INACTIVE')
+                      | translate
+                  }}
+                </span>
+              </div>
+            </div>
+
+            <!-- Actions: labeled cards, icon-only at xl, labeled again at 2xl -->
+            <div class="grid grid-cols-3 gap-2 xl:flex xl:justify-center xl:gap-1.5">
+              <a
+                [routerLink]="['/dashboard/mystudents', s.id]"
+                [attr.title]="'TEACHER.STUDENTS.ACTIONS.PROFILE' | translate"
+                class="bg-primary inline-flex min-h-14 flex-col items-center justify-center gap-1 rounded-2xl px-2 py-2 text-center text-[11px] leading-tight font-bold text-white shadow-sm transition-opacity hover:opacity-90 active:scale-95 xl:h-9 xl:min-h-0 xl:w-9 xl:flex-row xl:p-0 2xl:h-auto 2xl:w-auto 2xl:gap-1.5 2xl:px-3 2xl:py-1.5 2xl:text-xs 2xl:whitespace-nowrap"
+                ngmMotion
+                [whileHover]="{ scale: 1.05 }"
+                [transition]="{ type: 'spring', stiffness: 400, damping: 22 }"
+              >
+                <ng-icon
+                  name="bootstrapPerson"
+                  class="shrink-0 text-base"
+                />
+                <span class="xl:sr-only 2xl:not-sr-only">
+                  {{ 'TEACHER.STUDENTS.ACTIONS.PROFILE' | translate }}
+                </span>
+              </a>
+              <a
+                [routerLink]="['/dashboard/mystudents/edit', s.id]"
+                [attr.title]="'TEACHER.STUDENTS.ACTIONS.EDIT' | translate"
+                class="border-border bg-surface-subtle text-ink hover:border-border-focus inline-flex min-h-14 flex-col items-center justify-center gap-1 rounded-2xl border-2 px-2 py-2 text-center text-[11px] leading-tight font-bold transition-colors active:scale-95 xl:h-9 xl:min-h-0 xl:w-9 xl:flex-row xl:p-0 2xl:h-auto 2xl:w-auto 2xl:gap-1.5 2xl:px-3 2xl:py-1.5 2xl:text-xs 2xl:whitespace-nowrap"
+                ngmMotion
+                [whileHover]="{ scale: 1.05 }"
+                [transition]="{ type: 'spring', stiffness: 400, damping: 22 }"
+              >
+                <ng-icon
+                  name="bootstrapPencilSquare"
+                  class="shrink-0 text-base"
+                />
+                <span class="xl:sr-only 2xl:not-sr-only">
+                  {{ 'TEACHER.STUDENTS.ACTIONS.EDIT' | translate }}
+                </span>
+              </a>
+              <a
+                routerLink="/dashboard/mystudents/grant"
+                [queryParams]="{ student: s.id }"
+                [attr.title]="'TEACHER.STUDENTS.ACTIONS.GRANT' | translate"
+                class="text-mint border-mint/40 bg-mint/10 hover:border-mint/65 hover:bg-mint/15 inline-flex min-h-14 flex-col items-center justify-center gap-1 rounded-2xl border-2 px-2 py-2 text-center text-[11px] leading-tight font-bold transition-colors active:scale-95 xl:h-9 xl:min-h-0 xl:w-9 xl:flex-row xl:p-0 2xl:h-auto 2xl:w-auto 2xl:gap-1.5 2xl:px-3 2xl:py-1.5 2xl:text-xs 2xl:whitespace-nowrap"
+                ngmMotion
+                [whileHover]="{ scale: 1.05 }"
+                [transition]="{ type: 'spring', stiffness: 400, damping: 22 }"
+              >
+                <ng-icon
+                  name="bootstrapPlusLg"
+                  class="shrink-0 text-base"
+                />
+                <span class="xl:sr-only 2xl:not-sr-only">
+                  {{ 'TEACHER.STUDENTS.ACTIONS.GRANT' | translate }}
+                </span>
+              </a>
+            </div>
+          </li>
+        }
+      </ul>
+
+      @if (totalPages() > 1) {
+        <div
+          class="border-border mt-6 flex max-w-full justify-center overflow-x-auto xl:mt-0 xl:border-t xl:py-4"
+        >
+          <app-paginator
+            [pageNumber]="currentPage()"
+            [pageSize]="pageSize"
+            [totalCount]="filtered().length"
+            [totalPages]="totalPages()"
+            (pageChange)="changePage($event)"
+          />
+        </div>
+      }
+    </div>
+  }
+</div>

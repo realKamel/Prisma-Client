@@ -1,0 +1,252 @@
+<div class="flex flex-col gap-6">
+  <!-- ── Cover: goes straight to the API, which stores it after scanning ── -->
+  <section class="rounded-card border-border bg-surface border p-6 sm:p-8">
+    <h3 class="text-ink flex items-center gap-2 text-lg font-bold">
+      <ng-icon
+        name="bootstrapImage"
+        class="text-primary-light flex items-center text-xl"
+        aria-hidden="true"
+      ></ng-icon>
+      صورة الغلاف
+    </h3>
+    <p class="text-muted mt-1 text-sm">
+      تُرفع الصورة مباشرة إلى الخادم بعد قصّها بنسبة 16:9، ويمكن استبدالها في أي وقت.
+    </p>
+
+    <div class="mt-5">
+      <app-image-upload
+        [showSaveButton]="false"
+        (fileSelected)="coverSelected.emit($event)"
+      />
+    </div>
+
+    <div class="border-border bg-surface-subtle mt-4 rounded-xl border px-4 py-3">
+      <div class="flex items-center justify-between gap-3">
+        <span class="text-ink-subtle min-w-0 truncate text-sm font-semibold">
+          {{ cover().fileName ?? 'لم يتم اختيار صورة بعد' }}
+        </span>
+        <span
+          [class]="statusClass(cover().status)"
+          class="shrink-0 text-xs font-bold"
+        >
+          {{ statusLabel(cover().status) }}
+        </span>
+      </div>
+
+      @if (cover().status === 'uploading' && cover().progress > 0) {
+        <span class="bg-surface mt-2 block h-1.5 w-full overflow-hidden rounded-full">
+          <span
+            class="bg-primary block h-full rounded-full transition-[width]"
+            [style.width.%]="cover().progress"
+          ></span>
+        </span>
+      }
+
+      @if (cover().error; as error) {
+        <p
+          class="text-coral mt-2 text-xs"
+          role="alert"
+        >
+          {{ error }}
+        </p>
+      }
+    </div>
+  </section>
+
+  <!-- ── Assignment: metadata first, then the file to the returned presigned link ── -->
+  <div class="flex flex-col gap-3">
+    <app-assignment-section
+      [form]="assignmentForm()"
+      (toggleQuery)="assignmentToggle.emit()"
+      (fileSelected)="assignmentFileSelected.emit($event)"
+    />
+
+    <div
+      class="rounded-card border-border bg-surface flex flex-wrap items-center justify-between gap-3 border px-5 py-4"
+    >
+      <div class="min-w-0">
+        <p class="text-ink-subtle truncate text-sm font-semibold">
+          {{ assignment().fileName ?? 'لم يتم اختيار ملف للواجب' }}
+        </p>
+        <p
+          [class]="statusClass(assignment().status)"
+          class="mt-1 text-xs font-bold"
+        >
+          {{ statusLabel(assignment().status) }}
+        </p>
+      </div>
+
+      <button
+        type="button"
+        [disabled]="!canUploadAssignment()"
+        (click)="uploadAssignment.emit()"
+        class="bg-primary inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold text-white transition-transform hover:scale-[1.03] active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100"
+      >
+        @if (assignment().status === 'error') {
+          <ng-icon
+            name="bootstrapArrowRepeat"
+            class="flex items-center text-base"
+            aria-hidden="true"
+          ></ng-icon>
+          إعادة رفع الواجب
+        } @else {
+          <ng-icon
+            name="bootstrapCloudArrowUp"
+            class="flex items-center text-base"
+            aria-hidden="true"
+          ></ng-icon>
+          رفع الواجب
+        }
+      </button>
+    </div>
+
+    @if (assignment().status === 'uploading') {
+      <span class="bg-surface-subtle block h-1.5 w-full overflow-hidden rounded-full">
+        <span
+          class="bg-primary block h-full rounded-full transition-[width]"
+          [style.width.%]="assignment().progress"
+        ></span>
+      </span>
+    }
+
+    @if (assignment().error; as error) {
+      <p
+        class="text-coral text-xs"
+        role="alert"
+      >
+        {{ error }}
+      </p>
+    }
+  </div>
+
+  <!-- ── Materials: one presigned upload per file, each one confirmed afterwards ── -->
+  <section class="rounded-card border-border bg-surface border p-6 sm:p-8">
+    <div class="flex flex-wrap items-start justify-between gap-4">
+      <div>
+        <h3 class="text-ink flex items-center gap-2 text-lg font-bold">
+          <ng-icon
+            name="bootstrapFileEarmarkText"
+            class="text-primary-light flex items-center text-xl"
+            aria-hidden="true"
+          ></ng-icon>
+          المواد الإضافية
+        </h3>
+        <p class="text-muted mt-1 text-sm">
+          ملفات PDF أو عروض تُرفع مباشرة إلى التخزين عبر روابط رفع موقّعة.
+        </p>
+      </div>
+
+      <label
+        [class]="locked() ? 'pointer-events-none opacity-50' : 'hover:border-border-focus'"
+        class="border-border bg-surface-subtle text-ink-subtle inline-flex cursor-pointer items-center gap-2 rounded-full border px-5 py-2.5 text-sm font-bold transition-colors"
+      >
+        <ng-icon
+          name="bootstrapPlusLg"
+          class="flex items-center text-base"
+          aria-hidden="true"
+        ></ng-icon>
+        إضافة ملفات
+        <input
+          type="file"
+          multiple
+          class="hidden"
+          [disabled]="locked()"
+          (change)="onMaterialsPicked($event)"
+        />
+      </label>
+    </div>
+
+    @if (materials().length === 0) {
+      <p
+        class="border-border bg-surface-subtle text-muted mt-5 rounded-xl border border-dashed px-4 py-6 text-center text-sm"
+      >
+        لم تُضف مواد لهذا الدرس بعد.
+      </p>
+    } @else {
+      <ul class="mt-5 flex flex-col gap-3">
+        @for (material of materials(); track material.key) {
+          <li class="border-border bg-surface-subtle rounded-xl border px-4 py-3">
+            <div class="flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <p class="text-ink truncate text-sm font-semibold">{{ material.file.name }}</p>
+                <p class="text-muted mt-0.5 text-xs">{{ formatBytes(material.file.size) }}</p>
+              </div>
+
+              <div class="flex shrink-0 items-center gap-2">
+                @if (material.status === 'error') {
+                  <button
+                    type="button"
+                    [attr.aria-label]="'إعادة محاولة رفع ' + material.file.name"
+                    (click)="retryMaterial.emit(material.key)"
+                    class="text-ink-subtle hover:text-ink flex h-8 w-8 items-center justify-center rounded-full transition-colors"
+                  >
+                    <ng-icon
+                      name="bootstrapArrowRepeat"
+                      class="flex items-center text-base"
+                      aria-hidden="true"
+                    ></ng-icon>
+                  </button>
+                }
+
+                <button
+                  type="button"
+                  [disabled]="locked() || material.status === 'uploading'"
+                  [attr.aria-label]="'حذف ' + material.file.name"
+                  (click)="removeMaterial.emit(material.key)"
+                  class="text-coral flex h-8 w-8 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--color-coral)_14%,transparent)] transition-colors hover:bg-[color-mix(in_srgb,var(--color-coral)_25%,transparent)] disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <ng-icon
+                    name="bootstrapTrash3"
+                    class="flex items-center text-sm"
+                    aria-hidden="true"
+                  ></ng-icon>
+                </button>
+              </div>
+            </div>
+
+            <div class="mt-2 flex items-center gap-2">
+              @if (material.status === 'done') {
+                <ng-icon
+                  name="bootstrapCheckCircleFill"
+                  class="text-mint flex items-center text-sm"
+                  aria-hidden="true"
+                ></ng-icon>
+              } @else if (material.status === 'error') {
+                <ng-icon
+                  name="bootstrapExclamationCircle"
+                  class="text-coral flex items-center text-sm"
+                  aria-hidden="true"
+                ></ng-icon>
+              }
+
+              <span
+                [class]="statusClass(material.status)"
+                class="text-xs font-bold"
+              >
+                {{ statusLabel(material.status) }}
+              </span>
+            </div>
+
+            @if (material.status === 'uploading') {
+              <span class="bg-surface mt-2 block h-1.5 w-full overflow-hidden rounded-full">
+                <span
+                  class="bg-primary block h-full rounded-full transition-[width]"
+                  [style.width.%]="material.progress"
+                ></span>
+              </span>
+            }
+
+            @if (material.error; as error) {
+              <p
+                class="text-coral mt-2 text-xs"
+                role="alert"
+              >
+                {{ error }}
+              </p>
+            }
+          </li>
+        }
+      </ul>
+    }
+  </section>
+</div>
